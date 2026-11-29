@@ -333,7 +333,10 @@ def _refusal(error: DrawspecError) -> types.CallToolResult:
             seen.add(key)
             located.append({"pointer": key[0], "message": key[1]})
     if not located:
-        return _result(type(error).__name__, str(error), [{"pointer": "", "message": str(error)}])
+        pointer = getattr(error, "pointer", "")
+        return _result(
+            type(error).__name__, str(error), [{"pointer": pointer, "message": str(error)}]
+        )
     omitted = len(located) - MAX_REFUSAL_VIOLATIONS
     noun = "problem" if len(located) == 1 else "problems"
     message = f"the document has {len(located)} {noun}; see `violations`"

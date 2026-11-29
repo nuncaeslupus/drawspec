@@ -12,6 +12,11 @@ against it would stop working. Everything below is about the *package*.
 
 ### Fixed
 
+- **MCP: a text drawing too wide for its width is a located refusal.** The `FitError`
+  now carries the widest thing's pointer in `violations[0].pointer`, and its message
+  names the MCP `width` argument beside the CLI's `--width` (#198).
+- **CI pins every action to a commit SHA**, the gallery job included, as the release
+  workflow already did (#198).
 - **`cycle`: the arrow between two wide bottom steps keeps a visible shaft.** The ring
   radius now grows until the worst arrow, measured outside its two real boxes and
   after the clearance at both ends, reaches the theme's minimum shaft length (#154).

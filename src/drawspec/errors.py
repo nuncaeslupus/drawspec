@@ -63,7 +63,14 @@ class FitError(DrawspecError):
 
     Raised rather than shrinking type past the band or letting text overflow:
     the tool says restructure the diagram.
+
+    `pointer` locates the widest thing when the refusal knows it (RFC 6901, empty
+    otherwise), so the MCP refusal can carry it in `violations[0].pointer`.
     """
+
+    def __init__(self, message: str, pointer: str = "") -> None:
+        super().__init__(message)
+        self.pointer = pointer
 
 
 class ExportError(DrawspecError):
