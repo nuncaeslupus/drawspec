@@ -1058,6 +1058,26 @@ _AUTOMATON_EMPTY: Final = frozenset(word.casefold() for word in AUTOMATON_EMPTY_
 NEURALNET_KINDS: Final = ("neuralnet",)
 
 
+#: Coverage cells: equal circles on a lattice with a declared overlap — Wi-Fi
+#: access points, cell towers, sensor ranges. A layout family of its own.
+COVERAGE_KINDS: Final = ("coverage",)
+
+
+#: The lattices the cells sit on: a triangular one, so each cell touches up to
+#: six; one row; and a square one, each cell touching four.
+COVERAGE_LAYOUTS: Final = ("hex", "row", "square")
+
+
+#: A cell is the default role, or the one the diagram is about, drawn heavier.
+COVERAGE_ROLES: Final = ("step", "emphasis")
+
+
+#: The most cells a coverage diagram holds: the opos Wi-Fi figure is four, and a
+#: hex cluster of seven (a cell and its six neighbours) is the largest that
+#: reads as one picture; eight leaves room for a row of two rows of four.
+COVERAGE_CELL_MAX: Final = 8
+
+
 #: How a network is drawn. `neurons` is the default: the figure every textbook
 #: opens with.
 NEURALNET_STYLES: Final = ("neurons", "blocks")
@@ -1240,6 +1260,9 @@ AXIS_ORDER: Final = ("horizontal", "vertical")
 #: `neuralnet` is the thirty-fourth: a neural network's layers in order, as
 #: columns of neurons fully joined or as boxes with tensor shapes — where a `flow`
 #: draws no neurons and computes no parameters.
+#: `coverage` is the thirty-fifth: equal circles on a lattice with a declared
+#: overlap, so the drawing cannot contradict its label — a `venn` says what
+#: overlaps and refuses to say how much.
 KINDS: Final = (
     GRAPH_KINDS
     + GRID_KINDS
@@ -1278,6 +1301,7 @@ KINDS: Final = (
     + PERT_KINDS
     + AUTOMATON_KINDS
     + NEURALNET_KINDS
+    + COVERAGE_KINDS
 )
 
 
@@ -1499,6 +1523,9 @@ READABILITY_BUDGET: Final[Mapping[str, tuple[tuple[str, int], ...]]] = {
     # Set by the evidence: LeNet-5 is seven layers, a Transformer encoder drawn
     # whole eight, ResNet's residual block four with one skip, Nielsen's network
     # three columns. [7 layers; 8 layers, 2 skips, 1 repeat; 5 and 1]
+    # Set by the corpus: the opos Wi-Fi figure is four cells; a cell and its six
+    # neighbours is seven, and eight is the largest cluster read as one picture.
+    "coverage": (("cells", COVERAGE_CELL_MAX),),  # [4 cells]
     "neuralnet": (
         ("layers", NEURALNET_LAYER_MAX),
         ("skips", NEURALNET_SKIP_MAX),

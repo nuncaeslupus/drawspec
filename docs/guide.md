@@ -146,7 +146,7 @@ are typing it*, rather than after a render.
 ## Choosing a kind
 
 The `kind` is the first thing to get right, because it decides which other
-fields are legal. Forty-seven exist, and they fall into thirty-six families:
+fields are legal. Forty-eight exist, and they fall into thirty-seven families:
 
 | Family | Kinds | What they are for |
 |---|---|---|
@@ -157,6 +157,7 @@ fields are legal. Forty-seven exist, and they fall into thirty-six families:
 | Listing | `files` | Things in folders: a directory tree from its paths, drawn with pictures or as `tree`-style text (see [Plain text](#plain-text-for-a-terminal-or-a-code-block)). |
 | Automaton | `automaton` | A finite automaton as the theory textbooks draw it: states as circles, accepting ones doubled, an arrow from nowhere into the start, symbols on the arcs (DFA, NFA, ε-NFA, Mealy, Moore). |
 | Neural network | `neuralnet` | A neural network's layers in order: columns of neurons, every one joined to every one of the next layer (the textbook figure), or boxes in sequence with tensor shapes, skip connections and repeated blocks (a paper's architecture figure). |
+| Coverage | `coverage` | Equal circles on a lattice with a declared overlap: Wi-Fi cells, tower ranges. The centres are `2r(1 - overlap)` apart, so the drawing cannot contradict its label. |
 | Machine | `states` | Things that change state: the conditions something can be in, and the events that move it between them. |
 | Exchange | `sequence` | Things said in order: messages between a fixed set of participants, read down the page. |
 | Model | `entities` | Things with fields, and how they relate: an ER model, a database schema, a class diagram. |
@@ -1404,6 +1405,39 @@ total; in `blocks`, each layer's number, name, type and shape, then a line per s
 `2b2`. Up to 16 layers, 6 skips and 3 repeats. A network that branches and joins in
 other ways — branches inside branches, a split that never joins, an encoder feeding a
 decoder's every layer — is a `flow`.
+
+## Coverage cells
+
+A `coverage` draws equal circles on a lattice — Wi-Fi access points, cell towers,
+sensor ranges — where **how much** neighbours overlap is the point. `overlap` is a
+fraction of the diameter (`0.18` is 18 %), and the centres are drawn `2r(1 - overlap)`
+apart, so the picture cannot say something other than its label. Only lattice
+neighbours overlap:
+
+```json
+{
+  "version": 1,
+  "kind": "coverage",
+  "layout": "hex",
+  "overlap": 0.177,
+  "cells": [
+    {"id": "a", "text": "AP 1"}, {"id": "b", "text": "AP 2"},
+    {"id": "c", "text": "AP 3"}, {"id": "d", "text": "AP 4"}
+  ],
+  "note": "overlap 17.7 % of the diameter"
+}
+```
+
+`layout` is `hex` (the default, a triangular lattice), `row` or `square`; the cells
+(2 to 8) fill it row by row. `centre_marks` (default true) draws a dot at each centre,
+the access point; `role: "emphasis"` draws a cell heavier. An overlap at which two
+cells that are not neighbours would touch is refused, naming the limit: about 42.3 %
+on a `hex` lattice, 29.3 % on a `square` one and 50 % in a `row`. An overlap by area
+is not supported yet. Examples:
+[`reference/coverage-wifi-hex.json`](reference/coverage-wifi-hex.json),
+[`reference/coverage-corridor-row.json`](reference/coverage-corridor-row.json),
+[`reference/coverage-campus-hex.json`](reference/coverage-campus-hex.json),
+[`reference/coverage-sensor-square.json`](reference/coverage-sensor-square.json).
 
 ## A sequence diagram
 

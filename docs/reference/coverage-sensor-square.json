@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "kind": "coverage",
+  "title": "Sensor ranges on a grid",
+  "description": "Six sensors on a square grid; diagonal sensors do not overlap.",
+  "layout": "square",
+  "overlap": 0.2,
+  "cells": [
+    {
+      "id": "s1",
+      "text": "S1"
+    },
+    {
+      "id": "s2",
+      "text": "S2"
+    },
+    {
+      "id": "s3",
+      "text": "S3"
+    },
+    {
+      "id": "s4",
+      "text": "S4"
+    },
+    {
+      "id": "s5",
+      "text": "S5"
+    },
+    {
+      "id": "s6",
+      "text": "S6"
+    }
+  ],
+  "note": "each sensor overlaps its neighbours by 20 %"
+}

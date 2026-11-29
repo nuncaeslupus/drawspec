@@ -69,6 +69,10 @@ from drawspec.schema._constants import (
     CLOCK_READOUTS,
     CLOCK_SINCE_MAX,
     CONTAINER_KINDS,
+    COVERAGE_CELL_MAX,
+    COVERAGE_KINDS,
+    COVERAGE_LAYOUTS,
+    COVERAGE_ROLES,
     DOCUMENT_VERSION,
     ENTITIES_KINDS,
     ENTITY_EDGE_ROLES,
@@ -278,6 +282,7 @@ from drawspec.schema._model import (
     Cause,
     Cell,
     ClockFace,
+    CoverageCell,
     Curve,
     Detail,
     Document,
@@ -356,6 +361,7 @@ from drawspec.schema.kind_barmodel import BARMODEL_REFUSED as BARMODEL_REFUSED
 from drawspec.schema.kind_board import BOARD_REFUSED as BOARD_REFUSED
 from drawspec.schema.kind_clock import CLOCK_REFUSED as CLOCK_REFUSED
 from drawspec.schema.kind_clock import clock_minutes
+from drawspec.schema.kind_coverage import COVERAGE_REFUSED as COVERAGE_REFUSED
 from drawspec.schema.kind_familytree import FAMILYTREE_REFUSED as FAMILYTREE_REFUSED
 from drawspec.schema.kind_fishbone import FISHBONE_REFUSED as FISHBONE_REFUSED
 from drawspec.schema.kind_gantt import GANTT_NO_DATES as GANTT_NO_DATES
@@ -424,6 +430,11 @@ __all__ = [
     "CLOCK_SINCE_MAX",
     "COMMON_FIELDS",
     "CONTAINER_KINDS",
+    "COVERAGE_CELL_MAX",
+    "COVERAGE_KINDS",
+    "COVERAGE_LAYOUTS",
+    "COVERAGE_REFUSED",
+    "COVERAGE_ROLES",
     "DOCUMENT_VERSION",
     "ENTITIES_KINDS",
     "ENTITY_EDGE_ROLES",
@@ -596,6 +607,7 @@ __all__ = [
     "Cause",
     "Cell",
     "ClockFace",
+    "CoverageCell",
     "Curve",
     "Detail",
     "Document",

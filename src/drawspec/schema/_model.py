@@ -13,6 +13,7 @@ from drawspec.schema._constants import (
     BOARD_KINDS,
     CHART_KINDS,
     CLOCK_KINDS,
+    COVERAGE_KINDS,
     DOCUMENT_VERSION,
     ENTITIES_KINDS,
     FAMILYTREE_KINDS,
@@ -321,6 +322,15 @@ class VennSet:
 
     id: str
     text: str
+    role: str = "step"
+
+
+@dataclass(frozen=True)
+class CoverageCell:
+    """One cell of a `coverage`: a circle on the lattice, its centre perhaps marked."""
+
+    id: str
+    text: str = ""
     role: str = "step"
 
 
@@ -1113,6 +1123,21 @@ class Document:
     sankey_flows: tuple[SankeyFlow, ...] = ()
     """A `sankey`'s flows, in the order written."""
 
+    coverage_cells: tuple[CoverageCell, ...] = ()
+    """A `coverage`'s cells, in lattice order."""
+
+    coverage_layout: str = "hex"
+    """The lattice a `coverage`'s cells sit on: `hex`, `row` or `square`."""
+
+    coverage_overlap: float = 0.0
+    """How far neighbouring cells overlap, as a fraction of the diameter."""
+
+    coverage_centre_marks: bool = True
+    """Whether each cell's centre is marked with a dot."""
+
+    coverage_note: str = ""
+    """The words under a `coverage`, naming the overlap the picture shows."""
+
     number_axis: NumberAxis | None = None
     """A `numberline`'s scale."""
 
@@ -1306,6 +1331,7 @@ class Document:
             ("journey", JOURNEY_KINDS),
             ("treemap", TREEMAP_KINDS),
             ("sankey", SANKEY_KINDS),
+            ("coverage", COVERAGE_KINDS),
             ("numberline", NUMBERLINE_KINDS),
             ("barmodel", BARMODEL_KINDS),
             ("waterfall", WATERFALL_KINDS),

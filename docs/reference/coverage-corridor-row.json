@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "kind": "coverage",
+  "title": "A corridor of cells",
+  "description": "Three access points along a corridor, each overlapping the next.",
+  "layout": "row",
+  "overlap": 0.2,
+  "cells": [
+    {
+      "id": "west",
+      "text": "West wing"
+    },
+    {
+      "id": "mid",
+      "text": "Lobby",
+      "role": "emphasis"
+    },
+    {
+      "id": "east",
+      "text": "East wing"
+    }
+  ],
+  "note": "neighbours overlap 20 %"
+}

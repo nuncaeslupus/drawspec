@@ -19,6 +19,7 @@ from drawspec.kinds.board import board_scene, board_text
 from drawspec.kinds.bracket import bracket_scene
 from drawspec.kinds.clock import clock_scene
 from drawspec.kinds.common import box_primitives, captioned, outline, text_runs
+from drawspec.kinds.coverage import coverage_scene
 from drawspec.kinds.cycle import cycle_scene
 from drawspec.kinds.entities import entities_scene
 from drawspec.kinds.familytree import familytree_scene
@@ -58,6 +59,7 @@ from drawspec.schema import (
     BOARD_KINDS,
     CHART_KINDS,
     CLOCK_KINDS,
+    COVERAGE_KINDS,
     ENTITIES_KINDS,
     FAMILYTREE_KINDS,
     FILES_KINDS,
@@ -130,6 +132,7 @@ IMPLEMENTED: tuple[str, ...] = (
     *PERT_KINDS,
     *AUTOMATON_KINDS,
     *NEURALNET_KINDS,
+    *COVERAGE_KINDS,
     "cycle",
 )
 
@@ -254,6 +257,8 @@ def _drawn(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
         return pert_scene(document, theme, measurer)
     if document.kind in AUTOMATON_KINDS:
         return automaton_scene(document, theme, measurer)
+    if document.kind in COVERAGE_KINDS:
+        return coverage_scene(document, theme, measurer)
     if document.kind in NEURALNET_KINDS:
         return neuralnet_scene(document, theme, measurer)
     if document.kind == "cycle":
@@ -281,6 +286,7 @@ __all__ = [
     "bracket_scene",
     "captioned",
     "clock_scene",
+    "coverage_scene",
     "cycle_scene",
     "entities_scene",
     "familytree_scene",

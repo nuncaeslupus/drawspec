@@ -4192,6 +4192,106 @@
         "layers"
       ],
       "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "coverage",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Optional, and only for editors: the URL of this schema.",
+          "maxLength": 2000
+        },
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "coverage"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "The diagram's accessible name.",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "description": "The diagram's accessible description.",
+          "maxLength": 2000
+        },
+        "caption": {
+          "type": "string",
+          "description": "A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element.",
+          "maxLength": 2000
+        },
+        "width": {
+          "type": "number",
+          "description": "Overrides the theme's canvas width. Binding.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height": {
+          "type": "number",
+          "description": "Advisory unless height_binding is true.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height_binding": {
+          "type": "boolean",
+          "description": "Makes height a constraint rather than a hint."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
+          "maxLength": 2000
+        },
+        "layout": {
+          "type": "string",
+          "description": "The lattice the cells sit on: `hex` (the default, a triangular lattice, each cell touching up to six), `row` or `square`. Only lattice neighbours overlap.",
+          "enum": [
+            "hex",
+            "row",
+            "square"
+          ],
+          "maxLength": 2000
+        },
+        "overlap": {
+          "type": "number",
+          "description": "How far neighbouring cells overlap, as a fraction of the diameter (the Wi-Fi convention): `0.18` is 18 %. The centres are drawn `2r(1 - overlap)` apart, so the drawing cannot contradict it. It must stay below the value at which cells that are not neighbours would touch: about 0.42 on `hex` (with enough cells for two to be apart), 0.29 on `square`, 0.5 on `row`.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "cells": {
+          "type": "array",
+          "description": "Two to 8 cells, equal circles filled into the lattice row by row, in the order written.",
+          "items": {
+            "$ref": "#/$defs/coverage-cell"
+          },
+          "minItems": 2,
+          "maxItems": 8
+        },
+        "centre_marks": {
+          "type": "boolean",
+          "description": "Whether to draw a small dot at each centre, the access point. Defaults to true."
+        },
+        "note": {
+          "type": "string",
+          "description": "A caption under the drawing, such as the overlap in words.",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "overlap",
+        "cells"
+      ],
+      "additionalProperties": false
     }
   ],
   "$defs": {
@@ -4972,6 +5072,34 @@
       "required": [
         "id",
         "text"
+      ],
+      "additionalProperties": false
+    },
+    "coverage-cell": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique among the cells.",
+          "maxLength": 2000
+        },
+        "text": {
+          "type": "string",
+          "description": "The words themselves. May carry inline spans — `code` for the monospace role and **bold** for emphasis — because those are semantic, not typographic. A newline says this label is a lead and a detail rather than one sentence; the theme's `[box] lead` decides what the first paragraph looks like. Prefer it to punctuating the two apart inside one line.",
+          "maxLength": 2000
+        },
+        "role": {
+          "type": "string",
+          "description": "`step` (the default) or `emphasis` (the cell the diagram is about), drawn as a heavier outline.",
+          "enum": [
+            "step",
+            "emphasis"
+          ],
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "id"
       ],
       "additionalProperties": false
     },
