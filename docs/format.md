@@ -9,7 +9,7 @@ and never its input. The [refused fields](#what-may-not-be-written) at
 the end of this page are that rule made mechanical.
 
 Every document declares `"version": 1` and one of the
-47 kinds. The machine-readable form of this page is the published
+48 kinds. The machine-readable form of this page is the published
 JSON Schema, `https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json` — point an editor at it with a `$schema` key and
 get completion and inline validation for free.
 
@@ -28,7 +28,7 @@ These fields are legal whatever the kind is.
 |---|---|---|---|
 | `$schema` | string | no | Optional, and only for editors: the URL of this schema. |
 | `version` | integer | **yes** | 'version' is required. Declare it so a future format change is a loud failure rather than a misread document. |
-| `kind` | string — one of `flow`, `tree`, `cycle`, `stack`, `timeline`, `columns`, `matrix`, `pyramid`, `rings`, `funnel`, `chart`, `quadrant`, `scatter`, `curve`, `files`, `states`, `sequence`, `lanes`, `entities`, `gantt`, `board`, `fishbone`, `venn`, `journey`, `treemap`, `sankey`, `numberline`, `barmodel`, `waterfall`, `pie`, `mindmap`, `argument`, `familytree`, `meter`, `rag`, `clock`, `sunburst`, `packet`, `network`, `timing`, `gitgraph`, `railroad`, `usecase`, `wardley`, `pert`, `automaton`, `neuralnet` | **yes** | Which of the forty-seven diagrams this is. It selects the fields that are legal below, so it is the first thing to get right. |
+| `kind` | string — one of `flow`, `tree`, `cycle`, `stack`, `timeline`, `columns`, `matrix`, `pyramid`, `rings`, `funnel`, `chart`, `quadrant`, `scatter`, `curve`, `files`, `states`, `sequence`, `lanes`, `entities`, `gantt`, `board`, `fishbone`, `venn`, `journey`, `treemap`, `sankey`, `numberline`, `barmodel`, `waterfall`, `pie`, `mindmap`, `argument`, `familytree`, `meter`, `rag`, `clock`, `sunburst`, `packet`, `network`, `timing`, `gitgraph`, `railroad`, `usecase`, `wardley`, `pert`, `automaton`, `neuralnet`, `coverage` | **yes** | Which of the forty-eight diagrams this is. It selects the fields that are legal below, so it is the first thing to get right. |
 | `title` | string | no | The diagram's accessible name. |
 | `description` | string | no | The diagram's accessible description. |
 | `caption` | string | no | A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element. |
@@ -212,6 +212,16 @@ ignored — a `chart` with `nodes` in it is a mistake worth hearing about.
 |---|---|---|---|
 | `effect` | [effect object](#effect-object) | **yes** | The observed problem, stated as a fact: drawn in the head box at the end of the spine, always as the diagram's emphasis. |
 | `categories` | array of [category](#category-object), at least 2 | **yes** | The bones, drawn alternately above and below the spine, nearest the head first: the written order is the reading order from the head outwards. |
+
+### `coverage`
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `layout` | string — one of `hex`, `row`, `square` | no | The lattice the cells sit on: `hex` (the default, a triangular lattice, each cell touching up to six), `row` or `square`. Only lattice neighbours overlap. |
+| `overlap` | number, greater than 0 | **yes** | How far neighbouring cells overlap, as a fraction of the diameter (the Wi-Fi convention): `0.18` is 18 %. The centres are drawn `2r(1 - overlap)` apart, so the drawing cannot contradict it. It must stay below the value at which cells that are not neighbours would touch: about 0.42 on `hex` (with enough cells for two to be apart), 0.29 on `square`, 0.5 on `row`. |
+| `cells` | array of [coverage-cell](#coverage-cell-object), at least 2 | **yes** | Two to 8 cells, equal circles filled into the lattice row by row, in the order written. |
+| `centre_marks` | boolean | no | Whether to draw a small dot at each centre, the access point. Defaults to true. |
+| `note` | string | no | A caption under the drawing, such as the overlap in words. |
 
 ### `venn`
 
@@ -501,6 +511,7 @@ largest reference document of its kind, so nothing in the gallery is refused.
 | `pert` | 20 `activities` |
 | `automaton` | 12 `states`, 36 `transitions` |
 | `neuralnet` | 16 `layers`, 6 `skips`, 3 `repeats` |
+| `coverage` | 8 `cells` |
 
 A `tree` with `"style": "bracket"` counts its leaves instead: 16
 leaves, a sixteen-team knockout, in place of its 15 nodes.
@@ -757,6 +768,14 @@ name, so a misspelt key is an error at the point it was written.
 | `role` | string — one of `step`, `emphasis`, `note` | no | `step` (the default), `emphasis` (blocked, at risk, the one that matters) or `note` (a placeholder or a summary such as `+ 6 more`, drawn lighter and not counted against a limit). |
 | `actor` | string | no | Who holds it — free text, drawn as the card's lead, as in a `flow` box. A card with an actor may not put a newline in `text`. |
 | `note` | string | no | A short aside hung under the card, smaller: `blocked on a decision`. |
+
+### `coverage-cell` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | **yes** | Unique among the cells. |
+| `text` | string | no | The words themselves. May carry inline spans — `code` for the monospace role and **bold** for emphasis — because those are semantic, not typographic. A newline says this label is a lead and a detail rather than one sentence; the theme's `[box] lead` decides what the first paragraph looks like. Prefer it to punctuating the two apart inside one line. |
+| `role` | string — one of `step`, `emphasis` | no | `step` (the default) or `emphasis` (the cell the diagram is about), drawn as a heavier outline. |
 
 ### `venn-set` object
 

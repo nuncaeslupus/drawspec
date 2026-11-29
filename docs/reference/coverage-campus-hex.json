@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "kind": "coverage",
+  "title": "A cell and its neighbours",
+  "description": "Seven cells with the hub in the middle row; no mark at the centres.",
+  "layout": "hex",
+  "overlap": 0.15,
+  "centre_marks": false,
+  "cells": [
+    {
+      "id": "n1",
+      "text": "N1"
+    },
+    {
+      "id": "n2",
+      "text": "N2"
+    },
+    {
+      "id": "w",
+      "text": "W"
+    },
+    {
+      "id": "hub",
+      "text": "Hub",
+      "role": "emphasis"
+    },
+    {
+      "id": "e",
+      "text": "E"
+    },
+    {
+      "id": "s1",
+      "text": "S1"
+    },
+    {
+      "id": "s2",
+      "text": "S2"
+    }
+  ]
+}

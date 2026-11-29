@@ -44,6 +44,7 @@ from drawspec.schema._constants import (
     CLASSES_MAX,
     CLOCK_KINDS,
     CONTAINER_KINDS,
+    COVERAGE_KINDS,
     DEPENDENCY_ROLES,
     DOCUMENT_VERSION,
     EMPHASIS_CAP,
@@ -118,6 +119,11 @@ from drawspec.schema.kind_barmodel import (
 from drawspec.schema.kind_board import _board_document, _board_refusal, _board_violations
 from drawspec.schema.kind_chart import _chart_violations
 from drawspec.schema.kind_clock import _clock_document, _clock_refusal, _clock_violations
+from drawspec.schema.kind_coverage import (
+    _coverage_document,
+    _coverage_refusal,
+    _coverage_violations,
+)
 from drawspec.schema.kind_entities import _entities_document, _entities_violations
 from drawspec.schema.kind_familytree import (
     _familytree_document,
@@ -281,6 +287,8 @@ def validate_document(document: Mapping[str, Any]) -> tuple[Violation, ...]:
         found = [_pert_refusal(violation) for violation in found]
     if kind in AUTOMATON_KINDS:
         found = [_automaton_refusal(violation) for violation in found]
+    if kind in COVERAGE_KINDS:
+        found = [_coverage_refusal(v) for v in found]
     if kind in NEURALNET_KINDS:
         found = [_neuralnet_refusal(violation) for violation in found]
     if kind in PACKET_KINDS:
@@ -645,6 +653,10 @@ BUDGET_ADVICE: Final[Mapping[tuple[str, str], str]] = {
         "Past thirty-six moves the arcs are a weave. Merge symbols that do the same thing "
         "into a class (`digit` for 0-9), or leave the dead state and its moves out."
     ),
+    ("coverage", "cells"): (
+        "Past eight cells the lattice is a map, not a figure. Draw the cluster that repeats "
+        "(a cell and its neighbours) and say in the caption how it tiles."
+    ),
     ("neuralnet", "layers"): (
         "Past sixteen layers a network is searched, not read. Draw its stages as one box "
         "each — `Stage 2: 4 residual blocks` — and a figure per stage carrying its layers."
@@ -966,6 +978,8 @@ def _referential_violations(document: Mapping[str, Any], kind: str) -> list[Viol
         return _pert_violations(document)
     if kind in AUTOMATON_KINDS:
         return _automaton_violations(document)
+    if kind in COVERAGE_KINDS:
+        return _coverage_violations(document)
     if kind in NEURALNET_KINDS:
         return _neuralnet_violations(document)
     if kind in PACKET_KINDS:
@@ -1483,6 +1497,8 @@ def parse_document(document: Mapping[str, Any]) -> Document:
         return _pert_document(document)
     if kind in AUTOMATON_KINDS:
         return _automaton_document(document)
+    if kind in COVERAGE_KINDS:
+        return _coverage_document(document)
     if kind in NEURALNET_KINDS:
         return _neuralnet_document(document)
     return Document(

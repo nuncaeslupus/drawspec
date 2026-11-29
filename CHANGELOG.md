@@ -41,6 +41,7 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- **A `coverage` kind.** Equal circles on a `hex`, `row` or `square` lattice with a declared `overlap`, a fraction of the diameter: the centres are drawn `2r(1 - overlap)` apart, so the drawing cannot contradict its label (the Wi-Fi cell figure). Only lattice neighbours overlap; an overlap at which cells that are not neighbours would touch is refused, naming the limit (about 42.3 % on `hex`). 2 to 8 cells, optional centre marks and a `note`. References: `coverage-wifi-hex`, `-corridor-row`, `-campus-hex`, `-sensor-square` (#140).
 - **`drawspec agents`** prints the `AGENTS.md` that ships inside the installed package, so
   the skill reads the format that matches the version in use, offline, instead of the
   GitHub `main` copy (which can describe kinds a released package refuses).

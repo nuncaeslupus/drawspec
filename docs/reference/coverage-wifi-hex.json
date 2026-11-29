@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "kind": "coverage",
+  "title": "Wi-Fi coverage cells",
+  "description": "Four access points on a triangular lattice; only neighbouring cells overlap.",
+  "layout": "hex",
+  "overlap": 0.177,
+  "cells": [
+    {
+      "id": "a",
+      "text": "AP 1"
+    },
+    {
+      "id": "b",
+      "text": "AP 2"
+    },
+    {
+      "id": "c",
+      "text": "AP 3"
+    },
+    {
+      "id": "d",
+      "text": "AP 4"
+    }
+  ],
+  "note": "overlap 17.7 % of the diameter"
+}

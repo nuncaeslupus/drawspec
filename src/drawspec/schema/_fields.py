@@ -25,6 +25,10 @@ from drawspec.schema._constants import (
     CLOCK_KINDS,
     CLOCK_NUMERALS,
     CLOCK_READOUTS,
+    COVERAGE_CELL_MAX,
+    COVERAGE_KINDS,
+    COVERAGE_LAYOUTS,
+    COVERAGE_ROLES,
     DEPENDENCY_ROLES,
     ENTITIES_KINDS,
     ENTITY_EDGE_ROLES,
@@ -1060,6 +1064,24 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             "note",
             "string",
             description=("A short aside hung under the card, smaller: `blocked on a decision`."),
+        ),
+    ),
+    "coverage-cell": (
+        FieldSpec(
+            "id",
+            "string",
+            required=True,
+            description="Unique among the cells.",
+        ),
+        _text(required=False),
+        FieldSpec(
+            "role",
+            "string",
+            enum=COVERAGE_ROLES,
+            description=(
+                "`step` (the default) or `emphasis` (the cell the diagram is about), drawn as "
+                "a heavier outline."
+            ),
         ),
     ),
     "venn-set": (
@@ -3280,7 +3302,7 @@ COMMON_FIELDS: Final = (
         required=True,
         enum=KINDS,
         description=(
-            "Which of the forty-seven diagrams this is. It selects the fields that are "
+            "Which of the forty-eight diagrams this is. It selects the fields that are "
             "legal below, so it is the first thing to get right."
         ),
     ),
@@ -3995,6 +4017,53 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
                 "The bones, drawn alternately above and below the spine, nearest the head "
                 "first: the written order is the reading order from the head outwards."
             ),
+        ),
+    ),
+    COVERAGE_KINDS: (
+        FieldSpec(
+            "layout",
+            "string",
+            enum=COVERAGE_LAYOUTS,
+            description=(
+                "The lattice the cells sit on: `hex` (the default, a triangular lattice, each "
+                "cell touching up to six), `row` or `square`. Only lattice neighbours overlap."
+            ),
+        ),
+        FieldSpec(
+            "overlap",
+            "number",
+            required=True,
+            exclusive_minimum=0,
+            description=(
+                "How far neighbouring cells overlap, as a fraction of the diameter (the "
+                "Wi-Fi convention): `0.18` is 18 %. The centres are drawn `2r(1 - overlap)` "
+                "apart, so the drawing cannot contradict it. It must stay below the value at "
+                "which cells that are not neighbours would touch: about 0.42 on `hex` "
+                "(with enough cells for two to be apart), 0.29 on `square`, 0.5 on `row`."
+            ),
+        ),
+        FieldSpec(
+            "cells",
+            "array",
+            required=True,
+            item_ref="coverage-cell",
+            min_items=2,
+            description=(
+                f"Two to {COVERAGE_CELL_MAX} cells, equal circles filled into the lattice "
+                "row by row, in the order written."
+            ),
+        ),
+        FieldSpec(
+            "centre_marks",
+            "boolean",
+            description=(
+                "Whether to draw a small dot at each centre, the access point. Defaults to true."
+            ),
+        ),
+        FieldSpec(
+            "note",
+            "string",
+            description="A caption under the drawing, such as the overlap in words.",
         ),
     ),
     VENN_KINDS: (
