@@ -53,6 +53,38 @@ jobs:
           uv sync --extra dev --extra mcp --python ${{ matrix.python-version }}
           uv run --no-sync pytest -q tests/test_export.py tests/test_cli.py tests/test_mcp.py
 
+  # The wheel is what users install, with its force-included schema and bundled
+  # fonts. Build it and install it into a clean environment (no checkout on the
+  # path), then render with it, so a packaging slip fails here and not after a
+  # tag. Linux only: one build is enough to prove the distribution's contents.
+  wheel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          enable-cache: true
+
+      - name: Build the distribution
+        run: uv build
+
+      - name: Install the wheel into a clean environment and render with it
+        run: |
+          uv venv --python 3.12 "$RUNNER_TEMP/wheel"
+          uv pip install --python "$RUNNER_TEMP/wheel/bin/python" dist/*.whl
+          cp docs/reference/flow-accent.json "$RUNNER_TEMP/doc.json"
+          cd "$RUNNER_TEMP"
+          wheel/bin/drawspec validate doc.json
+          wheel/bin/drawspec render doc.json -o out.svg
+          grep -q '<svg' out.svg
+          # The render can pass on a host font, so check the bundled files directly.
+          wheel/bin/python -c "import sys; from drawspec.text.fontlib import FONT_ROLES, FONT_WEIGHTS, bundled_font_path; sys.exit(0 if all(bundled_font_path(r, w).is_file() for r in FONT_ROLES for w in FONT_WEIGHTS) else 1)"
+          wheel/bin/drawspec schema > schema.json
+          test -s schema.json
+
   # Visual proof for review: the gallery rendered from this pull request's code,
   # uploaded as an artifact, so a reviewer can open the SVGs of the kinds a
   # change touched without checking the branch out. One Python, no matrix — the
