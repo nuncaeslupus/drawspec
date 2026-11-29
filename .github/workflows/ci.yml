@@ -59,6 +59,7 @@ jobs:
   # tag. Linux only: one build is enough to prove the distribution's contents.
   wheel:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -79,6 +80,8 @@ jobs:
           wheel/bin/drawspec validate doc.json
           wheel/bin/drawspec render doc.json -o out.svg
           grep -q '<svg' out.svg
+          # The render can pass on a host font, so check the bundled files directly.
+          wheel/bin/python -c "import sys; from drawspec.text.fontlib import FONT_ROLES, FONT_WEIGHTS, bundled_font_path; sys.exit(0 if all(bundled_font_path(r, w).is_file() for r in FONT_ROLES for w in FONT_WEIGHTS) else 1)"
           wheel/bin/drawspec schema > schema.json
           test -s schema.json
 
