@@ -144,7 +144,9 @@ def too_wide(pointer: str, what: str, needed: int, width: int) -> FitError:
     """The one refusal for a text drawing wider than its width, at the widest thing."""
     return FitError(
         f"{pointer or '/'}: {what} makes this drawing {needed} columns wide, and the text "
-        f"width is {width}. Shorten it, draw with --width {needed} or more, or render it as SVG."
+        f"width is {width}. Shorten it, draw with --width {needed} or more (`width` in an "
+        "MCP call), or render it as SVG.",
+        pointer=pointer,
     )
 
 

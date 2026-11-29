@@ -259,6 +259,17 @@ def test_render_returns_plain_text_when_asked(client: Client) -> None:
     assert all(len(line) <= 40 for line in text.splitlines())
 
 
+def test_a_text_too_wide_refusal_is_located_and_names_the_mcp_argument(client: Client) -> None:
+    """A FitError from the text form points at the widest thing, not only in prose (#198)."""
+    stack = {"version": 1, "kind": "stack", "items": [{"text": "x" * 60}, {"text": "y"}]}
+    result = client.tool("render_document", document=stack, format="text", width=20)
+    assert result["isError"] is True, result
+    body = _body(result)
+    assert body["error"] == "FitError"
+    assert body["violations"][0]["pointer"].startswith("/items/0")
+    assert "`width` in an MCP call" in body["violations"][0]["message"]
+
+
 def test_a_kind_with_no_text_form_is_a_located_refusal(client: Client) -> None:
     pie = {
         "version": 1,
