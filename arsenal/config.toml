@@ -1,3 +1,4 @@
+config-acknowledged = "5.43.1"
 # claude-arsenal host configuration.
 #
 # This file is yours. Upstream never rewrites it, so anything set here survives
@@ -51,5 +52,6 @@ workers = "sonnet"
 [skills]
 android = false
 extract = false
+publish = false
 python = true
 workflow = true
