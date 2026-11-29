@@ -1,4 +1,4 @@
-config-acknowledged = "5.43.1"
+config-acknowledged = "5.44.0"
 # claude-arsenal host configuration.
 #
 # This file is yours. Upstream never rewrites it, so anything set here survives
@@ -44,6 +44,8 @@ attribution = true
 bot-triggers = ["coderabbitai[bot]=@coderabbitai review"]
 review-bots = ["coderabbitai[bot]"]
 setup-interview = "2026-11-22"
+
+branch-protection = "off"
 
 [models]
 orchestrator = ""
