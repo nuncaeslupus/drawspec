@@ -35,54 +35,26 @@ from drawspec.schema._checks import (
 )
 from drawspec.schema._constants import (
     AGGREGATION_REFUSED,
-    ARGUMENT_KINDS,
-    AUTOMATON_KINDS,
-    BARMODEL_KINDS,
-    BOARD_KINDS,
     BRACKET_EDGE_ROLES,
     BRACKET_LEAVES_MAX,
     CLASSES_MAX,
-    CLOCK_KINDS,
     CONTAINER_KINDS,
-    COVERAGE_KINDS,
     DEPENDENCY_ROLES,
     DOCUMENT_VERSION,
     EMPHASIS_CAP,
     EMPHASIS_ROLE,
     ENTITIES_KINDS,
-    FAMILYTREE_KINDS,
     FILES_KINDS,
-    FISHBONE_KINDS,
     GANTT_KINDS,
-    GITGRAPH_KINDS,
     GRAPH_EDGE_ROLES,
     GRAPH_KINDS,
     HIERARCHY_ROLES,
-    JOURNEY_KINDS,
     KINDS,
     LANES_KINDS,
     LANES_PHASES_MAX,
-    METER_KINDS,
-    MINDMAP_KINDS,
-    NETWORK_KINDS,
-    NEURALNET_KINDS,
-    NUMBERLINE_KINDS,
-    PACKET_KINDS,
-    PERT_KINDS,
-    PIE_KINDS,
-    RAG_KINDS,
     RAILROAD_KINDS,
     READABILITY_BUDGET,
-    SANKEY_KINDS,
-    SEQUENCE_KINDS,
-    STATES_KINDS,
     SUNBURST_KINDS,
-    TIMING_KINDS,
-    TREEMAP_KINDS,
-    USECASE_KINDS,
-    VENN_KINDS,
-    WARDLEY_KINDS,
-    WATERFALL_KINDS,
 )
 from drawspec.schema._fields import _VERSION_REQUIRED, fields_for
 from drawspec.schema._model import (
@@ -101,91 +73,14 @@ from drawspec.schema._model import (
     Violation,
     Waypoint,
 )
-from drawspec.schema.kind_argument import (
-    _argument_document,
-    _argument_refusal,
-    _argument_violations,
-)
-from drawspec.schema.kind_automaton import (
-    _automaton_document,
-    _automaton_refusal,
-    _automaton_violations,
-)
-from drawspec.schema.kind_barmodel import (
-    _barmodel_document,
-    _barmodel_refusal,
-    _barmodel_violations,
-)
-from drawspec.schema.kind_board import _board_document, _board_refusal, _board_violations
-from drawspec.schema.kind_chart import _chart_violations
-from drawspec.schema.kind_clock import _clock_document, _clock_refusal, _clock_violations
-from drawspec.schema.kind_coverage import (
-    _coverage_document,
-    _coverage_refusal,
-    _coverage_violations,
-)
-from drawspec.schema.kind_entities import _entities_document, _entities_violations
-from drawspec.schema.kind_familytree import (
-    _familytree_document,
-    _familytree_refusal,
-    _familytree_violations,
-)
-from drawspec.schema.kind_fishbone import _fishbone_document, _fishbone_refusal
+from drawspec.schema._registry import DOCUMENTS, REFUSALS, VIOLATIONS
 from drawspec.schema.kind_funnel import _funnel_amount_violations
-from drawspec.schema.kind_gantt import _gantt_document, _gantt_refusal, _gantt_violations
-from drawspec.schema.kind_gitgraph import (
-    _gitgraph_document,
-    _gitgraph_refusal,
-    _gitgraph_violations,
-)
-from drawspec.schema.kind_journey import _journey_document, _journey_refusal, _journey_violations
-from drawspec.schema.kind_lanes import _lanes_document, _lanes_refusal, _lanes_violations
-from drawspec.schema.kind_meter import _meter_document, _meter_refusal, _meter_violations
-from drawspec.schema.kind_mindmap import _mindmap_document, _mindmap_refusal, _mindmap_violations
-from drawspec.schema.kind_network import _network_document, _network_refusal, _network_violations
-from drawspec.schema.kind_neuralnet import (
-    _neuralnet_document,
-    _neuralnet_refusal,
-    _neuralnet_violations,
-)
-from drawspec.schema.kind_numberline import (
-    _numberline_document,
-    _numberline_refusal,
-    _numberline_violations,
-)
-from drawspec.schema.kind_packet import _packet_document, _packet_refusal, _packet_violations
-from drawspec.schema.kind_pert import _pert_document, _pert_refusal, _pert_violations
-from drawspec.schema.kind_pie import _pie_document, _pie_refusal, _pie_violations
-from drawspec.schema.kind_quadrant import _quadrant_violations
-from drawspec.schema.kind_rag import _rag_document, _rag_refusal
+from drawspec.schema.kind_lanes import _lanes_violations
 from drawspec.schema.kind_railroad import (
-    _railroad_document,
-    _railroad_refusal,
     _railroad_too_deep,
-    _railroad_violations,
 )
-from drawspec.schema.kind_sankey import _sankey_document, _sankey_refusal, _sankey_violations
-from drawspec.schema.kind_sequence import (
-    _sequence_document,
-    _sequence_refusal,
-    _sequence_violations,
-)
-from drawspec.schema.kind_states import _states_document, _states_violations
 from drawspec.schema.kind_sunburst import (
-    _sunburst_document,
-    _sunburst_refusal,
     _sunburst_too_deep,
-    _sunburst_violations,
-)
-from drawspec.schema.kind_timing import _timing_document, _timing_refusal, _timing_violations
-from drawspec.schema.kind_treemap import _treemap_document, _treemap_refusal, _treemap_violations
-from drawspec.schema.kind_usecase import _usecase_document, _usecase_refusal, _usecase_violations
-from drawspec.schema.kind_venn import _venn_document, _venn_refusal, _venn_violations
-from drawspec.schema.kind_wardley import _wardley_document, _wardley_refusal, _wardley_violations
-from drawspec.schema.kind_waterfall import (
-    _waterfall_document,
-    _waterfall_refusal,
-    _waterfall_violations,
 )
 
 
@@ -243,70 +138,9 @@ def validate_document(document: Mapping[str, Any]) -> tuple[Violation, ...]:
             )
         )
 
-    if kind in SEQUENCE_KINDS:
-        found = [_sequence_refusal(violation, document) for violation in found]
-    if kind in LANES_KINDS:
-        found = [_lanes_refusal(violation) for violation in found]
-    if kind in GANTT_KINDS:
-        found = [_gantt_refusal(violation, document) for violation in found]
-    if kind in BOARD_KINDS:
-        found = [_board_refusal(violation) for violation in found]
-    if kind in FISHBONE_KINDS:
-        found = [_fishbone_refusal(violation) for violation in found]
-    if kind in VENN_KINDS:
-        found = [_venn_refusal(violation) for violation in found]
-    if kind in JOURNEY_KINDS:
-        found = [_journey_refusal(violation) for violation in found]
-    if kind in TREEMAP_KINDS:
-        found = [_treemap_refusal(violation) for violation in found]
-    if kind in SANKEY_KINDS:
-        found = [_sankey_refusal(violation) for violation in found]
-    if kind in NUMBERLINE_KINDS:
-        found = [_numberline_refusal(violation, document) for violation in found]
-    if kind in BARMODEL_KINDS:
-        found = [_barmodel_refusal(violation) for violation in found]
-    if kind in WATERFALL_KINDS:
-        found = [_waterfall_refusal(violation) for violation in found]
-    if kind in PIE_KINDS:
-        found = [_pie_refusal(violation) for violation in found]
-    if kind in MINDMAP_KINDS:
-        found = [_mindmap_refusal(violation) for violation in found]
-    if kind in ARGUMENT_KINDS:
-        found = [_argument_refusal(violation, document) for violation in found]
-    if kind in FAMILYTREE_KINDS:
-        found = [_familytree_refusal(violation) for violation in found]
-    if kind in METER_KINDS:
-        found = [_meter_refusal(violation) for violation in found]
-    if kind in RAG_KINDS:
-        found = [_rag_refusal(violation) for violation in found]
-    if kind in CLOCK_KINDS:
-        found = [_clock_refusal(violation) for violation in found]
-    if kind in SUNBURST_KINDS:
-        found = [_sunburst_refusal(violation) for violation in found]
-    if kind in PERT_KINDS:
-        found = [_pert_refusal(violation) for violation in found]
-    if kind in AUTOMATON_KINDS:
-        found = [_automaton_refusal(violation) for violation in found]
-    if kind in COVERAGE_KINDS:
-        found = [_coverage_refusal(v) for v in found]
-    if kind in NEURALNET_KINDS:
-        found = [_neuralnet_refusal(violation) for violation in found]
-    if kind in PACKET_KINDS:
-        found = [_packet_refusal(violation) for violation in found]
-    if kind in WARDLEY_KINDS:
-        found = [_wardley_refusal(violation) for violation in found]
-    if kind == "tree":
-        found = [_tree_refusal(violation, document) for violation in found]
-    if kind in USECASE_KINDS:
-        found = [_usecase_refusal(violation) for violation in found]
-    if kind in RAILROAD_KINDS:
-        found = [_railroad_refusal(violation) for violation in found]
-    if kind in NETWORK_KINDS:
-        found = [_network_refusal(violation) for violation in found]
-    if kind in TIMING_KINDS:
-        found = [_timing_refusal(violation) for violation in found]
-    if kind in GITGRAPH_KINDS:
-        found = [_gitgraph_refusal(violation) for violation in found]
+    refusal = REFUSALS.get(kind)
+    if refusal is not None:
+        found = [refusal(violation, document) for violation in found]
     found = [_edge_role_refusal(violation, document, kind) for violation in found]
     # The passes below read the raw document and assume its shape. When the
     # structural pass has already refused part of it, a wrong shape is the likely
@@ -327,19 +161,6 @@ def validate_document(document: Mapping[str, Any]) -> tuple[Violation, ...]:
         with suppress(KeyError, TypeError, AttributeError, IndexError, ValueError, OverflowError):
             found.extend(run())
     return tuple(found)
-
-
-def _tree_refusal(violation: Violation, document: Mapping[str, Any]) -> Violation:
-    """A bracket's `root` at the top or bottom, told why a bracket only reads across."""
-    root = document.get("root")
-    if violation.pointer == "/root" and root in ("top", "bottom", "up", "down"):
-        return Violation(
-            "/root",
-            f"{root!r}: a bracket reads across, each leaf's name on a row of its own, so its "
-            "root stands at the `left`, the `right` or in the `middle`. A tree read down the "
-            'page is the boxed one: drop `"style": "bracket"`.',
-        )
-    return violation
 
 
 #: Why a bracket refuses what a boxed tree takes, by the field's name.
@@ -934,72 +755,9 @@ def _emphasis_violations(document: Mapping[str, Any]) -> list[Violation]:
 def _referential_violations(document: Mapping[str, Any], kind: str) -> list[Violation]:
     """The checks JSON Schema cannot express: unique ids, and edges that land."""
     found: list[Violation] = []
-    if kind in STATES_KINDS:
-        return _states_violations(document)
-    if kind in SEQUENCE_KINDS:
-        return _sequence_violations(document)
-    if kind in ENTITIES_KINDS:
-        return _entities_violations(document)
-    if kind in GANTT_KINDS:
-        return _gantt_violations(document)
-    if kind in BOARD_KINDS:
-        return _board_violations(document)
-    if kind in FISHBONE_KINDS:
-        return []
-    if kind in VENN_KINDS:
-        return _venn_violations(document)
-    if kind in JOURNEY_KINDS:
-        return _journey_violations(document)
-    if kind in TREEMAP_KINDS:
-        return _treemap_violations(document)
-    if kind in SANKEY_KINDS:
-        return _sankey_violations(document)
-    if kind in NUMBERLINE_KINDS:
-        return _numberline_violations(document)
-    if kind in BARMODEL_KINDS:
-        return _barmodel_violations(document)
-    if kind in WATERFALL_KINDS:
-        return _waterfall_violations(document)
-    if kind in PIE_KINDS:
-        return _pie_violations(document)
-    if kind in MINDMAP_KINDS:
-        return _mindmap_violations(document)
-    if kind in ARGUMENT_KINDS:
-        return _argument_violations(document)
-    if kind in FAMILYTREE_KINDS:
-        return _familytree_violations(document)
-    if kind in METER_KINDS:
-        return _meter_violations(document)
-    if kind in CLOCK_KINDS:
-        return _clock_violations(document)
-    if kind in SUNBURST_KINDS:
-        return _sunburst_violations(document)
-    if kind in PERT_KINDS:
-        return _pert_violations(document)
-    if kind in AUTOMATON_KINDS:
-        return _automaton_violations(document)
-    if kind in COVERAGE_KINDS:
-        return _coverage_violations(document)
-    if kind in NEURALNET_KINDS:
-        return _neuralnet_violations(document)
-    if kind in PACKET_KINDS:
-        return _packet_violations(document)
-    if kind in WARDLEY_KINDS:
-        return _wardley_violations(document)
-    if kind in USECASE_KINDS:
-        return _usecase_violations(document)
-    if kind in RAILROAD_KINDS:
-        return _railroad_violations(document)
-    if kind in NETWORK_KINDS:
-        return _network_violations(document)
-    if kind in TIMING_KINDS:
-        return _timing_violations(document)
-    if kind in GITGRAPH_KINDS:
-        return _gitgraph_violations(document)
-    if kind == "chart":
-        return _chart_violations(document)
-    if kind == "quadrant":
-        return _quadrant_violations(document)
+    hook = VIOLATIONS.get(kind)
+    if hook is not None:
+        return hook(document)
     if kind in LANES_KINDS:
         found.extend(_lanes_violations(document))
     if kind in FILES_KINDS:
@@ -1435,72 +1193,9 @@ def parse_document(document: Mapping[str, Any]) -> Document:
         raise DocumentError(_describe(violations), violations)
 
     kind = str(document["kind"])
-    if kind in STATES_KINDS:
-        return _states_document(document)
-    if kind in SEQUENCE_KINDS:
-        return _sequence_document(document)
-    if kind in LANES_KINDS:
-        return _lanes_document(document)
-    if kind in ENTITIES_KINDS:
-        return _entities_document(document)
-    if kind in GANTT_KINDS:
-        return _gantt_document(document)
-    if kind in BOARD_KINDS:
-        return _board_document(document)
-    if kind in FISHBONE_KINDS:
-        return _fishbone_document(document)
-    if kind in VENN_KINDS:
-        return _venn_document(document)
-    if kind in JOURNEY_KINDS:
-        return _journey_document(document)
-    if kind in TREEMAP_KINDS:
-        return _treemap_document(document)
-    if kind in SANKEY_KINDS:
-        return _sankey_document(document)
-    if kind in NUMBERLINE_KINDS:
-        return _numberline_document(document)
-    if kind in BARMODEL_KINDS:
-        return _barmodel_document(document)
-    if kind in WATERFALL_KINDS:
-        return _waterfall_document(document)
-    if kind in PIE_KINDS:
-        return _pie_document(document)
-    if kind in MINDMAP_KINDS:
-        return _mindmap_document(document)
-    if kind in ARGUMENT_KINDS:
-        return _argument_document(document)
-    if kind in FAMILYTREE_KINDS:
-        return _familytree_document(document)
-    if kind in METER_KINDS:
-        return _meter_document(document)
-    if kind in RAG_KINDS:
-        return _rag_document(document)
-    if kind in CLOCK_KINDS:
-        return _clock_document(document)
-    if kind in SUNBURST_KINDS:
-        return _sunburst_document(document)
-    if kind in PACKET_KINDS:
-        return _packet_document(document)
-    if kind in WARDLEY_KINDS:
-        return _wardley_document(document)
-    if kind in USECASE_KINDS:
-        return _usecase_document(document)
-    if kind in RAILROAD_KINDS:
-        return _railroad_document(document)
-    if kind in NETWORK_KINDS:
-        return _network_document(document)
-    if kind in TIMING_KINDS:
-        return _timing_document(document)
-    if kind in GITGRAPH_KINDS:
-        return _gitgraph_document(document)
-    if kind in PERT_KINDS:
-        return _pert_document(document)
-    if kind in AUTOMATON_KINDS:
-        return _automaton_document(document)
-    if kind in COVERAGE_KINDS:
-        return _coverage_document(document)
-    if kind in NEURALNET_KINDS:
-        return _neuralnet_document(document)
+    builder = DOCUMENTS.get(kind)
+    if builder is not None:
+        return builder(document)
     return Document(
         kind=kind,
         version=DOCUMENT_VERSION,
