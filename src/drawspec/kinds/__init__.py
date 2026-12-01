@@ -174,6 +174,53 @@ def text_for(document: Document, width: int, charset: str) -> str:
     return TEXT_FORMS[document.kind](document, width, charset)
 
 
+#: The scene function each kind draws with, the earliest family that names a kind
+#: winning. A kind absent here is a graph kind (`DRAWN_KINDS`) or the bracket tree.
+_SCENES: Final[dict[str, Callable[[Document, Theme, TextMeasurer], Scene]]] = {}
+for _kinds, _scene in (
+    (GRID_KINDS, grid_scene),
+    (SHAPE_KINDS, shape_scene),
+    (CHART_KINDS, chart_scene),
+    (FILES_KINDS, files_scene),
+    (SEQUENCE_KINDS, sequence_scene),
+    (ENTITIES_KINDS, entities_scene),
+    (GANTT_KINDS, gantt_scene),
+    (BOARD_KINDS, board_scene),
+    (FISHBONE_KINDS, fishbone_scene),
+    (VENN_KINDS, venn_scene),
+    (JOURNEY_KINDS, journey_scene),
+    (TREEMAP_KINDS, treemap_scene),
+    (SANKEY_KINDS, sankey_scene),
+    (NUMBERLINE_KINDS, numberline_scene),
+    (BARMODEL_KINDS, barmodel_scene),
+    (PIE_KINDS, pie_scene),
+    (WATERFALL_KINDS, waterfall_scene),
+    (MINDMAP_KINDS, mindmap_scene),
+    (ARGUMENT_KINDS, argument_scene),
+    (FAMILYTREE_KINDS, familytree_scene),
+    (METER_KINDS, meter_scene),
+    (RAG_KINDS, rag_scene),
+    (CLOCK_KINDS, clock_scene),
+    (SUNBURST_KINDS, sunburst_scene),
+    (WARDLEY_KINDS, wardley_scene),
+    (NETWORK_KINDS, network_scene),
+    (TIMING_KINDS, timing_scene),
+    (GITGRAPH_KINDS, gitgraph_scene),
+    (RAILROAD_KINDS, railroad_scene),
+    (USECASE_KINDS, usecase_scene),
+    (PACKET_KINDS, packet_scene),
+    (PERT_KINDS, pert_scene),
+    (AUTOMATON_KINDS, automaton_scene),
+    (COVERAGE_KINDS, coverage_scene),
+    (NEURALNET_KINDS, neuralnet_scene),
+    # A cycle is a parametric template, not a graph layout — see D-1.
+    (("cycle",), cycle_scene),
+):
+    for _kind in _kinds:
+        _SCENES.setdefault(_kind, _scene)
+del _kinds, _scene, _kind
+
+
 def scene_for(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
     """Render `document` to a `Scene` with the family its kind selects.
 
@@ -191,79 +238,9 @@ def scene_for(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene
 
 
 def _drawn(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
-    if document.kind in GRID_KINDS:
-        return grid_scene(document, theme, measurer)
-    if document.kind in SHAPE_KINDS:
-        return shape_scene(document, theme, measurer)
-    if document.kind in CHART_KINDS:
-        return chart_scene(document, theme, measurer)
-    if document.kind in FILES_KINDS:
-        return files_scene(document, theme, measurer)
-    if document.kind in SEQUENCE_KINDS:
-        return sequence_scene(document, theme, measurer)
-    if document.kind in ENTITIES_KINDS:
-        return entities_scene(document, theme, measurer)
-    if document.kind in GANTT_KINDS:
-        return gantt_scene(document, theme, measurer)
-    if document.kind in BOARD_KINDS:
-        return board_scene(document, theme, measurer)
-    if document.kind in FISHBONE_KINDS:
-        return fishbone_scene(document, theme, measurer)
-    if document.kind in VENN_KINDS:
-        return venn_scene(document, theme, measurer)
-    if document.kind in JOURNEY_KINDS:
-        return journey_scene(document, theme, measurer)
-    if document.kind in TREEMAP_KINDS:
-        return treemap_scene(document, theme, measurer)
-    if document.kind in SANKEY_KINDS:
-        return sankey_scene(document, theme, measurer)
-    if document.kind in NUMBERLINE_KINDS:
-        return numberline_scene(document, theme, measurer)
-    if document.kind in BARMODEL_KINDS:
-        return barmodel_scene(document, theme, measurer)
-    if document.kind in PIE_KINDS:
-        return pie_scene(document, theme, measurer)
-    if document.kind in WATERFALL_KINDS:
-        return waterfall_scene(document, theme, measurer)
-    if document.kind in MINDMAP_KINDS:
-        return mindmap_scene(document, theme, measurer)
-    if document.kind in ARGUMENT_KINDS:
-        return argument_scene(document, theme, measurer)
-    if document.kind in FAMILYTREE_KINDS:
-        return familytree_scene(document, theme, measurer)
-    if document.kind in METER_KINDS:
-        return meter_scene(document, theme, measurer)
-    if document.kind in RAG_KINDS:
-        return rag_scene(document, theme, measurer)
-    if document.kind in CLOCK_KINDS:
-        return clock_scene(document, theme, measurer)
-    if document.kind in SUNBURST_KINDS:
-        return sunburst_scene(document, theme, measurer)
-    if document.kind in WARDLEY_KINDS:
-        return wardley_scene(document, theme, measurer)
-    if document.kind in NETWORK_KINDS:
-        return network_scene(document, theme, measurer)
-    if document.kind in TIMING_KINDS:
-        return timing_scene(document, theme, measurer)
-    if document.kind in GITGRAPH_KINDS:
-        return gitgraph_scene(document, theme, measurer)
-    if document.kind in RAILROAD_KINDS:
-        return railroad_scene(document, theme, measurer)
-    if document.kind in USECASE_KINDS:
-        return usecase_scene(document, theme, measurer)
-    if document.kind in PACKET_KINDS:
-        return packet_scene(document, theme, measurer)
-    if document.kind in PERT_KINDS:
-        return pert_scene(document, theme, measurer)
-    if document.kind in AUTOMATON_KINDS:
-        return automaton_scene(document, theme, measurer)
-    if document.kind in COVERAGE_KINDS:
-        return coverage_scene(document, theme, measurer)
-    if document.kind in NEURALNET_KINDS:
-        return neuralnet_scene(document, theme, measurer)
-    if document.kind == "cycle":
-        # A cycle is a parametric template, not a graph layout — see D-1.
-        return cycle_scene(document, theme, measurer)
+    scene = _SCENES.get(document.kind)
+    if scene is not None:
+        return scene(document, theme, measurer)
     if document.kind == "tree" and document.tree_style == "bracket":
         return bracket_scene(document, theme, measurer)
     if document.kind in DRAWN_KINDS:
