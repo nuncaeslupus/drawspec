@@ -1,0 +1,434 @@
+// The playground page: wires the editor, the pickers and the share link to drawspec.js.
+//
+// Page config comes from the query string so a test or a mirror can point the
+// runtime at local files: ?indexURL=...&wheelURL=...&fonttoolsURL=...
+//
+// Share URL: `#v1:` + base64url(deflate-raw(JSON {doc, theme, view})).
+
+import { load } from "./drawspec.js";
+
+const DEBOUNCE_MS = 300;
+const SHARE_PREFIX = "#v1:";
+const STAGES = {
+  pyodide: "loading Python",
+  fonttools: "loading fonttools",
+  drawspec: "installing drawspec",
+};
+
+const $ = (id) => document.getElementById(id);
+const el = {
+  kind: $("kind"),
+  theme: $("theme"),
+  view: $("view"),
+  dark: $("dark"),
+  share: $("share"),
+  status: $("status"),
+  source: $("source"),
+  gutter: $("gutter"),
+  numbers: $("numbers"),
+  drawing: $("drawing"),
+  messages: $("messages"),
+};
+
+const params = new URLSearchParams(location.search);
+const loadOptions = {};
+for (const key of ["indexURL", "wheelURL", "fonttoolsURL"]) {
+  if (params.has(key)) loadOptions[key] = params.get(key);
+}
+
+const state = { view: "svg", ds: null, timer: 0, markedLines: [], firstRenderDone: false, restoreError: null };
+const startedAt = performance.now();
+
+// ---- storage that may be unavailable ---------------------------------------
+
+const remember = (key, value) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* private window or blocked storage: the page works without it */
+  }
+};
+const recall = (key) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+// ---- light / dark -----------------------------------------------------------
+
+function setDark(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  el.dark.setAttribute("aria-pressed", String(dark));
+  remember("drawspec-playground-dark", dark ? "1" : "0");
+}
+const savedDark = recall("drawspec-playground-dark");
+setDark(savedDark === null ? matchMedia("(prefers-color-scheme: dark)").matches : savedDark === "1");
+el.dark.addEventListener("click", () => setDark(el.dark.getAttribute("aria-pressed") !== "true"));
+
+// ---- JSON pointer -> line ---------------------------------------------------
+
+// Maps every JSON pointer in `text` to the offset where its value starts. A text
+// that stops being JSON part-way still yields the pointers read so far.
+function pointerOffsets(text) {
+  const offsets = new Map();
+  let i = 0;
+  const ws = () => {
+    while (i < text.length && " \t\r\n".includes(text[i])) i++;
+  };
+  const string = () => {
+    const from = i++;
+    while (i < text.length && text[i] !== '"') i += text[i] === "\\" ? 2 : 1;
+    if (i >= text.length) throw new SyntaxError("unterminated string");
+    i++;
+    return JSON.parse(text.slice(from, i));
+  };
+  const value = (pointer) => {
+    ws();
+    offsets.set(pointer, i);
+    const c = text[i];
+    if (c === "{") {
+      i++;
+      ws();
+      if (text[i] === "}") return void i++;
+      for (;;) {
+        ws();
+        const key = string();
+        ws();
+        if (text[i++] !== ":") throw new SyntaxError("expected a colon");
+        value(`${pointer}/${key.replaceAll("~", "~0").replaceAll("/", "~1")}`);
+        ws();
+        if (text[i] === ",") i++;
+        else if (text[i] === "}") return void i++;
+        else throw new SyntaxError("expected , or }");
+      }
+    } else if (c === "[") {
+      i++;
+      ws();
+      if (text[i] === "]") return void i++;
+      for (let n = 0; ; n++) {
+        value(`${pointer}/${n}`);
+        ws();
+        if (text[i] === ",") i++;
+        else if (text[i] === "]") return void i++;
+        else throw new SyntaxError("expected , or ]");
+      }
+    } else if (c === '"') {
+      string();
+    } else {
+      const from = i;
+      while (i < text.length && !",}] \t\r\n".includes(text[i])) i++;
+      if (i === from) throw new SyntaxError("expected a value");
+    }
+  };
+  try {
+    value("");
+  } catch {
+    /* keep what was read */
+  }
+  return offsets;
+}
+
+const lineAt = (text, offset) => text.slice(0, offset).split("\n").length;
+
+// The 1-based line a pointer names in `text`, or the nearest enclosing value's
+// line when the pointer names something absent (a missing field). null: no line.
+export function lineForPointer(text, pointer, offsets = pointerOffsets(text)) {
+  let p = pointer ?? "";
+  while (p !== "" && !offsets.has(p)) p = p.slice(0, p.lastIndexOf("/"));
+  return p === "" ? null : lineAt(text, offsets.get(p));
+}
+
+// ---- gutter ------------------------------------------------------------------
+
+function paintGutter() {
+  const count = el.source.value.split("\n").length;
+  el.numbers.replaceChildren(
+    ...Array.from({ length: count }, (_, n) => {
+      const span = document.createElement("span");
+      span.textContent = String(n + 1);
+      if (state.markedLines.includes(n + 1)) {
+        span.className = "bad";
+        span.title = "the error points here";
+      }
+      return span;
+    }),
+  );
+  syncScroll();
+}
+const syncScroll = () => {
+  el.numbers.style.transform = `translateY(${-el.source.scrollTop}px)`;
+};
+el.source.addEventListener("scroll", syncScroll);
+
+// ---- messages and drawing ----------------------------------------------------
+
+function showMessages(error, warnings, text) {
+  const nodes = [];
+  state.markedLines = [];
+  if (error) {
+    const box = document.createElement("div");
+    box.className = "error";
+    box.setAttribute("role", "alert");
+    const head = document.createElement("strong");
+    head.textContent = error.message;
+    box.append(head);
+    const offsets = pointerOffsets(text);
+    const found = [];
+    const violations = error.violations?.length ? error.violations : [];
+    const list = document.createElement("ul");
+    for (const v of violations) {
+      const line = lineForPointer(text, v.pointer, offsets);
+      if (line !== null) found.push(line);
+      const item = document.createElement("li");
+      item.textContent = `${line === null ? "" : `line ${line}: `}${v.pointer || "(document)"} - ${v.message}`;
+      list.append(item);
+    }
+    if (violations.length > 1) box.append(list);
+    if (!found.length) {
+      // A malformed document names its line in the message itself.
+      const m = /line (\d+)/.exec(error.message);
+      if (m) found.push(Number(m[1]));
+    }
+    if (found.length && violations.length <= 1) {
+      const where = document.createElement("div");
+      where.textContent = `at line ${found[0]}`;
+      box.append(where);
+    }
+    state.markedLines = [...new Set(found)];
+    nodes.push(box);
+  }
+  for (const warning of warnings ?? []) {
+    const box = document.createElement("div");
+    box.className = "warning";
+    box.textContent = `warning: ${warning}`;
+    nodes.push(box);
+  }
+  el.messages.replaceChildren(...nodes);
+  el.messages.hidden = nodes.length === 0;
+  paintGutter();
+}
+
+function showOutput(result) {
+  el.drawing.classList.remove("stale");
+  if (result.svg !== undefined) {
+    el.drawing.innerHTML = result.svg;
+  } else {
+    const pre = document.createElement("pre");
+    pre.textContent = result.text;
+    el.drawing.replaceChildren(pre);
+  }
+}
+
+// ---- rendering ----------------------------------------------------------------
+
+async function render() {
+  if (!state.ds) return;
+  const text = el.source.value;
+  const options = { theme: el.theme.value || undefined };
+  let result;
+  try {
+    result = await (state.view === "text" ? state.ds.renderText(text, options) : state.ds.render(text, options));
+  } catch (error) {
+    setStatus(`the runtime failed: ${error.message}`, true);
+    firstRendered();
+    return;
+  }
+  if (result.superseded) return;
+  if (text !== el.source.value) return; // a keystroke arrived; its own render follows
+  if (result.error) {
+    el.drawing.classList.add("stale");
+    showMessages(result.error, result.warnings, text);
+    setStatus("not drawn: see the message below the drawing");
+    firstRendered();
+    return;
+  }
+  showOutput(result);
+  showMessages(null, result.warnings, text);
+  setStatus("ready");
+  firstRendered();
+}
+
+/** Signal the first render attempt, drawn or not, so a waiting test or tool need not time out. */
+function firstRendered() {
+  if (state.firstRenderDone) return;
+  state.firstRenderDone = true;
+  window.playgroundMetrics = { firstRenderMs: Math.round(performance.now()) };
+}
+
+function schedule() {
+  clearTimeout(state.timer);
+  state.timer = setTimeout(render, DEBOUNCE_MS);
+}
+
+function setStatus(message, failed = false) {
+  el.status.textContent = message;
+  el.status.classList.toggle("failed", failed);
+}
+
+el.source.addEventListener("input", () => {
+  paintGutter();
+  schedule();
+});
+el.source.addEventListener("keydown", (event) => {
+  if (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    // Indent instead of leaving the editor; Escape then Tab still moves focus.
+    event.preventDefault();
+    document.execCommand("insertText", false, "  ");
+  }
+});
+el.theme.addEventListener("change", render);
+el.view.addEventListener("click", () => {
+  state.view = state.view === "text" ? "svg" : "text";
+  el.view.setAttribute("aria-pressed", String(state.view === "text"));
+  render();
+});
+
+// ---- kinds and themes -----------------------------------------------------------
+
+let examples = { kinds: [], themes: [] };
+
+function loadExample(kind) {
+  const entry = examples.kinds.find((k) => k.kind === kind);
+  if (!entry) return;
+  el.source.value = JSON.stringify(entry.document, null, 2);
+  paintGutter();
+  render();
+}
+el.kind.addEventListener("change", () => loadExample(el.kind.value));
+
+function fillPickers() {
+  el.kind.replaceChildren(
+    ...examples.kinds.map(({ kind, purpose }) => {
+      const option = new Option(kind, kind);
+      option.title = purpose;
+      return option;
+    }),
+  );
+  el.theme.replaceChildren(...examples.themes.map((name) => new Option(name, name)));
+  el.theme.value = examples.themes.includes("default") ? "default" : examples.themes[0];
+}
+
+// ---- share ------------------------------------------------------------------------
+
+async function pipe(bytes, stream) {
+  const out = new Response(new Blob([bytes]).stream().pipeThrough(stream));
+  return new Uint8Array(await out.arrayBuffer());
+}
+
+const toBase64Url = (bytes) => {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); // spreading it all overflows the stack
+  }
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+};
+const fromBase64Url = (text) => {
+  const padded = text.replaceAll("-", "+").replaceAll("_", "/").padEnd(Math.ceil(text.length / 4) * 4, "=");
+  return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+};
+
+export async function encodeShare({ doc, theme, view }) {
+  const json = new TextEncoder().encode(JSON.stringify({ doc, theme, view }));
+  return SHARE_PREFIX + toBase64Url(await pipe(json, new CompressionStream("deflate-raw")));
+}
+
+export async function decodeShare(fragment) {
+  if (!fragment.startsWith(SHARE_PREFIX)) return null;
+  const bytes = await pipe(fromBase64Url(fragment.slice(SHARE_PREFIX.length)), new DecompressionStream("deflate-raw"));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+async function currentShare() {
+  const text = el.source.value;
+  let doc = text;
+  try {
+    doc = JSON.parse(text); // a parsed document is smaller; unparseable text is kept as typed
+  } catch {
+    /* share the text as typed */
+  }
+  return encodeShare({ doc, theme: el.theme.value, view: state.view });
+}
+
+el.share.addEventListener("click", async () => {
+  let fragment;
+  try {
+    fragment = await currentShare();
+  } catch (error) {
+    setStatus(`could not make a link: ${error.message}`, true);
+    return;
+  }
+  const url = `${location.origin}${location.pathname}${location.search}${fragment}`;
+  history.replaceState(null, "", url);
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(url);
+    copied = true;
+  } catch {
+    /* no clipboard permission: the address bar holds the link */
+  }
+  setStatus(copied ? "link copied to the clipboard" : "link is in the address bar");
+});
+
+async function restoreShare() {
+  if (!location.hash.startsWith(SHARE_PREFIX)) return false;
+  try {
+    const shared = await decodeShare(location.hash);
+    el.source.value = typeof shared.doc === "string" ? shared.doc : JSON.stringify(shared.doc, null, 2);
+    if (examples.themes.includes(shared.theme)) el.theme.value = shared.theme;
+    state.view = shared.view === "text" ? "text" : "svg";
+    el.view.setAttribute("aria-pressed", String(state.view === "text"));
+    const kind = typeof shared.doc === "object" ? shared.doc?.kind : null;
+    if (examples.kinds.some((k) => k.kind === kind)) el.kind.value = kind;
+    return true;
+  } catch (error) {
+    state.restoreError = `could not read the shared link: ${error.message}`;
+    setStatus(state.restoreError, true);
+    return false;
+  }
+}
+
+// ---- boot ---------------------------------------------------------------------------
+
+async function boot() {
+  examples = await (await fetch(new URL("./examples.json", import.meta.url))).json();
+  fillPickers();
+  if (!(await restoreShare())) {
+    el.kind.value = "flow";
+    loadExample("flow");
+  } else {
+    paintGutter();
+  }
+
+  let stage = "pyodide";
+  const tick = () => {
+    const seconds = Math.floor((performance.now() - startedAt) / 1000);
+    const loading = `${STAGES[stage]}… ${seconds} s`;
+    setStatus(state.restoreError ? `${state.restoreError}; ${loading}` : loading, Boolean(state.restoreError));
+  };
+  const timer = setInterval(tick, 250);
+  tick();
+  try {
+    state.ds = await load({
+      ...loadOptions,
+      onProgress: (next) => {
+        stage = next;
+        tick();
+      },
+    });
+  } catch (error) {
+    clearInterval(timer);
+    setStatus(`the runtime did not start: ${error.message}`, true);
+    window.playgroundReady = { error: String(error.message) };
+    return;
+  }
+  clearInterval(timer);
+  for (const control of [el.kind, el.theme]) control.disabled = false;
+  window.playgroundReady = {};
+  await render();
+  if (state.restoreError) setStatus(`${state.restoreError}; showing the flow example`, true);
+}
+
+window.playground = { render, currentShare, decodeShare, lineForPointer };
+boot();

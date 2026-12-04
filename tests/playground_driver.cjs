@@ -2,7 +2,7 @@
 //
 //   node playground_driver.cjs <base-url>
 //
-// Loads <base-url>/index.html, runs every scenario below in the page and prints
+// Loads <base-url>/loader.html, runs every scenario below in the page and prints
 // one JSON object {scenario: result} on stdout. Exit 3: Playwright or Chromium
 // is unavailable (the test skips, or fails under DRAWSPEC_REQUIRE_BROWSER=1).
 
@@ -72,7 +72,7 @@ async function scenarios({ flow }) {
   try {
     const page = await browser.newPage();
     page.on("pageerror", (error) => console.error(`pageerror: ${error.message}`));
-    await page.goto(`${process.argv[2]}/index.html`);
+    await page.goto(`${process.argv[2]}/loader.html`);
     await page.waitForFunction("window.dsReady !== undefined", null, { timeout: 120000 });
     const failure = await page.evaluate("window.dsReady.error ?? null");
     const results = failure

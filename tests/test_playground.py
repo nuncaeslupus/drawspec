@@ -21,6 +21,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import threading
 from collections.abc import Iterator
 from pathlib import Path
@@ -34,6 +35,8 @@ PLAYGROUND = ROOT / "docs" / "playground"
 PYODIDE_VERSION = "0.28.3"
 FONTTOOLS = "fonttools==4.56.0"
 DRIVER = Path(__file__).with_name("playground_driver.cjs")
+PAGE_DRIVER = Path(__file__).with_name("playground_page_driver.cjs")
+FIRST_RENDER_BUDGET_MS = 8000
 
 PAGE = """<!doctype html>
 <meta charset="utf-8">
@@ -134,9 +137,10 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     built = tmp_path_factory.mktemp("wheel")
     shutil.copy(_drawspec_wheel(built), root / "drawspec.whl")
     shutil.copy(fonttools, root / "fonttools.whl")
-    for name in ("drawspec.js", "worker.js"):
-        shutil.copy(PLAYGROUND / name, root / name)
-    (root / "index.html").write_text(PAGE)
+    for source in PLAYGROUND.iterdir():
+        if source.suffix in {".js", ".css", ".html", ".json"}:
+            shutil.copy(source, root / source.name)
+    (root / "loader.html").write_text(PAGE)
     shutil.copytree(pyodide, root / "pyodide", ignore=shutil.ignore_patterns("node_modules"))
 
     handler = functools.partial(_Handler, directory=str(root))
@@ -148,16 +152,15 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
         server.shutdown()
 
 
-@pytest.fixture(scope="module")
-def results(site: str) -> dict[str, Any]:
+def _drive(driver: Path, site: str) -> dict[str, Any]:
     npm_root = _run("npm", "root", "-g", cwd=ROOT).stdout.strip()
     env = {
         **os.environ,
         "NODE_PATH": os.pathsep.join(filter(None, [npm_root, os.environ.get("NODE_PATH", "")])),
     }
     done = subprocess.run(
-        ["node", str(DRIVER), site],
-        capture_output=True, text=True, timeout=300, check=False, env=env,
+        ["node", str(driver), site],
+        capture_output=True, text=True, timeout=600, check=False, env=env,
     )  # fmt: skip
     if done.returncode == 3:
         _unavailable(done.stderr.strip())
@@ -165,6 +168,17 @@ def results(site: str) -> dict[str, Any]:
     parsed: dict[str, Any] = json.loads(done.stdout)
     assert "loadError" not in parsed, parsed.get("loadError")
     return parsed
+
+
+@pytest.fixture(scope="module")
+def results(site: str) -> dict[str, Any]:
+    return _drive(DRIVER, site)
+
+
+@pytest.fixture(scope="module")
+def page_results(site: str) -> dict[str, Any]:
+    """The playground page driven in one browser session; see playground_page_driver.cjs."""
+    return _drive(PAGE_DRIVER, site)
 
 
 def test_loader_render_returns_svg(results: dict[str, Any]) -> None:
@@ -198,6 +212,47 @@ def test_loader_superseded_request_resolves_superseded(results: dict[str, Any]) 
 
 def test_loader_rejects_on_runtime_failure(results: dict[str, Any]) -> None:
     assert "missing.whl" in results["missingWheel"]
+
+
+def test_page_first_render_within_budget(page_results: dict[str, Any]) -> None:
+    first = page_results["firstRender"]
+    assert first["svg"].startswith("<svg"), first
+    # Measured in the page from navigation start: runtime boot plus the first drawing.
+    print(f"playground_cold_first_render_ms={first['ms']}")  # shown by -rP
+    assert first["ms"] <= FIRST_RENDER_BUDGET_MS, f"playground_cold_first_render_ms={first['ms']}"
+    assert page_results["loading"]["seen"], "no progress line with elapsed seconds while loading"
+
+
+def test_page_refusal_marks_line(page_results: dict[str, Any]) -> None:
+    refusal = page_results["refusal"]
+    assert refusal["expectedLine"] > 1
+    assert refusal["markedLines"] == [refusal["expectedLine"]]
+    assert refusal["message"], "the refusal shows no message"
+    assert f"line {refusal['expectedLine']}" in refusal["message"]
+    assert refusal["dimmed"], "the last good drawing should stay, dimmed"
+    assert refusal["svgKept"]
+    # Malformed JSON names its own line.
+    assert refusal["malformedMarked"] == [refusal["malformedLine"]]
+
+
+def test_page_share_url_round_trips(page_results: dict[str, Any]) -> None:
+    shared = page_results["share"]
+    assert shared["fragment"].startswith("#v1:")
+    assert shared["restored"] == shared["original"]
+    assert shared["original"]["theme"] == "blueprint"
+    assert shared["original"]["view"] == "text"
+    assert shared["restoredDrawing"], "the shared link restored the source but drew nothing"
+
+
+def test_examples_json_is_current() -> None:
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "playground_examples.py"), "--check"],
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=ROOT,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_loader_rejects_after_terminate(results: dict[str, Any]) -> None:
