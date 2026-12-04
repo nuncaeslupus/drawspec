@@ -1,0 +1,140 @@
+// Drives the playground page (docs/playground/index.html) in headless Chromium
+// for tests/test_playground.py.
+//
+//   node playground_page_driver.cjs <base-url>
+//
+// Runs the scenarios below in one browser session and prints one JSON object
+// {scenario: result} on stdout. The page is pointed at local Pyodide, wheel and
+// fonttools files through query parameters. Exit 3: Playwright or Chromium is
+// unavailable (the test skips, or fails under DRAWSPEC_REQUIRE_BROWSER=1).
+
+let chromium;
+try {
+  ({ chromium } = require("playwright"));
+} catch (error) {
+  console.error(`playwright is not installed: ${error.message}`);
+  process.exit(3);
+}
+
+const QUERY = "indexURL=./pyodide/&wheelURL=./drawspec.whl&fonttoolsURL=./fonttools.whl";
+
+const SEQUENCE = {
+  version: 1,
+  kind: "sequence",
+  participants: [
+    { id: "a", text: "Alice" },
+    { id: "b", text: "Bob" },
+  ],
+  messages: [{ from: "a", to: "b", text: "hello from a shared link" }],
+};
+
+async function open(browser, url) {
+  const context = await browser.newContext({ deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  page.on("pageerror", (error) => console.error(`pageerror: ${error.message}`));
+  // Record every status line the page shows while it boots.
+  await page.addInitScript(() => {
+    window.__statuses = [];
+    document.addEventListener("DOMContentLoaded", () => {
+      const status = document.getElementById("status");
+      const note = () => window.__statuses.push(status.textContent);
+      new MutationObserver(note).observe(status, { childList: true, characterData: true, subtree: true });
+      note();
+    });
+  });
+  await page.goto(url);
+  return page;
+}
+
+const settled = (page) =>
+  page.waitForFunction("window.playgroundMetrics !== undefined || window.playgroundReady?.error", null, {
+    timeout: 120000,
+  });
+
+const marked = (page) => page.$$eval("#numbers span.bad", (spans) => spans.map((s) => Number(s.textContent)));
+
+(async () => {
+  let browser;
+  try {
+    browser = await chromium.launch();
+  } catch (error) {
+    console.error(`chromium would not launch: ${error.message}`);
+    process.exit(3);
+  }
+  try {
+    const base = `${process.argv[2]}/index.html`;
+    const out = {};
+
+    // 1. Cold first render, and the progress line while the runtime boots.
+    const page = await open(browser, `${base}?${QUERY}`);
+    await settled(page);
+    const failure = await page.evaluate("window.playgroundReady?.error ?? null");
+    if (failure) {
+      console.log(JSON.stringify({ loadError: failure }));
+      return;
+    }
+    out.firstRender = await page.evaluate(() => ({
+      ms: window.playgroundMetrics.firstRenderMs,
+      svg: document.querySelector("#drawing svg")?.outerHTML.slice(0, 40) ?? "",
+    }));
+    const statuses = await page.evaluate("window.__statuses");
+    out.loading = { seen: statuses.some((s) => /^loading .*… \d+ s$/.test(s)), statuses: [...new Set(statuses)] };
+
+    // 2. A refusal keeps the last drawing, dimmed, and marks the pointer's line.
+    const bad = JSON.stringify(
+      {
+        version: 1,
+        kind: "flow",
+        nodes: [
+          { id: "a", text: "Start" },
+          { id: "b", text: "End" },
+        ],
+        edges: [{ from: "a", to: "nowhere" }],
+      },
+      null,
+      2,
+    );
+    const expectedLine = bad.split("\n").findIndex((l) => l.includes('"nowhere"')) + 1;
+    await page.fill("#source", bad);
+    await page.waitForSelector(".messages .error", { timeout: 20000 });
+    out.refusal = {
+      expectedLine,
+      markedLines: await marked(page),
+      message: await page.innerText(".messages .error"),
+      dimmed: await page.$eval("#drawing", (d) => d.classList.contains("stale")),
+      svgKept: (await page.$("#drawing svg")) !== null,
+    };
+    await page.fill("#source", '{\n  "version": 1,\n  oops\n}');
+    await page.waitForFunction(() => /not JSON/.test(document.querySelector(".messages .error")?.textContent ?? ""));
+    out.refusal.malformedLine = 3;
+    out.refusal.malformedMarked = await marked(page);
+    out.refusal.malformedMessage = await page.innerText(".messages .error");
+
+    // 3. A share URL reopens the same document, theme and view.
+    const read = (p) =>
+      p.evaluate(() => ({
+        doc: JSON.parse(document.getElementById("source").value),
+        theme: document.getElementById("theme").value,
+        view: document.getElementById("view").getAttribute("aria-pressed") === "true" ? "text" : "svg",
+      }));
+    await page.fill("#source", JSON.stringify(SEQUENCE, null, 2));
+    await page.selectOption("#theme", "blueprint");
+    await page.click("#view");
+    await page.waitForSelector("#drawing pre", { timeout: 20000 });
+    await page.click("#share");
+    await page.waitForFunction(() => location.hash.startsWith("#v1:"));
+    const shared = page.url();
+    out.share = { fragment: new URL(shared).hash, original: await read(page) };
+    const reopened = await open(browser, shared);
+    await settled(reopened);
+    out.share.restored = await read(reopened);
+    out.share.restoredDrawing = (await reopened.$("#drawing pre")) !== null;
+
+    console.log(JSON.stringify(out));
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
