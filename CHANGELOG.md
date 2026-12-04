@@ -61,7 +61,11 @@ against it would stop working. Everything below is about the *package*.
   in `drawspec.browser.handle`). Each element drawn for a node carries
   `data-ds-item="node:<id>"`, and each drawn for an edge carries `data-ds-item="edge:<index>"`
   with `data-ds-from`/`data-ds-to`, so a script can highlight an item. Off by default, and
-  the SVG is byte-identical without it. Kinds are tagged in follow-up tasks.
+  the SVG is byte-identical without it. Tagged: `flow`, `states`, `lanes`, `tree`,
+  `sequence`, `entities`, `mindmap` (by JSON pointer).
+- **Interactive playground.** `docs/playground/interact.js` (`enhance(svg)`) lights a
+  hovered or focused node with its edges and fades the rest; the playground's
+  **Interactive** toggle uses it and shows the item's whole text.
 - **A playground in the browser** ([https://nuncaeslupus.github.io/drawspec/docs/playground/](https://nuncaeslupus.github.io/drawspec/docs/playground/)). The unchanged package runs under
   Pyodide in a Web Worker behind `docs/playground/drawspec.js`; `drawspec.browser.handle`
   is its one JSON-in, JSON-out entry point. Pages now deploys from a workflow that

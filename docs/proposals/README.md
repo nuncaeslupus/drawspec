@@ -81,7 +81,7 @@ the real originals each is checked against; a built one says so in its row.
 
 | # | Proposal | What | Size | Depends on |
 |---:|---|---|:-:|---|
-| 44 | [`browser.md`](browser.md) | **Phase 1 built** (the playground). drawspec in the browser: the unchanged Python under Pyodide behind a small `drawspec.js`, a live playground on Pages (phase 1); then hover/tooltips on the SVG, role-driven interactivity, Markdown/MkDocs and GitHub Action embedding (outlines) | M | owner decisions 1–3 (decided: CDN, `main`, Pages by workflow); feasibility measured (221/227 references render unmodified, ≈ 7.8 MB first visit) |
+| 44 | [`browser.md`](browser.md) | **Phases 1–2 built** (the playground; opt-in `data-ds-*` item attributes and `interact.js` highlighting). drawspec in the browser: the unchanged Python under Pyodide behind a small `drawspec.js`, a live playground on Pages (phase 1); then hover/tooltips on the SVG, role-driven interactivity, Markdown/MkDocs and GitHub Action embedding (outlines) | M | owner decisions 1–3 (decided: CDN, `main`, Pages by workflow); feasibility measured (221/227 references render unmodified, ≈ 7.8 MB first visit) |
 
 ## Extensions filed as issues
 
