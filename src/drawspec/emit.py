@@ -29,6 +29,7 @@ returning SVG that would fail it.
 
 from __future__ import annotations
 
+import dataclasses
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -158,9 +159,9 @@ def namespace_for(scene: Scene, theme: Theme, profile: str, sheet: Sheet | None 
     collide. A content digest gives both at once.
     """
     digest = blake2b(digest_size=5)
-    digest.update(repr((scene.width, scene.height, scene.title, scene.description)).encode())
+    digest.update(_stable_repr((scene.width, scene.height, scene.title, scene.description)))
     for primitive in scene.primitives:
-        digest.update(repr(primitive).encode())
+        digest.update(_stable_repr(primitive))
         if getattr(primitive, "strike", False):
             digest.update(b"|strike")
         if isinstance(primitive, TextRun) and primitive.opacity < 1:
@@ -169,8 +170,31 @@ def namespace_for(scene: Scene, theme: Theme, profile: str, sheet: Sheet | None 
             digest.update(f"|{primitive.fill}|{primitive.fill_colour}".encode())
     digest.update(f"{theme.name}|{profile}".encode())
     if sheet is not None:
-        digest.update(repr(sheet).encode())
+        digest.update(_stable_repr(sheet))
     return f"ds{digest.hexdigest()}"
+
+
+def _stable(value: object) -> object:
+    """`value` with every float rounded to 6 places, recursively; strings untouched."""
+    if isinstance(value, float):
+        return round(value, 6) + 0.0  # `+ 0.0` turns -0.0 into 0.0
+    if isinstance(value, (tuple, list)):
+        return tuple(_stable(v) for v in value)
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        fields = [f for f in dataclasses.fields(value) if f.repr]
+        return (type(value).__name__, *((f.name, _stable(getattr(value, f.name))) for f in fields))
+    return value
+
+
+def _stable_repr(value: object) -> bytes:
+    """A `repr` of `value` that is the same on every platform.
+
+    Trigonometry differs in the last bit between libm builds (glibc and Pyodide's
+    wasm libm), which leaves the drawn coordinates identical but would change a
+    digest taken at full precision. Only numbers are rounded, so two titles that
+    differ only in a numeral ("Step 2", "Step 2.0") still get distinct digests.
+    """
+    return repr(_stable(value)).encode()
 
 
 # ---------------------------------------------------------------------------
