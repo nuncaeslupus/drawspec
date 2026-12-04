@@ -6,6 +6,7 @@
 // Share URL: `#v1:` + base64url(deflate-raw(JSON {doc, theme, view})).
 
 import { load } from "./drawspec.js";
+import { enhance } from "./interact.js";
 
 const DEBOUNCE_MS = 300;
 const SHARE_PREFIX = "#v1:";
@@ -20,6 +21,7 @@ const el = {
   kind: $("kind"),
   theme: $("theme"),
   view: $("view"),
+  interactive: $("interactive"),
   dark: $("dark"),
   share: $("share"),
   status: $("status"),
@@ -28,6 +30,7 @@ const el = {
   numbers: $("numbers"),
   drawing: $("drawing"),
   messages: $("messages"),
+  hint: $("hint"),
 };
 
 const params = new URLSearchParams(location.search);
@@ -36,7 +39,7 @@ for (const key of ["indexURL", "wheelURL", "fonttoolsURL"]) {
   if (params.has(key)) loadOptions[key] = params.get(key);
 }
 
-const state = { view: "svg", ds: null, timer: 0, markedLines: [], firstRenderDone: false, restoreError: null };
+const state = { view: "svg", interactive: true, dispose: () => {}, ds: null, timer: 0, markedLines: [], firstRenderDone: false, restoreError: null };
 const startedAt = performance.now();
 
 // ---- storage that may be unavailable ---------------------------------------
@@ -210,10 +213,15 @@ function showMessages(error, warnings, text) {
   paintGutter();
 }
 
-function showOutput(result) {
+function showOutput(result, text) {
   el.drawing.classList.remove("stale");
+  state.dispose();
+  state.dispose = () => {};
+  showHint(null);
   if (result.svg !== undefined) {
     el.drawing.innerHTML = result.svg;
+    const svg = el.drawing.querySelector("svg");
+    if (state.interactive && svg) state.dispose = enhance(svg, { onChange: (key) => showHint(key, text) });
   } else {
     const pre = document.createElement("pre");
     pre.textContent = result.text;
@@ -221,12 +229,39 @@ function showOutput(result) {
   }
 }
 
+// The full text of a highlighted item, from the document it was drawn from: a
+// label wrapped onto several lines, or cut short by its author, reads whole here.
+function itemText(key, text) {
+  let doc;
+  try {
+    doc = JSON.parse(text);
+  } catch {
+    return "";
+  }
+  const [kind, id] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
+  if (kind === "node") {
+    const nodes = doc.nodes ?? doc.states ?? [];
+    const node = nodes.find((n) => n && n.id === id);
+    return node ? `${id}: ${node.text ?? id}` : "";
+  }
+  const edge = (doc.edges ?? doc.transitions ?? [])[Number(id)];
+  if (!edge) return "";
+  const words = edge.label ?? edge.event ?? edge.text ?? "";
+  return `${edge.from} → ${edge.to}${words ? `: ${words}` : ""}`;
+}
+
+function showHint(key, text) {
+  const words = key ? itemText(key, text).replace(/\s*\n\s*/g, " ") : "";
+  el.hint.textContent = words;
+  el.hint.hidden = !words;
+}
+
 // ---- rendering ----------------------------------------------------------------
 
 async function render() {
   if (!state.ds) return;
   const text = el.source.value;
-  const options = { theme: el.theme.value || undefined };
+  const options = { theme: el.theme.value || undefined, items: state.interactive };
   let result;
   try {
     result = await (state.view === "text" ? state.ds.renderText(text, options) : state.ds.render(text, options));
@@ -244,7 +279,7 @@ async function render() {
     firstRendered();
     return;
   }
-  showOutput(result);
+  showOutput(result, text);
   showMessages(null, result.warnings, text);
   setStatus("ready");
   firstRendered();
@@ -279,6 +314,11 @@ el.source.addEventListener("keydown", (event) => {
   }
 });
 el.theme.addEventListener("change", render);
+el.interactive.addEventListener("click", () => {
+  state.interactive = !state.interactive;
+  el.interactive.setAttribute("aria-pressed", String(state.interactive));
+  render();
+});
 el.view.addEventListener("click", () => {
   state.view = state.view === "text" ? "svg" : "text";
   el.view.setAttribute("aria-pressed", String(state.view === "text"));

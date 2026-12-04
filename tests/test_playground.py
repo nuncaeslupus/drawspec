@@ -319,3 +319,20 @@ def test_enhance_noop_without_attributes(interact_results: dict[str, Any]) -> No
     assert plain["tabStops"] == 0
     assert set(plain) == {"(none)", "tabStops"}
     assert plain["(none)"]["lit"] == plain["(none)"]["faded"] == 0
+
+
+def test_page_hover_highlights_flow_node(page_results: dict[str, Any]) -> None:
+    hover = page_results["interactive"]["hoverB"]
+    assert hover == {"b": True, "edge0": True, "c": False}
+
+
+def test_page_toggle_off_removes_highlight(page_results: dict[str, Any]) -> None:
+    off = page_results["interactive"]["off"]
+    assert off == {"pressed": "false", "highlighted": 0, "faded": 0, "hintHidden": True}
+
+
+def test_page_shortened_label_shows_full_text(page_results: dict[str, Any]) -> None:
+    # drawspec wraps a long label rather than cut it; the hint gives it whole, on one line.
+    interactive = page_results["interactive"]
+    assert interactive["bLines"] > 1
+    assert interactive["hint"] == f"b: {interactive['longText']}"
