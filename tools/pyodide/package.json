@@ -1,0 +1,9 @@
+{
+  "name": "drawspec-pyodide-parity",
+  "private": true,
+  "type": "module",
+  "description": "Renders every docs/reference document under Pyodide and compares it with CPython.",
+  "dependencies": {
+    "pyodide": "0.28.3"
+  }
+}
