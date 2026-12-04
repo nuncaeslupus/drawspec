@@ -4,7 +4,7 @@
 **Source**: `docs/proposals/browser.md` (accepted by the owner, PR #230) — the full design;
 this file is its phase 1 in the arsenal format, for approval.
 **Revision**: 1
-**Status**: draft
+**Status**: approved (2026-12-04, revision 1) — without annotations
 **Revision log**:
 - r1 — phase 1 of the accepted proposal; owner decisions 1–3 recorded there (CDN, `main`, Pages by workflow)
 

@@ -4,7 +4,7 @@
 **Specification**: `arsenal/project/BROWSER/spec.md` (from `docs/proposals/browser.md`)
 **Author**: drawspec
 **Revision**: 1
-**Status**: draft
+**Status**: approved (2026-12-04, revision 1) — without annotations
 **Revision log**:
 - r1 — first draft
 
@@ -103,5 +103,5 @@ Generated from the **Depends** column — never drawn by hand.
 
 ## Sign-off
 
-- [ ] Plan approved by the owner
+- [x] Plan approved by the owner (2026-12-04)
 - [ ] Ready for execution
