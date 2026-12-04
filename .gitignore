@@ -260,3 +260,9 @@ tmp/.arsenal-sessions/
 
 # Cached npm/PyPI downloads for tests/test_playground.py
 /.playground-cache/
+
+# Node harness dependencies (tools/pyodide)
+node_modules/
+
+# Wheel is built at deploy time (make playground)
+/docs/playground/drawspec.whl
