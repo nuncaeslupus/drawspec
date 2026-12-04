@@ -4,7 +4,7 @@
 **Specification**: `arsenal/project/INTERACT/spec.md`
 **Author**: drawspec
 **Revision**: 1
-**Status**: draft, awaiting the owner's approval
+**Status**: approved (2026-12-04, revision 1)
 **Revision log**:
 - r1: first draft
 
@@ -80,5 +80,5 @@ everything else with CSS opacity.
 
 ## Sign-off
 
-- [ ] Spec and plan approved by the owner
+- [x] Spec and plan approved by the owner (2026-12-04)
 - [ ] Ready for execution

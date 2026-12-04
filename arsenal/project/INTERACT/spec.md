@@ -3,7 +3,7 @@
 **Date**: 2026-12-04
 **Source**: `docs/proposals/browser.md` § Phase 2 (outline accepted with the proposal, PR #230)
 **Revision**: 1
-**Status**: draft, awaiting the owner's approval
+**Status**: approved (2026-12-04, revision 1)
 **Revision log**:
 - r1: first draft of phase 2 (light interactivity on the drawn SVG)
 
