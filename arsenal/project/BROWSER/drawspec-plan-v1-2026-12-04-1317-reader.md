@@ -1,6 +1,6 @@
 # Drawspec — Plan
 
-> Readable copy of the plan: the document and its pictures. Generated 2026-12-04. The annotatable version is [`drawspec-plan-v1-2026-12-04-1239-reader.html`](drawspec-plan-v1-2026-12-04-1239-reader.html).
+> Readable copy of the plan: the document and its pictures. Generated 2026-12-04. The annotatable version is [`drawspec-plan-v1-2026-12-04-1317-reader.html`](drawspec-plan-v1-2026-12-04-1317-reader.html).
 
 ## Preamble & scope
 
@@ -8,7 +8,7 @@
 **Specification**: `arsenal/project/BROWSER/spec.md` (from `docs/proposals/browser.md`)
 **Author**: drawspec
 **Revision**: 1
-**Status**: draft
+**Status**: approved (2026-12-04, revision 1) — without annotations
 **Revision log**:
 - r1 — first draft
 
@@ -60,7 +60,7 @@ a JSON string; the page draws the SVG or shows the error and the line its pointe
 |----|-------------|---------|------|---------|------|-------|
 | T1 | `drawspec.browser.handle`: JSON request → JSON response (`svg`/`text`/`error` with pointer, `warnings`), theme by name or TOML text | `src/drawspec/browser.py` | S | — | `test_failures == 0` | `test_handle_valid_flow_returns_svg`, `test_handle_refusal_returns_error_with_pointer`, `test_handle_text_output_returns_text`, `test_handle_theme_toml_applies_theme`, `test_handle_bad_request_returns_request_error` in `tests/test_browser.py` — each asserts the response shape of spec § 5 |
 | T2 | Node harness: render every `docs/reference/*.json` through `handle` under Pyodide, theme files mounted, compare with native; `make pyodide-check` | `tools/pyodide/`, `Makefile` | M | T1 | `pyodide_svg_mismatches == 0` | `tools/pyodide/parity.mjs` exits non-zero on any mismatch and prints the first differing document |
-| T3 | `drawspec.js` + `worker.js`: `load`, `render`, `renderText`, latest-request-wins with `{superseded: true}` | `docs/playground/` | M | T1 | `test_failures == 0` | `test_loader_render_returns_svg`, `test_loader_refusal_resolves_error`, `test_loader_superseded_request_resolves_superseded` in `tests/test_playground.py` (Playwright, skipped without a browser) |
+| T3 | `drawspec.js` + `worker.js`: `load`, `render`, `renderText`, latest-request-wins with `{superseded: true}` | `docs/playground/` | M | T1 | `test_failures == 0` | `test_loader_render_returns_svg`, `test_loader_refusal_resolves_error`, `test_loader_superseded_request_resolves_superseded` in `tests/test_playground.py` (Playwright; skipped without a browser unless `DRAWSPEC_REQUIRE_BROWSER=1`, which the gate and CI set) |
 | T4 | Playground page: two panes, 300 ms debounce, kind picker from `drawspec.examples`, theme picker, light/dark, text toggle, share URL, load progress | `docs/playground/index.html` | M | T3 | `playground_cold_first_render_ms <= 8000` | `test_page_first_render_within_budget`, `test_page_refusal_marks_line`, `test_page_share_url_round_trips` in `tests/test_playground.py` |
 | T5 | `make playground` (wheel + examples into `docs/playground/`), Pages deploy workflow building Jekyll + playground, CI job running T2 and T3/T4 tests | `Makefile`, `.github/workflows/` | M | T2, T4 | `ci_failed_jobs == 0` | the workflow itself: parity job and playground tests green on the PR |
 | T6 | Repository upkeep: README link, `docs/guide.md` section, `llms.txt`, `AGENTS.md`, `CHANGELOG.md`, proposal marked built | docs | S | T5 | `stale_doc_mentions == 0` | grep for the playground URL in each listed file |
@@ -74,7 +74,7 @@ a JSON string; the page draws the SVG or shows the error and the line its pointe
 
 Generated from the **Depends** column — never drawn by hand.
 
-![diagram](drawspec-plan-v1-2026-12-04-1239-img/01-dependency-graph-diagram.svg)
+![diagram](drawspec-plan-v1-2026-12-04-1317-img/01-dependency-graph-diagram.svg)
 
 ## Evidence log
 
@@ -83,5 +83,5 @@ Generated from the **Depends** column — never drawn by hand.
 
 ## Sign-off
 
-- [ ] Plan approved by the owner
+- [x] Plan approved by the owner (2026-12-04)
 - [ ] Ready for execution

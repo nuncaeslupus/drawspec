@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="arsenal-source-sha256" content="8e18dea7ae99d76f88a0a27532f3523da88da287cf2476ee3b58558bfcd067ac">
-<title>Drawspec — Specification (annotatable)</title>
+<meta name="arsenal-source-sha256" content="771611873a6ad63e7a00dfa58290ea55d85d328d02167c1e04540279d97f61f0">
+<title>Drawspec — Plan (annotatable)</title>
 <style>:root{
   --bg:#fbfaf7;--fg:#1d1c1a;--muted:#5f5c56;--line:#e3ded4;
   --card:#ffffff;--accent:#0f766e;--accent2:#9a4a0b;--chip:#e8efed;
@@ -210,18 +210,18 @@ body.baked .bn-btn,body.baked #warnbar{display:none!important}
 <body>
 <div class="topbar">
   <div class="wrap">
-    <div class="brand">Drawspec — Specification<small>annotatable reader · 2026-12-04</small></div>
+    <div class="brand">Drawspec — Plan<small>annotatable reader · 2026-12-04</small></div>
     <span class="savestate ok" id="savestate">✓ Auto-saving</span>
     <button class="btn" id="btn-import">Import</button>
     <button class="btn primary" id="btn-export">Save / Export</button>
   </div>
 </div>
-<div class="statusbar"><div class="wrap"><span class="count" id="count">0 / 8 notes</span><span class="hint"> · notes save automatically; <strong>Save / Export</strong> keeps a file you can send back</span></div></div>
+<div class="statusbar"><div class="wrap"><span class="count" id="count">0 / 10 notes</span><span class="hint"> · notes save automatically; <strong>Save / Export</strong> keeps a file you can send back</span></div></div>
 <div id="warnbar"><div class="wrap"><strong>Heads up —</strong> this browser isn't storing your notes automatically (private/incognito mode or restricted file view). Tap <strong>Save / Export</strong> regularly.</div></div>
 
 <div class="wrap">
   <div class="hero">
-    <h1>Drawspec — Specification</h1>
+    <h1>Drawspec — Plan</h1>
     <p>Read at your own pace and leave a note on any point you want to discuss.</p>
   </div>
   <details class="help">
@@ -237,142 +237,253 @@ body.baked .bn-btn,body.baked #warnbar{display:none!important}
   </details>
   <details class="toc"><summary>Contents</summary>
 <ul class="toc-flat">
-<li><a href="#s-spec-intro">Preamble &amp; scope</a></li>
-<li><a href="#s-spec-1">§1 Problem statement</a></li>
-<li><a href="#s-spec-2">§2 Systems &amp; Impact</a></li>
-<li><a href="#s-spec-3">§3 Options</a></li>
-<li><a href="#s-spec-4">§4 Recommendation</a></li>
-<li class="sub"><a href="#s-spec-success-criteria">Success criteria</a></li>
-<li><a href="#s-spec-5">§5 Contracts</a></li>
-<li><a href="#s-spec-6">§6 Risks &amp; Validation</a></li>
+<li><a href="#s-plan-intro">Preamble &amp; scope</a></li>
+<li><a href="#s-plan-technical-solution">Technical solution</a></li>
+<li class="sub"><a href="#s-plan-architecture-overview">Architecture overview</a></li>
+<li class="sub"><a href="#s-plan-data-flow">Data flow</a></li>
+<li class="sub"><a href="#s-plan-state-changes">State changes</a></li>
+<li class="sub"><a href="#s-plan-technology-choices">Technology choices</a></li>
+<li class="sub"><a href="#s-plan-out-of-scope">Out of scope</a></li>
+<li><a href="#s-plan-implementation-tasks">Implementation tasks</a></li>
+<li class="sub"><a href="#s-plan-dependency-graph">Dependency graph</a></li>
+<li><a href="#s-plan-evidence-log">Evidence log</a></li>
+<li><a href="#s-plan-sign-off">Sign-off</a></li>
 </ul>
 </details>
   <section class="part">
-<article class="sec l2" id="s-spec-intro" data-ref="SPEC · intro" data-label="Preamble &amp; scope" data-part="Spec">
+<article class="sec l2" id="s-plan-intro" data-ref="PLAN · intro" data-label="Preamble &amp; scope" data-part="Plan">
 <h3 class="sec-h"><span class="chip">overview</span><span class="sec-title">Preamble &amp; scope</span></h3>
 <div class="sec-body"><p><strong>Date</strong>: 2026-12-04<br />
-<strong>Source</strong>: <code>docs/proposals/browser.md</code> (accepted by the owner, PR #230) — the full design;
-this file is its phase 1 in the arsenal format, for approval.
+<strong>Specification</strong>: <code>arsenal/project/BROWSER/spec.md</code> (from <code>docs/proposals/browser.md</code>)<br />
+<strong>Author</strong>: drawspec<br />
 <strong>Revision</strong>: 1<br />
-<strong>Status</strong>: draft<br />
+<strong>Status</strong>: approved (2026-12-04, revision 1) — without annotations<br />
 <strong>Revision log</strong>:
-- r1 — phase 1 of the accepted proposal; owner decisions 1–3 recorded there (CDN, <code>main</code>, Pages by workflow)</p></div>
-<div class="note" data-for="s-spec-intro"><label class="note-head" for="n-s-spec-intro"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">SPEC · intro</span></label><textarea class="note-ta" data-key="s-spec-intro" id="n-s-spec-intro" data-label="Preamble &amp; scope" data-part="Spec" rows="1" placeholder="Add a note on this section…"></textarea></div>
+- r1 — first draft</p></div>
+<div class="note" data-for="s-plan-intro"><label class="note-head" for="n-s-plan-intro"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">PLAN · intro</span></label><textarea class="note-ta" data-key="s-plan-intro" id="n-s-plan-intro" data-label="Preamble &amp; scope" data-part="Plan" rows="1" placeholder="Add a note on this section…"></textarea></div>
 </article>
-<article class="sec l2" id="s-spec-1" data-ref="SPEC §1" data-label="§1 Problem statement" data-part="Spec">
-<h3 class="sec-h"><span class="chip">§1</span><span class="sec-title">Problem statement</span></h3>
-<div class="sec-body"><p>drawspec needs Python on the machine that renders. A reader trying it, a docs author and
-an LLM answer shown in a browser all stop at that install. Phase 1 makes drawspec run in a
-browser, unchanged, and puts a live playground on the project's Pages site.</p></div>
-<div class="note" data-for="s-spec-1"><label class="note-head" for="n-s-spec-1"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">SPEC §1</span></label><textarea class="note-ta" data-key="s-spec-1" id="n-s-spec-1" data-label="§1 Problem statement" data-part="Spec" rows="1" placeholder="Add a note on this section…"></textarea></div>
+<article class="sec l2 bare" id="s-plan-technical-solution" data-ref="PLAN › Technical solution" data-label="Technical solution" data-part="Plan">
+<h3 class="sec-h"><span class="chip">▸</span><span class="sec-title">Technical solution</span></h3>
 </article>
-<article class="sec l2" id="s-spec-2" data-ref="SPEC §2" data-label="§2 Systems &amp; Impact" data-part="Spec">
-<h3 class="sec-h"><span class="chip">§2</span><span class="sec-title">Systems &amp; Impact</span></h3>
-<div class="sec-body"><ul>
-<li>New: <code>src/drawspec/browser.py</code> (one JSON-in/JSON-out entry point), <code>docs/playground/</code>
-  (loader, worker, page), a Node harness under <code>tools/pyodide/</code>, a Pages workflow and a CI job.</li>
-<li>Unchanged: every kind, the schema, layout, the CLI, the core dependency (<code>fonttools</code> only).</li>
-</ul></div>
-<div class="note" data-for="s-spec-2"><label class="note-head" for="n-s-spec-2"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">SPEC §2</span></label><textarea class="note-ta" data-key="s-spec-2" id="n-s-spec-2" data-label="§2 Systems &amp; Impact" data-part="Spec" rows="1" placeholder="Add a note on this section…"></textarea></div>
+<article class="sec l3" id="s-plan-architecture-overview" data-ref="PLAN › Architecture overview" data-label="Architecture overview" data-part="Plan">
+<h4 class="sec-h"><span class="chip">▸</span><span class="sec-title">Architecture overview</span></h4>
+<div class="sec-body"><p>The page talks to <code>drawspec.js</code>, which owns one Web Worker. The worker boots Pyodide from
+the pinned CDN version, loads <code>fonttools</code>, installs the drawspec wheel served next to the
+page, and calls <code>drawspec.browser.handle</code> with a JSON request. The response comes back as
+a JSON string; the page draws the SVG or shows the error and the line its pointer names.</p></div>
+<div class="note" data-for="s-plan-architecture-overview"><label class="note-head" for="n-s-plan-architecture-overview"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">PLAN › Architecture overview</span></label><textarea class="note-ta" data-key="s-plan-architecture-overview" id="n-s-plan-architecture-overview" data-label="Architecture overview" data-part="Plan" rows="1" placeholder="Add a note on this section…"></textarea></div>
 </article>
-<article class="sec l2" id="s-spec-3" data-ref="SPEC §3" data-label="§3 Options" data-part="Spec">
-<h3 class="sec-h"><span class="chip">§3</span><span class="sec-title">Options</span></h3>
+<article class="sec l3" id="s-plan-data-flow" data-ref="PLAN › Data flow" data-label="Data flow" data-part="Plan">
+<h4 class="sec-h"><span class="chip">▸</span><span class="sec-title">Data flow</span></h4>
 <div class="sec-body"><ol>
-<li>Rewrite in JavaScript — rejected by the owner (two implementations drift).</li>
-<li>Server-side rendering API — rejected: needs hosting; the format's promise is local.</li>
-<li><strong>Unchanged Python under Pyodide in a Web Worker</strong> — measured feasible: 221/227 references
-   render unmodified; cold start ≈ 4–5 s, median redraw 34 ms, ≈ 7.8 MB first visit.</li>
+<li>Editor change → debounce 300 ms → <code>ds.render(doc, opts)</code>.</li>
+<li><code>drawspec.js</code> keeps one in-flight and at most one queued request; a newer request
+   resolves the queued one <code>{superseded: true}</code>.</li>
+<li>Worker → <code>handle(request_json)</code> → <code>render</code> / <code>render_text</code> → JSON string back.</li>
+<li>Page swaps the SVG in, or dims the last good drawing and shows the refusal.</li>
 </ol></div>
-<div class="note" data-for="s-spec-3"><label class="note-head" for="n-s-spec-3"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">SPEC §3</span></label><textarea class="note-ta" data-key="s-spec-3" id="n-s-spec-3" data-label="§3 Options" data-part="Spec" rows="1" placeholder="Add a note on this section…"></textarea></div>
+<div class="note" data-for="s-plan-data-flow"><label class="note-head" for="n-s-plan-data-flow"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">PLAN › Data flow</span></label><textarea class="note-ta" data-key="s-plan-data-flow" id="n-s-plan-data-flow" data-label="Data flow" data-part="Plan" rows="1" placeholder="Add a note on this section…"></textarea></div>
 </article>
-<article class="sec l2" id="s-spec-4" data-ref="SPEC §4" data-label="§4 Recommendation" data-part="Spec">
-<h3 class="sec-h"><span class="chip">§4</span><span class="sec-title">Recommendation</span></h3>
-<div class="sec-body"><p>Option 3, as <code>docs/proposals/browser.md</code> § Phase 1 specifies.</p></div>
-<div class="note" data-for="s-spec-4"><label class="note-head" for="n-s-spec-4"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">SPEC §4</span></label><textarea class="note-ta" data-key="s-spec-4" id="n-s-spec-4" data-label="§4 Recommendation" data-part="Spec" rows="1" placeholder="Add a note on this section…"></textarea></div>
-</article>
-<article class="sec l3" id="s-spec-success-criteria" data-ref="SPEC › Success criteria" data-label="Success criteria" data-part="Spec">
-<h4 class="sec-h"><span class="chip">▸</span><span class="sec-title">Success criteria</span></h4>
-<div class="sec-body"><ul>
-<li><code>pyodide_svg_mismatches == 0</code> over all <code>docs/reference/*.json</code> (byte-identical to native).</li>
-<li><code>playground_cold_first_render_ms &lt;= 8000</code> in headless Chromium on CI.</li>
-<li><code>playground_typical_redraw_ms &lt;= 100</code> after warm-up.</li>
-<li>A refusal shows its message and the line its JSON pointer resolves to.</li>
-<li>A shared URL reopens the same document, theme and view.</li>
-<li>Core install unchanged: <code>fonttools</code> only.</li>
-</ul></div>
-<div class="note" data-for="s-spec-success-criteria"><label class="note-head" for="n-s-spec-success-criteria"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">SPEC › Success criteria</span></label><textarea class="note-ta" data-key="s-spec-success-criteria" id="n-s-spec-success-criteria" data-label="Success criteria" data-part="Spec" rows="1" placeholder="Add a note on this section…"></textarea></div>
-</article>
-<article class="sec l2" id="s-spec-5" data-ref="SPEC §5" data-label="§5 Contracts" data-part="Spec">
-<h3 class="sec-h"><span class="chip">§5</span><span class="sec-title">Contracts</span></h3>
-<div class="sec-body"><p><strong>Python</strong> — <code>drawspec.browser.handle(request_json: str) -&gt; str</code>:</p>
-<pre><code class="language-json">// request
-{&quot;document&quot;: &quot;{…JSON text…}&quot;, &quot;theme&quot;: &quot;default&quot;, &quot;theme_toml&quot;: null, &quot;output&quot;: &quot;svg&quot;}
-// response: exactly one of svg / text / error, plus warnings
-{&quot;svg&quot;: &quot;&lt;svg …&gt;&quot;, &quot;warnings&quot;: [&quot;…&quot;]}
-{&quot;error&quot;: {&quot;type&quot;: &quot;DocumentError&quot;, &quot;message&quot;: &quot;…&quot;, &quot;pointer&quot;: &quot;/nodes/3/text&quot;}, &quot;warnings&quot;: []}
-</code></pre>
-<p><code>output</code> is <code>"svg"</code> or <code>"text"</code>. Malformed request JSON is an <code>error</code> of type <code>RequestError</code>.</p>
-<p><strong>JavaScript</strong> — <code>docs/playground/drawspec.js</code>:</p>
-<pre><code class="language-js">const ds = await load({ indexURL });        // rejects only on runtime/network failure
-await ds.render(doc, { theme, themeToml }); // → {svg, warnings} | {error} | {superseded: true}
-await ds.renderText(doc, opts);             // → {text, warnings} | {error} | {superseded: true}
-</code></pre>
-<p>Latest request wins per <code>load()</code> instance: a queued request replaced by a newer one resolves
-<code>{superseded: true}</code>.</p>
-<p><strong>Playground URL</strong> — <code>#v1:</code> followed by base64url(deflate(JSON <code>{doc, theme, view}</code>)).</p></div>
-<div class="note" data-for="s-spec-5"><label class="note-head" for="n-s-spec-5"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">SPEC §5</span></label><textarea class="note-ta" data-key="s-spec-5" id="n-s-spec-5" data-label="§5 Contracts" data-part="Spec" rows="1" placeholder="Add a note on this section…"></textarea></div>
-</article>
-<article class="sec l2" id="s-spec-6" data-ref="SPEC §6" data-label="§6 Risks &amp; Validation" data-part="Spec">
-<h3 class="sec-h"><span class="chip">§6</span><span class="sec-title">Risks &amp; Validation</span></h3>
+<article class="sec l3" id="s-plan-state-changes" data-ref="PLAN › State changes" data-label="State changes" data-part="Plan">
+<h4 class="sec-h"><span class="chip">▸</span><span class="sec-title">State changes</span></h4>
 <div class="sec-body"><table>
 <thead>
 <tr>
-<th>Risk</th>
-<th>L</th>
-<th>I</th>
-<th>Mitigation</th>
-<th>Rollback</th>
+<th>Service</th>
+<th>Database</th>
+<th>Change</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Pyodide output differs from native (float formatting, ordering)</td>
-<td>L</td>
-<td>H</td>
-<td>T2's byte-equality harness in CI</td>
-<td>pin Pyodide to the last passing version</td>
-</tr>
-<tr>
-<td>CDN outage or version removal</td>
-<td>L</td>
-<td>M</td>
-<td>exact version pinned; harness accepts a local <code>indexURL</code></td>
-<td>self-host (decision 1's alternative)</td>
-</tr>
-<tr>
-<td>Cold start over budget on slow machines</td>
-<td>M</td>
-<td>M</td>
-<td>progress line; precompiled <code>.pyc</code> later</td>
-<td>none: correctness unaffected</td>
-</tr>
-<tr>
-<td>Pages switch breaks the current Jekyll site</td>
-<td>M</td>
-<td>M</td>
-<td>build Jekyll in the same workflow; check the site after deploy</td>
-<td>revert the workflow, restore branch-folder deploy</td>
-</tr>
-<tr>
-<td>Cloud sandbox cannot reach jsDelivr <code>/pyodide/</code></td>
-<td>H</td>
-<td>L</td>
-<td>harness takes the npm <code>pyodide</code> package and a PyPI <code>fonttools</code> wheel; CI on GitHub has network</td>
+<td>Python package</td>
 <td>—</td>
+<td>CREATE</td>
+<td><code>src/drawspec/browser.py</code></td>
+</tr>
+<tr>
+<td>Pages site</td>
+<td>—</td>
+<td>CREATE</td>
+<td><code>docs/playground/</code> (page, loader, worker); wheel added at deploy, not committed</td>
+</tr>
+<tr>
+<td>CI</td>
+<td>—</td>
+<td>CREATE</td>
+<td>Pyodide parity job; Pages deploy workflow</td>
+</tr>
+<tr>
+<td>Pages site</td>
+<td>—</td>
+<td>UPDATE</td>
+<td>deploy moves from branch-folder Jekyll to a workflow that also builds Jekyll</td>
 </tr>
 </tbody>
 </table></div>
-<div class="note" data-for="s-spec-6"><label class="note-head" for="n-s-spec-6"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">SPEC §6</span></label><textarea class="note-ta" data-key="s-spec-6" id="n-s-spec-6" data-label="§6 Risks &amp; Validation" data-part="Spec" rows="1" placeholder="Add a note on this section…"></textarea></div>
+<div class="note" data-for="s-plan-state-changes"><label class="note-head" for="n-s-plan-state-changes"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">PLAN › State changes</span></label><textarea class="note-ta" data-key="s-plan-state-changes" id="n-s-plan-state-changes" data-label="State changes" data-part="Plan" rows="1" placeholder="Add a note on this section…"></textarea></div>
+</article>
+<article class="sec l3" id="s-plan-technology-choices" data-ref="PLAN › Technology choices" data-label="Technology choices" data-part="Plan">
+<h4 class="sec-h"><span class="chip">▸</span><span class="sec-title">Technology choices</span></h4>
+<div class="sec-body"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Justification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pyodide (pinned, jsDelivr CDN)</td>
+<td>runs the unchanged package; owner decision 1</td>
+</tr>
+<tr>
+<td>Web Worker</td>
+<td>slow documents take seconds; the page must not freeze</td>
+</tr>
+<tr>
+<td>Plain ES modules, <code>&lt;textarea&gt;</code> editor</td>
+<td>no build step, no npm dependency in the site</td>
+</tr>
+<tr>
+<td><code>CompressionStream("deflate-raw")</code> for share URLs</td>
+<td>built into browsers; no library</td>
+</tr>
+<tr>
+<td>Playwright (pre-existing in CI images) for page tests</td>
+<td>drives real Chromium for timing and behaviour gates</td>
+</tr>
+</tbody>
+</table></div>
+<div class="note" data-for="s-plan-technology-choices"><label class="note-head" for="n-s-plan-technology-choices"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">PLAN › Technology choices</span></label><textarea class="note-ta" data-key="s-plan-technology-choices" id="n-s-plan-technology-choices" data-label="Technology choices" data-part="Plan" rows="1" placeholder="Add a note on this section…"></textarea></div>
+</article>
+<article class="sec l3" id="s-plan-out-of-scope" data-ref="PLAN › Out of scope" data-label="Out of scope" data-part="Plan">
+<h4 class="sec-h"><span class="chip">▸</span><span class="sec-title">Out of scope</span></h4>
+<div class="sec-body"><ul>
+<li>PNG in the browser (<code>resvg-wasm</code>), CodeMirror/schema completion, offline caching.</li>
+<li>Phases 2–4 of the proposal (interactivity, role-driven behaviour, embedding).</li>
+<li>Any change to kinds, schema, layout or the CLI.</li>
+</ul></div>
+<div class="note" data-for="s-plan-out-of-scope"><label class="note-head" for="n-s-plan-out-of-scope"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">PLAN › Out of scope</span></label><textarea class="note-ta" data-key="s-plan-out-of-scope" id="n-s-plan-out-of-scope" data-label="Out of scope" data-part="Plan" rows="1" placeholder="Add a note on this section…"></textarea></div>
+</article>
+<article class="sec l2" id="s-plan-implementation-tasks" data-ref="PLAN › Implementation tasks" data-label="Implementation tasks" data-part="Plan">
+<h3 class="sec-h"><span class="chip">▸</span><span class="sec-title">Implementation tasks</span></h3>
+<div class="sec-body"><table>
+<thead>
+<tr>
+<th>T#</th>
+<th>Description</th>
+<th>Service</th>
+<th>Size</th>
+<th>Depends</th>
+<th>Gate</th>
+<th>Tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td><code>drawspec.browser.handle</code>: JSON request → JSON response (<code>svg</code>/<code>text</code>/<code>error</code> with pointer, <code>warnings</code>), theme by name or TOML text</td>
+<td><code>src/drawspec/browser.py</code></td>
+<td>S</td>
+<td>—</td>
+<td><code>test_failures == 0</code></td>
+<td><code>test_handle_valid_flow_returns_svg</code>, <code>test_handle_refusal_returns_error_with_pointer</code>, <code>test_handle_text_output_returns_text</code>, <code>test_handle_theme_toml_applies_theme</code>, <code>test_handle_bad_request_returns_request_error</code> in <code>tests/test_browser.py</code> — each asserts the response shape of spec § 5</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>Node harness: render every <code>docs/reference/*.json</code> through <code>handle</code> under Pyodide, theme files mounted, compare with native; <code>make pyodide-check</code></td>
+<td><code>tools/pyodide/</code>, <code>Makefile</code></td>
+<td>M</td>
+<td>T1</td>
+<td><code>pyodide_svg_mismatches == 0</code></td>
+<td><code>tools/pyodide/parity.mjs</code> exits non-zero on any mismatch and prints the first differing document</td>
+</tr>
+<tr>
+<td>T3</td>
+<td><code>drawspec.js</code> + <code>worker.js</code>: <code>load</code>, <code>render</code>, <code>renderText</code>, latest-request-wins with <code>{superseded: true}</code></td>
+<td><code>docs/playground/</code></td>
+<td>M</td>
+<td>T1</td>
+<td><code>test_failures == 0</code></td>
+<td><code>test_loader_render_returns_svg</code>, <code>test_loader_refusal_resolves_error</code>, <code>test_loader_superseded_request_resolves_superseded</code> in <code>tests/test_playground.py</code> (Playwright; skipped without a browser unless <code>DRAWSPEC_REQUIRE_BROWSER=1</code>, which the gate and CI set)</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>Playground page: two panes, 300 ms debounce, kind picker from <code>drawspec.examples</code>, theme picker, light/dark, text toggle, share URL, load progress</td>
+<td><code>docs/playground/index.html</code></td>
+<td>M</td>
+<td>T3</td>
+<td><code>playground_cold_first_render_ms &lt;= 8000</code></td>
+<td><code>test_page_first_render_within_budget</code>, <code>test_page_refusal_marks_line</code>, <code>test_page_share_url_round_trips</code> in <code>tests/test_playground.py</code></td>
+</tr>
+<tr>
+<td>T5</td>
+<td><code>make playground</code> (wheel + examples into <code>docs/playground/</code>), Pages deploy workflow building Jekyll + playground, CI job running T2 and T3/T4 tests</td>
+<td><code>Makefile</code>, <code>.github/workflows/</code></td>
+<td>M</td>
+<td>T2, T4</td>
+<td><code>ci_failed_jobs == 0</code></td>
+<td>the workflow itself: parity job and playground tests green on the PR</td>
+</tr>
+<tr>
+<td>T6</td>
+<td>Repository upkeep: README link, <code>docs/guide.md</code> section, <code>llms.txt</code>, <code>AGENTS.md</code>, <code>CHANGELOG.md</code>, proposal marked built</td>
+<td>docs</td>
+<td>S</td>
+<td>T5</td>
+<td><code>stale_doc_mentions == 0</code></td>
+<td>grep for the playground URL in each listed file</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Status legend</strong>: ☐ not started · ◐ in progress · ☑ merged</p>
+<p><strong>Merge order</strong>: T1, then T2/T3 (parallel), then T4, T5, T6<br />
+<strong>Branch pattern</strong>: <code>claude/browser-T&lt;N&gt;-description</code> from the default branch</p></div>
+<div class="note" data-for="s-plan-implementation-tasks"><label class="note-head" for="n-s-plan-implementation-tasks"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">PLAN › Implementation tasks</span></label><textarea class="note-ta" data-key="s-plan-implementation-tasks" id="n-s-plan-implementation-tasks" data-label="Implementation tasks" data-part="Plan" rows="1" placeholder="Add a note on this section…"></textarea></div>
+</article>
+<article class="sec l3" id="s-plan-dependency-graph" data-ref="PLAN › Dependency graph" data-label="Dependency graph" data-part="Plan">
+<h4 class="sec-h"><span class="chip">▸</span><span class="sec-title">Dependency graph</span></h4>
+<div class="sec-body"><p>Generated from the <strong>Depends</strong> column — never drawn by hand.</p>
+<figure class="drawspec"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.75 -0.75 665.5 505.7" role="img" aria-labelledby="dsb473181281-title"><title id="dsb473181281-title">Task dependencies</title><path d="M 307.516 63.7 L 307.516 87.7 L 197.581 87.7 L 197.581 119.125" fill="none" stroke="currentColor" stroke-width="1.5"/><polygon points="197.581,119.125 193.981,111.125 201.181,111.125" fill="currentColor" stroke="none"/><path d="M 356.484 63.7 L 356.484 87.372 L 466.419 87.372 L 466.419 111.7" fill="none" stroke="currentColor" stroke-width="1.5"/><polygon points="466.419,111.7 462.819,103.7 470.019,103.7" fill="currentColor" stroke="none"/><path d="M 466.419 178.25 L 466.419 226.25" fill="none" stroke="currentColor" stroke-width="1.5"/><polygon points="466.419,226.25 462.819,218.25 470.019,218.25" fill="currentColor" stroke="none"/><path d="M 197.581 170.825 L 197.581 301.95 L 307.516 301.95 L 307.516 325.95" fill="none" stroke="currentColor" stroke-width="1.5"/><polygon points="307.516,325.95 303.916,317.95 311.116,317.95" fill="currentColor" stroke="none"/><path d="M 466.419 277.95 L 466.419 301.95 L 356.484 301.95 L 356.484 325.95" fill="none" stroke="currentColor" stroke-width="1.5"/><polygon points="356.484,325.95 352.884,317.95 360.084,317.95" fill="currentColor" stroke="none"/><path d="M 332 392.5 L 332 440.5" fill="none" stroke="currentColor" stroke-width="1.5"/><polygon points="332,440.5 328.4,432.5 335.6,432.5" fill="currentColor" stroke="none"/><rect x="209.581" y="12" width="244.838" height="51.7" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="332" y="33.233" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan font-weight="bold">T1</tspan></text><text x="332" y="48.083" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan>drawspec.browser.handle: JSON reque…</tspan></text><rect x="75.162" y="119.125" width="244.838" height="51.7" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="197.581" y="140.358" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan font-weight="bold">T2</tspan></text><text x="197.581" y="155.208" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan>Node harness: render every docs/ref…</tspan></text><rect x="344" y="111.7" width="244.838" height="66.55" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="466.419" y="132.933" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan font-weight="bold">T3</tspan></text><text x="466.419" y="147.783" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan>drawspec.js + worker.js:</tspan></text><text x="466.419" y="162.633" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan>load, rend…</tspan></text><rect x="344" y="226.25" width="244.838" height="51.7" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="466.419" y="247.483" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan font-weight="bold">T4</tspan></text><text x="466.419" y="262.333" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan>Playground page: two panes, 300 ms…</tspan></text><rect x="209.581" y="325.95" width="244.838" height="66.55" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="332" y="347.183" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan font-weight="bold">T5</tspan></text><text x="332" y="362.033" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan>make playground</tspan></text><text x="332" y="376.883" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan>(wheel + examples i…</tspan></text><rect x="209.581" y="440.5" width="244.838" height="51.7" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="332" y="461.733" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan font-weight="bold">T6</tspan></text><text x="332" y="476.583" font-family="'DejaVu Sans', sans-serif" font-size="11" fill="currentColor" text-anchor="middle"><tspan>Repository upkeep: README link, doc…</tspan></text></svg></figure></div>
+<div class="note" data-for="s-plan-dependency-graph"><label class="note-head" for="n-s-plan-dependency-graph"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">PLAN › Dependency graph</span></label><textarea class="note-ta" data-key="s-plan-dependency-graph" id="n-s-plan-dependency-graph" data-label="Dependency graph" data-part="Plan" rows="1" placeholder="Add a note on this section…"></textarea></div>
+</article>
+<article class="sec l2" id="s-plan-evidence-log" data-ref="PLAN › Evidence log" data-label="Evidence log" data-part="Plan">
+<h3 class="sec-h"><span class="chip">▸</span><span class="sec-title">Evidence log</span></h3>
+<div class="sec-body"><table>
+<thead>
+<tr>
+<th>T#</th>
+<th>Gate</th>
+<th>Measured</th>
+<th>Command</th>
+<th>SHA</th>
+<th>Env</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<div class="note" data-for="s-plan-evidence-log"><label class="note-head" for="n-s-plan-evidence-log"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">PLAN › Evidence log</span></label><textarea class="note-ta" data-key="s-plan-evidence-log" id="n-s-plan-evidence-log" data-label="Evidence log" data-part="Plan" rows="1" placeholder="Add a note on this section…"></textarea></div>
+</article>
+<article class="sec l2" id="s-plan-sign-off" data-ref="PLAN › Sign-off" data-label="Sign-off" data-part="Plan">
+<h3 class="sec-h"><span class="chip">▸</span><span class="sec-title">Sign-off</span></h3>
+<div class="sec-body"><ul>
+<li>[x] Plan approved by the owner (2026-12-04)</li>
+<li>[ ] Ready for execution</li>
+</ul></div>
+<div class="note" data-for="s-plan-sign-off"><label class="note-head" for="n-s-plan-sign-off"><span class="note-ico" aria-hidden="true"><svg class="bubble" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="note-label">Your note</span><span class="note-ref">PLAN › Sign-off</span></label><textarea class="note-ta" data-key="s-plan-sign-off" id="n-s-plan-sign-off" data-label="Sign-off" data-part="Plan" rows="1" placeholder="Add a note on this section…"></textarea></div>
 </article>
 </section>
 </div>
@@ -394,7 +505,7 @@ await ds.renderText(doc, opts);             // → {text, warnings} | {error} | 
 <div class="toast" id="toast"></div>
 <script>var SPEC_SEED_NOTES={};var SPEC_SEED_PICTURES={};</script>
 <script>(function(){
-  var NS = 'drawspec-browser-spec-v1:';
+  var NS = 'drawspec-browser-plan-v1:';
   // A reviewed copy (--bake) shows only the notes it was built with: nothing from
   // this browser's storage, nothing editable.
   var BAKED = false;
@@ -820,7 +931,7 @@ await ds.renderText(doc, opts);             // → {text, warnings} | {error} | 
   function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
   function stamp(){var d=new Date();return today()+'-'+pad(d.getHours())+pad(d.getMinutes());}
   // Named like the reader, <repo>-<doc>-v<N>-<YYYY-MM-DD-HHMM>-notes.md, stamped at export.
-  function exportBase(){return 'drawspec-spec-v1-'+stamp()+'-notes';}
+  function exportBase(){return 'drawspec-plan-v1-'+stamp()+'-notes';}
 
   // With pictures the export is a .zip holding `<base>.md` and `<base>-img/NN.ext`,
   // the Markdown linking each picture by that path: a session reads the notes and
@@ -851,7 +962,7 @@ await ds.renderText(doc, opts);             // → {text, warnings} | {error} | 
     radios().forEach(function(r){if(!r.checked)return;var k=r.dataset.key;
       (items[k]||(items[k]={verdict:null,note:'',blocks:[]})).verdict=r.value;verdicts.push([r.dataset.label||k,k,r.value]);});
     cmps().forEach(function(c){var k=c.dataset.key;if(items[k])items[k].compare=pairOf(c);});
-    var lines=['# Specification notes','','_Exported '+today()+' · '+n+' note'+(n===1?'':'s')+'._','',
+    var lines=['# Plan notes','','_Exported '+today()+' · '+n+' note'+(n===1?'':'s')+'._','',
       '> Send this file back to continue the review. Notes are embedded as data at the bottom','> so importing this file restores them in the reader.',''];
     order.forEach(function(part){
       lines.push('## '+part,'');
@@ -868,11 +979,11 @@ await ds.renderText(doc, opts);             // → {text, warnings} | {error} | 
     if(verdicts.length){lines.push('## Verdicts','');
       verdicts.forEach(function(v){lines.push('- **'+v[0]+'** `'+v[1]+'`: '+v[2]);});lines.push('');}
     // Which page wrote this, so an import into a different page can say so.
-    lines.push('<!-- SPEC-NOTES-DOC drawspec-spec-v1 -->');
+    lines.push('<!-- SPEC-NOTES-DOC drawspec-plan-v1 -->');
     // Which picture files belong to which note. Its own block, so a reader or
     // seeder from before pictures reads the notes and ignores it.
     if(files.length){lines.push('<!-- SPEC-NOTES-PICTURES');lines.push(JSON.stringify(picmap));lines.push('-->');}
-    lines.push(reviewNotesBlock({v:1,page:'drawspec-spec-v1',built:'2026-12-04T12:39Z',source:'8e18dea7ae99d76f88a0a27532f3523da88da287cf2476ee3b58558bfcd067ac',items:items}));
+    lines.push(reviewNotesBlock({v:1,page:'drawspec-plan-v1',built:'2026-12-04T13:17Z',source:'771611873a6ad63e7a00dfa58290ea55d85d328d02167c1e04540279d97f61f0',items:items}));
     lines.push('<!-- SPEC-NOTES-DATA');
     lines.push(JSON.stringify(data));
     lines.push('-->');
@@ -1144,8 +1255,8 @@ await ds.renderText(doc, opts);             // → {text, warnings} | {error} | 
       }catch(err){obj=null;}
       if(!obj){toast('Could not read notes from that file');return;}
       var dm=/^<!-- SPEC-NOTES-DOC (\S+) -->/m.exec(txt);
-      if(dm&&dm[1]!=='drawspec-spec-v1'&&
-         !confirm('That file holds notes for '+dm[1]+', not for this page (drawspec-spec-v1). Import anyway?'))return;
+      if(dm&&dm[1]!=='drawspec-plan-v1'&&
+         !confirm('That file holds notes for '+dm[1]+', not for this page (drawspec-plan-v1). Import anyway?'))return;
       return Promise.all([picturesFrom(txt,got.bin,got.bad),picsReady]).then(function(all){var pf=all[0];
         var r=applyData(obj,pf.pics);
         // Verdicts and compare pairs come back from the review-notes block.
