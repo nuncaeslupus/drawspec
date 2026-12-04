@@ -69,3 +69,16 @@ def test_handle_bad_document_json_names_line() -> None:
     error = call(document='{\n  "version": 1,\n  oops\n}')["error"]
     assert error["type"] == "RequestError"
     assert "line 3" in error["message"]
+
+
+def test_handle_non_string_theme_toml_returns_request_error() -> None:
+    assert call(document=FLOW, theme_toml=123)["error"]["type"] == "RequestError"
+
+
+def test_handle_oversized_integer_returns_request_error() -> None:
+    huge = "9" * 5000
+    for request in (
+        '{"document": ' + huge + "}",
+        json.dumps({"document": '{"version": ' + huge + "}"}),
+    ):
+        assert json.loads(handle(request))["error"]["type"] == "RequestError"
