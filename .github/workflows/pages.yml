@@ -27,7 +27,7 @@ jobs:
           enable-cache: true
 
       # The playground runs this wheel under Pyodide. It is not committed, so it
-      # is built here, next to the page, before Jekyll copies docs/ into the site.
+      # is built here, next to the page, before Jekyll copies the repository root (see _config.yml) into the site.
       - name: Build the playground
         run: make playground
 
@@ -37,14 +37,14 @@ jobs:
       - name: Build the site
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         with:
-          source: ./docs
+          source: ./
           destination: ./_site
 
       - name: Check the playground is in the site
         run: |
-          test -f _site/playground/index.html
-          test -f _site/playground/drawspec.js
-          test -s _site/playground/drawspec.whl
+          test -f _site/docs/playground/index.html
+          test -f _site/docs/playground/drawspec.js
+          test -s _site/docs/playground/drawspec.whl
 
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
 
