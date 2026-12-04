@@ -32,6 +32,27 @@ TEXT_WEIGHTS: Final = ("normal", "bold")
 
 
 @dataclass(frozen=True)
+class Item:
+    """The source item a primitive was drawn for: a node, or an edge by its index.
+
+    An edge is keyed by its position in the document's `edges` array, so its key
+    is unique whatever characters node ids contain, and parallel edges need no
+    suffix. `ends` holds an edge's `from` and `to` node ids.
+    """
+
+    key: str
+    ends: tuple[str, str] | None = None
+
+    @classmethod
+    def node(cls, node_id: str) -> Item:
+        return cls(f"node:{node_id}")
+
+    @classmethod
+    def edge(cls, index: int, source: str, target: str) -> Item:
+        return cls(f"edge:{index}", (source, target))
+
+
+@dataclass(frozen=True)
 class Primitive:
     """Base for everything a scene contains.
 
@@ -39,9 +60,14 @@ class Primitive:
     edge role for a connector. The emitter refuses a role the theme does not
     declare, because an unstylable primitive is a programming error rather than
     something to guess at.
+
+    `item` names the source item it was drawn for, written out as `data-ds-*`
+    attributes only when the emitter is asked to. It takes no part in `repr` or
+    equality, so the drawing and its id digest are the same with or without it.
     """
 
     role: str
+    item: Item | None = field(default=None, repr=False, compare=False, kw_only=True)
 
 
 @dataclass(frozen=True)

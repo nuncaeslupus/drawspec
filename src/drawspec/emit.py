@@ -40,6 +40,7 @@ from xml.sax.saxutils import escape
 from drawspec.errors import EmitError
 from drawspec.scene import (
     Ellipse,
+    Item,
     Path,
     Polygon,
     Primitive,
@@ -337,6 +338,29 @@ def _element(
     theme: Theme,
     profile: str,
     patterns: Mapping[tuple[str, str], str] | None = None,
+    *,
+    items: bool = False,
+) -> str:
+    element = _bare_element(primitive, namespace, theme, profile, patterns)
+    if not items or primitive.item is None:
+        return element
+    name_end = element.index(" ")
+    return element[:name_end] + _attributes(_item_attributes(primitive.item)) + element[name_end:]
+
+
+def _item_attributes(item: Item) -> list[tuple[str, str]]:
+    pairs = [("data-ds-item", item.key)]
+    if item.ends is not None:
+        pairs += [("data-ds-from", item.ends[0]), ("data-ds-to", item.ends[1])]
+    return pairs
+
+
+def _bare_element(
+    primitive: Primitive,
+    namespace: str,
+    theme: Theme,
+    profile: str,
+    patterns: Mapping[tuple[str, str], str] | None = None,
 ) -> str:
     role = theme.role_for(primitive.role)
 
@@ -596,6 +620,7 @@ def emit(
     namespace: str | None = None,
     sheet: Sheet | None = None,
     ordinal: bool = False,
+    items: bool = False,
 ) -> str:
     """Serialise `scene` to SVG under `profile`, styled by `theme`.
 
@@ -603,6 +628,9 @@ def emit(
     under the drawing in the `standalone` profile and ignored in `inline`.
     `ordinal` names fill patterns by first use rather than by colour — see
     `ordinal_patterns`; a multi-theme render needs it and nothing else does.
+    `items` writes `data-ds-item` (and an edge's `data-ds-from`/`data-ds-to`) on
+    each element drawn for a source item, for a script to find; off by default,
+    so the SVG is otherwise unchanged.
 
     Raises:
         EmitError: a primitive names a role the theme does not declare, or the
@@ -678,7 +706,7 @@ def emit(
         body.append("<defs>" + "".join(definitions) + "</defs>")
 
     body += [
-        _element(primitive, prefix, resolved_theme, profile, patterns)
+        _element(primitive, prefix, resolved_theme, profile, patterns, items=items)
         for primitive in scene.primitives
     ]
 

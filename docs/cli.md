@@ -44,8 +44,9 @@ Read a document, draw it, and write the SVG to stdout or to a file. With --forma
 usage: drawspec render [-h] [-o OUT] [--theme THEME] [--variant NAME=THEME]
                        [--width WIDTH] [--height HEIGHT]
                        [--profile {inline,standalone}]
-                       [--format {svg,png,text}] [--charset {unicode,ascii}]
-                       [--scale SCALE] [--background {light,dark,transparent}]
+                       [--format {svg,png,text}] [--items]
+                       [--charset {unicode,ascii}] [--scale SCALE]
+                       [--background {light,dark,transparent}]
                        document
 ```
 
@@ -59,6 +60,7 @@ usage: drawspec render [-h] [-o OUT] [--theme THEME] [--variant NAME=THEME]
 | `--height` | Override the document's height. |
 | `--profile` | The embedding profile. One of `inline`, `standalone`. Default `inline`. |
 | `--format` | What to write: svg; png, a raster image of the standalone drawing; or text, the diagram as plain text for a code block or a terminal (files, tree, sequence, gantt, timeline, board, stack, rag, meter, network, timing, gitgraph, railroad, packet, flow, states, lanes, pert, automaton, neuralnet). Default: from the -o extension, else svg. One of `svg`, `png`, `text`. |
+| `--items` | For svg: tag each element drawn for a node or edge with data-ds-* attributes, so a script can highlight it (off by default). |
 | `--charset` | For text: box-drawing characters, or ASCII only (default unicode). One of `unicode`, `ascii`. |
 | `--scale` | For png: pixels per SVG unit, at most 8 (default 2). |
 | `--background` | For png: theme ink on white, light ink on near-black, or no page (default light). One of `light`, `dark`, `transparent`. |
