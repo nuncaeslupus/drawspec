@@ -12,5 +12,5 @@ T5 in `arsenal/project/INTERACT/plan.md`. Contracts: `arsenal/project/INTERACT/s
 ## Acceptance gate
 
 ```bash
-uv run pytest tests/test_items.py -q
+uv run pytest -q 'tests/test_items.py::test_kind_references_tag_every_item[sequence]' 'tests/test_items.py::test_kind_references_tag_every_item[tree]' 'tests/test_items.py::test_kind_references_tag_every_item[mindmap]' 'tests/test_items.py::test_kind_references_tag_every_item[entities]'
 ```

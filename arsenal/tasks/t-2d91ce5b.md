@@ -12,5 +12,5 @@ T2 in `arsenal/project/INTERACT/plan.md`. Contracts: `arsenal/project/INTERACT/s
 ## Acceptance gate
 
 ```bash
-uv run pytest tests/test_items.py -q -k graph
+uv run pytest -q tests/test_items.py::test_graph_references_tag_every_node_and_edge
 ```

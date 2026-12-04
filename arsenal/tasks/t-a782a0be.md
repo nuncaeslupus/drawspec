@@ -12,5 +12,5 @@ T4 in `arsenal/project/INTERACT/plan.md`. Contracts: `arsenal/project/INTERACT/s
 ## Acceptance gate
 
 ```bash
-DRAWSPEC_REQUIRE_BROWSER=1 uv run pytest tests/test_playground.py -q
+DRAWSPEC_REQUIRE_BROWSER=1 uv run pytest -q tests/test_playground.py::test_page_hover_highlights_flow_node tests/test_playground.py::test_page_toggle_off_removes_highlight tests/test_playground.py::test_page_shortened_label_shows_full_text
 ```

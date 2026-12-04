@@ -12,5 +12,8 @@ T6 in `arsenal/project/INTERACT/plan.md`. Contracts: `arsenal/project/INTERACT/s
 ## Acceptance gate
 
 ```bash
-for f in docs/guide.md AGENTS.md llms.txt CHANGELOG.md; do grep -q -- '--items' "$f" || { echo "missing: $f"; exit 1; }; done; grep -q 'interact.js' docs/guide.md
+uv run drawspec render --help | grep -q -- '--items'
+for f in docs/guide.md AGENTS.md llms.txt CHANGELOG.md; do grep -q -- '--items' "$f" || { echo "missing: $f"; exit 1; }; done
+grep -qi 'off by default' docs/guide.md && grep -q 'enhance(' docs/guide.md
+grep -q '^Status: \*\*built' docs/proposals/browser.md   # phase 2 marked built; accuracy is checked in the PR review
 ```

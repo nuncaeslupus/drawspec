@@ -63,11 +63,13 @@ Option 3.
 **SVG**: on each element drawn for a source item:
 
 ```
-data-ds-item="node:T1"                       # kind-local id, as the document names it
-data-ds-item="edge:T1>T2" data-ds-from="T1" data-ds-to="T2"
+data-ds-item="node:T1"                       # the node's id, as the document names it
+data-ds-item="edge:3" data-ds-from="T1" data-ds-to="T2"
 ```
 
-The edge item id is `from>to`, with `#n` added for parallel edges. Elements that belong
+An edge's item id is its index in the document's `edges` array. That makes it unique
+whatever characters node ids contain, and parallel edges need no suffix. Node ids are
+already unique among nodes. Attribute values are XML-escaped like any other. Elements that belong
 to no item (frame, legend, title) carry nothing.
 
 **JS**: in `docs/playground/interact.js`, `enhance(svgElement, {hover: true, focus: true})`
