@@ -198,3 +198,7 @@ def test_loader_superseded_request_resolves_superseded(results: dict[str, Any]) 
 
 def test_loader_rejects_on_runtime_failure(results: dict[str, Any]) -> None:
     assert "missing.whl" in results["missingWheel"]
+
+
+def test_loader_rejects_after_terminate(results: dict[str, Any]) -> None:
+    assert "terminated" in results["afterTerminate"]

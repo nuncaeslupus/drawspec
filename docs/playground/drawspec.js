@@ -48,6 +48,7 @@ export async function load(opts = {}) {
   let nextId = 0;
   let inflight = null; // {id, resolve, reject}
   let queued = null; // {json, resolve, reject}
+  let dead = null; // the error that ended this worker; later requests reject with it
 
   const start = (job) => {
     inflight = { id: ++nextId, resolve: job.resolve, reject: job.reject };
@@ -55,6 +56,7 @@ export async function load(opts = {}) {
   };
 
   const fail = (error) => {
+    dead = error;
     for (const job of [inflight, queued]) job?.reject(error);
     inflight = queued = null;
   };
@@ -73,6 +75,7 @@ export async function load(opts = {}) {
 
   const request = (body) =>
     new Promise((resolve, reject) => {
+      if (dead) return reject(dead);
       const job = { json: JSON.stringify(body), resolve, reject };
       if (!inflight) return start(job);
       queued?.resolve({ superseded: true });

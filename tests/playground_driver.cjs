@@ -44,6 +44,14 @@ async function scenarios({ flow }) {
   const [first, replaced, last] = await Promise.all([ds.render(flow), ds.render(flow), ds.render(flow)]);
   out.superseded = { first, replaced, last };
   out.afterBurst = await ds.render(flow);
+  // After terminate(), a request rejects at once instead of hanging.
+  const { load: loadAgain } = await import("./drawspec.js");
+  const short = await loadAgain(window.dsConfig);
+  short.terminate();
+  out.afterTerminate = await short.render(flow).then(
+    () => "resolved",
+    (error) => String(error.message),
+  );
   // A runtime failure (here, a wheel that is not there) is the one thing that rejects.
   const { load } = await import("./drawspec.js");
   out.missingWheel = await load({ ...window.dsConfig, wheelURL: "./missing.whl" }).then(
