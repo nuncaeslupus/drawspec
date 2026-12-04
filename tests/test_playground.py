@@ -240,3 +240,7 @@ def test_page_share_url_round_trips(page_results: dict[str, Any]) -> None:
     assert shared["restored"] == shared["original"]
     assert shared["original"]["theme"] == "blueprint"
     assert shared["original"]["view"] == "text"
+
+
+def test_loader_rejects_after_terminate(results: dict[str, Any]) -> None:
+    assert "terminated" in results["afterTerminate"]
