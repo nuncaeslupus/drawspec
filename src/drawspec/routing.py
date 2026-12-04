@@ -79,6 +79,11 @@ TURN_COST: Final = 12.0
 #: point at nothing.
 PORT_SPREAD: Final = 0.6
 
+#: How much of a side the outermost of several ports may span when the side is
+#: too short for `PORT_SPREAD` to keep them a lane apart: the rest is left to the
+#: corners, so a head still lands on the flat.
+PORT_REACH: Final = 0.7
+
 #: Half an end treatment's width, as a fraction of its length. A head is a
 #: direction made visible, and one much narrower than this reads as the line
 #: coming to a point rather than as an arrow arriving somewhere.
@@ -496,14 +501,32 @@ _LONG_SIDES: Final[Mapping[bool, tuple[str, str]]] = {
 }
 
 
-def _spread(index: int, count: int) -> float:
+def _spread(index: int, count: int, length: float = 0.0, gap: float = 0.0) -> float:
     """Where the `index`th of `count` ports sits along its side, as a fraction.
 
     Centred when there is one, evenly spaced across the middle of the side when
     there are several — so two arrows leaving the same box leave from two visibly
     different places instead of overlapping into one thick line.
+
+    A fraction alone is not enough on a short side: two ports on the side of a
+    one-line box were eight units apart, and the reviewer saw two arrows that
+    *"almost overlap"* (flow-hub). So given the side's `length`, neighbours are
+    at least `gap` apart — the lane spacing two parallel runs keep anywhere else —
+    as far as `PORT_REACH` of the side allows.
     """
-    return 0.5 + PORT_SPREAD * ((index + 1) / (count + 1) - 0.5)
+    fraction = 0.5 + PORT_SPREAD * ((index + 1) / (count + 1) - 0.5)
+    if count < 2 or length <= 0.0 or PORT_SPREAD * length / (count + 1) >= gap:
+        return fraction
+    span = min(gap * (count - 1), PORT_REACH * length) / length
+    span = max(span, PORT_SPREAD * (count - 1) / (count + 1))
+    return 0.5 + span * (index / (count - 1) - 0.5)
+
+
+#: The routing direction of a hub drawing (peers around a `centre` node): no
+#: reading direction, so no edge goes round. The person below the post in
+#: flow-hub came in at the post's right side, beside the arrow leaving it there,
+#: because in a `down` drawing an upward edge is a return.
+HUB: Final = "hub"
 
 
 def _candidate_sides(source: Obstacle, target: Obstacle, direction: str) -> tuple[str, str]:
@@ -525,6 +548,13 @@ def _candidate_sides(source: Obstacle, target: Obstacle, direction: str) -> tupl
     separated_horizontally = target.x >= source.right - _TOLERANCE or (
         target.right <= source.x + _TOLERANCE
     )
+    if direction not in ("down", "right"):
+        # `HUB`: peers around a middle box have no reading order, so no edge
+        # runs backwards and none goes round — each crosses the wider of the two
+        # gaps between the boxes, which is the straight way in.
+        gap_down = max(target.y - source.bottom, source.y - target.bottom)
+        gap_across = max(target.x - source.right, source.x - target.right)
+        return vertical if gap_down >= gap_across else horizontal
     if direction == "right":
         if separated_horizontally and not beside:
             return _around("bottom" if below else "top")
@@ -833,7 +863,7 @@ def _routed(
         connectors,
         boxes,
         sides,
-        _pinned_fractions(connectors, _assign_ports(connectors, boxes, sides)),
+        _pinned_fractions(connectors, _assign_ports(connectors, boxes, sides, channel)),
         channel,
     )
     fractions = _clear_frame_ports(
@@ -1397,6 +1427,7 @@ def _assign_ports(
     connectors: Sequence[Connector],
     boxes: Mapping[str, Obstacle],
     sides: Mapping[int, tuple[str, str]],
+    gap: float = 0.0,
 ) -> dict[int, tuple[float, float]]:
     """Where along its side each end of each connector sits, as a fraction.
 
@@ -1424,7 +1455,14 @@ def _assign_ports(
         )
         for position, index in enumerate(sorted(indices, key=key)):
             fractions[(index, f"{node}:{side}")] = (
-                (position + 0.5) / len(indices) if bar else _spread(position, len(indices))
+                (position + 0.5) / len(indices)
+                if bar
+                else _spread(
+                    position,
+                    len(indices),
+                    boxes[node].width if along == 0 else boxes[node].height,
+                    gap,
+                )
             )
 
     assigned: dict[int, tuple[float, float]] = {}
