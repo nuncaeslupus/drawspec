@@ -39,7 +39,18 @@ from drawspec.errors import FitError
 from drawspec.geometry import Box, size_box
 from drawspec.kinds.common import box_primitives
 from drawspec.routing import Route, edge_primitives
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextLine, TextSpan, moved
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextLine,
+    TextSpan,
+    moved,
+    tagged,
+)
 from drawspec.schema import Document, Fragment, Message
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -502,11 +513,16 @@ class _Layout:
             heads_top = (label_height + TAB_PAD * unit if label_height else 0.0) + GROUP_PAD * unit
 
         heads_bottom = heads_top + self.heads_height
+        # A participant is its head, its lifeline and the bars on it; a message is
+        # its arrow, its words and its note. Fragments and groups span several of
+        # either, so they belong to none.
+        heads = [Item.node(participant.id) for participant in document.participants]
         for position, box in enumerate(self.boxes):
             placed: Box = box.moved_to(xs[position] - box.width / 2, heads_bottom - box.height)
-            primitives.extend(box_primitives(placed, theme, self.measurer))
+            primitives.extend(tagged(box_primitives(placed, theme, self.measurer), heads[position]))
             if position in self.actors:
-                primitives.extend(stick_figure(xs[position], placed.y - FIGURE_GAP * unit, unit))
+                figure = stick_figure(xs[position], placed.y - FIGURE_GAP * unit, unit)
+                primitives.extend(tagged(figure, heads[position]))
 
         # Rows, top to bottom.
         fragments = list(enumerate(document.fragments))
@@ -577,12 +593,17 @@ class _Layout:
         ]
 
         def upright(
-            role: str, x: float, start: float, end: float, covered: list[tuple[float, float]]
+            role: str,
+            x: float,
+            start: float,
+            end: float,
+            covered: list[tuple[float, float]],
+            item: Item,
         ) -> None:
             """A vertical stroke at `x`, broken where `covered` or a tab stands on it."""
             cuts = covered + [(top, low) for left, top, right, low in tabs if left <= x <= right]
             for piece_start, piece_end in _uncovered(start, end, cuts):
-                primitives.append(Path(role, points=((x, piece_start), (x, piece_end))))
+                primitives.append(Path(role, points=((x, piece_start), (x, piece_end)), item=item))
 
         # Activation bars.
         bar_boxes: list[tuple[Activation, tuple[float, float, float, float]]] = []
@@ -593,15 +614,16 @@ class _Layout:
             low = arrow_rows[bar.end][0] + BAR_OVERHANG * unit
             bar_boxes.append((bar, (centre - half, top, centre + half, low)))
         for bar, (left, top, right, low) in bar_boxes:
-            primitives.append(Path(BAR, points=((left, top), (right, top))))
-            primitives.append(Path(BAR, points=((left, low), (right, low))))
-            upright(BAR, left, top, low, [])
+            owner = heads[bar.participant]
+            primitives.append(Path(BAR, points=((left, top), (right, top)), item=owner))
+            primitives.append(Path(BAR, points=((left, low), (right, low)), item=owner))
+            upright(BAR, left, top, low, [], owner)
             covered = [
                 (other_box[1], other_box[3])
                 for other, other_box in bar_boxes
                 if other.participant == bar.participant and other.depth > bar.depth
             ]
-            upright(BAR, right, top, low, covered)
+            upright(BAR, right, top, low, covered, owner)
 
         # Lifelines, broken where a bar stands on them.
         lifelines: dict[str, float] = {}
@@ -609,12 +631,16 @@ class _Layout:
             x = xs[position]
             lifelines[participant.id] = x
             covered = [(box[1], box[3]) for bar, box in bar_boxes if bar.participant == position]
-            upright(theme.sequence.lifeline, x, heads_bottom, bottom, covered)
+            upright(theme.sequence.lifeline, x, heads_bottom, bottom, covered, heads[position])
 
         # Messages and their labels.
         arrows: list[tuple[tuple[float, float], ...]] = []
         label_boxes: list[tuple[float, float, float, float] | None] = []
         rights: list[float] = []
+        said = [
+            Item.edge(row, message.source, message.target)
+            for row, message in enumerate(document.messages)
+        ]
         for row, message in enumerate(document.messages):
             sender, receiver = self._rows(message)
             block = self.blocks[row]
@@ -632,7 +658,9 @@ class _Layout:
                 if block:
                     left = bend + LABEL_GAP * unit
                     label_top = top + (low - top - block.height) / 2
-                    texts.extend(_lines(block, left, label_top, message.role, "start"))
+                    texts.extend(
+                        tagged(_lines(block, left, label_top, message.role, "start"), said[row])
+                    )
                     label_box = (left, label_top, left + block.width, label_top + block.height)
                     rights.append(left + block.width)
                 rights.append(bend)
@@ -645,7 +673,9 @@ class _Layout:
                 if block:
                     middle = (start + end) / 2
                     label_top = top - LABEL_GAP * unit - block.height
-                    texts.extend(_lines(block, middle, label_top, message.role, "middle"))
+                    texts.extend(
+                        tagged(_lines(block, middle, label_top, message.role, "middle"), said[row])
+                    )
                     label_box = (
                         middle - block.width / 2,
                         label_top,
@@ -654,9 +684,8 @@ class _Layout:
                     )
             arrows.append(points)
             label_boxes.append(label_box)
-            primitives.extend(
-                edge_primitives(Route(message.source, message.target, message.role, points), theme)
-            )
+            route = Route(message.source, message.target, message.role, points)
+            primitives.extend(tagged(edge_primitives(route, theme), said[row]))
 
         frame_boxes = {
             position: (left, frame_top[position], right, frame_bottom[position])
@@ -735,7 +764,9 @@ class _Layout:
             notes = right_edge + 3 * LABEL_MARGIN * unit
             for row, block in enumerate(self.note_blocks):
                 if block:
-                    texts.extend(_lines(block, notes, row_tops[row], NOTE, "start"))
+                    texts.extend(
+                        tagged(_lines(block, notes, row_tops[row], NOTE, "start"), said[row])
+                    )
                     right_edge = max(right_edge, notes + block.width)
         left_edge = min(extents_left)
         height = max([bottom] + [box[3] for box in group_boxes])
