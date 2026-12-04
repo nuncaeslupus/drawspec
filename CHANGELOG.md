@@ -12,6 +12,11 @@ against it would stop working. Everything below is about the *package*.
 
 ### Fixed
 
+- **SVG ids are the same on every platform.** The id prefix digest rounds floats to
+  six places first, so a last-bit difference in `sin`/`cos` (glibc against Pyodide's
+  wasm libm) no longer changes every id. Existing SVGs get new ids; drawings are unchanged,
+  except that a title block with no explicit drawing number gets a new automatic `DWG` number,
+  since that number comes from the same digest.
 - **Arrowheads on heavy edges stay one family.** A head now scales with the square
   root of its role's weight ratio, not linearly: a `strong` head was two thirds
   longer and wider than `flow`'s, and read as oversized (flow-accent).

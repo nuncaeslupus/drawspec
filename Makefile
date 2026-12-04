@@ -2,7 +2,7 @@ ARSENAL_REPO    ?= https://github.com/nuncaeslupus/claude-arsenal.git
 ARSENAL_REF     ?= v0.23.1
 ARSENAL_PLUGINS ?= all
 
-.PHONY: help sync build lint format test schema docs gallery readme hero compare clean update-skills
+.PHONY: help sync build lint format test schema docs gallery readme hero compare clean update-skills pyodide-check
 
 help:  ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -43,6 +43,14 @@ hero:  ## redraw the README banner, docs/hero.svg and docs/hero.png
 
 compare:  ## render the corpus redraws beside their originals
 	uv run python tools/compare.py
+
+pyodide-check:  ## render every reference document under Pyodide and compare with CPython
+	mkdir -p build/pyodide
+	rm -f build/pyodide/*.whl
+	uv build --wheel --out-dir build/pyodide
+	uv run python tools/pyodide/native.py build/pyodide/native.json
+	cd tools/pyodide && npm ci --no-audit --no-fund
+	node tools/pyodide/parity.mjs build/pyodide/*.whl build/pyodide/native.json
 
 clean:  ## remove build and tool caches
 	rm -rf dist build .mypy_cache .pytest_cache .ruff_cache
