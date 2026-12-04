@@ -21,6 +21,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import threading
 from collections.abc import Iterator
 from pathlib import Path
@@ -240,6 +241,18 @@ def test_page_share_url_round_trips(page_results: dict[str, Any]) -> None:
     assert shared["restored"] == shared["original"]
     assert shared["original"]["theme"] == "blueprint"
     assert shared["original"]["view"] == "text"
+    assert shared["restoredDrawing"], "the shared link restored the source but drew nothing"
+
+
+def test_examples_json_is_current() -> None:
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "playground_examples.py"), "--check"],
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=ROOT,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_loader_rejects_after_terminate(results: dict[str, Any]) -> None:
