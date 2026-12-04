@@ -158,9 +158,9 @@ def namespace_for(scene: Scene, theme: Theme, profile: str, sheet: Sheet | None 
     collide. A content digest gives both at once.
     """
     digest = blake2b(digest_size=5)
-    digest.update(repr((scene.width, scene.height, scene.title, scene.description)).encode())
+    digest.update(_stable_repr((scene.width, scene.height, scene.title, scene.description)))
     for primitive in scene.primitives:
-        digest.update(repr(primitive).encode())
+        digest.update(_stable_repr(primitive))
         if getattr(primitive, "strike", False):
             digest.update(b"|strike")
         if isinstance(primitive, TextRun) and primitive.opacity < 1:
@@ -169,8 +169,21 @@ def namespace_for(scene: Scene, theme: Theme, profile: str, sheet: Sheet | None 
             digest.update(f"|{primitive.fill}|{primitive.fill_colour}".encode())
     digest.update(f"{theme.name}|{profile}".encode())
     if sheet is not None:
-        digest.update(repr(sheet).encode())
+        digest.update(_stable_repr(sheet))
     return f"ds{digest.hexdigest()}"
+
+
+_FLOAT = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?:e[+-]?\d+)?(?![\w.])")
+
+
+def _stable_repr(value: object) -> bytes:
+    """`repr` with every float rounded to 6 places, so the digest is platform-independent.
+
+    Trigonometry differs in the last bit between libm builds (glibc and Pyodide's
+    wasm libm), which leaves the drawn coordinates identical but would change a
+    digest taken at full precision.
+    """
+    return _FLOAT.sub(lambda m: f"{round(float(m.group()), 6) + 0.0:.6f}", repr(value)).encode()
 
 
 # ---------------------------------------------------------------------------
