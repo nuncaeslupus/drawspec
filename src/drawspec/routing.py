@@ -276,6 +276,10 @@ class Connector:
     target_port: tuple[str, float] | None = None
     """As `source_port`, for the end the connector arrives at."""
 
+    edge: int = field(default=-1, repr=False, compare=False)
+    """The index of the document edge this draws, or -1; carried to its `Route`
+    and `Label` so the scene can name the item it drew (`Primitive.item`)."""
+
 
 @dataclass(frozen=True)
 class Route:
@@ -286,6 +290,8 @@ class Route:
     role: str
     points: tuple[tuple[float, float], ...]
     label: str = ""
+    edge: int = field(default=-1, repr=False, compare=False)
+    """As `Connector.edge`."""
 
     @property
     def segments(self) -> tuple[tuple[tuple[float, float], tuple[float, float]], ...]:
@@ -317,6 +323,9 @@ class Label:
     font: str = "sans"
     advance: float = 0.0
     """Baseline to baseline, for a label of more than one line; see `lines`."""
+
+    edge: int = field(default=-1, repr=False, compare=False)
+    """As `Connector.edge`."""
 
     @property
     def box(self) -> tuple[float, float, float, float]:
@@ -927,6 +936,7 @@ def _routed(
                 source=connector.source,
                 target=connector.target,
                 role=connector.role,
+                edge=connector.edge,
                 points=_chord(boxes[connector.source], boxes[connector.target]),
                 label=connector.label,
             )
@@ -967,6 +977,7 @@ def _routed(
                 role=connector.role,
                 points=points,
                 label=connector.label,
+                edge=connector.edge,
             )
         )
     pinned = {
@@ -1341,6 +1352,7 @@ def _offset_chord(
             role=chord.role,
             points=(start, end),
             label=chord.label,
+            edge=chord.edge,
         )
         if _chord_is_drawable(candidate, obstacles, theme):
             return candidate
@@ -1895,7 +1907,14 @@ def _route_one(
         points = _attempt(approach, grid, obstacles)
         if points is None:
             continue
-        route = Route(connector.source, connector.target, connector.role, points, connector.label)
+        route = Route(
+            connector.source,
+            connector.target,
+            connector.role,
+            points,
+            connector.label,
+            edge=connector.edge,
+        )
         if shaft_length(route, theme) < theme.edge.min_shaft_length - _TOLERANCE:
             raise LayoutError(
                 f"the route from {connector.source!r} to {connector.target!r} has no room for a "
@@ -2725,7 +2744,14 @@ def loop_route(box: Obstacle, side: str, connector: Connector, theme: Theme) -> 
     else:
         far = _round(box.bottom + reach if side == "bottom" else box.y - reach)
         points = (start, (start[0], far), (end[0], far), end)
-    return Route(connector.source, connector.target, connector.role, points, connector.label)
+    return Route(
+        connector.source,
+        connector.target,
+        connector.role,
+        points,
+        connector.label,
+        edge=connector.edge,
+    )
 
 
 @dataclass(frozen=True)
@@ -2795,6 +2821,7 @@ def place_loop(
     else:
         left, top = middle_x - width / 2, y1 - gap - height
     label = Label(
+        edge=connector.edge,
         text=connector.label,
         role=connector.role,
         left=left,
@@ -2937,6 +2964,7 @@ def place_labels(
             if clear:
                 placed.append(
                     Label(
+                        edge=route.edge,
                         text=route.label,
                         role=route.role,
                         left=left,

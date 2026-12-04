@@ -17,7 +17,7 @@ appearance field here, the decision belongs in the theme.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Final
 
@@ -357,6 +357,13 @@ def moved(primitive: Primitive, dx: float, dy: float) -> Primitive:
     if isinstance(primitive, TextRun | TextLine):
         return replace(primitive, x=primitive.x + dx, y=primitive.y + dy)
     raise TypeError(f"nothing here knows how to move a {type(primitive).__name__}")
+
+
+def tagged(primitives: Iterable[Primitive], item: Item | None) -> tuple[Primitive, ...]:
+    """`primitives` marked as drawn for `item`; unchanged when there is none."""
+    if item is None:
+        return tuple(primitives)
+    return tuple(replace(primitive, item=item) for primitive in primitives)
 
 
 def extents(primitives: Sequence[Primitive]) -> tuple[float, float, float, float]:

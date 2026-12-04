@@ -7,13 +7,22 @@ the same bytes whether or not primitives carry an item.
 from __future__ import annotations
 
 import json
+import pathlib
 import re
 from dataclasses import replace
+from typing import Any
+
+import pytest
 
 from drawspec.browser import handle
 from drawspec.emit import emit
 from drawspec.render import render
 from drawspec.scene import Item, Path, Rect, Scene, TextRun
+
+REFERENCE = pathlib.Path(__file__).parent.parent / "docs" / "reference"
+#: An item key and, for an edge, its ends; html-escaped values are compared raw,
+#: which is exact for the reference documents (their ids need no escaping).
+TAG = re.compile(r'data-ds-item="([^"]*)"(?: data-ds-from="([^"]*)" data-ds-to="([^"]*)")?')
 
 NODE = Item.node('a"<b')
 EDGE = Item.edge(0, 'a"<b', "c")
@@ -58,3 +67,28 @@ def test_handle_items_flag() -> None:
     assert response["svg"] == render(doc, items=True)
     refused = json.loads(handle(json.dumps({"document": doc, "items": "yes"})))
     assert refused["error"]["type"] == "RequestError"
+
+
+def _references(*kinds: str) -> list[pathlib.Path]:
+    return [
+        path
+        for path in sorted(REFERENCE.glob("*.json"))
+        if json.loads(path.read_text(encoding="utf-8")).get("kind") in kinds
+    ]
+
+
+def _untagged(document: Any) -> set[str]:
+    """Every node and edge of `document` that `--items` left without its tag."""
+    svg = render(document, items=True)
+    found = {(key, source, target) for key, source, target in TAG.findall(svg)}
+    nodes = document.get("nodes") or document.get("states") or ()
+    edges = document.get("edges") or document.get("transitions") or ()
+    wanted = {(f"node:{node['id']}", "", "") for node in nodes}
+    wanted |= {(f"edge:{i}", edge["from"], edge["to"]) for i, edge in enumerate(edges)}
+    return {key for key, _, _ in wanted - found}
+
+
+@pytest.mark.parametrize("path", _references("flow", "states", "lanes"), ids=lambda path: path.stem)
+def test_graph_references_tag_every_node_and_edge(path: pathlib.Path) -> None:
+    document = json.loads(path.read_text(encoding="utf-8"))
+    assert _untagged(document) == set()
