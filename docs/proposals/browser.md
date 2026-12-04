@@ -1,6 +1,6 @@
 # Proposal: drawspec in the browser
 
-Status: **proposed**. Phase 1 is specified in full; phases 2–4 are outlines, each to get its
+Status: **accepted** (owner decisions settled 2026-12-04). Phase 1 is specified in full; phases 2–4 are outlines, each to get its
 own proposal before it is built. Size **M** for phase 1 (no change to the format or to
 layout; one loader, one page, one CI job).
 
@@ -83,8 +83,10 @@ const { text } = await ds.renderText(doc);  // the text form, where the kind has
 * **Errors are data, not exceptions in the console.** A refusal comes back as
   `{ error: { type, message, pointer } }` — `DocumentError`'s JSON pointer included — so a
   caller can mark the line. Only a runtime failure (load, network) rejects the promise.
-* **Latest request wins.** While a render runs, newer requests replace the queued one;
-  stale results are dropped. Typing fast never queues a backlog.
+* **Latest request wins, per `load()` instance.** While a render runs, a newer request
+  replaces the queued one; the replaced request's promise resolves to
+  `{ superseded: true }` (it never hangs or rejects). Typing fast never queues a backlog.
+  Two instances are two workers and do not supersede each other.
 * **Themes:** bundled theme names work as in the CLI. A theme given as TOML text is written
   into the worker's file system and passed by path. No URL fetching from inside Python.
 * **No PNG in phase 1.** The page can offer "download SVG"; PNG through `resvg-wasm` with the
@@ -181,12 +183,15 @@ Pre-render at build time, so readers download SVG, not Python:
 * **Client-side fallback:** a page that cannot pre-render includes `drawspec.js` and turns
   fences into drawings on load, Mermaid-style, paying the runtime cost once.
 
-## Decisions for the owner
+## Decisions for the owner — all decided 2026-12-04, as proposed
 
 1. **Pyodide from the CDN or self-hosted on Pages.** Proposed: CDN (cached across sites,
-   nothing to commit). Self-hosting adds about 13 MB to the Pages deploy and works offline.
+   nothing to commit). Self-hosting adds about 13 MB to the Pages deploy and removes the
+   dependency on a third-party CDN (not on the network: offline use would also need a
+   service worker cache). — *Decided: CDN.*
 2. **The playground's drawspec: built from `main` or the latest release.** Proposed: `main`,
    so a fix is visible as soon as it merges. Releases-only would load from PyPI and need no
-   wheel in the deploy, but lags the docs it sits beside.
+   wheel in the deploy, but lags the docs it sits beside. — *Decided: `main`.*
 3. **Pages deploy by workflow** (needed to build the wheel) instead of today's
    branch-folder Jekyll build. Proposed: yes; the Jekyll pages are built in the same job.
+   — *Decided: yes.*
