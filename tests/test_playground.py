@@ -29,6 +29,8 @@ from typing import Any, NoReturn
 
 import pytest
 
+from drawspec.render import render
+
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".playground-cache"
 PLAYGROUND = ROOT / "docs" / "playground"
@@ -36,6 +38,7 @@ PYODIDE_VERSION = "0.28.3"
 FONTTOOLS = "fonttools==4.56.0"
 DRIVER = Path(__file__).with_name("playground_driver.cjs")
 PAGE_DRIVER = Path(__file__).with_name("playground_page_driver.cjs")
+INTERACT_DRIVER = Path(__file__).with_name("interact_driver.cjs")
 FIRST_RENDER_BUDGET_MS = 8000
 
 PAGE = """<!doctype html>
@@ -152,6 +155,39 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
         server.shutdown()
 
 
+def _serve(root: Path) -> tuple[http.server.ThreadingHTTPServer, str]:
+    handler = functools.partial(_Handler, directory=str(root))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f"http://127.0.0.1:{server.server_address[1]}"
+
+
+@pytest.fixture(scope="module")
+def interact_results(tmp_path_factory: pytest.TempPathFactory) -> Iterator[dict[str, Any]]:
+    """`interact.js` over a chain a → b → c drawn natively, with and without items.
+
+    No Pyodide: enhancing is plain JavaScript over the SVG the CLI writes.
+    """
+    if shutil.which("node") is None:
+        _unavailable("node is not installed")
+    chain = {
+        "version": 1,
+        "kind": "flow",
+        "nodes": [{"id": n, "text": n.upper()} for n in "abc"],
+        "edges": [{"from": "a", "to": "b"}, {"from": "b", "to": "c"}],
+    }
+    root = tmp_path_factory.mktemp("interact")
+    shutil.copy(PLAYGROUND / "interact.js", root / "interact.js")
+    tagged = render(chain, items=True).replace("<svg ", '<svg id="tagged" ', 1)
+    plain = render(chain).replace("<svg ", '<svg id="plain" ', 1)
+    (root / "enhance.html").write_text(f"<!doctype html><body>{tagged}{plain}</body>")
+    server, url = _serve(root)
+    try:
+        yield _drive(INTERACT_DRIVER, url)
+    finally:
+        server.shutdown()
+
+
 def _drive(driver: Path, site: str) -> dict[str, Any]:
     npm_root = _run("npm", "root", "-g", cwd=ROOT).stdout.strip()
     env = {
@@ -257,3 +293,29 @@ def test_examples_json_is_current() -> None:
 
 def test_loader_rejects_after_terminate(results: dict[str, Any]) -> None:
     assert "terminated" in results["afterTerminate"]
+
+
+def test_enhance_highlights_node_and_edges(interact_results: dict[str, Any]) -> None:
+    before, hover = interact_results["enhanced"], interact_results["hoverB"]
+    assert before["tabStops"] == 3  # one per node
+    assert all(row["lit"] == row["faded"] == 0 for key, row in before.items() if key != "tabStops")
+    # b and both its edges light up, wholly; a and c fade, wholly.
+    for key in ("node:b", "edge:0", "edge:1"):
+        assert hover[key]["lit"] > 0 and hover[key]["faded"] == hover[key]["plain"] == 0, key
+    for key in ("node:a", "node:c"):
+        assert hover[key]["faded"] > 0 and hover[key]["lit"] == 0, key
+    leave = interact_results["afterLeave"]
+    assert all(row["lit"] == row["faded"] == 0 for k, row in leave.items() if k != "tabStops")
+    focus = interact_results["focusA"]
+    assert focus["node:a"]["lit"] > 0 and focus["edge:0"]["lit"] > 0
+    assert focus["node:c"]["faded"] > 0 and focus["edge:1"]["faded"] > 0
+    disposed = interact_results["disposed"]
+    assert disposed["tabStops"] == 0
+    assert all(row["lit"] == row["faded"] == 0 for k, row in disposed.items() if k != "tabStops")
+
+
+def test_enhance_noop_without_attributes(interact_results: dict[str, Any]) -> None:
+    plain = interact_results["plain"]
+    assert plain["tabStops"] == 0
+    assert set(plain) == {"(none)", "tabStops"}
+    assert plain["(none)"]["lit"] == plain["(none)"]["faded"] == 0
