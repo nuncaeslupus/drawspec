@@ -1,0 +1,200 @@
+"""The browser loader (`docs/playground/drawspec.js`) in real headless Chromium.
+
+The tests serve a temporary directory over local HTTP holding the page under
+test, the loader and worker, the wheel built from this checkout, Pyodide from
+its npm package and a fonttools wheel, so nothing is fetched from a CDN. The
+browser is driven by `tests/playground_driver.cjs` through Node's Playwright, so
+the Python side takes no dependency on it.
+
+Everything is skipped when Node, Playwright, Chromium or the assets are
+unavailable, unless `DRAWSPEC_REQUIRE_BROWSER=1`, which CI and the task gate set:
+then the same conditions fail.
+
+The npm and PyPI downloads are cached in `.playground-cache/` (gitignored).
+"""
+
+from __future__ import annotations
+
+import functools
+import http.server
+import json
+import os
+import shutil
+import subprocess
+import threading
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any, NoReturn
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+CACHE = ROOT / ".playground-cache"
+PLAYGROUND = ROOT / "docs" / "playground"
+PYODIDE_VERSION = "0.28.3"
+FONTTOOLS = "fonttools==4.56.0"
+DRIVER = Path(__file__).with_name("playground_driver.cjs")
+
+PAGE = """<!doctype html>
+<meta charset="utf-8">
+<title>loader test</title>
+<script type="module">
+  import { load } from "./drawspec.js";
+  window.dsConfig = {
+    indexURL: "./pyodide/",
+    wheelURL: "./drawspec.whl",
+    fonttoolsURL: "./fonttools.whl",
+  };
+  try {
+    window.ds = await load(window.dsConfig);
+    window.dsReady = {};
+  } catch (error) {
+    window.dsReady = { error: String(error.message) };
+  }
+</script>
+"""
+
+
+def _unavailable(reason: str) -> NoReturn:
+    if os.environ.get("DRAWSPEC_REQUIRE_BROWSER") == "1":
+        pytest.fail(f"DRAWSPEC_REQUIRE_BROWSER=1 but {reason}")
+    pytest.skip(reason)
+
+
+def _run(*command: str, cwd: Path, timeout: int = 300) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        command, cwd=cwd, capture_output=True, text=True, timeout=timeout, check=False
+    )
+
+
+def _pyodide_dir() -> Path:
+    """The `pyodide` npm package at the pinned version, installed once into the cache."""
+    package = CACHE / "node_modules" / "pyodide"
+    if not (package / "pyodide.mjs").exists():
+        if shutil.which("npm") is None:
+            _unavailable("npm is not installed, so Pyodide cannot be fetched")
+        CACHE.mkdir(exist_ok=True)
+        done = _run("npm", "install", "--no-save", f"pyodide@{PYODIDE_VERSION}", cwd=CACHE)
+        if done.returncode != 0:
+            _unavailable(f"npm could not install pyodide@{PYODIDE_VERSION}: {done.stderr[-300:]}")
+    return package
+
+
+def _fonttools_wheel() -> Path:
+    cached = sorted((CACHE / "wheels").glob("fonttools-*.whl"))
+    if not cached:
+        CACHE.mkdir(exist_ok=True)
+        done = _run(
+            "uv", "run", "--no-sync", "pip", "download", "--no-deps", "--only-binary=:all:",
+            "--platform", "any", "--python-version", "3.13", FONTTOOLS,
+            "-d", str(CACHE / "wheels"),
+            cwd=ROOT,
+        )  # fmt: skip
+        if done.returncode != 0:
+            done = _run(
+                "python3", "-m", "pip", "download", "--no-deps", "--only-binary=:all:",
+                "--platform", "any", "--python-version", "3.13", FONTTOOLS,
+                "-d", str(CACHE / "wheels"),
+                cwd=ROOT,
+            )  # fmt: skip
+        cached = sorted((CACHE / "wheels").glob("fonttools-*.whl"))
+        if not cached:
+            _unavailable(f"could not download {FONTTOOLS}: {done.stderr[-300:]}")
+    return cached[0]
+
+
+def _drawspec_wheel(into: Path) -> Path:
+    done = _run("uv", "build", "--wheel", "--out-dir", str(into), cwd=ROOT)
+    wheels = sorted(into.glob("drawspec-*.whl"))
+    if done.returncode != 0 or not wheels:
+        _unavailable(f"could not build the drawspec wheel: {done.stderr[-300:]}")
+    return wheels[0]
+
+
+class _Handler(http.server.SimpleHTTPRequestHandler):
+    extensions_map: dict[str, str] = {  # noqa: RUF012
+        **http.server.SimpleHTTPRequestHandler.extensions_map,
+        ".mjs": "text/javascript",
+        ".js": "text/javascript",
+        ".wasm": "application/wasm",
+        ".whl": "application/zip",
+    }
+
+    def log_message(self, format: str, *args: Any) -> None:
+        pass
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
+    if shutil.which("node") is None:
+        _unavailable("node is not installed")
+    pyodide = _pyodide_dir()
+    fonttools = _fonttools_wheel()
+    root = tmp_path_factory.mktemp("site")
+    built = tmp_path_factory.mktemp("wheel")
+    shutil.copy(_drawspec_wheel(built), root / "drawspec.whl")
+    shutil.copy(fonttools, root / "fonttools.whl")
+    for name in ("drawspec.js", "worker.js"):
+        shutil.copy(PLAYGROUND / name, root / name)
+    (root / "index.html").write_text(PAGE)
+    shutil.copytree(pyodide, root / "pyodide", ignore=shutil.ignore_patterns("node_modules"))
+
+    handler = functools.partial(_Handler, directory=str(root))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}"
+    finally:
+        server.shutdown()
+
+
+@pytest.fixture(scope="module")
+def results(site: str) -> dict[str, Any]:
+    npm_root = _run("npm", "root", "-g", cwd=ROOT).stdout.strip()
+    env = {
+        **os.environ,
+        "NODE_PATH": os.pathsep.join(filter(None, [npm_root, os.environ.get("NODE_PATH", "")])),
+    }
+    done = subprocess.run(
+        ["node", str(DRIVER), site],
+        capture_output=True, text=True, timeout=300, check=False, env=env,
+    )  # fmt: skip
+    if done.returncode == 3:
+        _unavailable(done.stderr.strip())
+    assert done.returncode == 0, done.stderr
+    parsed: dict[str, Any] = json.loads(done.stdout)
+    assert "loadError" not in parsed, parsed.get("loadError")
+    return parsed
+
+
+def test_loader_render_returns_svg(results: dict[str, Any]) -> None:
+    assert results["render"]["svg"].startswith("<svg")
+    assert results["render"]["warnings"] == []
+    # A document as JSON text renders the same as the object.
+    assert results["renderString"] == results["render"]
+
+
+def test_loader_render_text_returns_text(results: dict[str, Any]) -> None:
+    assert results["text"]["text"].strip()
+    assert "svg" not in results["text"]
+
+
+def test_loader_refusal_resolves_error(results: dict[str, Any]) -> None:
+    error = results["refusal"]["error"]
+    assert error["type"] == "DocumentError"
+    assert error["pointer"].startswith("/edges/0")
+    assert results["refusal"]["warnings"] == []
+    assert results["malformed"]["error"]["type"] == "RequestError"
+
+
+def test_loader_superseded_request_resolves_superseded(results: dict[str, Any]) -> None:
+    burst = results["superseded"]
+    assert burst["first"]["svg"].startswith("<svg")
+    assert burst["replaced"] == {"superseded": True}
+    assert burst["last"]["svg"].startswith("<svg")
+    # The instance serves requests normally after a burst.
+    assert results["afterBurst"]["svg"].startswith("<svg")
+
+
+def test_loader_rejects_on_runtime_failure(results: dict[str, Any]) -> None:
+    assert "missing.whl" in results["missingWheel"]
