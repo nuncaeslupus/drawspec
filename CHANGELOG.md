@@ -12,6 +12,12 @@ against it would stop working. Everything below is about the *package*.
 
 ### Fixed
 
+- **Arrowheads on heavy edges stay one family.** A head now scales with the square
+  root of its role's weight ratio, not linearly: a `strong` head was two thirds
+  longer and wider than `flow`'s, and read as oversized (flow-accent).
+- **Hub drawings route every edge straight in.** Around a `centre` node no edge is a
+  return, so one from a peer below no longer goes round to the hub's side, where it
+  ran beside the arrow leaving there (flow-hub).
 - **MCP: a text drawing too wide for its width is a located refusal.** The `FitError`
   now carries the widest thing's pointer in `violations[0].pointer`, and its message
   names the MCP `width` argument beside the CLI's `--width` (#198).

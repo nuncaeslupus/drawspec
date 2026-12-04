@@ -23,6 +23,7 @@ from drawspec.errors import LayoutError
 from drawspec.layout.base import Spacing
 from drawspec.layout.layered import LayeredEngine
 from drawspec.routing import (
+    HUB,
     Connector,
     Obstacle,
     Route,
@@ -41,7 +42,13 @@ from drawspec.theme import load_theme
 THEME = load_theme()
 MEASURER = TextMeasurer(THEME.font.stacks(), search_paths=[])
 GAP = minimum_rank_gap(THEME)
-SPACING = Spacing(node_gap=THEME.box.padding.horizontal, rank_gap=max(GAP, 24.0))
+# The rank gap the graph kinds floor at (`kinds/graph.py`): `GAP` alone stopped
+# being a realistic floor once heads stopped growing linearly with weight — it
+# left four lanes 36 units to share, a gap no drawing is laid out with.
+SPACING = Spacing(
+    node_gap=THEME.box.padding.horizontal,
+    rank_gap=max(GAP, THEME.box.padding.horizontal * 2),
+)
 
 # A three-rank column: `a` above `b` above `c`, plus a sibling of `b` beside it.
 # Deliberately not built by a layout engine — routing's contract is with boxes,
@@ -700,7 +707,15 @@ def test_a_heavier_edge_gets_a_bigger_head() -> None:
     """
     assert THEME.head_length_for("strong") > THEME.head_length_for("flow")
     heavy = THEME.role_for("strong").stroke_width / THEME.role_for("flow").stroke_width
-    assert THEME.head_length_for("strong") == pytest.approx(THEME.head_length_for("flow") * heavy)
+    assert THEME.head_length_for("strong") == pytest.approx(
+        THEME.head_length_for("flow") * heavy**0.5
+    )
+
+
+def test_a_heavier_head_grows_slower_than_its_shaft() -> None:
+    """*"accented lines are more marked, but also arrow heads are bigger … too big"*."""
+    heavy = THEME.role_for("strong").stroke_width / THEME.role_for("flow").stroke_width
+    assert THEME.head_length_for("strong") < THEME.head_length_for("flow") * heavy
 
 
 def test_a_lighter_edge_gets_a_smaller_head() -> None:
@@ -708,7 +723,7 @@ def test_a_lighter_edge_gets_a_smaller_head() -> None:
     light = THEME.role_for("link").stroke_width
     assert light < THEME.edge.stroke_width
     assert THEME.head_length_for("link") == pytest.approx(
-        THEME.edge.head_length * light / THEME.edge.stroke_width
+        THEME.edge.head_length * (light / THEME.edge.stroke_width) ** 0.5
     )
     assert THEME.head_length_for("link") < THEME.edge.head_length
 
@@ -881,3 +896,17 @@ def test_a_shift_that_lays_a_neighbouring_run_along_a_border_is_refused() -> Non
     (moved,) = off_borders((route,), (FRAME,), (s, t, wall), THEME)
     first, second = moved.points[:2]
     assert not (first[1] == second[1] == FRAME.y and min(first[0], second[0]) < FRAME.right)
+
+
+def test_a_hub_edge_from_below_comes_straight_up() -> None:
+    """*"changed-to and holds … almost overlap"* — around a hub nothing goes round.
+
+    In a `down` drawing an edge from a box below is a return and leaves by the
+    side; in flow-hub that put "holds" on the post's right side, beside the arrow
+    leaving it there. A hub has no reading order, so it takes the straight way in.
+    """
+    post = Obstacle("post", x=200.0, y=100.0, width=100.0, height=40.0)
+    person = Obstacle("person", x=200.0, y=220.0, width=100.0, height=40.0)
+    (route,) = route_edges((Connector("person", "post"),), (post, person), THEME, direction=HUB)
+    assert route.points[0][1] == pytest.approx(person.y)
+    assert route.points[-1][1] == pytest.approx(post.bottom)

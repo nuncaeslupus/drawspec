@@ -506,6 +506,13 @@ def _spread(index: int, count: int) -> float:
     return 0.5 + PORT_SPREAD * ((index + 1) / (count + 1) - 0.5)
 
 
+#: The routing direction of a hub drawing (peers around a `centre` node): no
+#: reading direction, so no edge goes round. The person below the post in
+#: flow-hub came in at the post's right side, beside the arrow leaving it there,
+#: because in a `down` drawing an upward edge is a return.
+HUB: Final = "hub"
+
+
 def _candidate_sides(source: Obstacle, target: Obstacle, direction: str) -> tuple[str, str]:
     """The sides a route between these two boxes should use, given the flow.
 
@@ -525,6 +532,10 @@ def _candidate_sides(source: Obstacle, target: Obstacle, direction: str) -> tupl
     separated_horizontally = target.x >= source.right - _TOLERANCE or (
         target.right <= source.x + _TOLERANCE
     )
+    if direction not in ("down", "right"):
+        # `HUB`: peers around a middle box have no reading order, so no edge
+        # runs backwards and none goes round — each takes the straight way in.
+        return vertical if separated_vertically or not separated_horizontally else horizontal
     if direction == "right":
         if separated_horizontally and not beside:
             return _around("bottom" if below else "top")

@@ -25,6 +25,7 @@ review.
 
 from __future__ import annotations
 
+import math
 import tomllib
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
@@ -2610,9 +2611,16 @@ class Theme:
         was the widest thing about it. The head belongs to its shaft: it is
         `head_length` at the theme's own stroke width and in proportion either
         side of it.
+
+        In proportion, but not linearly: a `strong` head at the full ratio was
+        two thirds longer *and* two thirds wider, nearly three times the area,
+        and the reviewer read that off the accent gallery too — *"accented lines
+        are more marked, but also arrow heads are bigger … too big compared to
+        the rest"*. The shaft already says "louder"; the head follows the square
+        root of the weight ratio, so heads stay one family across roles.
         """
         width = getattr(self.role_for(role), "stroke_width", self.edge.stroke_width)
-        return self.edge.head_length * width / self.edge.stroke_width
+        return self.edge.head_length * math.sqrt(width / self.edge.stroke_width)
 
     @property
     def widest_head(self) -> float:

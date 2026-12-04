@@ -69,6 +69,7 @@ from drawspec.layout import Layout, Placement, Spacing
 from drawspec.legend import SWATCH_ROLE, Entry, height_of, primitives_for, width_of
 from drawspec.routing import (
     BAR_SHAPE,
+    HUB,
     LOOP_SIDES,
     Connector,
     Label,
@@ -581,7 +582,7 @@ def graph_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
             phase,
             (*obstacles, *zones, *captions_blocked, *separators, *earlier, *headings),
             theme,
-            direction=layout.direction,
+            direction=HUB if any(node.centre for node in document.nodes) else layout.direction,
             # …and yet an edge may *end* on one. A frame is a box with an extent
             # and a border, which is everything an endpoint needs; what it must
             # not be is something to route around. `anchors` is that
