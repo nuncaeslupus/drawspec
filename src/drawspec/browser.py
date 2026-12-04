@@ -51,7 +51,7 @@ def handle(request_json: str) -> str:
 def _parse_request(request_json: str) -> dict[str, Any]:
     try:
         request = json.loads(request_json)
-    except json.JSONDecodeError as error:
+    except ValueError as error:  # JSONDecodeError, or an integer too long to convert
         raise RequestError(f"the request is not JSON: {error}") from None
     if not isinstance(request, dict) or "document" not in request:
         raise RequestError("the request must be an object with a `document`")
@@ -66,6 +66,8 @@ def _parse_request(request_json: str) -> dict[str, Any]:
             raise RequestError(
                 f"the document is not JSON: {error.msg} (line {error.lineno}, column {error.colno})"
             ) from None
+        except ValueError as error:
+            raise RequestError(f"the document is not JSON: {error}") from None
     request["document"] = document
     request["output"] = output
     return request
@@ -73,6 +75,8 @@ def _parse_request(request_json: str) -> dict[str, Any]:
 
 def _theme(request: dict[str, Any]) -> Theme | str | None:
     toml_text = request.get("theme_toml")
+    if toml_text is not None and not isinstance(toml_text, str):
+        raise RequestError("`theme_toml` must be TOML text")
     if toml_text:
         try:
             return load_theme(tomllib.loads(toml_text))
