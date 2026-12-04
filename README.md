@@ -32,6 +32,8 @@ drawspec render diagram.json -o diagram.svg
 
 **[Browse the gallery: more than 30 kinds, drawn →](https://nuncaeslupus.github.io/drawspec/docs/gallery/)**
 
+**[Try it in the browser, nothing to install: the playground →](https://nuncaeslupus.github.io/drawspec/docs/playground/)**
+
 ## Example
 
 You write this:

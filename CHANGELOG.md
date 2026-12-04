@@ -10,6 +10,14 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Added
+
+- **A playground in the browser** ([https://nuncaeslupus.github.io/drawspec/docs/playground/](https://nuncaeslupus.github.io/drawspec/docs/playground/)). The unchanged package runs under
+  Pyodide in a Web Worker behind `docs/playground/drawspec.js`; `drawspec.browser.handle`
+  is its one JSON-in, JSON-out entry point. Pages now deploys from a workflow that
+  also builds the playground, and CI checks Pyodide output byte for byte against
+  native for every reference document (`make pyodide-check`).
+
 ### Fixed
 
 - **SVG ids are the same on every platform.** The id prefix digest rounds floats to

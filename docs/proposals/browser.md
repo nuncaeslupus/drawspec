@@ -1,6 +1,6 @@
 # Proposal: drawspec in the browser
 
-Status: **accepted** (owner decisions settled 2026-12-04). Phase 1 is specified in full; phases 2–4 are outlines, each to get its
+Status: **built** (phase 1, 2026-12-04; owner decisions settled the same day). Phase 1 is specified in full; phases 2–4 are outlines, each to get its
 own proposal before it is built. Size **M** for phase 1 (no change to the format or to
 layout; one loader, one page, one CI job).
 
