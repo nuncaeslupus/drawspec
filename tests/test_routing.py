@@ -24,9 +24,11 @@ from drawspec.layout.base import Spacing
 from drawspec.layout.layered import LayeredEngine
 from drawspec.routing import (
     HUB,
+    PORT_REACH,
     Connector,
     Obstacle,
     Route,
+    _spread,
     edge_primitives,
     minimum_rank_gap,
     off_borders,
@@ -910,3 +912,14 @@ def test_a_hub_edge_from_below_comes_straight_up() -> None:
     (route,) = route_edges((Connector("person", "post"),), (post, person), THEME, direction=HUB)
     assert route.points[0][1] == pytest.approx(person.y)
     assert route.points[-1][1] == pytest.approx(post.bottom)
+
+
+def test_ports_sharing_a_short_side_keep_a_lane_apart() -> None:
+    """Two arrows on the side of a one-line box were eight units apart."""
+    gap = THEME.edge.lane_spacing
+    for count in (2, 3):
+        spots = [40.0 * _spread(index, count, 40.0, gap) for index in range(count)]
+        steps = [second - first for first, second in pairwise(spots)]
+        assert min(steps) >= min(gap, 40.0 * PORT_REACH / (count - 1)) - 1e-6, spots
+    # A long side keeps its proportional spread.
+    assert _spread(0, 2, 400.0, gap) == _spread(0, 2)

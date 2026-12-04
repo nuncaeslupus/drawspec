@@ -17,7 +17,12 @@ against it would stop working. Everything below is about the *package*.
   longer and wider than `flow`'s, and read as oversized (flow-accent).
 - **Hub drawings route every edge straight in.** Around a `centre` node no edge is a
   return, so one from a peer below no longer goes round to the hub's side, where it
-  ran beside the arrow leaving there (flow-hub).
+  ran beside the arrow leaving there (flow-hub). A peer off the diagonal enters by
+  whichever side faces the wider gap.
+- **Arrows sharing a short side keep a lane apart.** Ports were spread by a fixed
+  fraction of the side, so three on the side of a one-line box were a few units
+  apart; they are now at least `lane_spacing` apart where the side has room
+  (tree-decisions, states-breaker).
 - **MCP: a text drawing too wide for its width is a located refusal.** The `FitError`
   now carries the widest thing's pointer in `violations[0].pointer`, and its message
   names the MCP `width` argument beside the CLI's `--width` (#198).
