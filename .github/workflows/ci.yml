@@ -118,3 +118,61 @@ jobs:
             docs/gallery/index.html
           retention-days: 14
           if-no-files-found: error
+
+  # The Python half of the browser build: every reference document is rendered
+  # under Pyodide and compared with CPython's output. Needs the network, for the
+  # Pyodide runtime and its fonttools package from the CDN.
+  pyodide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Sync dependencies
+        run: uv sync --all-extras --python 3.13
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Compare Pyodide with CPython
+        run: make pyodide-check
+
+  # The playground's loader and page, driven in headless Chromium. The tests skip
+  # when no browser is installed, so require one here: a skip would hide a break.
+  playground:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Sync dependencies
+        run: uv sync --all-extras --python 3.13
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install -g playwright
+          npx playwright install --with-deps chromium
+
+      - name: Test the playground
+        run: DRAWSPEC_REQUIRE_BROWSER=1 uv run pytest -q tests/test_playground.py
