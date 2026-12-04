@@ -36,3 +36,6 @@ by name with a JSON pointer, so those mistakes cannot be expressed.
   validating in a build, writing a theme.
 - [The brief](docs/brief.md): the measured failure taxonomy this was built from.
 - [Example documents](docs/reference/): one per kind, and what the gallery renders.
+- [The playground](https://nuncaeslupus.github.io/drawspec/docs/playground/): edit a document and see it drawn, in the browser, with
+  nothing installed. The same package runs under Pyodide, so the drawing is the
+  one the command line makes.

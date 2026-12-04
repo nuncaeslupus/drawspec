@@ -57,6 +57,11 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- **A playground in the browser** ([https://nuncaeslupus.github.io/drawspec/docs/playground/](https://nuncaeslupus.github.io/drawspec/docs/playground/)). The unchanged package runs under
+  Pyodide in a Web Worker behind `docs/playground/drawspec.js`; `drawspec.browser.handle`
+  is its one JSON-in, JSON-out entry point. Pages now deploys from a workflow that
+  also builds the playground, and CI checks Pyodide output byte for byte against
+  native for every reference document (`make pyodide-check`).
 - **A `coverage` kind.** Equal circles on a `hex`, `row` or `square` lattice with a declared `overlap`, a fraction of the diameter: the centres are drawn `2r(1 - overlap)` apart, so the drawing cannot contradict its label (the Wi-Fi cell figure). Only lattice neighbours overlap; an overlap at which cells that are not neighbours would touch is refused, naming the limit (about 42.3 % on `hex`). 2 to 8 cells, optional centre marks and a `note`. References: `coverage-wifi-hex`, `-corridor-row`, `-campus-hex`, `-sensor-square` (#140).
 - **`drawspec agents`** prints the `AGENTS.md` that ships inside the installed package, so
   the skill reads the format that matches the version in use, offline, instead of the

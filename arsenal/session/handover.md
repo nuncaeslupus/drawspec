@@ -1,6 +1,14 @@
 # Session Handover
 
-**Date**: 2026-10-25 · **Branch**: `ccr-35a28282-dg4nbb` · **PRs**: #157–#172 merged; #175 merged; #176 follow-up PR open
+## 2026-12-04: browser phase 1 (playground)
+- Spec `docs/proposals/browser.md` (#230). Stayed in Python: Pyodide in a Web Worker, no JS rewrite.
+- Merged: T1 runtime API `drawspec.browser.handle` (#238), stable SVG ids across platforms (#239: id digest rounds floats to 6 places, so ids and automatic DWG numbers changed once), T3 loader `docs/playground/drawspec.js` (#240), T2 `make pyodide-check` parity, byte for byte on every reference doc (#242), T4 playground page (#241), T5 Pages workflow and CI `pyodide`/`playground` jobs (#243), T6 docs (#244).
+- Pages deploys from `.github/workflows/pages.yml` (Jekyll over the repo root, wheel built by `make playground`). The first deploy succeeded. Playground: https://nuncaeslupus.github.io/drawspec/docs/playground/
+- Next phases from the spec: light JS interactivity, role-driven interactivity, embedding plugins. Not started, so there are no tasks yet.
+- Environment notes: open_task_pr.sh needs `ARSENAL_GATE_INHERIT_ENV=1` (the gate sandbox has no network otherwise) and `uv sync --all-extras` first. Run it in the background with the tool's background option, because a `&` job gets killed. In the cloud sandbox jsDelivr's /pyodide/ path is blocked: use the npm `pyodide` package and a local fonttools wheel (`FONTTOOLS_WHEEL`).
+- The claude-arsenal reader HTML bugs found while handing over the spec belong upstream in claude-arsenal.
+
+**Date**: 2026-12-04 (previous 2026-10-25) · **Branch**: `ccr-35a28282-dg4nbb` · **PRs**: #157–#172 merged; #175 merged; #176 follow-up PR open
 
 ## 2026-10-26: add-kind skill
 - #177 merged (Inception branches, arrows in and out). Docs were complete for both PRs.

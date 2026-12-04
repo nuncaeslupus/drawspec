@@ -309,6 +309,39 @@ never meets the box's own incoming arrow; its label goes outside it and the
 layout keeps room for both. A box may carry two, one per side; a loop on a
 group is refused. See [`reference/flow-retry.json`](reference/flow-retry.json).
 
+## Trying it in the browser
+
+[The playground](https://nuncaeslupus.github.io/drawspec/docs/playground/) draws a document as you type, with nothing to install.
+It runs this same package, unchanged, under [Pyodide](https://pyodide.org) in a
+Web Worker, so the SVG is byte for byte the one `drawspec render` writes. The first
+visit downloads about 8 MB and takes a few seconds; after that a redraw takes tens
+of milliseconds.
+
+- Pick a kind to start from one of the bundled examples, and a theme.
+- A refusal shows its message and marks the line its JSON pointer names.
+- **Share** copies a link whose `#v1:` fragment carries the document, theme and
+  view, compressed. Nothing is sent to a server.
+- **Text** shows the plain-text drawing for the kinds that have one.
+
+To run the playground locally, `make playground` builds the wheel next to the page;
+serve `docs/playground/` with any static server.
+
+To render from your own page, import the loader that sits next to the playground
+(`docs/playground/drawspec.js`, with `worker.js` and the built `drawspec.whl` beside it):
+
+```js
+import { load } from "./drawspec.js";
+
+const ds = await load({ onProgress: (stage) => console.log(stage) });
+const { svg, warnings, error } = await ds.render(doc, { theme: "blueprint" });
+const { text } = await ds.renderText(doc);
+ds.terminate();
+```
+
+`doc` is an object or JSON text. A refusal resolves with `error` (and its `pointer`)
+rather than rejecting; only a runtime or network failure rejects. When calls overlap,
+the latest wins and a replaced call resolves `{superseded: true}`.
+
 ## Embedding the output
 
 `render --profile` picks how the SVG is written, and the choice is about where
