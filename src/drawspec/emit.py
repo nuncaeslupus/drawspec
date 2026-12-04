@@ -29,6 +29,7 @@ returning SVG that would fail it.
 
 from __future__ import annotations
 
+import dataclasses
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -173,17 +174,27 @@ def namespace_for(scene: Scene, theme: Theme, profile: str, sheet: Sheet | None 
     return f"ds{digest.hexdigest()}"
 
 
-_FLOAT = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?:e[+-]?\d+)?(?![\w.])")
+def _stable(value: object) -> object:
+    """`value` with every float rounded to 6 places, recursively; strings untouched."""
+    if isinstance(value, float):
+        return round(value, 6) + 0.0  # `+ 0.0` turns -0.0 into 0.0
+    if isinstance(value, (tuple, list)):
+        return tuple(_stable(v) for v in value)
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        fields = [f for f in dataclasses.fields(value) if f.repr]
+        return (type(value).__name__, *((f.name, _stable(getattr(value, f.name))) for f in fields))
+    return value
 
 
 def _stable_repr(value: object) -> bytes:
-    """`repr` with every float rounded to 6 places, so the digest is platform-independent.
+    """A `repr` of `value` that is the same on every platform.
 
     Trigonometry differs in the last bit between libm builds (glibc and Pyodide's
     wasm libm), which leaves the drawn coordinates identical but would change a
-    digest taken at full precision.
+    digest taken at full precision. Only numbers are rounded, so two titles that
+    differ only in a numeral ("Step 2", "Step 2.0") still get distinct digests.
     """
-    return _FLOAT.sub(lambda m: f"{round(float(m.group()), 6) + 0.0:.6f}", repr(value)).encode()
+    return repr(_stable(value)).encode()
 
 
 # ---------------------------------------------------------------------------
