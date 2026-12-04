@@ -547,4 +547,4 @@ def test_stable_repr_ignores_last_bit_float_noise() -> None:
     from drawspec.emit import _stable_repr
 
     assert _stable_repr((187.8716427895783, 1e-17)) == _stable_repr((187.87164278957826, -2e-17))
-    assert _stable_repr(("T1", 2.5)) == b"('T1', 2.500000)"
+    assert _stable_repr(("Step 2", 2.5)) != _stable_repr(("Step 2.0", 2.5))

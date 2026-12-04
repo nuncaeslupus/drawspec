@@ -258,6 +258,9 @@ tmp/*-notes.md
 
 tmp/.arsenal-sessions/
 
+# Node harness dependencies (tools/pyodide)
+node_modules/
+
 # Cached npm/PyPI downloads for tests/test_playground.py
 /.playground-cache/
 

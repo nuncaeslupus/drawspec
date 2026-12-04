@@ -36,7 +36,7 @@ for (const key of ["indexURL", "wheelURL", "fonttoolsURL"]) {
   if (params.has(key)) loadOptions[key] = params.get(key);
 }
 
-const state = { view: "svg", ds: null, timer: 0, markedLines: [], firstRenderDone: false };
+const state = { view: "svg", ds: null, timer: 0, markedLines: [], firstRenderDone: false, restoreError: null };
 const startedAt = performance.now();
 
 // ---- storage that may be unavailable ---------------------------------------
@@ -232,6 +232,7 @@ async function render() {
     result = await (state.view === "text" ? state.ds.renderText(text, options) : state.ds.render(text, options));
   } catch (error) {
     setStatus(`the runtime failed: ${error.message}`, true);
+    firstRendered();
     return;
   }
   if (result.superseded) return;
@@ -240,15 +241,20 @@ async function render() {
     el.drawing.classList.add("stale");
     showMessages(result.error, result.warnings, text);
     setStatus("not drawn: see the message below the drawing");
+    firstRendered();
     return;
   }
   showOutput(result);
   showMessages(null, result.warnings, text);
   setStatus("ready");
-  if (!state.firstRenderDone) {
-    state.firstRenderDone = true;
-    window.playgroundMetrics = { firstRenderMs: Math.round(performance.now()) };
-  }
+  firstRendered();
+}
+
+/** Signal the first render attempt, drawn or not, so a waiting test or tool need not time out. */
+function firstRendered() {
+  if (state.firstRenderDone) return;
+  state.firstRenderDone = true;
+  window.playgroundMetrics = { firstRenderMs: Math.round(performance.now()) };
 }
 
 function schedule() {
@@ -311,8 +317,13 @@ async function pipe(bytes, stream) {
   return new Uint8Array(await out.arrayBuffer());
 }
 
-const toBase64Url = (bytes) =>
-  btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+const toBase64Url = (bytes) => {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); // spreading it all overflows the stack
+  }
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+};
 const fromBase64Url = (text) => {
   const padded = text.replaceAll("-", "+").replaceAll("_", "/").padEnd(Math.ceil(text.length / 4) * 4, "=");
   return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
@@ -341,7 +352,13 @@ async function currentShare() {
 }
 
 el.share.addEventListener("click", async () => {
-  const fragment = await currentShare();
+  let fragment;
+  try {
+    fragment = await currentShare();
+  } catch (error) {
+    setStatus(`could not make a link: ${error.message}`, true);
+    return;
+  }
   const url = `${location.origin}${location.pathname}${location.search}${fragment}`;
   history.replaceState(null, "", url);
   let copied = false;
@@ -366,7 +383,8 @@ async function restoreShare() {
     if (examples.kinds.some((k) => k.kind === kind)) el.kind.value = kind;
     return true;
   } catch (error) {
-    setStatus(`could not read the shared link: ${error.message}`, true);
+    state.restoreError = `could not read the shared link: ${error.message}`;
+    setStatus(state.restoreError, true);
     return false;
   }
 }
@@ -386,7 +404,8 @@ async function boot() {
   let stage = "pyodide";
   const tick = () => {
     const seconds = Math.floor((performance.now() - startedAt) / 1000);
-    setStatus(`${STAGES[stage]}… ${seconds} s`);
+    const loading = `${STAGES[stage]}… ${seconds} s`;
+    setStatus(state.restoreError ? `${state.restoreError}; ${loading}` : loading, Boolean(state.restoreError));
   };
   const timer = setInterval(tick, 250);
   tick();
@@ -408,6 +427,7 @@ async function boot() {
   for (const control of [el.kind, el.theme]) control.disabled = false;
   window.playgroundReady = {};
   await render();
+  if (state.restoreError) setStatus(`${state.restoreError}; showing the flow example`, true);
 }
 
 window.playground = { render, currentShare, decodeShare, lineForPointer };
