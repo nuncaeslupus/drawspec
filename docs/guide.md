@@ -326,6 +326,22 @@ of milliseconds.
 To run the playground locally, `make playground` builds the wheel next to the page;
 serve `docs/playground/` with any static server.
 
+To render from your own page, import the loader that sits next to the playground
+(`docs/playground/drawspec.js`, with `worker.js` and the built `drawspec.whl` beside it):
+
+```js
+import { load } from "./drawspec.js";
+
+const ds = await load({ onProgress: (stage) => console.log(stage) });
+const { svg, warnings, error } = await ds.render(doc, { theme: "blueprint" });
+const { text } = await ds.renderText(doc);
+ds.terminate();
+```
+
+`doc` is an object or JSON text. A refusal resolves with `error` (and its `pointer`)
+rather than rejecting; only a runtime or network failure rejects. When calls overlap,
+the latest wins and a replaced call resolves `{superseded: true}`.
+
 ## Embedding the output
 
 `render --profile` picks how the SVG is written, and the choice is about where
