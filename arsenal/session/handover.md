@@ -1,5 +1,9 @@
 # Session Handover
 
+## 2026-12-05 (later): browser phase 3 (links + stepping) built
+- Merged: R4 stepping in `interact.js` (#271), R3 gitgraph items (#272; key = commit id or `/steps/<n>`), R1 `link` field (#273; http(s)/relative/#fragment only), R2 links drawn as `<a href>` in SVG and `<url>` in text (#274), R5 playground Step/Previous + arrow keys for sequence and gitgraph (#275), R6 docs + MCP `items` option (#276).
+- All reviewed by Claude (CodeRabbit rate-limited). Collapse stays deferred. Next spec phase (embedding plugins) not started.
+
 ## 2026-12-05: browser phase 2 (light interactivity) built, phase 3 drafted
 - Spec/plan `arsenal/project/INTERACT/` (#245). Merged: T1 `--items` data-ds-* attributes (#252), T2 graph tagging (#253), T3 `docs/playground/interact.js` (#254), T5 tree/sequence/entities/mindmap tagging (#256; mindmap keys are JSON pointers, centre `node:/centre`), T4 playground Interactive toggle and hint (#255), T6 docs (#257).
 - Reviews: CodeRabbit reviewed #252–#254. The owner said on 2026-12-05 to self-review when CodeRabbit is slow, and #255–#257 merged that way. The "CodeRabbit" status didn't block them.
