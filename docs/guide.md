@@ -357,7 +357,7 @@ data-ds-item="edge:3" data-ds-from="T1" data-ds-to="T2" # an edge, by its index 
 
 Tagged kinds: `flow`, `states`, `lanes`, `tree`, `sequence` (a message is an edge,
 by its index in `messages`), `entities` and `mindmap` (whose branches have no ids,
-so a branch is keyed by its JSON pointer: `node:/branches/0/branches/2`). Frames,
+so a branch is keyed by its JSON pointer: `node:/branches/0/branches/2`, and the centre is `node:/centre`). Frames,
 legends and titles carry nothing.
 
 `docs/playground/interact.js` turns those attributes into hover and focus
