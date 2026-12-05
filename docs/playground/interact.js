@@ -1,19 +1,20 @@
 // Light interactivity for a drawspec SVG rendered with items (`render --items`).
 //
 //   import { enhance } from "./interact.js";
-//   const dispose = enhance(svgElement, { hover: true, focus: true });
+//   const dispose = enhance(svgElement, { hover: true, focus: true, onChange });
 //   dispose();  // back to the static drawing
 //
 // Hovering or focusing an item highlights it with what it touches (a node with
 // its edges, an edge with its two nodes) and fades everything else. Only opacity
 // changes, never a colour, so any theme reads the same. An SVG without
-// `data-ds-item` attributes is left alone.
+// `data-ds-item` attributes is left alone. `onChange(key)` hears each change of
+// highlight: the item's key (`node:T1`, `edge:3`), or null when it clears.
 
 const FADE = 0.18;
 const HIGHLIGHT = "ds-highlight";
 const SHAPES = "rect, ellipse, circle, polygon, polyline, path, line, text";
 
-export function enhance(svg, { hover = true, focus = true } = {}) {
+export function enhance(svg, { hover = true, focus = true, onChange = () => {} } = {}) {
   const tagged = [...svg.querySelectorAll("[data-ds-item]")];
   if (!tagged.length) return () => {};
 
@@ -37,6 +38,12 @@ export function enhance(svg, { hover = true, focus = true } = {}) {
   // Everything drawn, patterns' insides excepted: what fades.
   const drawn = [...svg.querySelectorAll(SHAPES)].filter((e) => !e.closest("defs"));
   const opacity = new Map(drawn.map((e) => [e, e.style.opacity]));
+  // A box drawn as an outline only takes the pointer on its line; make its
+  // inside count too, so hovering anywhere on a node finds it.
+  const boxes = tagged.filter((e) => e.getAttribute("data-ds-item").startsWith("node:"));
+  const pointer = new Map(boxes.map((e) => [e, e.style.pointerEvents]));
+  if (hover) for (const box of boxes) box.style.pointerEvents = "all";
+
   // Faded relative to where each element started: a hidden one stays hidden.
   const faded = (e) => {
     const start = opacity.get(e);
@@ -61,6 +68,7 @@ export function enhance(svg, { hover = true, focus = true } = {}) {
       element.classList.toggle(HIGHLIGHT, on);
       element.style.opacity = on ? opacity.get(element) : faded(element);
     }
+    onChange(key);
   }
   function clear() {
     if (current === null) return;
@@ -69,6 +77,7 @@ export function enhance(svg, { hover = true, focus = true } = {}) {
       element.classList.remove(HIGHLIGHT);
       element.style.opacity = opacity.get(element);
     }
+    onChange(null);
   }
   const keyOf = (target) => target?.closest?.("[data-ds-item]")?.getAttribute("data-ds-item");
 
@@ -110,6 +119,7 @@ export function enhance(svg, { hover = true, focus = true } = {}) {
   return function dispose() {
     for (const [type, handler] of listeners) svg.removeEventListener(type, handler);
     clear();
+    for (const [box, before] of pointer) box.style.pointerEvents = before;
     for (const [stop, before] of stops) {
       before === null ? stop.removeAttribute("tabindex") : stop.setAttribute("tabindex", before);
     }

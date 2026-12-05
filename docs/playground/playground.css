@@ -147,3 +147,6 @@ textarea {
   main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 1fr) minmax(260px, 1.2fr); }
   #status { margin-left: 0; width: 100%; }
 }
+.hint { flex: none; margin: 0 0 6px; padding: 6px 12px; font-size: 14px; overflow-wrap: anywhere; }
+.hint[hidden] { display: none; }
+.drawing [data-ds-item] { transition: opacity 120ms; }

@@ -110,7 +110,46 @@ const marked = (page) => page.$$eval("#numbers span.bad", (spans) => spans.map((
     out.refusal.malformedMarked = await marked(page);
     out.refusal.malformedMessage = await page.innerText(".messages .error");
 
-    // 3. A share URL reopens the same document, theme and view.
+    // 3. Interactive: hover lights a node and its edge and shows its whole text;
+    //    the toggle turns it off and the drawing goes back to plain.
+    const LONG = "Check the order against the warehouse stock before it ships";
+    const interactive = {
+      version: 1,
+      kind: "flow",
+      nodes: [
+        { id: "a", text: "Start" },
+        { id: "b", text: LONG },
+        { id: "c", text: "End" },
+      ],
+      edges: [
+        { from: "a", to: "b" },
+        { from: "b", to: "c", label: "in stock" },
+      ],
+    };
+    await page.fill("#source", JSON.stringify(interactive, null, 2));
+    await page.waitForSelector('#drawing svg [data-ds-item="node:b"]', { timeout: 20000 });
+    const lit = (key) =>
+      page.$$eval(`#drawing [data-ds-item="${key}"]`, (es) => es.some((e) => e.classList.contains("ds-highlight")));
+    await page.hover('#drawing rect[data-ds-item="node:b"]', { force: true });
+    out.interactive = {
+      hoverB: { b: await lit("node:b"), edge0: await lit("edge:0"), c: await lit("node:c") },
+      hint: await page.innerText("#hint"),
+      longText: LONG,
+      bLines: await page.$$eval('#drawing text[data-ds-item="node:b"]', (es) => es.length),
+    };
+    await page.mouse.move(0, 0);
+    await page.click("#interactive");
+    await page.waitForFunction(() => document.querySelector("#drawing svg") && !document.querySelector("#drawing [data-ds-item]"));
+    await page.hover("#drawing rect", { force: true });
+    out.interactive.off = {
+      pressed: await page.getAttribute("#interactive", "aria-pressed"),
+      highlighted: await page.$$eval("#drawing .ds-highlight", (es) => es.length),
+      faded: await page.$$eval("#drawing svg *", (es) => es.filter((e) => e.style?.opacity).length),
+      hintHidden: await page.$eval("#hint", (h) => h.hidden),
+    };
+    await page.click("#interactive");
+
+    // 4. A share URL reopens the same document, theme and view.
     const read = (p) =>
       p.evaluate(() => ({
         doc: JSON.parse(document.getElementById("source").value),
