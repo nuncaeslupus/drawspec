@@ -151,11 +151,73 @@ def test_graph_references_tag_every_node_and_edge(path: pathlib.Path) -> None:
     assert _untagged(document) == set()
 
 
-@pytest.mark.parametrize("kind", ["sequence", "tree", "mindmap", "entities", "gitgraph"])
+def _untagged_graph(document: Any) -> set[str]:
+    """As `_untagged`, for cycle, automaton and sankey.
+
+    An automaton's arc carries every move between its two states and is keyed by
+    the first; a cycle's hub is a node too.
+    """
+    found = {
+        (key, source, target) for key, source, target in TAG.findall(render(document, items=True))
+    }
+    nodes = [*(document.get("nodes") or document.get("states") or ())]
+    if "hub" in document:
+        nodes.append(document["hub"])
+    edges = document.get("edges") or document.get("transitions") or document.get("flows") or ()
+    first: dict[tuple[str, str], int] = {}
+    for index, edge in enumerate(edges):
+        first.setdefault((edge["from"], edge["to"]), index)
+    wanted = {(f"node:{node['id']}", "", "") for node in nodes}
+    wanted |= {(f"edge:{i}", *ends) for ends, i in first.items()}
+    return {key for key, _, _ in wanted - found}
+
+
+def _untagged_argument(document: Any) -> set[str]:
+    """As `_untagged`, for an argument: a connector is its point's `on`, by index.
+
+    A bracketed group shares one connector, keyed by its first member, so only
+    every point and the claim are required, and every edge found must be right.
+    """
+    tags = TAG.findall(render(document, items=True))
+    points = document["points"]
+    wanted = {f"node:{point['id']}" for point in points} | {"node:claim"}
+    missing = wanted - {key for key, _, _ in tags}
+    wrong = {
+        key
+        for key, source, target in tags
+        if key.startswith("edge:")
+        and (points[int(key[5:])]["id"], points[int(key[5:])]["on"]) != (source, target)
+    }
+    connected = {points[int(key[5:])]["on"] for key, _, _ in tags if key.startswith("edge:")}
+    lonely = {f"node:{p['on']}" for p in points} - {f"node:{on}" for on in connected}
+    return missing | wrong | lonely
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "sequence",
+        "tree",
+        "mindmap",
+        "entities",
+        "gitgraph",
+        "cycle",
+        "automaton",
+        "sankey",
+        "argument",
+    ],
+)
 def test_kind_references_tag_every_item(kind: str) -> None:
     paths = _references(kind)
     assert paths
-    untagged = {"mindmap": _untagged_mindmap, "gitgraph": _untagged_gitgraph}.get(kind, _untagged)
+    untagged = {
+        "mindmap": _untagged_mindmap,
+        "gitgraph": _untagged_gitgraph,
+        "cycle": _untagged_graph,
+        "automaton": _untagged_graph,
+        "sankey": _untagged_graph,
+        "argument": _untagged_argument,
+    }.get(kind, _untagged)
     for path in paths:
         document = json.loads(path.read_text(encoding="utf-8"))
         assert untagged(document) == set(), path.stem

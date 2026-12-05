@@ -347,8 +347,8 @@ of milliseconds.
 - **Text** shows the plain-text drawing for the kinds that have one.
 - **Interactive** (on by default) lights a node and its edges when you hover or
   focus it, fades the rest, and shows the item's whole text under the drawing.
-- **Step** and **Previous** appear for a `sequence` or a `gitgraph`, whose order means
-  something: step k shows the first k messages or commit lines and what they touch, and
+- **Step** and **Previous** appear for a `sequence`, a `gitgraph` or a `cycle`, whose order
+  means something: step k shows the first k messages, commit lines or arrows and what they touch, and
   fades the rest. The Right and Left arrow keys do the same while the drawing has focus.
 
 To run the playground locally, `make playground` builds the wheel next to the page;
@@ -387,6 +387,11 @@ so a branch is keyed by its JSON pointer: `node:/branches/0/branches/2`, and the
 and `gitgraph` (a commit is keyed by its `id`, or by its pointer `node:/steps/4` when
 it has none; each line between two commits, along a lane, a fork or a merge, is an
 edge numbered in commit order, so stepping through the edges follows the history).
+Also `cycle` (a step or the hub by id, every arrow by its index in `edges`), `automaton`
+(a state by id; an arc carrying several moves by the first of them, its index in
+`transitions`), `argument` (a point by id, the claim as `node:claim`; a connector by the
+index of the point it rises from in `points`, a bracketed group's by its first member's)
+and `sankey` (a node by id, a band by its index in `flows`).
 Frames, legends, titles and branch names carry nothing.
 
 `docs/playground/interact.js` turns those attributes into hover and focus
@@ -406,7 +411,8 @@ node gets one tab stop. An SVG without the attributes is left alone.
 `enhance(svgElement, { step: true })` also gives the handle `next()`, `previous()` and
 `reset()`, with `step` and `steps` to read. Step k shows the edges with index below k,
 in `edge:<n>` order, and the nodes they touch; step 0 is the whole drawing. The order is
-the document's own, so a `sequence` steps message by message and a `gitgraph` commit
+the document's own, so a `sequence` steps message by message, a `cycle` arrow by arrow
+in the order its edges are written, and a `gitgraph` commit
 line by commit line (its commits keyed by `id`, or `/steps/<n>` when they have none).
 
 ## Embedding the output

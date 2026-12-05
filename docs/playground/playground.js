@@ -38,7 +38,7 @@ const el = {
 };
 
 // Kinds whose order means something: the Step and Previous buttons appear for them.
-const STEPPED_KINDS = new Set(["sequence", "gitgraph"]);
+const STEPPED_KINDS = new Set(["sequence", "gitgraph", "cycle"]);
 
 const params = new URLSearchParams(location.search);
 const loadOptions = {};
@@ -309,15 +309,26 @@ function itemText(key, text) {
     return step ? (step.text ?? step.id ?? "") : "";
   }
   if (kind === "node") {
-    const nodes = doc.nodes ?? doc.states ?? doc.entities ?? doc.participants ?? [];
+    const nodes = NODE_ARRAYS.flatMap((name) => (Array.isArray(doc[name]) ? doc[name] : []));
+    if (doc.hub && typeof doc.hub === "object") nodes.push(doc.hub);
+    if (typeof doc.claim === "string") nodes.push({ id: "claim", text: doc.claim });
     const node = nodes.find((n) => n && n.id === id);
     return node ? `${id}: ${node.text ?? id}` : "";
   }
-  const edge = (doc.edges ?? doc.transitions ?? doc.messages ?? [])[Number(id)];
+  if (Array.isArray(doc.points)) {
+    // An argument's connector: the point it rises from, by index.
+    const point = doc.points[Number(id)];
+    return point ? `${point.id} → ${point.on}` : "";
+  }
+  const edges = doc.edges ?? doc.transitions ?? doc.messages ?? doc.flows ?? [];
+  const edge = edges[Number(id)];
   if (!edge) return "";
-  const words = edge.label ?? edge.event ?? edge.text ?? "";
+  const words = edge.label ?? edge.event ?? edge.text ?? (doc.transitions ? edge.on : "") ?? "";
   return `${edge.from} → ${edge.to}${words ? `: ${words}` : ""}`;
 }
+
+// Where each kind keeps the things a `node:` key names.
+const NODE_ARRAYS = ["nodes", "states", "entities", "participants", "points"];
 
 function showHint(key, text) {
   const words = key ? itemText(key, text).replace(/\s*\n\s*/g, " ") : "";

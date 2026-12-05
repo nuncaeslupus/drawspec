@@ -10,6 +10,12 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Added
+
+- **`--items` tags `cycle`, `automaton`, `argument` and `sankey`**, so the playground
+  highlights a step, state, point or node with what it connects to; the playground
+  steps a `cycle` arrow by arrow.
+
 ### Fixed
 
 - **The playground follows the system's light or dark mode** until Dark is pressed;
