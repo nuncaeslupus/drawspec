@@ -532,7 +532,24 @@ MINDMAP_KINDS: Final = ("mindmap",)
 
 
 #: The kinds that draw an item's `link`: those whose elements are tagged by item.
-LINK_KINDS: Final = ("flow", "tree", "states", "lanes", "sequence", "mindmap", "entities")
+LINK_KINDS: Final = (
+    "flow",
+    "tree",
+    "states",
+    "lanes",
+    "sequence",
+    "mindmap",
+    "entities",
+    "cycle",
+    "automaton",
+    "argument",
+    "sankey",
+    "usecase",
+    "wardley",
+    "pert",
+    "network",
+    "familytree",
+)
 
 #: The arrays whose entries may carry a `link`, in any kind that takes one.
 LINK_ARRAYS: Final = (
@@ -544,6 +561,16 @@ LINK_ARRAYS: Final = (
     "messages",
     "entities",
     "branches",
+    "points",
+    "flows",
+    "actors",
+    "usecases",
+    "anchors",
+    "components",
+    "networks",
+    "hosts",
+    "people",
+    "activities",
 )
 
 

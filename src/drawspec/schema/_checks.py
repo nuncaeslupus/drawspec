@@ -673,7 +673,8 @@ def _links(document: Mapping[str, Any], kind: str) -> tuple[tuple[str, str], ...
             walk(entry.get("branches", ()), f"{pointer}/branches", edges)
 
     for name in LINK_ARRAYS:
-        walk(document.get(name, ()), f"/{name}", name in ("edges", "transitions", "messages"))
+        edges = name in ("edges", "transitions", "messages", "flows")
+        walk(document.get(name, ()), f"/{name}", edges)
     return tuple(found)
 
 

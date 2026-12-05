@@ -313,8 +313,11 @@ group is refused. See [`reference/flow-retry.json`](reference/flow-retry.json).
 
 A node or an edge can take a `link`: where a click on it goes. It is accepted in
 `flow`, `tree`, `states`, `lanes`, `sequence` (participants and messages),
-`mindmap` (branches) and `entities` (entities and relations), and refused anywhere
-else with its pointer.
+`mindmap` (branches), `entities` (entities and relations), `cycle` (steps and edges),
+`automaton` (states), `argument` (points), `sankey` (nodes and flows), `usecase`
+(actors, use cases and edges), `wardley` (anchors and components), `pert` (activities),
+`network` (networks and hosts) and `familytree` (people), and refused anywhere else
+with its pointer.
 
 ```json
 {"id": "auth", "text": "Auth service", "link": "https://example.com/runbooks/auth"}
