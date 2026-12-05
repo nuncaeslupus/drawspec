@@ -3,7 +3,7 @@
 **Date**: 2026-12-05
 **Source**: `docs/proposals/browser.md` § Phase 3 (outline accepted with the proposal, PR #230)
 **Revision**: 1
-**Status**: draft, for the owner's approval
+**Status**: approved (2026-12-05, revision 1): A + B, C deferred; links open in the same tab
 **Revision log**:
 - r1: first draft of phase 3 (role-driven interactivity)
 

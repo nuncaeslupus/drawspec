@@ -1,6 +1,6 @@
 # ROLES: Plan
 
-**Status**: draft, follows the spec's recommendation (A + B). Each task is one PR with a
+**Status**: approved 2026-12-05; follows the spec's recommendation (A + B). Each task is one PR with a
 test-first gate. CI is green, and a review (CodeRabbit or self) comes before each merge.
 
 | Task | What | Depends on | Size |
