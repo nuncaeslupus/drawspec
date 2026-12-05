@@ -48,20 +48,6 @@ NOT_DRAWN: Mapping[str, str] = {
     "columns:items/0/note": "v1 keeps it; only timeline draws one",
     "pyramid:levels/0/note": "v1 keeps it; only timeline draws one",
     "funnel:stages/0/note": "v1 keeps it; only timeline draws one",
-    # ROLES R1 accepts `link`; R2 draws it as an <a href>, and removes these.
-    **{
-        f"{kind}:{path}/link": "drawn from ROLES R2"
-        for kind, paths in (
-            ("flow", ("nodes/0", "edges/0")),
-            ("tree", ("nodes/0", "edges/0")),
-            ("lanes", ("nodes/0", "edges/0")),
-            ("states", ("states/0", "transitions/0")),
-            ("sequence", ("participants/0", "messages/0")),
-            ("mindmap", ("branches/0", "branches/0/branches/0")),
-            ("entities", ("entities/0", "edges/0")),
-        )
-        for path in paths
-    },
 }
 
 

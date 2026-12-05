@@ -61,7 +61,11 @@ against it would stop working. Everything below is about the *package*.
   `sequence` participants and messages, `mindmap` branches, and `entities` and their
   relations take an optional `link`: an `https://` or `http://` address, a relative path
   or a `#fragment`. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused at the
-  field, and so is a `link` in a `cycle` or a `matrix`.
+  field, and so is a `link` in a `cycle` or a `matrix`. Each element drawn for a linked
+  item is wrapped in an `<a href>` (same tab), in the default SVG too; a drawing without
+  links is byte-identical. The text form writes the address after the item's words,
+  `<like this>`. `check_embedding_safety` admits exactly these anchors (rule `safe-links`)
+  and reports any other `href` as `no-external-reference` (it was `no-embedded-font`).
 - **Item attributes, opt-in** (`render --items`, `render(..., items=True)`, `"items": true`
   in `drawspec.browser.handle`). Each element drawn for a node carries
   `data-ds-item="node:<id>"`, and each drawn for an edge carries `data-ds-item="edge:<index>"`

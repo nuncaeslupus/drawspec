@@ -649,6 +649,34 @@ def _link_violations(document: Mapping[str, Any], kind: str) -> list[Violation]:
     return found
 
 
+def _links(document: Mapping[str, Any], kind: str) -> tuple[tuple[str, str], ...]:
+    """Each `link` in a valid `document`, keyed as the scene keys the item it is on.
+
+    A node is `node:<id>` and an edge `edge:<index>` in its array; a mindmap
+    branch has no id, so it is `node:` and its JSON pointer.
+    """
+    if kind not in LINK_KINDS:
+        return ()
+    found: list[tuple[str, str]] = []
+
+    def walk(entries: Sequence[Mapping[str, Any]], at: str, edges: bool) -> None:
+        for index, entry in enumerate(entries):
+            pointer = f"{at}/{index}"
+            if "link" in entry:
+                if edges:
+                    key = f"edge:{index}"
+                elif kind == "mindmap":
+                    key = f"node:{pointer}"
+                else:
+                    key = f"node:{entry['id']}"
+                found.append((key, entry["link"]))
+            walk(entry.get("branches", ()), f"{pointer}/branches", edges)
+
+    for name in LINK_ARRAYS:
+        walk(document.get(name, ()), f"/{name}", name in ("edges", "transitions", "messages"))
+    return tuple(found)
+
+
 def _scale_violations(scale: Sequence[str], cells: Sequence[Any]) -> list[Violation]:
     """What an ordered fill may not be: too long, repeated, or missing a cell's group.
 

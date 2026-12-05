@@ -95,8 +95,9 @@ def render_document(
     if variants:
         check_names(list(variants))
     drawing, fitted, sheet = _drawn(document, theme, profile)
+    links = dict(document.links)
     if not variants:
-        return emit(drawing, fitted, profile, sheet=sheet, items=items)
+        return emit(drawing, fitted, profile, sheet=sheet, items=items, links=links)
 
     # Every theme is drawn under the base's namespace and with patterns named by
     # use, so the drawings can differ only in paint — which `merged` checks.
@@ -113,6 +114,7 @@ def render_document(
                 sheet=sheet,
                 ordinal=True,
                 items=items,
+                links=links,
             ),
         )
     ]
@@ -126,6 +128,7 @@ def render_document(
             sheet=other_sheet,
             ordinal=True,
             items=items,
+            links=links,
         )
         drawings.append((name, other_theme, svg))
     svg = merged(drawings, namespace)
@@ -212,7 +215,37 @@ def render_text(document: Document, *, width: int | None = None, charset: str = 
             f"a {document.kind!r} document has no text form. The kinds that have one are "
             f"{', '.join(f'`{kind}`' for kind in TEXT_KINDS)}. Render it as SVG."
         )
+    if document.links:
+        document = _words_with_links(document)
     return text_for(document, default_width(document.kind) if width is None else width, charset)
+
+
+def _words_with_links(document: Document) -> Document:
+    """`document` with each item's `link` written after its words, `<like this>`.
+
+    The text form has no `<a>`, so the address is part of what is read. A
+    `mindmap` and `entities` have no text form, so only nodes, edges,
+    participants and messages carry one here.
+    """
+    links = dict(document.links)
+
+    def after(words: str, key: str) -> str:
+        link = links.get(key)
+        return words if link is None else f"{words} <{link}>".lstrip()
+
+    return replace(
+        document,
+        nodes=tuple(replace(n, text=after(n.text, f"node:{n.id}")) for n in document.nodes),
+        edges=tuple(
+            replace(e, label=after(e.label, f"edge:{i}")) for i, e in enumerate(document.edges)
+        ),
+        participants=tuple(
+            replace(p, text=after(p.text, f"node:{p.id}")) for p in document.participants
+        ),
+        messages=tuple(
+            replace(m, text=after(m.text, f"edge:{i}")) for i, m in enumerate(document.messages)
+        ),
+    )
 
 
 #: How far over the canvas a drawing may measure before it is refused, in user
