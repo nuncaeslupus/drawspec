@@ -139,3 +139,26 @@ def test_item_ids_are_not_markup_to_the_safety_check(node_id: str) -> None:
     scene = Scene(width=40.0, height=20.0, primitives=(rect,))
     for profile in ("inline", "standalone"):
         assert "data-ds-item=" in emit(scene, profile=profile, items=True)
+
+
+def test_graph_tags_every_box_word_and_label() -> None:
+    # Each tagging path on its own: a node's words, an edge's label and a
+    # self-loop's label. A plain flow has no title or legend, so every <text>
+    # and every box is some item's.
+    doc = {
+        "version": 1,
+        "kind": "flow",
+        "nodes": [{"id": "a", "text": "Start"}, {"id": "b", "text": "Retry"}],
+        "edges": [
+            {"from": "a", "to": "b", "label": "go"},
+            {"from": "b", "to": "b", "label": "again"},
+        ],
+    }
+    svg = render(doc, items=True)
+    texts = re.findall(r"<text([^>]*)>(.*?)</text>", svg)
+    owner = {re.sub("<[^>]+>", "", words): attrs for attrs, words in texts}
+    assert 'data-ds-item="node:a"' in owner["Start"]
+    assert 'data-ds-item="node:b"' in owner["Retry"]
+    assert 'data-ds-item="edge:0"' in owner["go"]
+    assert 'data-ds-item="edge:1" data-ds-from="b" data-ds-to="b"' in owner["again"]
+    assert all("data-ds-item=" in rect for rect in re.findall(r"<rect[^>]*>", svg))
