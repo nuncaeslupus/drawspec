@@ -320,7 +320,13 @@ function itemText(key, text) {
     const point = doc.points[Number(id)];
     return point ? `${point.id} → ${point.on}` : "";
   }
-  const edges = doc.edges ?? doc.transitions ?? doc.messages ?? doc.flows ?? [];
+  const edges = doc.edges ?? doc.transitions ?? doc.messages ?? doc.flows;
+  if (!edges) {
+    // Numbered from what the document writes (a wardley's needs, a pert's after,
+    // a network's attachments): the drawing says which two things it joins.
+    const drawn = el.drawing.querySelector(`[data-ds-item="${CSS.escape(key)}"]`);
+    return drawn ? `${drawn.getAttribute("data-ds-from")} → ${drawn.getAttribute("data-ds-to")}` : "";
+  }
   const edge = edges[Number(id)];
   if (!edge) return "";
   const words = edge.label ?? edge.event ?? edge.text ?? (doc.transitions ? edge.on : "") ?? "";
@@ -328,7 +334,20 @@ function itemText(key, text) {
 }
 
 // Where each kind keeps the things a `node:` key names.
-const NODE_ARRAYS = ["nodes", "states", "entities", "participants", "points"];
+const NODE_ARRAYS = [
+  "nodes",
+  "states",
+  "entities",
+  "participants",
+  "points",
+  "actors",
+  "usecases",
+  "anchors",
+  "components",
+  "networks",
+  "hosts",
+  "activities",
+];
 
 function showHint(key, text) {
   const words = key ? itemText(key, text).replace(/\s*\n\s*/g, " ") : "";

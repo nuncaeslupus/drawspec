@@ -193,9 +193,54 @@ def _untagged_argument(document: Any) -> set[str]:
     return missing | wrong | lonely
 
 
+def _edges_of(document: Any) -> tuple[list[str], list[tuple[str, str]]]:
+    """The node ids and the numbered edges' ends of a usecase, wardley, pert or network."""
+    kind = document["kind"]
+    if kind == "usecase":
+        nodes = [x["id"] for x in [*document["actors"], *document["usecases"]]]
+        return nodes, [(e["from"], e["to"]) for e in document.get("edges", [])]
+    if kind == "wardley":
+        owners = [*document.get("anchors", []), *document["components"]]
+        return [x["id"] for x in owners], [(x["id"], n) for x in owners for n in x.get("needs", [])]
+    if kind == "pert":
+        activities = document["activities"]
+        ends = [(b, x["id"]) for x in activities for b in x.get("after", [])]
+        return [x["id"] for x in activities], ends
+    order = [network["id"] for network in document["networks"]]
+    ends = [
+        (host["id"], network)
+        for host in document["hosts"]
+        for network in sorted((n["network"] for n in host["networks"]), key=order.index)
+    ]
+    return [*order, *(host["id"] for host in document["hosts"])], ends
+
+
+def _untagged_numbered(document: Any) -> set[str]:
+    """As `_untagged`, for kinds whose edges are numbered in the order written.
+
+    A network host's line is one stroke past every bus it joins, so only the
+    attachments it draws apart are required there; every tag found must be right.
+    """
+    tags = TAG.findall(render(document, items=True))
+    nodes, ends = _edges_of(document)
+    wanted = {f"node:{node}" for node in nodes}
+    if document["kind"] != "network":
+        wanted |= {f"edge:{number}" for number in range(len(ends))}
+    wrong = {
+        key
+        for key, source, target in tags
+        if key.startswith("edge:") and ends[int(key[5:])] != (source, target)
+    }
+    return (wanted - {key for key, _, _ in tags}) | wrong
+
+
 @pytest.mark.parametrize(
     "kind",
     [
+        "usecase",
+        "wardley",
+        "pert",
+        "network",
         "sequence",
         "tree",
         "mindmap",
@@ -217,6 +262,10 @@ def test_kind_references_tag_every_item(kind: str) -> None:
         "automaton": _untagged_graph,
         "sankey": _untagged_graph,
         "argument": _untagged_argument,
+        "usecase": _untagged_numbered,
+        "wardley": _untagged_numbered,
+        "pert": _untagged_numbered,
+        "network": _untagged_numbered,
     }.get(kind, _untagged)
     for path in paths:
         document = json.loads(path.read_text(encoding="utf-8"))

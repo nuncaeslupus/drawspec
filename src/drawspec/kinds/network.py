@@ -41,7 +41,7 @@ from drawspec.charts import FURNITURE_ROLE
 from drawspec.errors import FitError
 from drawspec.geometry import Box, size_box
 from drawspec.kinds.common import box_primitives
-from drawspec.scene import Path, Polygon, Primitive, Scene, TextLine, TextSpan
+from drawspec.scene import Item, Path, Polygon, Primitive, Scene, TextLine, TextSpan, tagged
 from drawspec.schema import Document
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -388,31 +388,43 @@ def _drawn(
         x1 = edge[final] + width[final] + overhang
         y0, y1 = bar_top[position], bar_top[position] + bar_height
         bus_bounds[networks[position].id] = (x0, y0, x1, y1)
-        bars.append(
-            Polygon(
-                BUS_ROLE,
-                points=((x0, y0), (x1, y0), (x1, y1), (x0, y1)),
-                fill="solid",
-                fill_colour="currentColor",
-                fill_opacity=theme.network.bus,
-            )
+        bus = Item.node(networks[position].id)
+        bar = Polygon(
+            BUS_ROLE,
+            points=((x0, y0), (x1, y0), (x1, y1), (x0, y1)),
+            fill="solid",
+            fill_colour="currentColor",
+            fill_opacity=theme.network.bus,
         )
+        bars.extend(tagged((bar,), bus))
         block = bus_blocks[position]
         top = y0 + (bar_height - block.height) / 2
         start, _ = name_start(position, x0, centre)
-        words.extend(_lines(block, start, top, "body", BUS_ROLE))
+        words.extend(tagged(_lines(block, start, top, "body", BUS_ROLE), bus))
 
     box_bounds: dict[str, Bounds] = {}
     drawn_lines: list[tuple[str, float, float, float]] = []
     hop_bounds: list[tuple[str, str, Bounds]] = []
+    # An attachment is an edge from a host to a network, numbered in the order
+    # written: each host's `networks` in turn. A host's line is one stroke past
+    # every bus it joins, so the line above its box is its first network's
+    # attachment, the line below its last's, and an address its own.
+    attached: dict[tuple[int, int], Item] = {}
+    number = 0
+    for position, host in enumerate(hosts):
+        for network_id in host.networks:
+            at = next(n for n, network in enumerate(networks) if network.id == network_id)
+            attached[(position, at)] = Item(f"edge:{number}", (host.id, network_id))
+            number += 1
     for position, host in enumerate(hosts):
         x = centre[column_of[position]]
         first, final = nets[position][0], nets[position][-1]
         box = replace(boxes[position], x=x - box_width / 2, y=box_top[first])
         box_bounds[host.id] = (box.x, box.y, box.x + box.width, box.y + box.height)
-        shapes.extend(box_primitives(box, theme, measurer))
+        shapes.extend(tagged(box_primitives(box, theme, measurer), Item.node(host.id)))
         y0 = bar_top[first] + bar_height
-        lines.append(Path(LINE_ROLE, points=((x, y0), (x, box.y))))
+        upper = Path(LINE_ROLE, points=((x, y0), (x, box.y)))
+        lines.extend(tagged((upper,), attached.get((position, first))))
         drawn_lines.append((host.id, x, y0, box.y))
         if final > first:
             y_from = box.y + box.height
@@ -428,7 +440,8 @@ def _drawn(
                 y_from = under
             y1 = bar_top[final]
             points.append((x, y1))
-            lines.append(Path(LINE_ROLE, points=tuple(points)))
+            lower = Path(LINE_ROLE, points=tuple(points))
+            lines.extend(tagged((lower,), attached.get((position, final))))
             drawn_lines.append((host.id, x, y_from, y1))
         for network, address in zip(nets[position], host.addresses, strict=True):
             if not address:
@@ -439,16 +452,15 @@ def _drawn(
                 top = bar_top[network] + bar_height + label_pad
             else:
                 top = bar_top[network] - label_pad - ascent - descent
-            words.append(
-                TextLine(
-                    FURNITURE_ROLE,
-                    x=start,
-                    y=top + ascent,
-                    spans=(TextSpan(text=address, font=font),),
-                    level="label",
-                    anchor="start",
-                )
+            written = TextLine(
+                FURNITURE_ROLE,
+                x=start,
+                y=top + ascent,
+                spans=(TextSpan(text=address, font=font),),
+                level="label",
+                anchor="start",
             )
+            words.extend(tagged((written,), attached.get((position, network))))
             texts.append((start, top, start + wide, top + ascent + descent))
 
     scene = Scene(

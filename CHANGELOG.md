@@ -12,9 +12,9 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
-- **`--items` tags `cycle`, `automaton`, `argument` and `sankey`**, so the playground
-  highlights a step, state, point or node with what it connects to; the playground
-  steps a `cycle` arrow by arrow.
+- **`--items` tags `cycle`, `automaton`, `argument`, `sankey`, `usecase`, `wardley`,
+  `pert` and `network`**, so the playground highlights an item with what it connects
+  to; the playground steps a `cycle` arrow by arrow.
 
 ### Fixed
 

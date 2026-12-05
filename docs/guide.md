@@ -391,7 +391,14 @@ Also `cycle` (a step or the hub by id, every arrow by its index in `edges`), `au
 (a state by id; an arc carrying several moves by the first of them, its index in
 `transitions`), `argument` (a point by id, the claim as `node:claim`; a connector by the
 index of the point it rises from in `points`, a bracketed group's by its first member's)
-and `sankey` (a node by id, a band by its index in `flows`).
+`sankey` (a node by id, a band by its index in `flows`) and `usecase` (an actor or a use
+case by id, a line by its index in `edges`; system boxes carry nothing). Where a kind has
+no edge array, its links are numbered in the order the document writes them: a
+`wardley` anchor's or component's `needs` (anchors first), a `pert` activity's `after`
+entries (the start and finish milestones carry nothing), and a `network` host's
+networks, in the order of `networks` (a host's line is one stroke past every bus it
+joins, so the line above its box is its first network's, the line below its last's,
+and each address its own).
 Frames, legends, titles and branch names carry nothing.
 
 `docs/playground/interact.js` turns those attributes into hover and focus
