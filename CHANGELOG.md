@@ -17,6 +17,11 @@ against it would stop working. Everything below is about the *package*.
   rest in a new `data-ds-also` JSON array, which `interact.js` follows), so the playground highlights an item with what it connects
   to; the playground steps a `cycle` arrow by arrow.
 
+- **`link` on the newly interactive kinds**: `cycle` steps and edges, `automaton` states,
+  `argument` points, `sankey` nodes and flows, `usecase` actors, use cases and edges,
+  `wardley` anchors and components, `pert` activities, `network` networks and hosts, and
+  `familytree` people. In text output (`pert`, `automaton`, `network`) it follows the words.
+
 ### Fixed
 
 - **The playground follows the system's light or dark mode** until Dark is pressed;

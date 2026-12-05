@@ -245,6 +245,17 @@ def _words_with_links(document: Document) -> Document:
         messages=tuple(
             replace(m, text=after(m.text, f"edge:{i}")) for i, m in enumerate(document.messages)
         ),
+        pert_activities=tuple(
+            replace(a, text=after(a.text or a.id, f"node:{a.id}")) for a in document.pert_activities
+        ),
+        automaton_states=tuple(
+            replace(s, text=after(s.text or s.id, f"node:{s.id}"))
+            for s in document.automaton_states
+        ),
+        networks=tuple(
+            replace(n, text=after(n.text or n.id, f"node:{n.id}")) for n in document.networks
+        ),
+        hosts=tuple(replace(h, text=after(h.text or h.id, f"node:{h.id}")) for h in document.hosts),
     )
 
 
