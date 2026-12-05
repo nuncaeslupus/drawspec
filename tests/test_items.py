@@ -129,3 +129,13 @@ def test_kind_references_tag_every_item(kind: str) -> None:
     for path in paths:
         document = json.loads(path.read_text(encoding="utf-8"))
         assert untagged(document) == set(), path.stem
+
+
+@pytest.mark.parametrize("node_id", ["report.ttf", "url(#external)", "currentColor"])
+def test_item_ids_are_not_markup_to_the_safety_check(node_id: str) -> None:
+    # An id is the author's data: one that looks like a font, a reference or a
+    # colour must not fail the embedding-safety check, in either profile.
+    rect = Rect("step", x=0.0, y=0.0, width=40.0, height=20.0, item=Item.node(node_id))
+    scene = Scene(width=40.0, height=20.0, primitives=(rect,))
+    for profile in ("inline", "standalone"):
+        assert "data-ds-item=" in emit(scene, profile=profile, items=True)
