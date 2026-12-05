@@ -12,7 +12,7 @@ import copy
 import json
 import pathlib
 import re
-from typing import Any
+from typing import Any, Final
 
 import pytest
 
@@ -22,7 +22,7 @@ from drawspec.links import link_refusal
 from drawspec.render import render, render_text
 from drawspec.scene import Item, Rect, Scene
 from drawspec.schema import parse_document, validate_document
-from drawspec.schema._constants import LINK_KINDS
+from drawspec.schema._constants import LINK_ARRAYS, LINK_KINDS
 from drawspec.theme import load_theme
 
 ALLOWED = [
@@ -183,6 +183,29 @@ def test_check_javascript_is_a_document_error_with_its_pointer() -> None:
     assert [violation.pointer for violation in raised.value.violations] == ["/nodes/0/link"]
 
 
+#: The kinds that took `link` with interactive mode: a reference of each, with a
+#: link on the first entry of every array that takes one.
+GRAPH_LINKED: Final = {
+    "cycle": ("nodes", "edges"),
+    "automaton": ("states",),
+    "argument": ("points",),
+    "sankey": ("nodes", "flows"),
+    "usecase": ("actors", "usecases", "edges"),
+    "wardley": ("anchors", "components"),
+    "pert": ("activities",),
+    "network": ("networks", "hosts"),
+    "familytree": ("people",),
+}
+for _kind, _arrays in GRAPH_LINKED.items():
+    _path = sorted(
+        (pathlib.Path(__file__).parent.parent / "docs" / "reference").glob(f"{_kind}-*.json")
+    )[0]
+    _document = json.loads(_path.read_text(encoding="utf-8"))
+    for _array in _arrays:
+        _document[_array][0]["link"] = f"#{_array}"
+    LINKED[_kind] = (_document, [f"/{_array}/0/link" for _array in _arrays])
+
+
 @pytest.mark.parametrize("kind", sorted(LINKED))
 def test_check_every_linking_kind_accepts_and_points(kind: str) -> None:
     document, pointers = LINKED[kind]
@@ -199,23 +222,6 @@ def test_check_every_linking_kind_accepts_and_points(kind: str) -> None:
         (
             {
                 "version": 1,
-                "kind": "cycle",
-                "nodes": [
-                    {"id": "a", "text": "A"},
-                    {"id": "b", "text": "B"},
-                    {"id": "c", "text": "C", "link": "#c"},
-                ],
-                "edges": [
-                    {"from": "a", "to": "b"},
-                    {"from": "b", "to": "c"},
-                    {"from": "c", "to": "a"},
-                ],
-            },
-            "/nodes/2/link",
-        ),
-        (
-            {
-                "version": 1,
                 "kind": "matrix",
                 "cells": [
                     {"id": "a", "text": "A", "column": 0, "row": 0},
@@ -226,7 +232,7 @@ def test_check_every_linking_kind_accepts_and_points(kind: str) -> None:
             "/edges/0/link",
         ),
     ],
-    ids=["cycle", "matrix"],
+    ids=["matrix"],
 )
 def test_check_kinds_sharing_the_tables_refuse_it(document: dict[str, Any], pointer: str) -> None:
     assert [violation.pointer for violation in validate_document(document)] == [pointer]
@@ -259,9 +265,11 @@ def _linked_everywhere(document: dict[str, Any]) -> dict[str, Any]:
             entry["link"] = f"#item-{index}"
             walk(entry.get("branches", []))
 
-    for name in ("nodes", "edges", "states", "transitions", "participants", "messages"):
-        walk(linked.get(name, []))
-    walk(linked.get("entities", []))
+    for name in LINK_ARRAYS:
+        if name == "transitions" and document.get("kind") == "automaton":
+            continue  # an automaton links its states; an arc may carry several moves
+        if name != "branches":
+            walk(linked.get(name, []))
     walk(linked.get("branches", []))
     return linked
 

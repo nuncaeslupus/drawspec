@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from drawspec.examples import EXAMPLES, PURPOSE
+from drawspec.theme import load_theme
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "docs" / "playground" / "examples.json"
@@ -24,12 +25,16 @@ THEMES = ROOT / "src" / "drawspec" / "themes"
 
 
 def build() -> str:
+    themes = sorted(path.stem for path in THEMES.glob("*.toml"))
     data: dict[str, Any] = {
         "kinds": [
             {"kind": kind, "purpose": PURPOSE.get(kind, ""), "document": dict(document)}
             for kind, document in EXAMPLES.items()
         ],
-        "themes": sorted(path.stem for path in THEMES.glob("*.toml")),
+        "themes": themes,
+        # Themes that draw a sheet of their own: the playground shows them as the
+        # exported file (`standalone`), since inline drawings ignore the sheet.
+        "sheets": [name for name in themes if load_theme(name).canvas.sheet],
     }
     return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
 

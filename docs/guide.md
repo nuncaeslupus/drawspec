@@ -313,8 +313,11 @@ group is refused. See [`reference/flow-retry.json`](reference/flow-retry.json).
 
 A node or an edge can take a `link`: where a click on it goes. It is accepted in
 `flow`, `tree`, `states`, `lanes`, `sequence` (participants and messages),
-`mindmap` (branches) and `entities` (entities and relations), and refused anywhere
-else with its pointer.
+`mindmap` (branches), `entities` (entities and relations), `cycle` (steps and edges),
+`automaton` (states), `argument` (points), `sankey` (nodes and flows), `usecase`
+(actors, use cases and edges), `wardley` (anchors and components), `pert` (activities),
+`network` (networks and hosts) and `familytree` (people), and refused anywhere else
+with its pointer.
 
 ```json
 {"id": "auth", "text": "Auth service", "link": "https://example.com/runbooks/auth"}
@@ -347,8 +350,8 @@ of milliseconds.
 - **Text** shows the plain-text drawing for the kinds that have one.
 - **Interactive** (on by default) lights a node and its edges when you hover or
   focus it, fades the rest, and shows the item's whole text under the drawing.
-- **Step** and **Previous** appear for a `sequence` or a `gitgraph`, whose order means
-  something: step k shows the first k messages or commit lines and what they touch, and
+- **Step** and **Previous** appear for a `sequence`, a `gitgraph` or a `cycle`, whose order
+  means something: step k shows the first k messages, commit lines or arrows and what they touch, and
   fades the rest. The Right and Left arrow keys do the same while the drawing has focus.
 
 To run the playground locally, `make playground` builds the wheel next to the page;
@@ -379,6 +382,7 @@ it. It is off by default, and without it the SVG is byte for byte the same.
 ```
 data-ds-item="node:T1"                                  # a node, by its id
 data-ds-item="edge:3" data-ds-from="T1" data-ds-to="T2" # an edge, by its index in `edges`
+data-ds-also='["kid"]'                                  # more nodes the same stroke joins
 ```
 
 Tagged kinds: `flow`, `states`, `lanes`, `tree`, `sequence` (a message is an edge,
@@ -387,6 +391,22 @@ so a branch is keyed by its JSON pointer: `node:/branches/0/branches/2`, and the
 and `gitgraph` (a commit is keyed by its `id`, or by its pointer `node:/steps/4` when
 it has none; each line between two commits, along a lane, a fork or a merge, is an
 edge numbered in commit order, so stepping through the edges follows the history).
+Also `cycle` (a step or the hub by id, every arrow by its index in `edges`), `automaton`
+(a state by id; an arc carrying several moves by the first of them, its index in
+`transitions`), `argument` (a point by id, the claim as `node:claim`; a connector by the
+index of the point it rises from in `points`, a bracketed group's by its first member's)
+`sankey` (a node by id, a band by its index in `flows`) and `usecase` (an actor or a use
+case by id, a line by its index in `edges`; system boxes carry nothing). Where a kind has
+no edge array, its links are numbered in the order the document writes them: a
+`wardley` anchor's or component's `needs` (anchors first), a `pert` activity's `after`
+entries (the start and finish milestones carry nothing), and a `network` host's
+networks, in the order of `networks` (a host's line is one stroke past every bus it
+joins, so the line above its box is its first network's, the line below its last's,
+and each address its own). In a `familytree` a person is keyed by id; a couple's partner,
+descent and sibship lines are `edge:<n>` (its index in `couples`) joining both partners
+and, in `data-ds-also`, every child, and a child's drop is `edge:<n>/<child>` joining the
+partners and that child, so hovering a parent lights the couple's lines and their
+children's drops, and hovering a child lights its own drop and its parents' lines.
 Frames, legends, titles and branch names carry nothing.
 
 `docs/playground/interact.js` turns those attributes into hover and focus
@@ -406,7 +426,8 @@ node gets one tab stop. An SVG without the attributes is left alone.
 `enhance(svgElement, { step: true })` also gives the handle `next()`, `previous()` and
 `reset()`, with `step` and `steps` to read. Step k shows the edges with index below k,
 in `edge:<n>` order, and the nodes they touch; step 0 is the whole drawing. The order is
-the document's own, so a `sequence` steps message by message and a `gitgraph` commit
+the document's own, so a `sequence` steps message by message, a `cycle` arrow by arrow
+in the order its edges are written, and a `gitgraph` commit
 line by commit line (its commits keyed by `id`, or `/steps/<n>` when they have none).
 
 ## Embedding the output

@@ -35,7 +35,17 @@ from typing import Final
 from drawspec.charts import FURNITURE_ROLE
 from drawspec.errors import FitError
 from drawspec.routing import Route, edge_primitives
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextLine, TextSpan
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextLine,
+    TextSpan,
+    tagged,
+)
 from drawspec.schema import (
     WARDLEY_EVOLUTION,
     WARDLEY_STAGES,
@@ -352,25 +362,27 @@ def _drawing(
     bottom = evolution_y + line.descent
 
     # The map: lines, evolution arrows, inertia bars, dots, anchors.
-    for start, end in segments:
-        primitives.append(Path(LINK_ROLE, points=(start, end)))
+    # A "needs" line is an edge, numbered in the order written, anchors first.
+    for number, ((owner, need), (start, end)) in enumerate(zip(pairs, segments, strict=False)):
+        link = Path(LINK_ROLE, points=(start, end))
+        primitives.extend(tagged((link,), Item(f"edge:{number}", (owner, need))))
     for component in components.values():
         dot = dots[component.id]
+        node = Item.node(component.id)
         reach = dot.x + radius + gap / 2
         if component.inertia:
             bar_x = dot.x + radius + BAR_GAP * unit
             half = BAR_SPAN * radius / 2
             bar = (bar_x, dot.y - half, bar_x + BAR * unit, dot.y + half)
             obstacles.append(bar)
-            primitives.append(
-                Polygon(
-                    DOT_ROLE,
-                    points=((bar[0], bar[1]), (bar[2], bar[1]), (bar[2], bar[3]), (bar[0], bar[3])),
-                    fill="solid",
-                    fill_colour="currentColor",
-                    region=True,
-                )
+            inertia = Polygon(
+                DOT_ROLE,
+                points=((bar[0], bar[1]), (bar[2], bar[1]), (bar[2], bar[3]), (bar[0], bar[3])),
+                fill="solid",
+                fill_colour="currentColor",
+                region=True,
             )
+            primitives.extend(tagged((inertia,), node))
             reach = bar[2] + gap / 2
         if component.evolves:
             ghost = dots[_ghost(component.id)]
@@ -390,17 +402,18 @@ def _drawing(
                         f"`depth`, or name a nearer place."
                     )
             segments.append(((reach, dot.y), tip))
-            primitives.extend(
-                edge_primitives(Route("", "", EVOLVE_ROLE, ((reach, dot.y), tip)), theme)
-            )
-            primitives.append(Ellipse(GHOST_ROLE, cx=ghost.x, cy=ghost.y, rx=radius, ry=radius))
-    for dot in dots.values():
+            evolve = edge_primitives(Route("", "", EVOLVE_ROLE, ((reach, dot.y), tip)), theme)
+            ghost_dot = Ellipse(GHOST_ROLE, cx=ghost.x, cy=ghost.y, rx=radius, ry=radius)
+            primitives.extend(tagged((*evolve, ghost_dot), node))
+    for key, dot in dots.items():
         obstacles.append(
             _grown((dot.x - radius, dot.y - radius, dot.x + radius, dot.y + radius), 1.0)
         )
         if not dot.ghost:
-            primitives.append(Ellipse(DOT_ROLE, cx=dot.x, cy=dot.y, rx=radius, ry=radius))
-    primitives.extend(anchor_lines.values())
+            circle = Ellipse(DOT_ROLE, cx=dot.x, cy=dot.y, rx=radius, ry=radius)
+            primitives.extend(tagged((circle,), Item.node(key)))
+    for key, anchor_line in anchor_lines.items():
+        primitives.extend(tagged((anchor_line,), Item.node(key)))
 
     # Names: each beside its dot, in the nearest spot clear of the rest.
     bounds = (plot_left + pad / 2, plot_top, plot_right, plot_bottom - pad / 2)
@@ -428,7 +441,8 @@ def _drawing(
         box, x, baseline, side = assigned[component.id]
         labels[component.id] = box
         obstacles.append(box)
-        primitives.append(_line(component.text, x, baseline, side, theme))
+        named = _line(component.text, x, baseline, side, theme)
+        primitives.extend(tagged((named,), Item.node(component.id)))
 
     # Notes: a numbered ring beside each thing a note is about, the words below.
     marker = line.height * 0.62

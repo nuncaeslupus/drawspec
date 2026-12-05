@@ -187,7 +187,20 @@ def interact_results(tmp_path_factory: pytest.TempPathFactory) -> Iterator[dict[
         "edges": [{"from": a, "to": b} for a, b in zip("abcd", "bcde", strict=True)],
     }
     steps = render(long_chain, items=True).replace("<svg ", '<svg id="steps" ', 1)
-    (root / "enhance.html").write_text(f"<!doctype html><body>{tagged}{plain}{steps}</body>")
+    family_document = {
+        "version": 1,
+        "kind": "familytree",
+        "people": [
+            {"id": "mum", "text": "Mum", "sex": "female"},
+            {"id": "dad", "text": "Dad", "sex": "male"},
+            {"id": "kid", "text": "Kid", "sex": "female"},
+        ],
+        "couples": [{"between": ["mum", "dad"], "children": ["kid"]}],
+    }
+    family = render(family_document, items=True).replace("<svg ", '<svg id="family" ', 1)
+    (root / "enhance.html").write_text(
+        f"<!doctype html><body>{tagged}{plain}{steps}{family}</body>"
+    )
     server, url = _serve(root)
     try:
         yield _drive(INTERACT_DRIVER, url)
@@ -467,3 +480,19 @@ def test_page_step_resets_on_edit(page_results: dict[str, Any]) -> None:
     edited = page_results["step"]["edited"]
     assert edited["status"] == "Step 0 of 4" and edited["previousDisabled"]
     assert edited["faded"] == [] and edited["full"] == _edges(0, 1, 2, 3)
+
+
+def test_page_themes_show_and_follow_system(page_results: dict[str, Any]) -> None:
+    theme = page_results["theme"]
+    assert theme["unchanged"] == "ready: the wheel theme changes nothing in this drawing"
+    assert theme["sheetStatus"] == "ready"  # blueprint's ground drawn: shown standalone
+    assert (theme["systemDark"], theme["systemLight"]) == ("dark", "light")
+    assert theme["chosenDarkKept"] == "dark"  # a pressed Dark outlasts the system
+
+
+def test_enhance_lights_every_end_of_a_shared_stroke(interact_results: dict[str, Any]) -> None:
+    kid, dad = interact_results["familyKid"], interact_results["familyDad"]
+    # The child: its own drop and the couple's lines, which name it in data-ds-also.
+    assert kid["edge:0/kid"]["lit"] > 0 and kid["edge:0"]["lit"] > 0
+    # A parent: the couple's lines and every child's drop.
+    assert dad["edge:0"]["lit"] > 0 and dad["edge:0/kid"]["lit"] > 0

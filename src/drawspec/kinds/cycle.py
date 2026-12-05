@@ -31,7 +31,17 @@ from typing import Final
 from drawspec.errors import DrawspecError, FitError
 from drawspec.geometry import Box, normalise, size_box
 from drawspec.kinds.common import box_primitives
-from drawspec.scene import Path, Polygon, Primitive, Scene, TextRun, extents, moved
+from drawspec.scene import (
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextRun,
+    extents,
+    moved,
+    tagged,
+)
 from drawspec.schema import Document, Node
 from drawspec.text.measure import TextMeasurer
 from drawspec.theme import Theme
@@ -123,6 +133,13 @@ def cycle_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Sce
         )
 
     primitives: list[Primitive] = []
+    # Every connector is one of the document's edges (the ring is found from
+    # them), so each is tagged by its index there; the first edge wins a repeat.
+    edge_items: dict[tuple[str, str], Item] = {}
+    for number, edge in enumerate(document.edges):
+        edge_items.setdefault(
+            (edge.source, edge.target), Item.edge(number, edge.source, edge.target)
+        )
     # Where the ring edges' labels sit, kept as boxes: the canvas is framed
     # against the ink, and a label's ink is its box, not its baseline point.
     label_boxes: list[tuple[float, float, float, float]] = []
@@ -146,36 +163,38 @@ def cycle_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Sce
                 measurer,
                 extent,
             )
-            primitives.append(run)
+            primitives.extend(tagged((run,), edge_items.get((node_id, following))))
             label_boxes.append(box)
-        primitives.extend(
-            _arc(
-                centre,
-                radius,
-                index,
-                index + 1,
-                len(order),
-                placed[node_id],
-                placed[following],
-                role,
-                theme,
-            )
+        arc = _arc(
+            centre,
+            radius,
+            index,
+            index + 1,
+            len(order),
+            placed[node_id],
+            placed[following],
+            role,
+            theme,
         )
+        primitives.extend(tagged(arc, edge_items.get((node_id, following))))
     # Shortcuts before the boxes for the same reason the arcs are: a step is
     # drawn over the line that reaches it.
     for source, target, role, label in _shortcuts(document, order):
         if hub is not None and document.hub is not None:
             _clear_of_hub(source, target, placed, document.hub, theme)
-        primitives.extend(_shortcut(placed[source], placed[target], role, label, theme, measurer))
+        across = _shortcut(placed[source], placed[target], role, label, theme, measurer)
+        primitives.extend(tagged(across, edge_items.get((source, target))))
     # Spokes: the same straight run a shortcut is, between the middle and a step.
     for source, target, role, label in spokes:
-        primitives.extend(
-            _shortcut(placed[source], placed[target], role, label, theme, measurer, spoke=True)
-        )
+        spoke = _shortcut(placed[source], placed[target], role, label, theme, measurer, spoke=True)
+        primitives.extend(tagged(spoke, edge_items.get((source, target))))
     for node_id in order:
-        primitives.extend(box_primitives(placed[node_id], theme, measurer))
+        primitives.extend(
+            tagged(box_primitives(placed[node_id], theme, measurer), Item.node(node_id))
+        )
     if hub is not None and document.hub is not None:
-        primitives.extend(box_primitives(placed[document.hub.id], theme, measurer))
+        hub_drawn = box_primitives(placed[document.hub.id], theme, measurer)
+        primitives.extend(tagged(hub_drawn, Item.node(document.hub.id)))
 
     # Framed against the ink rather than against the steps: with five steps the
     # lowest point of the drawing is the bottom of the arc *between* the two
