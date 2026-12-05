@@ -31,7 +31,14 @@ const el = {
   drawing: $("drawing"),
   messages: $("messages"),
   hint: $("hint"),
+  stepper: $("stepper"),
+  previous: $("previous"),
+  step: $("step"),
+  stepStatus: $("step-status"),
 };
+
+// Kinds whose order means something: the Step and Previous buttons appear for them.
+const STEPPED_KINDS = new Set(["sequence", "gitgraph"]);
 
 const params = new URLSearchParams(location.search);
 const loadOptions = {};
@@ -221,13 +228,54 @@ function showOutput(result, text) {
   if (result.svg !== undefined) {
     el.drawing.innerHTML = result.svg;
     const svg = el.drawing.querySelector("svg");
-    if (state.interactive && svg) state.dispose = enhance(svg, { onChange: (key) => showHint(key, text) });
+    const step = STEPPED_KINDS.has(kindOf(text));
+    if (state.interactive && svg) state.dispose = enhance(svg, { step, onChange: (key) => showHint(key, text) });
   } else {
     const pre = document.createElement("pre");
     pre.textContent = result.text;
     el.drawing.replaceChildren(pre);
   }
+  showStep();
 }
+
+function kindOf(text) {
+  try {
+    return JSON.parse(text)?.kind ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// ---- stepping -------------------------------------------------------------------
+
+// The current handle steps when the drawing was enhanced with step: true, which
+// only happens for a stepped kind, drawn, with Interactive on.
+const stepping = () => typeof state.dispose.next === "function";
+
+function showStep() {
+  const on = stepping();
+  el.stepper.hidden = !on;
+  if (!on) return;
+  const { step, steps } = state.dispose;
+  el.previous.disabled = step === 0;
+  el.step.disabled = step >= steps;
+  el.stepStatus.textContent = `Step ${step} of ${steps}`;
+}
+
+function move(forward) {
+  if (!stepping()) return false;
+  forward ? state.dispose.next() : state.dispose.previous();
+  showStep();
+  return true;
+}
+
+el.previous.addEventListener("click", () => move(false));
+el.step.addEventListener("click", () => move(true));
+el.drawing.addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  if (move(event.key === "ArrowRight")) event.preventDefault();
+});
 
 // The full text of a highlighted item, from the document it was drawn from: a
 // label wrapped onto several lines, or cut short by its author, reads whole here.
