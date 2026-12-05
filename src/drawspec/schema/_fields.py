@@ -194,6 +194,22 @@ _NOTE_DESCRIPTION: Final = (
 )
 
 
+#: An item's hyperlink. Checked by `drawspec.links.link_refusal`, which the
+#: emitter's safety check reads too.
+_LINK: Final = FieldSpec(
+    "link",
+    "string",
+    description=(
+        "Where a click on this item goes: an `https://` or `http://` address, a path "
+        "relative to the page, or a `#fragment`. Every element drawn for the item is "
+        "wrapped in an `<a>` to it, in the default SVG too, and the link opens in the "
+        "same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. "
+        "**Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or "
+        "`entities`.**"
+    ),
+)
+
+
 #: What a lane diagram says to a node with no actor: the one thing a swimlane
 #: needs that a flow does not, and the way back to the kind that does not need it.
 LANES_ACTOR_MISSING: Final = (
@@ -273,6 +289,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "added box must be `added`."
             ),
         ),
+        _LINK,
     ),
     "edge": (
         FieldSpec(
@@ -331,6 +348,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "`polarity`. **Only a `flow`.**"
             ),
         ),
+        _LINK,
     ),
     "loop": (
         _text(required=True),
@@ -392,6 +410,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "`status` (both would mark the box). **Only a `flow`, a `tree` or `lanes`.**"
             ),
         ),
+        _LINK,
     ),
     "hub": (
         FieldSpec(
@@ -433,6 +452,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "transitions out of a fork or into a join carry no `event` or `guard`."
             ),
         ),
+        _LINK,
     ),
     "transition": (
         FieldSpec(
@@ -478,6 +498,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             ),
         ),
         _role(TRANSITION_ROLES, "flow"),
+        _LINK,
     ),
     "composite": (
         FieldSpec(
@@ -559,6 +580,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
         ),
         _text(),
         _role(PARTICIPANT_ROLES, "step"),
+        _LINK,
     ),
     "message": (
         FieldSpec(
@@ -601,6 +623,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "right of the last lifeline, so the notes read down as one margin."
             ),
         ),
+        _LINK,
     ),
     "fragment": (
         FieldSpec(
@@ -722,6 +745,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "linked to."
             ),
         ),
+        _LINK,
     ),
     "field": (
         FieldSpec(
@@ -821,6 +845,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "cardinality draws it in place of the role's head."
             ),
         ),
+        _LINK,
     ),
     "task": (
         FieldSpec("id", "string", required=True, description="Unique within the document."),
@@ -1928,6 +1953,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "most three levels below the centre: a branch, a twig, a leaf."
             ),
         ),
+        _LINK,
     ),
     "timing-signal": (
         FieldSpec(

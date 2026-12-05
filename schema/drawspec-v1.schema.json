@@ -5244,6 +5244,11 @@
         "delay": {
           "type": "boolean",
           "description": "The effect takes time: drawn as the double stroke across the shaft. Needs `polarity`. **Only a `flow`.**"
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -5312,6 +5317,11 @@
             "type": "string",
             "maxLength": 2000
           }
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -5916,6 +5926,11 @@
           "type": "string",
           "description": "Which of the document's `classes` this box belongs to — an author-chosen grouping such as *external system* or *owned by the payments team*, drawn as that class's faint fill and named in a key under the drawing. Must be the `id` of a declared class. Not on a `note` or a `group`, and not with `status` (both would mark the box). **Only a `flow`, a `tree` or `lanes`.**",
           "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -6050,6 +6065,11 @@
           "type": "string",
           "description": "A short aside about this message, drawn on its row in one column to the right of the last lifeline, so the notes read down as one margin.",
           "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -6166,6 +6186,11 @@
             "$ref": "#/$defs/mindmap-branch"
           },
           "minItems": 1
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -6484,6 +6509,11 @@
             "removed"
           ],
           "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -6635,6 +6665,11 @@
             "note",
             "actor"
           ],
+          "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.**",
           "maxLength": 2000
         }
       },
@@ -7010,6 +7045,11 @@
             "realizes"
           ],
           "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -7286,6 +7326,11 @@
             "fork",
             "join"
           ],
+          "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.**",
           "maxLength": 2000
         }
       },
@@ -7570,6 +7615,11 @@
             "strong",
             "weak"
           ],
+          "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.**",
           "maxLength": 2000
         }
       },

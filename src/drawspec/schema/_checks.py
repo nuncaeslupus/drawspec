@@ -8,10 +8,13 @@ from difflib import get_close_matches
 from typing import Any, Final, cast
 
 from drawspec.filetree import Entry
+from drawspec.links import link_refusal
 from drawspec.schema._constants import (
     AXIS_ORDER,
     HUB_EDGE_ROLES,
     HUB_MINIMUM_NODES,
+    LINK_ARRAYS,
+    LINK_KINDS,
     LOOP_TYPES,
     POLARITY_EDGE_ROLES,
     REJECTED_FIELDS,
@@ -607,6 +610,42 @@ def _status_violations(document: Mapping[str, Any], kind: str) -> list[Violation
                     f"mark this edge 'added'.",
                 )
             )
+    return found
+
+
+def _link_violations(document: Mapping[str, Any], kind: str) -> list[Violation]:
+    """Every `link` that may not be drawn: a refused scheme, or a kind with no `<a>`.
+
+    `cycle` and `matrix` share their node and edge tables with the kinds that
+    draw links, so the structural pass lets the field through; it is refused
+    here, at the field, as is every link `link_refusal` says no to.
+    """
+    if kind not in LINK_KINDS and kind not in ("cycle", "matrix"):
+        return []
+    found: list[Violation] = []
+
+    def walk(entries: object, *at: object) -> None:
+        for index, entry in enumerate(entries if isinstance(entries, list) else ()):
+            if not isinstance(entry, dict):
+                continue
+            link = entry.get("link")
+            pointer = _pointer(*at, index, "link")
+            if isinstance(link, str) and kind not in LINK_KINDS:
+                found.append(
+                    Violation(
+                        pointer,
+                        f"a {kind} does not draw links: its items are not drawn one "
+                        f"element apiece. Put the address in the caption, or use a "
+                        f"kind that takes one ({', '.join(LINK_KINDS)}).",
+                    )
+                )
+            elif isinstance(link, str) and link_refusal(link):
+                found.append(Violation(pointer, link_refusal(link)))
+            if kind == "mindmap":
+                walk(entry.get("branches"), *at, index, "branches")
+
+    for name in LINK_ARRAYS:
+        walk(document.get(name), name)
     return found
 
 
