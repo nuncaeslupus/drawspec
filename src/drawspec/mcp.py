@@ -171,7 +171,9 @@ TOOLS: Final[tuple[types.Tool, ...]] = (
             "Get the JSON Schema (draft 2020-12) for one kind's documents: every field it "
             "accepts, with types, limits and descriptions, plus only the shared `$defs` it "
             "refers to. `kind` is one value from `list_kinds`, e.g. `sequence`. Use it when "
-            "`get_example` does not show a field you need. Local and deterministic: 3 to 13 KB "
+            "`get_example` does not show a field you need. Items of the graph kinds, "
+            "`sequence`, `mindmap` and `entities` take an optional `link` (http(s), "
+            "relative or `#fragment`), drawn as a link. Local and deterministic: 3 to 13 KB "
             "per kind, cut from the ~150 KB published schema. Referential rules (unique ids, "
             "edges that land on real nodes) are beyond JSON Schema — `validate_document` "
             "checks those."
@@ -221,8 +223,9 @@ TOOLS: Final[tuple[types.Tool, ...]] = (
             "`png` a base64 `image/png` block (needs the server's `drawspec[png]` extra, "
             "slowest); `text` plain text for a code block, only for kinds with a text form. "
             "`width`/`height` override the document's size; with `text`, `width` is cells per "
-            "line and `height` and `theme` are ignored. Local, deterministic, writes nothing. "
-            + _REFUSAL_SHAPE
+            "line and `height` and `theme` are ignored. A node or edge with a `link` is drawn "
+            "as a link (`<a href>` in SVG, the URL after its words in text). "
+            "Local, deterministic, writes nothing. " + _REFUSAL_SHAPE
         ),
         input_schema={
             "type": "object",
@@ -265,6 +268,14 @@ TOOLS: Final[tuple[types.Tool, ...]] = (
                     "type": "string",
                     "enum": list(BACKGROUNDS),
                     "description": "png only: the page the drawing is on (default light).",
+                },
+                "items": {
+                    "type": "boolean",
+                    "description": (
+                        "svg only: tag each element drawn for a node or edge with `data-ds-*` "
+                        "attributes, so a page script can highlight or step through it "
+                        "(default false)."
+                    ),
                 },
                 "variants": {
                     "type": "object",
@@ -437,6 +448,11 @@ def _render(arguments: dict[str, Any]) -> str | bytes:
         variants = {str(name): _theme(value) for name, value in variants.items()}
     if variants and arguments.get("format", "svg") != "svg":
         raise DrawspecError("`variants` applies to format svg only")
+    items = arguments.get("items", False)
+    if not isinstance(items, bool):
+        raise _ArgumentError("InvalidArgument", "`items` must be true or false")
+    if items and arguments.get("format", "svg") != "svg":
+        raise DrawspecError("`items` applies to format svg only")
     width, height = _number(arguments, "width"), _number(arguments, "height")
     if arguments.get("format") == "text":
         if width is not None and width != int(width):
@@ -464,7 +480,7 @@ def _render(arguments: dict[str, Any]) -> str | bytes:
                 f"unknown background {background!r}; expected one of {', '.join(BACKGROUNDS)}",
             )
         return render_png(document, theme, scale=scale, background=background)
-    return render_document(document, theme, variants=variants)
+    return render_document(document, theme, variants=variants, items=items)
 
 
 def _kinds() -> dict[str, Any]:

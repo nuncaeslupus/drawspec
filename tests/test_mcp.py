@@ -235,6 +235,23 @@ def test_render_returns_svg_for_the_document_it_was_given(client: Client) -> Non
     assert "Another" in svg
 
 
+def test_render_tags_items_only_when_asked(client: Client) -> None:
+    plain = client.tool("render_document", document=GOOD)["content"][0]["text"]
+    tagged = client.tool("render_document", document=GOOD, items=True)["content"][0]["text"]
+    assert "data-ds-item" not in plain
+    assert 'data-ds-item="node:a"' in tagged
+    assert 'data-ds-from="a"' in tagged
+    refused = client.tool("render_document", document=GOOD, items="yes")
+    assert refused.get("isError"), refused
+
+
+def test_a_linked_node_renders_as_a_link(client: Client) -> None:
+    linked = json.loads(json.dumps(GOOD))
+    linked["nodes"][0]["link"] = "https://example.com/a"
+    svg = client.tool("render_document", document=linked)["content"][0]["text"]
+    assert '<a href="https://example.com/a"' in svg
+
+
 def test_render_returns_a_png_image_block_when_asked(client: Client) -> None:
     """`format: png` arrives as an MCP image block, base64 PNG, not as text."""
     pytest.importorskip("resvg_py", reason="PNG export is an optional extra: drawspec[png]")

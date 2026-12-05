@@ -304,8 +304,9 @@ def _references(*kinds: str) -> list[pathlib.Path]:
 @pytest.mark.parametrize("path", _references(*LINK_KINDS), ids=lambda path: path.stem)
 def test_emit_links_add_only_anchors(path: pathlib.Path) -> None:
     # Every item of a reference linked: the drawing, ids included, is the same
-    # once the anchors are taken out, in the default SVG and with items.
-    document = json.loads(path.read_text(encoding="utf-8"))
+    # once the anchors are taken out, in the default SVG and with items. A reference
+    # that already has links (flow-incident) is compared without them.
+    document = _without_links(json.loads(path.read_text(encoding="utf-8")))
     linked = _linked_everywhere(document)
     for items in (False, True):
         plain = render(document, items=items)
