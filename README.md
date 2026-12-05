@@ -237,6 +237,8 @@ A typical loop: the model picks a kind, writes the JSON, calls
   carries no global styles or colliding ids, and never relies on colour alone, so it
   works in dark mode and in greyscale print. `--variant dark=<theme>` adds a dark
   version that follows `prefers-color-scheme`.
+- **MkDocs**: ` ```drawspec ` fences drawn inline at build time
+  (`pip install 'drawspec[mkdocs]'`, `plugins: [drawspec]`).
 - **PNG** on a light, dark or transparent background (`pip install 'drawspec[png]'`).
 - **Plain text** (box-drawing or ASCII) for many kinds, including flows, state
   machines, sequences, Gantt charts, syntax diagrams, file trees and packet headers

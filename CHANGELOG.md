@@ -22,6 +22,14 @@ against it would stop working. Everything below is about the *package*.
   `wardley` anchors and components, `pert` activities, `network` networks and hosts, and
   `familytree` people. In text output (`pert`, `automaton`, `network`) it follows the words.
 
+- **Drawings in MkDocs and Python-Markdown.** `pip install 'drawspec[mkdocs]'` adds an
+  MkDocs plugin (`drawspec`) and a Markdown extension (`drawspec.markdown`): a
+  ` ```drawspec ` fence becomes its inline SVG while the site builds, byte for byte what
+  `render` makes. Fence options `theme=` and `items=`; a refused fence stops the build at
+  its page, line and pointer (`on_error: warn` draws the message instead); `interact: true`
+  adds `interact.js`. Nested fences go through `pymdownx.superfences`
+  (`drawspec.markdown.fence`).
+
 ### Fixed
 
 - **The playground follows the system's light or dark mode** until Dark is pressed;
