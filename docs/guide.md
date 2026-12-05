@@ -309,6 +309,29 @@ never meets the box's own incoming arrow; its label goes outside it and the
 layout keeps room for both. A box may carry two, one per side; a loop on a
 group is refused. See [`reference/flow-retry.json`](reference/flow-retry.json).
 
+## Links on items
+
+A node or an edge can take a `link`: where a click on it goes. It is accepted in
+`flow`, `tree`, `states`, `lanes`, `sequence` (participants and messages),
+`mindmap` (branches) and `entities` (entities and relations), and refused anywhere
+else with its pointer.
+
+```json
+{"id": "auth", "text": "Auth service", "link": "https://example.com/runbooks/auth"}
+```
+
+- **Allowed:** an `https://` or `http://` address with a host, a path relative to the
+  page (`../api.html`), or a `#fragment`. Anything else — `javascript:`, `data:`,
+  `mailto:`, a backslash or a control character — is refused when the document is
+  checked, at the field.
+- **In SVG**, every element drawn for the item is wrapped in `<a href="…">`, in the
+  default SVG too (not only with `--items`), and the link opens in the same tab. A
+  linked item keeps its colours and gets a pointer cursor; a drawing without links
+  is byte for byte what it was. `check_embedding_safety` admits exactly these anchors.
+- **In the text form**, the address follows the item's words: `Auth service <https://…>`.
+
+See the gallery's [`flow-incident`](reference/flow-incident.json) example.
+
 ## Trying it in the browser
 
 [The playground](https://nuncaeslupus.github.io/drawspec/docs/playground/) draws a document as you type, with nothing to install.
@@ -324,6 +347,9 @@ of milliseconds.
 - **Text** shows the plain-text drawing for the kinds that have one.
 - **Interactive** (on by default) lights a node and its edges when you hover or
   focus it, fades the rest, and shows the item's whole text under the drawing.
+- **Step** and **Previous** appear for a `sequence` or a `gitgraph`, whose order means
+  something: step k shows the first k messages or commit lines and what they touch, and
+  fades the rest. The Right and Left arrow keys do the same while the drawing has focus.
 
 To run the playground locally, `make playground` builds the wheel next to the page;
 serve `docs/playground/` with any static server.
@@ -376,6 +402,12 @@ dispose(); // back to the static drawing
 Hovering or focusing a node lights it and its edges (an edge lights its two nodes)
 and fades everything else, by opacity only, so every theme reads the same. Each
 node gets one tab stop. An SVG without the attributes is left alone.
+
+`enhance(svgElement, { step: true })` also gives the handle `next()`, `previous()` and
+`reset()`, with `step` and `steps` to read. Step k shows the edges with index below k,
+in `edge:<n>` order, and the nodes they touch; step 0 is the whole drawing. The order is
+the document's own, so a `sequence` steps message by message and a `gitgraph` commit
+line by commit line (its commits keyed by `id`, or `/steps/<n>` when they have none).
 
 ## Embedding the output
 
@@ -898,7 +930,7 @@ tools over stdio, one per step of writing a document:
 | `get_example` | the smallest valid document of one kind — what `drawspec example <kind>` prints |
 | `get_schema` | one kind's fields, cut from the published schema with only the definitions it uses |
 | `validate_document` | would `render_document` refuse this, and **where** — every violation as `{"pointer", "message"}` |
-| `render_document` | the SVG, with the same optional `theme`, `width` and `height` — or, with `"format": "png"` (and optional `scale`, `background`), a base64 PNG image block, when the server has `drawspec[png]`; or with `"format": "text"`, the plain-text form |
+| `render_document` | the SVG, with the same optional `theme`, `width` and `height` — or, with `"format": "png"` (and optional `scale`, `background`), a base64 PNG image block, when the server has `drawspec[png]`; or with `"format": "text"`, the plain-text form. `"items": true` (svg only) adds the `data-ds-*` attributes of [Highlighting items](#highlighting-items) |
 
 All five are read-only; the JSON answers also come back as structured content
 matching each tool's output schema.

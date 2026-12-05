@@ -1,7 +1,7 @@
 # Proposal: drawspec in the browser
 
 Status: **built** (phase 1, 2026-12-04; owner decisions settled the same day). Phase 2 built
-the same day from `arsenal/project/INTERACT/` (opt-in `data-ds-*` attributes, `interact.js`). Phase 1 is specified in full; phases 2–4 are outlines, each to get its
+the same day from `arsenal/project/INTERACT/` (opt-in `data-ds-*` attributes, `interact.js`). Phase 3 built 2026-12-05 from `arsenal/project/ROLES/`: an item's `link`, and stepping through a `sequence` or `gitgraph`; collapsing a `decision`'s branches is deferred. Phase 1 is specified in full; phases 2–4 are outlines, each to get its
 own proposal before it is built. Size **M** for phase 1 (no change to the format or to
 layout; one loader, one page, one CI job).
 
@@ -165,7 +165,14 @@ Needs: the emitted SVG carries no item ids today (no `<g>` per node, no `data-`
 attributes), so a stable id and `data-` attributes per item (node id, edge endpoints, role)
 are the one Python change, and the first thing that phase's proposal must design.
 
-## Phase 3 — role-driven interactivity (outline)
+## Phase 3 — role-driven interactivity (built: links and stepping, 2026-12-05)
+
+Built from `arsenal/project/ROLES/`: an optional `link` on the items of the tagged kinds,
+drawn as `<a href>` in every SVG and as `<url>` in text, http(s), relative and `#fragment`
+only; and `enhance(svg, { step: true })` with the playground's Step and Previous for
+`sequence` and `gitgraph` (whose items are now tagged). Collapsing a `decision`'s branches
+is **deferred**: each collapsed state would have to be laid out again, which is a
+re-render, not light interactivity. The outline as first written:
 
 Interaction declared in the document, by meaning, never by position. Candidates, each to
 be checked against real figures before it is designed: collapse a `decision`'s branches; a

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "flow",
+  "title": "Answering a page",
+  "description": "A flow whose boxes are links: each step opens the runbook page for it, in the same tab. The links are content, so they are in the default SVG, and the text form writes each address after its words.",
+  "nodes": [
+    {"id": "page", "text": "The pager fires", "role": "start", "link": "#paging"},
+    {"id": "known", "text": "Is it a known alert?", "role": "decision"},
+    {"id": "runbook", "text": "Follow its runbook", "link": "https://example.com/runbooks"},
+    {"id": "escalate", "text": "Escalate to the owner", "link": "https://example.com/escalate"},
+    {"id": "review", "text": "Write the review", "role": "terminal", "link": "../reviews/template.html"}
+  ],
+  "edges": [
+    {"from": "page", "to": "known"},
+    {"from": "known", "to": "runbook", "label": "yes"},
+    {"from": "known", "to": "escalate", "label": "no"},
+    {"from": "runbook", "to": "review"},
+    {"from": "escalate", "to": "review"}
+  ]
+}

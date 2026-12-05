@@ -73,6 +73,14 @@ against it would stop working. Everything below is about the *package*.
   the SVG is byte-identical without it. Tagged: `flow`, `states`, `lanes`, `tree`,
   `sequence`, `entities`, `mindmap` (by JSON pointer), `gitgraph` (a commit by its `id`,
   else its `/steps/<n>` pointer; each lane, fork or merge line an edge in commit order).
+- **Stepping in the playground.** `enhance(svg, { step: true })` in `interact.js` adds
+  `next()`, `previous()` and `reset()`: step k shows the edges with index below k and the
+  nodes they touch, and fades the rest. The playground shows **Step** and **Previous**
+  (and answers the Left and Right arrow keys while the drawing has focus) for a
+  `sequence` or a `gitgraph`, whose order means something.
+- **MCP `render_document` takes `items`** (svg only), the CLI's `--items`; its and
+  `get_schema`'s descriptions say an item's `link` is drawn as a link.
+- **A gallery example with links**, `flow-incident`.
 - **Interactive playground.** `docs/playground/interact.js` (`enhance(svg)`) lights a
   hovered or focused node with its edges and fades the rest; the playground's
   **Interactive** toggle uses it and shows the item's whole text.
