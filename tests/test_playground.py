@@ -309,6 +309,19 @@ def test_enhance_highlights_node_and_edges(interact_results: dict[str, Any]) -> 
     focus = interact_results["focusA"]
     assert focus["node:a"]["lit"] > 0 and focus["edge:0"]["lit"] > 0
     assert focus["node:c"]["faded"] > 0 and focus["edge:1"]["faded"] > 0
+    # The pointer wins while both hold an item; leaving gives focus its item back.
+    assert interact_results["hoverCWhileFocused"]["node:c"]["lit"] > 0
+    assert interact_results["hoverCWhileFocused"]["node:a"]["lit"] == 0
+    back = interact_results["focusAfterLeave"]
+    assert back["node:a"]["lit"] > 0 and back["node:a"]["faded"] == 0
+    assert back["node:c"]["faded"] > 0
+    # Every opacity is its own start or 0.18 of it, the half-transparent node:c text included.
+    states = ("enhanced", "hoverB", "afterLeave", "focusA", "hoverCWhileFocused", "focusAfterLeave")
+    for state in (*states, "disposed", "plain"):
+        assert all(
+            row["wrong"] == 0 for k, row in interact_results[state].items() if k != "tabStops"
+        ), state
+    assert hover["node:c"]["faded"] > 0
     disposed = interact_results["disposed"]
     assert disposed["tabStops"] == 0
     assert all(row["lit"] == row["faded"] == 0 for k, row in disposed.items() if k != "tabStops")

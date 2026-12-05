@@ -81,17 +81,54 @@ def _untagged(document: Any) -> set[str]:
     """Every node and edge of `document` that `--items` left without its tag."""
     svg = render(document, items=True)
     found = {(key, source, target) for key, source, target in TAG.findall(svg)}
-    nodes = document.get("nodes") or document.get("states") or ()
-    edges = document.get("edges") or document.get("transitions") or ()
+    nodes = (
+        document.get("nodes")
+        or document.get("states")
+        or document.get("entities")
+        or document.get("participants")
+        or ()
+    )
+    edges = document.get("edges") or document.get("transitions") or document.get("messages") or ()
+    if document.get("style") == "bracket":
+        # A bare junction is only its line, which is the edge into it: the edge's
+        # `to` names it, and it has nothing else to carry its own tag.
+        inner = {edge["to"] for edge in edges}
+        nodes = [node for node in nodes if node["id"] not in inner or node.get("text", "").strip()]
     wanted = {(f"node:{node['id']}", "", "") for node in nodes}
     wanted |= {(f"edge:{i}", edge["from"], edge["to"]) for i, edge in enumerate(edges)}
     return {key for key, _, _ in wanted - found}
+
+
+def _pointers(branches: list[Any], at: str = "") -> list[str]:
+    """The JSON pointer of every branch under `at`, depth first."""
+    found = []
+    for index, branch in enumerate(branches):
+        pointer = f"{at}/branches/{index}"
+        found += [pointer, *_pointers(branch.get("branches", []), pointer)]
+    return found
+
+
+def _untagged_mindmap(document: Any) -> set[str]:
+    """As `_untagged`, for a mindmap: its items are keyed by JSON pointer."""
+    found = {key for key, _, _ in TAG.findall(render(document, items=True))}
+    wanted = {f"node:{pointer}" for pointer in ["/centre", *_pointers(document["branches"])]}
+    return wanted - found
 
 
 @pytest.mark.parametrize("path", _references("flow", "states", "lanes"), ids=lambda path: path.stem)
 def test_graph_references_tag_every_node_and_edge(path: pathlib.Path) -> None:
     document = json.loads(path.read_text(encoding="utf-8"))
     assert _untagged(document) == set()
+
+
+@pytest.mark.parametrize("kind", ["sequence", "tree", "mindmap", "entities"])
+def test_kind_references_tag_every_item(kind: str) -> None:
+    paths = _references(kind)
+    assert paths
+    untagged = _untagged_mindmap if kind == "mindmap" else _untagged
+    for path in paths:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        assert untagged(document) == set(), path.stem
 
 
 @pytest.mark.parametrize("node_id", ["report.ttf", "url(#external)", "currentColor"])
@@ -102,3 +139,26 @@ def test_item_ids_are_not_markup_to_the_safety_check(node_id: str) -> None:
     scene = Scene(width=40.0, height=20.0, primitives=(rect,))
     for profile in ("inline", "standalone"):
         assert "data-ds-item=" in emit(scene, profile=profile, items=True)
+
+
+def test_graph_tags_every_box_word_and_label() -> None:
+    # Each tagging path on its own: a node's words, an edge's label and a
+    # self-loop's label. A plain flow has no title or legend, so every <text>
+    # and every box is some item's.
+    doc = {
+        "version": 1,
+        "kind": "flow",
+        "nodes": [{"id": "a", "text": "Start"}, {"id": "b", "text": "Retry"}],
+        "edges": [
+            {"from": "a", "to": "b", "label": "go"},
+            {"from": "b", "to": "b", "label": "again"},
+        ],
+    }
+    svg = render(doc, items=True)
+    texts = re.findall(r"<text([^>]*)>(.*?)</text>", svg)
+    owner = {re.sub("<[^>]+>", "", words): attrs for attrs, words in texts}
+    assert 'data-ds-item="node:a"' in owner["Start"]
+    assert 'data-ds-item="node:b"' in owner["Retry"]
+    assert 'data-ds-item="edge:0"' in owner["go"]
+    assert 'data-ds-item="edge:1" data-ds-from="b" data-ds-to="b"' in owner["again"]
+    assert all("data-ds-item=" in rect for rect in re.findall(r"<rect[^>]*>", svg))

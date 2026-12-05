@@ -49,7 +49,7 @@ from typing import Final
 from drawspec.errors import FitError
 from drawspec.geometry import Box, size_box
 from drawspec.kinds.common import outline, text_runs
-from drawspec.scene import Path, Polygon, Primitive, Scene, TextLine, TextSpan, moved
+from drawspec.scene import Item, Path, Polygon, Primitive, Scene, TextLine, TextSpan, moved, tagged
 from drawspec.schema import Document, MindmapBranch
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, bold_lines, wrap
@@ -522,17 +522,23 @@ def _drawing(
 
     def draw(node: _Node, sign: float, start: tuple[float, float], heading: float) -> None:
         side = "right" if sign > 0 else "left"
+        # A branch has no id, so its item is its JSON pointer; the line from its
+        # parent is part of it, the one line it has.
+        pointer = "".join(f"/branches/{index}" for index in node.path)
+        item = Item(f"node:{pointer}")
         near = (node.x, node.y)
         curve = _curve(start, near, heading)
         faint = node.role == "note"
         if faint:
             points = tuple((sign * x, y) for x, y in curve)
-            lines.append(Path(FAINT_LINE_ROLE, points=points))
+            lines.append(Path(FAINT_LINE_ROLE, points=points, item=item))
             lines_drawn.append(LineDrawn(node.path, points, (0.0, 0.0), FAINT_LINE_ROLE))
         else:
             begin, end = widths(node)
             ribbon = _ribbon(curve, begin, end)
-            lines.append(Polygon(LINE_ROLE, points=tuple((sign * x, y) for x, y in ribbon)))
+            lines.append(
+                Polygon(LINE_ROLE, points=tuple((sign * x, y) for x, y in ribbon), item=item)
+            )
             lines_drawn.append(
                 LineDrawn(
                     node.path, tuple((sign * x, y) for x, y in curve), (begin, end), LINE_ROLE
@@ -543,8 +549,8 @@ def _drawing(
         if node.box is not None:
             left_x = node.x if sign > 0 else -(node.x + node.width)
             box = node.box.moved_to(left_x, node.y - node.box.height / 2)
-            shapes.extend(outline(box, theme))
-            texts.extend(text_runs(box, theme, measurer))
+            shapes.extend(tagged(outline(box, theme), item))
+            texts.extend(tagged(text_runs(box, theme, measurer), item))
             words = box.content_bounds()
             ink: Rect = (box.x, box.y, box.x + box.width, box.y + box.height)
             leave = (node.x + node.width, node.y)
@@ -554,7 +560,10 @@ def _drawing(
             text_x = node.x + OVERHANG * unit
             anchor = "start" if sign > 0 else "end"
             texts.extend(
-                _lines(node.block, sign * text_x, top, text_role, LEVELS[node.depth], anchor)
+                tagged(
+                    _lines(node.block, sign * text_x, top, text_role, LEVELS[node.depth], anchor),
+                    item,
+                )
             )
             low, high = sorted((sign * text_x, sign * (text_x + node.block.width)))
             words = (low, top, high, top + node.block.height)
@@ -562,7 +571,11 @@ def _drawing(
             thick = underline_width(node)
             if faint:
                 shapes.append(
-                    Path(FAINT_LINE_ROLE, points=((sign * node.x, line_y), (sign * far, line_y)))
+                    Path(
+                        FAINT_LINE_ROLE,
+                        points=((sign * node.x, line_y), (sign * far, line_y)),
+                        item=item,
+                    )
                 )
             else:
                 shapes.append(
@@ -574,6 +587,7 @@ def _drawing(
                             (sign * far, line_y + thick / 2),
                             (sign * node.x, line_y + thick / 2),
                         ),
+                        item=item,
                     )
                 )
             a, b = sorted((sign * node.x, sign * far))
@@ -607,8 +621,8 @@ def _drawing(
             draw(node, sign, start, angle)
 
     box = centre.moved_to(-half_w, -half_h)
-    shapes.extend(outline(box, theme))
-    texts.extend(text_runs(box, theme, measurer))
+    shapes.extend(tagged(outline(box, theme), Item("node:/centre")))
+    texts.extend(tagged(text_runs(box, theme, measurer), Item("node:/centre")))
 
     left_edge = min(-half_w, *(entry.ink[0] for entry in drawn))
     right_edge = max(half_w, *(entry.ink[2] for entry in drawn))
