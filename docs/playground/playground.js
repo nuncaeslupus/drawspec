@@ -239,6 +239,13 @@ function itemText(key, text) {
     return "";
   }
   const [kind, id] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
+  if (kind === "node" && Array.isArray(doc.steps)) {
+    // A gitgraph commit: by its id, or by its pointer when it has none.
+    const step = id.startsWith("/steps/")
+      ? doc.steps[Number(id.slice(7))]
+      : doc.steps.find((s) => s && s.id === id);
+    return step ? (step.text ?? step.id ?? "") : "";
+  }
   if (kind === "node") {
     const nodes = doc.nodes ?? doc.states ?? doc.entities ?? doc.participants ?? [];
     const node = nodes.find((n) => n && n.id === id);

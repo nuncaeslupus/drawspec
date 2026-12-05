@@ -357,8 +357,11 @@ data-ds-item="edge:3" data-ds-from="T1" data-ds-to="T2" # an edge, by its index 
 
 Tagged kinds: `flow`, `states`, `lanes`, `tree`, `sequence` (a message is an edge,
 by its index in `messages`), `entities` and `mindmap` (whose branches have no ids,
-so a branch is keyed by its JSON pointer: `node:/branches/0/branches/2`, and the centre is `node:/centre`). Frames,
-legends and titles carry nothing.
+so a branch is keyed by its JSON pointer: `node:/branches/0/branches/2`, and the centre is `node:/centre`)
+and `gitgraph` (a commit is keyed by its `id`, or by its pointer `node:/steps/4` when
+it has none; each line between two commits, along a lane, a fork or a merge, is an
+edge numbered in commit order, so stepping through the edges follows the history).
+Frames, legends, titles and branch names carry nothing.
 
 `docs/playground/interact.js` turns those attributes into hover and focus
 highlighting, with no build step:

@@ -115,17 +115,47 @@ def _untagged_mindmap(document: Any) -> set[str]:
     return wanted - found
 
 
+def _untagged_gitgraph(document: Any) -> set[str]:
+    """As `_untagged`, for a git graph: a commit is keyed by its id, else its pointer.
+
+    Each line between two commits is an edge, numbered in commit order: a
+    commit's line from its first parent, then a merge's line.
+    """
+    found = {
+        (key, source, target) for key, source, target in TAG.findall(render(document, items=True))
+    }
+    keys = [step.get("id") or f"/steps/{index}" for index, step in enumerate(document["steps"])]
+    wanted = {(f"node:{key}", "", "") for key in keys}
+    sources = {branch["name"]: branch.get("from") for branch in document["branches"][1:]}
+    trunk = document["branches"][0]["name"]
+    handles = {step["id"]: index for index, step in enumerate(document["steps"]) if "id" in step}
+    tips: dict[str, int] = {}
+    lines: list[tuple[int, int]] = []
+    for index, step in enumerate(document["steps"]):
+        on = step["on"]
+        if on in tips:
+            lines.append((tips[on], index))
+        elif on in sources:
+            source = sources[on] or trunk
+            lines.append((tips[source] if source in tips else handles[source], index))
+        if "merge" in step:
+            lines.append((tips[step["merge"]], index))
+        tips[on] = index
+    wanted |= {(f"edge:{n}", keys[a], keys[b]) for n, (a, b) in enumerate(lines)}
+    return {key for key, _, _ in wanted - found}
+
+
 @pytest.mark.parametrize("path", _references("flow", "states", "lanes"), ids=lambda path: path.stem)
 def test_graph_references_tag_every_node_and_edge(path: pathlib.Path) -> None:
     document = json.loads(path.read_text(encoding="utf-8"))
     assert _untagged(document) == set()
 
 
-@pytest.mark.parametrize("kind", ["sequence", "tree", "mindmap", "entities"])
+@pytest.mark.parametrize("kind", ["sequence", "tree", "mindmap", "entities", "gitgraph"])
 def test_kind_references_tag_every_item(kind: str) -> None:
     paths = _references(kind)
     assert paths
-    untagged = _untagged_mindmap if kind == "mindmap" else _untagged
+    untagged = {"mindmap": _untagged_mindmap, "gitgraph": _untagged_gitgraph}.get(kind, _untagged)
     for path in paths:
         document = json.loads(path.read_text(encoding="utf-8"))
         assert untagged(document) == set(), path.stem
