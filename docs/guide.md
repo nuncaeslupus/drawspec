@@ -379,6 +379,7 @@ it. It is off by default, and without it the SVG is byte for byte the same.
 ```
 data-ds-item="node:T1"                                  # a node, by its id
 data-ds-item="edge:3" data-ds-from="T1" data-ds-to="T2" # an edge, by its index in `edges`
+data-ds-also='["kid"]'                                  # more nodes the same stroke joins
 ```
 
 Tagged kinds: `flow`, `states`, `lanes`, `tree`, `sequence` (a message is an edge,
@@ -398,7 +399,11 @@ no edge array, its links are numbered in the order the document writes them: a
 entries (the start and finish milestones carry nothing), and a `network` host's
 networks, in the order of `networks` (a host's line is one stroke past every bus it
 joins, so the line above its box is its first network's, the line below its last's,
-and each address its own).
+and each address its own). In a `familytree` a person is keyed by id; a couple's partner,
+descent and sibship lines are `edge:<n>` (its index in `couples`) joining both partners
+and, in `data-ds-also`, every child, and a child's drop is `edge:<n>/<child>` joining the
+partners and that child, so hovering a parent lights the couple's lines and their
+children's drops, and hovering a child lights its own drop and its parents' lines.
 Frames, legends, titles and branch names carry nothing.
 
 `docs/playground/interact.js` turns those attributes into hover and focus

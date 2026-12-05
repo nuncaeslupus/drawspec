@@ -47,6 +47,7 @@ from drawspec.errors import FitError
 from drawspec.routing import end_marker
 from drawspec.scene import (
     Ellipse,
+    Item,
     Path,
     Polygon,
     Primitive,
@@ -55,6 +56,7 @@ from drawspec.scene import (
     centred_lines,
     extents,
     moved,
+    tagged,
 )
 from drawspec.schema import Document, FamilyCouple, FamilyPerson
 from drawspec.text.measure import TextMeasurer
@@ -934,8 +936,24 @@ def _drawing(
     texts: list[Primitive] = []
     drawn_lines: list[LineDrawn] = []
 
-    def line(kind: str, couple: int, points: tuple[tuple[float, float], ...], role: str) -> None:
-        lines.append(Path(role, points=points))
+    by_index = {join.index: join for join in joins}
+
+    def line(
+        kind: str,
+        couple: int,
+        points: tuple[tuple[float, float], ...],
+        role: str,
+        child: str = "",
+    ) -> None:
+        # A couple's own lines join both partners and every child; a child's
+        # drop joins the partners and that child. One stroke, many ends.
+        join = by_index[couple]
+        partners = (join.left.data.id, join.right.data.id)
+        if child:
+            item = Item(f"edge:{couple}/{child}", partners, (child,))
+        else:
+            item = Item(f"edge:{couple}", partners, tuple(join.couple.children))
+        lines.extend(tagged((Path(role, points=points),), item))
         drawn_lines.append(LineDrawn(kind, couple, points, role))
 
     def top_of(person: _Person, x: float) -> float:
@@ -1051,14 +1069,14 @@ def _drawing(
                 continue
             role = ADOPTED_ROLE if child.data.adopted else LINE_ROLE
             x = child.x + child.arrive
-            line("drop", join.index, ((x, lane_y), (x, top_of(child, x))), role)
+            line("drop", join.index, ((x, lane_y), (x, top_of(child, x))), role, child.data.id)
         for twins in join.couple.twins:
             members = [people[m] for m in twins.of]
             apex = sum(m.x for m in members) / len(members)
             ends = [(m.x, top_of(m, m.x)) for m in members]
             for member, reached in zip(members, ends, strict=True):
                 role = ADOPTED_ROLE if member.data.adopted else LINE_ROLE
-                line("twin", join.index, ((apex, lane_y), reached), role)
+                line("twin", join.index, ((apex, lane_y), reached), role, member.data.id)
             if twins.zygosity == "monozygotic":
                 t = 0.5
                 first, last = ends[0], ends[-1]
@@ -1090,8 +1108,8 @@ def _drawing(
                 shapes, words, entry = _person(
                     member, centres[member.generation], size, unit, carrier, theme, measurer
                 )
-                marks.extend(shapes)
-                texts.extend(words)
+                marks.extend(tagged(shapes, Item.node(member.data.id)))
+                texts.extend(tagged(words, Item.node(member.data.id)))
                 drawn_people.append(entry)
 
     # Generation numerals, at the left of each row's symbols.

@@ -6,6 +6,7 @@ the same bytes whether or not primitives carry an item.
 
 from __future__ import annotations
 
+import html
 import json
 import pathlib
 import re
@@ -234,9 +235,25 @@ def _untagged_numbered(document: Any) -> set[str]:
     return (wanted - {key for key, _, _ in tags}) | wrong
 
 
+def _untagged_familytree(document: Any) -> set[str]:
+    """As `_untagged`, for a family tree: a couple's lines join both partners and
+    every child (`data-ds-also`), a child's drop the partners and that child."""
+    svg = render(document, items=True)
+    found = {key for key, _, _ in TAG.findall(svg)}
+    wanted = {f"node:{person['id']}" for person in document["people"]}
+    for number, couple in enumerate(document.get("couples", [])):
+        wanted.add(f"edge:{number}")
+        if couple.get("children"):
+            also = re.search(rf'data-ds-item="edge:{number}"[^>]*data-ds-also="([^"]*)"', svg)
+            if also is None or json.loads(html.unescape(also[1])) != couple["children"]:
+                wanted.add(f"edge:{number} (children)")
+    return wanted - found
+
+
 @pytest.mark.parametrize(
     "kind",
     [
+        "familytree",
         "usecase",
         "wardley",
         "pert",
@@ -262,6 +279,7 @@ def test_kind_references_tag_every_item(kind: str) -> None:
         "automaton": _untagged_graph,
         "sankey": _untagged_graph,
         "argument": _untagged_argument,
+        "familytree": _untagged_familytree,
         "usecase": _untagged_numbered,
         "wardley": _untagged_numbered,
         "pert": _untagged_numbered,

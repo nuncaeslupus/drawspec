@@ -13,7 +13,8 @@ against it would stop working. Everything below is about the *package*.
 ### Added
 
 - **`--items` tags `cycle`, `automaton`, `argument`, `sankey`, `usecase`, `wardley`,
-  `pert` and `network`**, so the playground highlights an item with what it connects
+  `pert`, `network` and `familytree`** (a stroke that joins more than two nodes names the
+  rest in a new `data-ds-also` JSON array, which `interact.js` follows), so the playground highlights an item with what it connects
   to; the playground steps a `cycle` arrow by arrow.
 
 ### Fixed
