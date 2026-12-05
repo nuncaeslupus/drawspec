@@ -31,7 +31,18 @@ from typing import Final
 from drawspec.charts import FURNITURE_ROLE
 from drawspec.errors import FitError
 from drawspec.kinds.treemap import bold
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Rect, Scene, TextLine, TextSpan
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Rect,
+    Scene,
+    TextLine,
+    TextSpan,
+    tagged,
+)
 from drawspec.schema import Document
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -142,6 +153,34 @@ def history(document: Document) -> list[_Commit]:
     return commits
 
 
+def commit_key(document: Document, index: int) -> str:
+    """The item key of step `index`: its `id`, or its JSON pointer when it has none.
+
+    An id that itself starts with `/` gives way to the pointer too, so no id can
+    take another step's key.
+    """
+    handle = document.git_steps[index].id
+    return handle if handle and not handle.startswith("/") else f"/steps/{index}"
+
+
+def lines_of(commits: list[_Commit], keys: list[str]) -> dict[tuple[int, int, bool], Item]:
+    """Every line between two commits as an edge item, numbered in commit order.
+
+    Keyed by (source step, target step, whether it is a merge's line). A commit's
+    line from its first parent — along its lane, or the fork into a new one —
+    comes first, then a merge's line, so the edges step through the history.
+    """
+    pairs = [
+        (source, commit.index, merge)
+        for commit in commits
+        for source, merge in ((commit.parent, False), (commit.merged, True))
+        if source is not None
+    ]
+    return {
+        pair: Item.edge(index, keys[pair[0]], keys[pair[1]]) for index, pair in enumerate(pairs)
+    }
+
+
 @dataclass(frozen=True)
 class GitgraphDrawing:
     """The finished geometry, in final coordinates, for tests and the scene."""
@@ -232,6 +271,9 @@ def gitgraph_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
             type scale.
     """
     commits = history(document)
+    keys = [commit_key(document, commit.index) for commit in commits]
+    nodes = [Item.node(key) for key in keys]
+    edges = lines_of(commits, keys)
     branches = document.git_branches
     down = document.git_direction == "down"
     width = document.width if document.width else theme.canvas.width
@@ -410,6 +452,7 @@ def gitgraph_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
                     Path(
                         line_role(commit.lane),
                         points=(at(a, cross[commit.lane]), at(b, cross[commit.lane])),
+                        item=edges[(before.index, commit.index, False)],
                     )
                 )
         previous[commit.lane] = commit
@@ -417,24 +460,26 @@ def gitgraph_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
     # -- forks and merges --------------------------------------------------------
     connectors: list[tuple[Point, ...]] = []
 
-    def connect(source: _Commit, target: _Commit, turn: float, role: str) -> None:
+    def connect(source: _Commit, target: _Commit, turn: float, role: str, merge: bool) -> None:
         start_t = along[source.index] + reach(source)
         end_t = along[target.index] - reach(target)
         a, b = cross[source.lane], cross[target.lane]
         bend = min(corner, abs(b - a) / 2, turn - start_t, end_t - turn)
         points = _turned([at(start_t, a), at(turn, a), at(turn, b), at(end_t, b)], max(bend, 0.0))
         connectors.append(points)
-        primitives.append(Path(role, points=points))
+        primitives.append(
+            Path(role, points=points, item=edges[(source.index, target.index, merge)])
+        )
 
     for commit in commits:
         if commit.starts and commit.parent is not None:
             parent = commits[commit.parent]
             turn = fork_slot[parent.index]
             lane_start[commit.lane] = turn
-            connect(parent, commit, turn, line_role(commit.lane))
+            connect(parent, commit, turn, line_role(commit.lane), False)
         if commit.merged is not None:
             source = commits[commit.merged]
-            connect(source, commit, merge_slot[commit.index], line_role(source.lane))
+            connect(source, commit, merge_slot[commit.index], line_role(source.lane), True)
         if commit.starts and commit.parent is None:
             lane_start[commit.lane] = along[commit.index] - reach(commit)
 
@@ -488,6 +533,8 @@ def gitgraph_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
 
     # -- marks, labels and tags --------------------------------------------------
     for commit, (mx, my), block, tag in zip(commits, marks, blocks, tag_w, strict=True):
+        # Everything drawn for a commit is its item: the mark, the label, the tag.
+        first_shape, first_text = len(primitives), len(texts)
         colour = style.colour_for(commit.lane) or "currentColor"
         if commit.role == "emphasis":
             half = SQUARE * dot
@@ -600,6 +647,8 @@ def gitgraph_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
                 label_top = my - first + (block.ascent - block.descent) / 2
                 texts.extend(_lines(block, x, label_top, "start"))
                 boxes.append((x, label_top, x + block.width, label_top + block.height))
+        primitives[first_shape:] = tagged(primitives[first_shape:], nodes[commit.index])
+        texts[first_text:] = tagged(texts[first_text:], nodes[commit.index])
 
     scene = Scene(
         width=width,
@@ -765,4 +814,11 @@ def gitgraph_text(document: Document, width: int, charset: str) -> str:
     return finished(grid.lines() + text_caption_lines(document.caption, width, charset))
 
 
-__all__ = ["GitgraphDrawing", "gitgraph_drawing", "gitgraph_scene", "gitgraph_text", "history"]
+__all__ = [
+    "GitgraphDrawing",
+    "commit_key",
+    "gitgraph_drawing",
+    "gitgraph_scene",
+    "gitgraph_text",
+    "history",
+]
