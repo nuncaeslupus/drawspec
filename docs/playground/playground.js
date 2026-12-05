@@ -240,11 +240,11 @@ function itemText(key, text) {
   }
   const [kind, id] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
   if (kind === "node") {
-    const nodes = doc.nodes ?? doc.states ?? [];
+    const nodes = doc.nodes ?? doc.states ?? doc.entities ?? doc.participants ?? [];
     const node = nodes.find((n) => n && n.id === id);
     return node ? `${id}: ${node.text ?? id}` : "";
   }
-  const edge = (doc.edges ?? doc.transitions ?? [])[Number(id)];
+  const edge = (doc.edges ?? doc.transitions ?? doc.messages ?? [])[Number(id)];
   if (!edge) return "";
   const words = edge.label ?? edge.event ?? edge.text ?? "";
   return `${edge.from} → ${edge.to}${words ? `: ${words}` : ""}`;
