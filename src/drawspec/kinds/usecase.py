@@ -1238,15 +1238,15 @@ def _drawn(
     # A line is one of the document's edges, whichever way round it was drawn.
     edge_items: dict[tuple[str, str, str], Item] = {}
     for number, edge in enumerate(document.usecase_edges):
-        item = Item.edge(number, edge.source, edge.target)
-        edge_items.setdefault((edge.source, edge.target, edge.role), item)
-        edge_items.setdefault((edge.target, edge.source, edge.role), item)
+        written = Item.edge(number, edge.source, edge.target)
+        edge_items.setdefault((edge.source, edge.target, edge.role), written)
+        edge_items.setdefault((edge.target, edge.source, edge.role), written)
     line_items = [edge_items.get((line.source, line.target, line.role)) for line in layout.lines]
     for frame in layout.frames:
         primitives.extend(frame_primitives(frame, theme, measurer))
-    for line, item in zip(layout.lines, line_items, strict=True):
+    for line, line_item in zip(layout.lines, line_items, strict=True):
         route = Route(line.source, line.target, USECASE_DRAWN_ROLES[line.role], line.points)
-        primitives.extend(tagged(edge_primitives(route, theme), item))
+        primitives.extend(tagged(edge_primitives(route, theme), line_item))
     for identifier, case in layout.cases.items():
         box = case.box.moved_to(case.cx - case.rx, case.cy - case.ry)
         drawn: list[Primitive] = [
@@ -1266,7 +1266,7 @@ def _drawn(
     gap = LABEL_GAP * theme.scale["body"] / 11
     grow = theme.edge.clearance / 3
     labels: list[tuple[float, float, float, float]] = []
-    for line, item in zip(layout.lines, line_items, strict=True):
+    for line, line_item in zip(layout.lines, line_items, strict=True):
         word = KEYWORDS.get(line.role)
         if word is None:
             continue
@@ -1285,7 +1285,7 @@ def _drawn(
                 anchor="middle",
             ),
         )
-        primitives.extend(tagged(keyword, item))
+        primitives.extend(tagged(keyword, line_item))
 
     width = max([layout.width, *(box[2] for box in labels)])
     height = max([layout.height, *(box[3] for box in labels)])

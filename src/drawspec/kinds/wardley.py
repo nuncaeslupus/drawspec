@@ -412,8 +412,8 @@ def _drawing(
         if not dot.ghost:
             circle = Ellipse(DOT_ROLE, cx=dot.x, cy=dot.y, rx=radius, ry=radius)
             primitives.extend(tagged((circle,), Item.node(key)))
-    for key, words in anchor_lines.items():
-        primitives.extend(tagged((words,), Item.node(key)))
+    for key, anchor_line in anchor_lines.items():
+        primitives.extend(tagged((anchor_line,), Item.node(key)))
 
     # Names: each beside its dot, in the nearest spot clear of the rest.
     bounds = (plot_left + pad / 2, plot_top, plot_right, plot_bottom - pad / 2)
@@ -441,8 +441,8 @@ def _drawing(
         box, x, baseline, side = assigned[component.id]
         labels[component.id] = box
         obstacles.append(box)
-        name = _line(component.text, x, baseline, side, theme)
-        primitives.extend(tagged((name,), Item.node(component.id)))
+        named = _line(component.text, x, baseline, side, theme)
+        primitives.extend(tagged((named,), Item.node(component.id)))
 
     # Notes: a numbered ring beside each thing a note is about, the words below.
     marker = line.height * 0.62
