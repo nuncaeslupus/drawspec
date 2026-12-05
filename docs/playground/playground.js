@@ -68,14 +68,26 @@ const recall = (key) => {
 
 // ---- light / dark -----------------------------------------------------------
 
+// The page follows the system's light or dark until the reader presses Dark;
+// only that press is remembered. (The old key saved the system value on every
+// visit, which froze the page in whatever the system was the first time.)
+const DARK_KEY = "drawspec-playground-dark-choice";
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+
 function setDark(dark) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   el.dark.setAttribute("aria-pressed", String(dark));
-  remember("drawspec-playground-dark", dark ? "1" : "0");
 }
-const savedDark = recall("drawspec-playground-dark");
-setDark(savedDark === null ? matchMedia("(prefers-color-scheme: dark)").matches : savedDark === "1");
-el.dark.addEventListener("click", () => setDark(el.dark.getAttribute("aria-pressed") !== "true"));
+const chosenDark = () => recall(DARK_KEY);
+setDark(chosenDark() === null ? systemDark.matches : chosenDark() === "1");
+systemDark.addEventListener("change", (event) => {
+  if (chosenDark() === null) setDark(event.matches);
+});
+el.dark.addEventListener("click", () => {
+  const dark = el.dark.getAttribute("aria-pressed") !== "true";
+  setDark(dark);
+  remember(DARK_KEY, dark ? "1" : "0");
+});
 
 // ---- JSON pointer -> line ---------------------------------------------------
 
@@ -316,7 +328,11 @@ function showHint(key, text) {
 async function render() {
   if (!state.ds) return;
   const text = el.source.value;
-  const options = { theme: el.theme.value || undefined, items: state.interactive };
+  const theme = el.theme.value || undefined;
+  // A theme with a sheet of its own is shown as its exported file; inline, a
+  // drawing takes the page's ink and ground and the sheet would never show.
+  const profile = examples.sheets?.includes(theme) ? "standalone" : "inline";
+  const options = { theme, items: state.interactive, profile };
   let result;
   try {
     result = await (state.view === "text" ? state.ds.renderText(text, options) : state.ds.render(text, options));
@@ -338,6 +354,16 @@ async function render() {
   showMessages(null, result.warnings, text);
   setStatus("ready");
   firstRendered();
+  if (result.svg !== undefined && theme && theme !== "default" && profile === "inline") {
+    noteUnchangedTheme(text, theme, result.svg);
+  }
+}
+
+/** Say so when the chosen theme draws this document exactly as the default does. */
+async function noteUnchangedTheme(text, theme, svg) {
+  const plain = await state.ds.render(text, { theme: "default", items: state.interactive });
+  if (plain.superseded || text !== el.source.value || theme !== el.theme.value) return;
+  if (plain.svg === svg) setStatus(`ready: the ${theme} theme changes nothing in this drawing`);
 }
 
 /** Signal the first render attempt, drawn or not, so a waiting test or tool need not time out. */
@@ -382,7 +408,7 @@ el.view.addEventListener("click", () => {
 
 // ---- kinds and themes -----------------------------------------------------------
 
-let examples = { kinds: [], themes: [] };
+let examples = { kinds: [], themes: [], sheets: [] };
 
 function loadExample(kind) {
   const entry = examples.kinds.find((k) => k.kind === kind);

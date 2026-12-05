@@ -213,6 +213,36 @@ const marked = (page) => page.$$eval("#numbers span.bad", (spans) => spans.map((
     out.step.interactiveOffHidden = await page.$eval("#stepper", (s) => s.hidden);
     await page.click("#interactive");
 
+    // Themes: a sheet theme draws its sheet; one that changes nothing says so;
+    // the page follows the system's light or dark until Dark is pressed.
+    out.theme = {};
+    const status = () => page.$eval("#status", (s) => s.textContent);
+    await page.fill("#source", JSON.stringify(SEQUENCE, null, 2));
+    await page.selectOption("#theme", "wheel");
+    await page.waitForFunction(() => /changes nothing/.test(document.getElementById("status").textContent), null, {
+      timeout: 20000,
+    });
+    out.theme.unchanged = await status();
+    await page.selectOption("#theme", "blueprint");
+    await page.waitForFunction(() => document.querySelector("#drawing svg")?.outerHTML.includes("#0b2d52"), null, {
+      timeout: 20000,
+    });
+    out.theme.sheetStatus = await status();
+    await page.selectOption("#theme", "default");
+    // The media change event lands a moment after emulateMedia resolves.
+    const pageTheme = async () => {
+      await page.waitForTimeout(200);
+      return page.evaluate(() => document.documentElement.dataset.theme);
+    };
+    await page.emulateMedia({ colorScheme: "dark" });
+    out.theme.systemDark = await pageTheme();
+    await page.emulateMedia({ colorScheme: "light" });
+    out.theme.systemLight = await pageTheme();
+    await page.click("#dark");
+    await page.emulateMedia({ colorScheme: "light" });
+    out.theme.chosenDarkKept = await pageTheme();
+    await page.click("#dark");
+
     // 4. A share URL reopens the same document, theme and view.
     const read = (p) =>
       p.evaluate(() => ({
