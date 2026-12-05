@@ -25,6 +25,7 @@ from drawspec.schema._checks import (
     _hub_violations,
     _items,
     _link_violations,
+    _links,
     _listed,
     _loop_violations,
     _optional_number,
@@ -1194,6 +1195,13 @@ def parse_document(document: Mapping[str, Any]) -> Document:
     if violations:
         raise DocumentError(_describe(violations), violations)
 
+    built = _built(document)
+    links = _links(document, built.kind)
+    return replace(built, links=links) if links else built
+
+
+def _built(document: Mapping[str, Any]) -> Document:
+    """The model of a valid `document`, by its kind's builder or the shared one."""
     kind = str(document["kind"])
     builder = DOCUMENTS.get(kind)
     if builder is not None:

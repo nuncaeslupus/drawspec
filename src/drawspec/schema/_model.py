@@ -1311,6 +1311,9 @@ class Document:
     git_direction: str = "right"
     """Which way a `gitgraph`'s time runs: `right` or `down`."""
 
+    links: tuple[tuple[str, str], ...] = ()
+    """Each linked item's key (`scene.Item.key`) and its `link`, in document order."""
+
     @property
     def family(self) -> str:
         """Which rendering family this document's kind belongs to."""

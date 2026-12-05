@@ -1,19 +1,29 @@
 """`link` on an item: which values a document may carry, and where.
 
 Contract: `arsenal/project/ROLES/spec.md` § A. Allowed: `https://`, `http://`,
-relative paths and `#fragment`; anything else is refused at the field.
+relative paths and `#fragment`; anything else is refused at the field (R1). Each
+element drawn for a linked item is wrapped in an `<a href>`, and nothing else
+about the drawing changes (R2).
 """
 
 from __future__ import annotations
 
 import copy
+import json
+import pathlib
+import re
 from typing import Any
 
 import pytest
 
-from drawspec.errors import DocumentError
+from drawspec.emit import check_embedding_safety, emit
+from drawspec.errors import DocumentError, EmitError
 from drawspec.links import link_refusal
+from drawspec.render import render, render_text
+from drawspec.scene import Item, Rect, Scene
 from drawspec.schema import parse_document, validate_document
+from drawspec.schema._constants import LINK_KINDS
+from drawspec.theme import load_theme
 
 ALLOWED = [
     "https://example.org/a?b=c#d",
@@ -229,3 +239,131 @@ def test_check_other_kinds_do_not_take_the_field() -> None:
         "parts": [{"text": "A", "amount": 1, "link": "#a"}, {"text": "B", "amount": 2}],
     }
     assert [violation.pointer for violation in validate_document(document)] == ["/parts/0/link"]
+
+
+# ---------------------------------------------------------------------------
+# R2: emitted as `<a href>` around each element drawn for the item
+# ---------------------------------------------------------------------------
+
+REFERENCE = pathlib.Path(__file__).parent.parent / "docs" / "reference"
+ANCHOR = re.compile(r'<a href="[^"]*">|</a>')
+TAGGED = re.compile(r'(<a href="([^"]*)">)?<[a-z]+ data-ds-item="([^"]*)"')
+
+
+def _linked_everywhere(document: dict[str, Any]) -> dict[str, Any]:
+    """`document` with a `link` on every item that may carry one."""
+    linked = copy.deepcopy(document)
+
+    def walk(entries: list[Any]) -> None:
+        for index, entry in enumerate(entries):
+            entry["link"] = f"#item-{index}"
+            walk(entry.get("branches", []))
+
+    for name in ("nodes", "edges", "states", "transitions", "participants", "messages"):
+        walk(linked.get(name, []))
+    walk(linked.get("entities", []))
+    walk(linked.get("branches", []))
+    return linked
+
+
+def _without_links(document: dict[str, Any]) -> dict[str, Any]:
+    stripped: dict[str, Any] = json.loads(re.sub(r', "link": "[^"]*"', "", json.dumps(document)))
+    return stripped
+
+
+def _scene() -> Scene:
+    rect = Rect("step", x=0.0, y=0.0, width=40.0, height=20.0, item=Item.node("a"))
+    return Scene(width=60.0, height=30.0, primitives=(rect,))
+
+
+@pytest.mark.parametrize("kind", sorted(LINKED))
+def test_emit_one_anchor_per_linked_element(kind: str) -> None:
+    document, _ = LINKED[kind]
+    links = dict(parse_document(document).links)
+    svg = render(document, items=True)
+    tagged = TAGGED.findall(svg)
+    assert tagged
+    for anchor, href, key in tagged:
+        if key in links:
+            assert href == links[key], key
+        else:
+            assert not anchor, key
+    assert svg.count("<a ") == sum(1 for _, _, key in tagged if key in links)
+    assert {key for anchor, _, key in tagged if anchor} == set(links)
+    assert check_embedding_safety(svg, load_theme(None)) == ()
+
+
+def _references(*kinds: str) -> list[pathlib.Path]:
+    return [
+        path
+        for path in sorted(REFERENCE.glob("*.json"))
+        if json.loads(path.read_text(encoding="utf-8")).get("kind") in kinds
+    ]
+
+
+@pytest.mark.parametrize("path", _references(*LINK_KINDS), ids=lambda path: path.stem)
+def test_emit_links_add_only_anchors(path: pathlib.Path) -> None:
+    # Every item of a reference linked: the drawing, ids included, is the same
+    # once the anchors are taken out, in the default SVG and with items.
+    document = json.loads(path.read_text(encoding="utf-8"))
+    linked = _linked_everywhere(document)
+    for items in (False, True):
+        plain = render(document, items=items)
+        assert "<a " not in plain
+        svg = render(linked, items=items)
+        assert "<a " in svg
+        assert ANCHOR.sub("", svg) == plain
+
+
+def test_emit_default_unchanged_without_links() -> None:
+    plain = emit(_scene())
+    assert "<a " not in plain
+    assert emit(_scene(), links={}) == plain
+    assert emit(_scene(), links={"node:b": "#b"}) == plain
+
+
+def test_emit_escapes_the_href() -> None:
+    svg = render(_flow('page.html?a=1&b=<2>"'))
+    assert '<a href="page.html?a=1&amp;b=&lt;2&gt;&quot;">' in svg
+    assert check_embedding_safety(svg, load_theme(None)) == ()
+
+
+def test_emit_javascript_refused() -> None:
+    with pytest.raises(DocumentError):
+        render(_flow("javascript:alert(1)"))
+    with pytest.raises(EmitError, match="javascript"):
+        emit(_scene(), links={"node:a": "javascript:alert(1)"})
+
+
+@pytest.mark.parametrize(
+    ("svg", "rule"),
+    [
+        ('<svg><a href="javascript:alert(1)"><rect/></a></svg>', "safe-links"),
+        ('<svg><a href="data:text/html,x"><rect/></a></svg>', "safe-links"),
+        ('<svg><a href="https://example.org" target="_blank"><rect/></a></svg>', ""),
+        ('<svg><image href="https://example.org/a.png"/></svg>', ""),
+        ('<svg><use xlink:href="https://example.org/a.svg#x"/></svg>', ""),
+    ],
+)
+def test_emit_safety_still_refuses_other_references(svg: str, rule: str) -> None:
+    rules = {violation.rule for violation in check_embedding_safety(svg, load_theme(None))}
+    assert (rule or "no-external-reference") in rules
+
+
+def test_emit_safety_passes_links_in_both_profiles_and_variants() -> None:
+    document, _ = LINKED["flow"]
+    theme = load_theme(None)
+    for profile in ("inline", "standalone"):
+        svg = render(document, profile=profile)
+        assert svg.count("<a ") == 6
+        assert check_embedding_safety(svg, theme, profile) == ()
+    assert render(document, variants={"dark": "default"}).count("<a ") == 6
+
+
+@pytest.mark.parametrize("kind", ["flow", "tree", "states", "lanes", "sequence"])
+def test_text_form_writes_the_url_after_the_words(kind: str) -> None:
+    document, _ = LINKED[kind]
+    text = render_text(parse_document(document))
+    for _, link in parse_document(document).links:
+        assert f"<{link}>" in text
+    assert "<#" not in render_text(parse_document(_without_links(document)))

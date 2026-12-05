@@ -35,9 +35,10 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from hashlib import blake2b
 from typing import Final
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, unescape
 
 from drawspec.errors import EmitError
+from drawspec.links import link_refusal
 from drawspec.scene import (
     Ellipse,
     Item,
@@ -68,8 +69,11 @@ _ITEM_ATTRIBUTE: Final = re.compile(r' data-ds-(?:item|from|to)="[^"]*"')
 _STYLE_ELEMENT: Final = re.compile(r"<style>(.*?)</style>", re.DOTALL)
 _STYLE_ATTRIBUTE: Final = re.compile(r'\bstyle="([^"]*)"')
 _FONT_REFERENCE_PATTERN: Final = re.compile(
-    r"@font-face|<font-face|\bhref=|\.woff2?\b|\.ttf\b|\.otf\b|data:font", re.IGNORECASE
+    r"@font-face|<font-face|\.woff2?\b|\.ttf\b|\.otf\b|data:font", re.IGNORECASE
 )
+#: The one reference out of a drawing the emitter writes: an item's `link`.
+_LINK_ANCHOR: Final = re.compile(r'<a href="([^"]*)">')
+_REFERENCE: Final = re.compile(r"\bhref=", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -341,12 +345,20 @@ def _element(
     patterns: Mapping[tuple[str, str], str] | None = None,
     *,
     items: bool = False,
+    links: Mapping[str, str] | None = None,
 ) -> str:
     element = _bare_element(primitive, namespace, theme, profile, patterns)
-    if not items or primitive.item is None:
+    if primitive.item is None:
         return element
-    name_end = element.index(" ")
-    return element[:name_end] + _attributes(_item_attributes(primitive.item)) + element[name_end:]
+    if items:
+        name_end = element.index(" ")
+        element = (
+            element[:name_end] + _attributes(_item_attributes(primitive.item)) + element[name_end:]
+        )
+    link = links.get(primitive.item.key) if links else None
+    if link is None:
+        return element
+    return f"<a{_attributes([('href', link)])}>{element}</a>"
 
 
 def _item_attributes(item: Item) -> list[tuple[str, str]]:
@@ -622,6 +634,7 @@ def emit(
     sheet: Sheet | None = None,
     ordinal: bool = False,
     items: bool = False,
+    links: Mapping[str, str] | None = None,
 ) -> str:
     """Serialise `scene` to SVG under `profile`, styled by `theme`.
 
@@ -632,6 +645,8 @@ def emit(
     `items` writes `data-ds-item` (and an edge's `data-ds-from`/`data-ds-to`) on
     each element drawn for a source item, for a script to find; off by default,
     so the SVG is otherwise unchanged.
+    `links` maps an item's key to its `link` (`Document.links`): each element
+    drawn for that item is wrapped in an `<a href>` to it, with or without `items`.
 
     Raises:
         EmitError: a primitive names a role the theme does not declare, or the
@@ -707,7 +722,7 @@ def emit(
         body.append("<defs>" + "".join(definitions) + "</defs>")
 
     body += [
-        _element(primitive, prefix, resolved_theme, profile, patterns, items=items)
+        _element(primitive, prefix, resolved_theme, profile, patterns, items=items, links=links)
         for primitive in scene.primitives
     ]
 
@@ -759,6 +774,13 @@ def check_embedding_safety(
     # attribute: its value is an author's id, which is data in the same way.
     svg = _TEXT_CONTENT.sub(r"\1", svg)
     svg = _ITEM_ATTRIBUTE.sub("", svg)
+    # An item's link is the one reference out of the drawing allowed, and only
+    # to where a document's `link` may point; its value is data from then on.
+    for link in _LINK_ANCHOR.findall(svg):
+        refusal = link_refusal(unescape(link, {"&quot;": '"'}))
+        if refusal:
+            violations.append(Violation("safe-links", refusal))
+    svg = _LINK_ANCHOR.sub("<a>", svg)
 
     identifiers = _ID_PATTERN.findall(svg)
     prefix = namespace
@@ -790,6 +812,13 @@ def check_embedding_safety(
         violations.append(
             Violation(
                 "no-embedded-font", f"references a font resource: {font_reference.group(0)!r}"
+            )
+        )
+    if _REFERENCE.search(svg):
+        violations.append(
+            Violation(
+                "no-external-reference",
+                "an href other than an item's <a href> reaches outside this diagram",
             )
         )
 
