@@ -542,6 +542,7 @@ name, so a misspelt key is an error at the point it was written.
 | `note` | string | no | A short aside attached to this element. **Only `timeline` draws one** — it goes under the axis, beside the entry's own mark. Every other kind accepts the field and has nowhere to put it, so it is not drawn; for text belonging to the whole diagram, use the top-level `caption` instead. |
 | `class` | string | no | Which of the document's `classes` this box belongs to — an author-chosen grouping such as *external system* or *owned by the payments team*, drawn as that class's faint fill and named in a key under the drawing. Must be the `id` of a declared class. Not on a `note` or a `group`, and not with `status` (both would mark the box). **Only a `flow`, a `tree` or `lanes`.** |
 | `status` | string — one of `added`, `changed`, `removed` | no | What a proposed change does to this box, as a diff would say it — for one drawing of the target state with the change marked on it, instead of a before and an after to compare by eye. Drawn as the labelled mark `files` uses (`+ added`, `~ changed`, `- removed`) inside the box, never as a colour; a removed box is also dashed and its text struck through. **Only a `flow` or a `tree`**: a loop that changes is a different loop. An edge touching a removed box must be `removed`, and one touching an added box must be `added`. |
+| `link` | string | no | Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.** |
 
 ### `edge` object
 
@@ -554,6 +555,7 @@ name, so a misspelt key is an error at the point it was written.
 | `status` | string — one of `added`, `changed`, `removed` | no | What a proposed change does to this connection: the same marks as a node's, written before the label (`+`, `~`, `-`), with a key of the marks under the drawing. A removed edge is drawn in the `aside` treatment — dashed, no head — whatever its role. **Only a `flow`, a `tree` or `lanes`.** |
 | `polarity` | string — one of `+`, `-` | no | A causal link's sign: more of the source means more (`+`) or less (`-`) of the target, written as the edge's label (`s`/`o` under a theme that says so). Every `flow` or `strong` edge of the document has one, or none does. **Only a `flow`.** |
 | `delay` | boolean | no | The effect takes time: drawn as the double stroke across the shaft. Needs `polarity`. **Only a `flow`.** |
+| `link` | string | no | Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.** |
 
 ### `loop` object
 
@@ -573,6 +575,7 @@ name, so a misspelt key is an error at the point it was written.
 | `actor` | string | **yes** | Who performs this step, and so which lane it is drawn in. Required: every box in a swimlane diagram is in a lane. Drawn once, as the lane's heading, and not repeated in the box — so `text` may again use a newline for its own lead and detail. Free text, matched exactly against `lanes` when that is given. |
 | `status` | string — one of `added`, `changed`, `removed` | no | What a proposed change does to this box, drawn as on a `flow`: the labelled mark inside the box, never a colour. |
 | `class` | string | no | Which of the document's `classes` this box belongs to — an author-chosen grouping such as *external system* or *owned by the payments team*, drawn as that class's faint fill and named in a key under the drawing. Must be the `id` of a declared class. Not on a `note` or a `group`, and not with `status` (both would mark the box). **Only a `flow`, a `tree` or `lanes`.** |
+| `link` | string | no | Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.** |
 
 ### `hub` object
 
@@ -589,6 +592,7 @@ name, so a misspelt key is an error at the point it was written.
 | `id` | string | **yes** | Unique within the document, among the states and the groups. |
 | `text` | string | no | The state's name. A newline makes it a lead and a detail, as on any box. Required on every state but a `fork` or `join` bar, which has no words. |
 | `role` | string — one of `step`, `emphasis`, `terminal`, `fork`, `join` | no | The semantic role, which the theme resolves to an appearance. Defaults to 'step'. `fork` and `join` make this state a bar: a fork has one transition in and two or more out, each into a different region of one composite; a join is the reverse. A bar has no `text`, and the transitions out of a fork or into a join carry no `event` or `guard`. |
+| `link` | string | no | Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.** |
 
 ### `transition` object
 
@@ -600,6 +604,7 @@ name, so a misspelt key is an error at the point it was written.
 | `guard` | string | no | The condition that must hold for the event to move the machine. Written plainly; drawspec adds the brackets. |
 | `action` | string | no | What the machine does on the way. Written plainly; drawspec adds the slash. The label reads `event [guard] / action`, each part optional. |
 | `role` | string — one of `flow`, `strong`, `weak` | no | The semantic role, which the theme resolves to an appearance. Defaults to 'flow'. |
+| `link` | string | no | Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.** |
 
 ### `composite` object
 
@@ -625,6 +630,7 @@ name, so a misspelt key is an error at the point it was written.
 | `id` | string | **yes** | Unique within the document, among the participants and the groups. |
 | `text` | string | **yes** | The words themselves. May carry inline spans — `code` for the monospace role and **bold** for emphasis — because those are semantic, not typographic. A newline says this label is a lead and a detail rather than one sentence; the theme's `[box] lead` decides what the first paragraph looks like. Prefer it to punctuating the two apart inside one line. |
 | `role` | string — one of `step`, `emphasis`, `note`, `actor` | no | The semantic role, which the theme resolves to an appearance. Defaults to 'step'. |
+| `link` | string | no | Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.** |
 
 ### `message` object
 
@@ -636,6 +642,7 @@ name, so a misspelt key is an error at the point it was written.
 | `text` | string | no | What is said, written above the arrow. May carry inline spans. Omit for a bare arrow. |
 | `role` | string — one of `flow`, `weak`, `strong`, `async` | no | The semantic role, which the theme resolves to an appearance. Defaults to 'flow'. |
 | `note` | string | no | A short aside about this message, drawn on its row in one column to the right of the last lifeline, so the notes read down as one margin. |
+| `link` | string | no | Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.** |
 
 ### `fragment` object
 
@@ -665,6 +672,7 @@ name, so a misspelt key is an error at the point it was written.
 | `centre` | boolean | no | Whether this entity is the one the rest are arranged around: a star schema's fact table, its dimensions round it — the first above, the rest clockwise in the order written. One entity per document may say so, and not in a class hierarchy, which is drawn general above specific. |
 | `fields` | array of [field](#field-object) | no | What the entity holds, one row each under its name: attributes, columns. A last field of `...` stands for those not shown. |
 | `operations` | array of string | no | What a class can do — `area() → float` — drawn in a compartment of their own under the fields. Strings, not objects: an operation is read, never linked to. |
+| `link` | string | no | Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.** |
 
 ### `field` object
 
@@ -687,6 +695,7 @@ name, so a misspelt key is an error at the point it was written.
 | `to_end` | string — one of `one`, `zero-or-one`, `many`, `zero-or-many`, `one-or-many` | no | As `from_end`, for the `to` end: how many of it per one of the other. Not on `owns`, whose `to` end is the whole, drawn as the diamond. |
 | `label` | string | no | A short label placed along the line. |
 | `role` | string — one of `link`, `owns`, `weak`, `strong`, `inherits`, `realizes` | no | What the relation is. `link` (the default) an association; `owns` composition — `from` is a part of `to`, diamond at `to`; `weak` a dependency; `strong` the relation that matters; `inherits` and `realizes` a subclass and an implementation, hollow triangle at `to`. An end with a cardinality draws it in place of the role's head. |
+| `link` | string | no | Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.** |
 
 ### `task` object
 
@@ -1010,6 +1019,7 @@ name, so a misspelt key is an error at the point it was written.
 | `text` | string | **yes** | The words themselves. May carry inline spans — `code` for the monospace role and **bold** for emphasis — because those are semantic, not typographic. A newline says this label is a lead and a detail rather than one sentence; the theme's `[box] lead` decides what the first paragraph looks like. Prefer it to punctuating the two apart inside one line. |
 | `role` | string — one of `step`, `emphasis`, `note` | no | `step` (the default), `emphasis` (the branch the map is about: bold, its line heavy all the way from the centre; at most two) or `note` (context, not content: faint, and so is everything under it). |
 | `branches` | array of [mindmap-branch](#mindmap-branch-object), at least 1 | no | The branches off this one, drawn top to bottom in the order written. At most three levels below the centre: a branch, a twig, a leaf. |
+| `link` | string | no | Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or `entities`.** |
 
 ### `timing-signal` object
 

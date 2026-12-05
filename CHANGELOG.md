@@ -57,6 +57,11 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- **`link` on an item.** Nodes and edges of `flow`, `tree`, `states` and `lanes`,
+  `sequence` participants and messages, `mindmap` branches, and `entities` and their
+  relations take an optional `link`: an `https://` or `http://` address, a relative path
+  or a `#fragment`. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused at the
+  field, and so is a `link` in a `cycle` or a `matrix`.
 - **Item attributes, opt-in** (`render --items`, `render(..., items=True)`, `"items": true`
   in `drawspec.browser.handle`). Each element drawn for a node carries
   `data-ds-item="node:<id>"`, and each drawn for an edge carries `data-ds-item="edge:<index>"`

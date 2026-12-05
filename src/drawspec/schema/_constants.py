@@ -531,6 +531,22 @@ PIE_PERCENT_TOLERANCE: Final = 1.0
 MINDMAP_KINDS: Final = ("mindmap",)
 
 
+#: The kinds that draw an item's `link`: those whose elements are tagged by item.
+LINK_KINDS: Final = ("flow", "tree", "states", "lanes", "sequence", "mindmap", "entities")
+
+#: The arrays whose entries may carry a `link`, in any kind that takes one.
+LINK_ARRAYS: Final = (
+    "nodes",
+    "edges",
+    "states",
+    "transitions",
+    "participants",
+    "messages",
+    "entities",
+    "branches",
+)
+
+
 #: The roles a branch may take: the default; the branch the map is about (bold,
 #: its line heavy all the way from the centre); and context, not content (faint,
 #: and so is everything under it).

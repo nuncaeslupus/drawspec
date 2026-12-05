@@ -24,6 +24,7 @@ from drawspec.schema._checks import (
     _hub,
     _hub_violations,
     _items,
+    _link_violations,
     _listed,
     _loop_violations,
     _optional_number,
@@ -152,6 +153,7 @@ def validate_document(document: Mapping[str, Any]) -> tuple[Violation, ...]:
         lambda: _bracket_violations(document) if kind == "tree" else [],
         lambda: list(_readability_violations(document, kind)),
         lambda: list(_emphasis_violations(document)),
+        lambda: _link_violations(document, kind),
     ]
     malformed = bool(found)
     for run in passes:
