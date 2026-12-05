@@ -479,6 +479,55 @@ each theme's name and a digest of everything it declares, so a build can tell
 which themes a file came from and redraw it when one changes. A single-theme
 render is unchanged: no `<style>`, no stamp. PNG and text output take one theme.
 
+### In MkDocs or any Python-Markdown site
+
+A ` ```drawspec ` fence holding a document becomes its drawing while the site
+builds, inline, so readers download SVG and no Python. Install the extra and
+name the plugin:
+
+```bash
+pip install 'drawspec[mkdocs]'
+```
+
+```yaml
+# mkdocs.yml
+plugins:
+  - drawspec:
+      theme: blueprint   # default for every fence; optional
+      items: false       # data-ds-* item tags on every drawing
+      on_error: raise    # raise stops the build; warn draws the message and logs it
+      interact: false    # copy interact.js and enhance every drawing on load
+```
+
+````markdown
+```drawspec theme="accent" items="true"
+{"version": 1, "kind": "flow", "nodes": [...], "edges": [...]}
+```
+````
+
+The drawing is `render(document, profile="inline")` byte for byte, inside
+`<div class="drawspec">`. A fence's own `theme=` and `items=` win over the
+plugin's. A fence drawspec refuses stops the build and names the page, the
+fence's line and every violation's pointer. `interact: true` turns the item tags
+on and adds the playground's `interact.js`, so hovering an item highlights what
+it touches.
+
+The plugin reaches fences at the top level of a page. For fences inside a list
+or an admonition, register drawspec as a `pymdownx.superfences` custom fence:
+
+```yaml
+markdown_extensions:
+  - pymdownx.superfences:
+      custom_fences:
+        - name: drawspec
+          class: drawspec
+          format: !!python/name:drawspec.markdown.fence
+          validator: !!python/name:drawspec.markdown.validator
+```
+
+Without MkDocs, the extension is `markdown.markdown(text, extensions=["drawspec.markdown"])`,
+with the same `theme`, `items` and `on_error` settings.
+
 ## Exporting an image
 
 An SVG is the best form for a page you control. For everywhere else — a chat

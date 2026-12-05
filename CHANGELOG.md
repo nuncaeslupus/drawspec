@@ -10,6 +10,16 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Added
+
+- **Drawings in MkDocs and Python-Markdown.** `pip install 'drawspec[mkdocs]'` adds an
+  MkDocs plugin (`drawspec`) and a Markdown extension (`drawspec.markdown`): a
+  ` ```drawspec ` fence becomes its inline SVG while the site builds, byte for byte what
+  `render` makes. Fence options `theme=` and `items=`; a refused fence stops the build at
+  its page, line and pointer (`on_error: warn` draws the message instead); `interact: true`
+  adds `interact.js`. Nested fences go through `pymdownx.superfences`
+  (`drawspec.markdown.fence`).
+
 ### Fixed
 
 - **SVG ids are the same on every platform.** The id prefix digest rounds floats to

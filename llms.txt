@@ -44,3 +44,6 @@ by name with a JSON pointer, so those mistakes cannot be expressed.
   `sequence` or a `gitgraph`, to step through it in order (Step, Previous, or the
   arrow keys). An item's `link` (https, http, relative or `#fragment`) is drawn as
   `<a href>` in every SVG and as `<url>` after its words in text.
+- MkDocs: `pip install 'drawspec[mkdocs]'` and `plugins: [drawspec]` turn
+  ` ```drawspec ` fences into inline SVG at build time (Python-Markdown extension
+  `drawspec.markdown`); see the guide's "Embedding the output".
