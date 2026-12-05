@@ -1,6 +1,6 @@
 # EMBED: Plan
 
-**Status**: draft, waiting for the owner. Follows the spec's recommendation (A + B). Each task
+**Status**: approved 2026-12-05. Follows the spec's recommendation (A + B). Each task
 is one PR with a test-first gate. CI is green, and a review (CodeRabbit or self) comes
 before each merge.
 
