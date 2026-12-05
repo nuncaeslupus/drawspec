@@ -1,11 +1,5 @@
 # Session Handover
 
-## 2026-12-05: browser phase 2 (light interactivity) built, phase 3 drafted
-- Spec/plan `arsenal/project/INTERACT/` (#245). Merged: T1 `--items` data-ds-* attributes (#252), T2 graph tagging (#253), T3 `docs/playground/interact.js` (#254), T5 tree/sequence/entities/mindmap tagging (#256; mindmap keys are JSON pointers, centre `node:/centre`), T4 playground Interactive toggle and hint (#255), T6 docs (#257).
-- Reviews: CodeRabbit reviewed #252–#254. The owner said on 2026-12-05 to self-review when CodeRabbit is slow, and #255–#257 merged that way. The "CodeRabbit" status didn't block them.
-- Phase 3 (role-driven) draft: `arsenal/project/ROLES/spec.md` + `plan.md`. Recommendation: item `link`s plus stepping through sequence/gitgraph, with collapse deferred. Approved 2026-12-05 (links open in the same tab); tasks R1–R6 seeded.
-- Environment: the proxy blocks git/refs writes, so `claim_task.sh` can't claim. The tasks were self-assigned and labelled `arsenal:claimed` instead.
-
 ## 2026-12-04: browser phase 1 (playground)
 - Spec `docs/proposals/browser.md` (#230). Stayed in Python: Pyodide in a Web Worker, no JS rewrite.
 - Merged: T1 runtime API `drawspec.browser.handle` (#238), stable SVG ids across platforms (#239: id digest rounds floats to 6 places, so ids and automatic DWG numbers changed once), T3 loader `docs/playground/drawspec.js` (#240), T2 `make pyodide-check` parity, byte for byte on every reference doc (#242), T4 playground page (#241), T5 Pages workflow and CI `pyodide`/`playground` jobs (#243), T6 docs (#244).

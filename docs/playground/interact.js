@@ -111,6 +111,7 @@ export function enhance(
   }
   function showStep() {
     clear();
+    if (step === 0) return; // onChange(null) reset or disposed the stepper
     const lit = new Set();
     for (const key of edges.slice(0, step)) {
       lit.add(key);
