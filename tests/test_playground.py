@@ -164,7 +164,8 @@ def _serve(root: Path) -> tuple[http.server.ThreadingHTTPServer, str]:
 
 @pytest.fixture(scope="module")
 def interact_results(tmp_path_factory: pytest.TempPathFactory) -> Iterator[dict[str, Any]]:
-    """`interact.js` over a chain a → b → c drawn natively, with and without items.
+    """`interact.js` over a chain a → b → c drawn natively, with and without items,
+    and a chain a → b → c → d → e, items on, to step through.
 
     No Pyodide: enhancing is plain JavaScript over the SVG the CLI writes.
     """
@@ -180,7 +181,13 @@ def interact_results(tmp_path_factory: pytest.TempPathFactory) -> Iterator[dict[
     shutil.copy(PLAYGROUND / "interact.js", root / "interact.js")
     tagged = render(chain, items=True).replace("<svg ", '<svg id="tagged" ', 1)
     plain = render(chain).replace("<svg ", '<svg id="plain" ', 1)
-    (root / "enhance.html").write_text(f"<!doctype html><body>{tagged}{plain}</body>")
+    long_chain = {
+        **chain,
+        "nodes": [{"id": n, "text": n.upper()} for n in "abcde"],
+        "edges": [{"from": a, "to": b} for a, b in zip("abcd", "bcde", strict=True)],
+    }
+    steps = render(long_chain, items=True).replace("<svg ", '<svg id="steps" ', 1)
+    (root / "enhance.html").write_text(f"<!doctype html><body>{tagged}{plain}{steps}</body>")
     server, url = _serve(root)
     try:
         yield _drive(INTERACT_DRIVER, url)
@@ -332,6 +339,70 @@ def test_enhance_noop_without_attributes(interact_results: dict[str, Any]) -> No
     assert plain["tabStops"] == 0
     assert set(plain) == {"(none)", "tabStops"}
     assert plain["(none)"]["lit"] == plain["(none)"]["faded"] == 0
+
+
+def _rows(state: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in state.items() if k not in ("tabStops", "step", "returned")}
+
+
+def _unstepped(state: dict[str, Any]) -> bool:
+    return all(row["lit"] == row["faded"] == row["wrong"] == 0 for row in _rows(state).values())
+
+
+def _check_step(state: dict[str, Any], k: int) -> None:
+    """Step k: edges below k and the nodes they touch shown, everything later faded."""
+    assert state["step"] == k
+    rows = _rows(state)
+    assert all(row["lit"] == row["wrong"] == 0 for row in rows.values()), k
+    shown = {f"edge:{n}" for n in range(k)} | {f"node:{c}" for c in "abcde"[: k + 1] if k}
+    for key in [f"edge:{n}" for n in range(4)] + [f"node:{c}" for c in "abcde"]:
+        row = rows[key]
+        if key in shown:
+            assert row["faded"] == 0 and row["plain"] > 0, (k, key)
+        else:
+            assert row["plain"] == 0 and row["faded"] > 0, (k, key)
+
+
+def test_enhance_step_reveals_edges_in_order(interact_results: dict[str, Any]) -> None:
+    assert interact_results["stepSteps"] == 4
+    start = interact_results["stepStart"]
+    assert start["step"] == 0 and _unstepped(start)
+    forward = interact_results["stepForward"]
+    for k, state in enumerate(forward[:4], start=1):
+        assert state["returned"] == k
+        _check_step(state, k)
+    # next() at the last step stays there.
+    assert forward[4]["returned"] == 4
+    _check_step(forward[4], 4)
+
+
+def test_enhance_step_previous_and_reset(interact_results: dict[str, Any]) -> None:
+    back = interact_results["stepBack"]
+    assert [state["returned"] for state in back] == [3, 2]
+    _check_step(back[0], 3)
+    _check_step(back[1], 2)
+    reset = interact_results["stepReset"]
+    assert reset["returned"] == 0 and _unstepped(reset)
+    at_zero = interact_results["stepPreviousAtZero"]
+    assert at_zero["returned"] == 0 and _unstepped(at_zero)
+
+
+def test_enhance_step_suspends_hover_until_step_zero(interact_results: dict[str, Any]) -> None:
+    # At step 4 everything shows; hovering node a highlights nothing.
+    _check_step(interact_results["stepHoverSuspended"], 4)
+    # Back at step 0, hover highlights as it does without stepping.
+    hover = _rows(interact_results["stepHoverAtZero"])
+    assert hover["node:e"]["lit"] > 0 and hover["edge:3"]["lit"] > 0
+    assert hover["node:a"]["faded"] > 0 and hover["node:a"]["lit"] == 0
+
+
+def test_enhance_step_dispose_and_off(interact_results: dict[str, Any]) -> None:
+    disposed = interact_results["stepDisposed"]
+    assert disposed["step"] == 0 and disposed["tabStops"] == 0 and _unstepped(disposed)
+    # Without step: true the handle is the plain dispose function, as before.
+    assert interact_results["stepOff"] == {"isFunction": True, "next": "undefined"}
+    # A drawing without items steps nowhere.
+    assert interact_results["stepPlain"] == {"steps": 0, "next": 0, "step": 0}
 
 
 def test_page_hover_highlights_flow_node(page_results: dict[str, Any]) -> None:

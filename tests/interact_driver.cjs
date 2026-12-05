@@ -3,7 +3,8 @@
 //   node interact_driver.cjs <base-url>
 //
 // Loads <base-url>/enhance.html (a chain a → b → c drawn with and without
-// items), runs the scenarios below and prints one JSON object on stdout.
+// items, and a chain a → … → e to step through), runs the scenarios below and
+// prints one JSON object on stdout.
 // Exit 3: Playwright or Chromium is unavailable.
 
 let chromium;
@@ -74,6 +75,44 @@ function state(id) {
     out.disposed = await page.evaluate(state, "tagged");
     await page.hover("#plain rect", { force: true });
     out.plain = await page.evaluate(state, "plain");
+
+    // Stepping through a → … → e. Each snapshot carries the handle's step and,
+    // for a method call, what it returned.
+    await page.evaluate(async (source) => {
+      const { enhance } = await import("./interact.js");
+      window.state = new Function(`return (${source})`)();
+      window.stepper = enhance(document.getElementById("steps"), { step: true });
+      const off = enhance(document.getElementById("tagged"));
+      window.stepOff = { isFunction: typeof off === "function", next: typeof off.next };
+      off();
+      const none = enhance(document.getElementById("plain"), { step: true });
+      window.stepPlain = { steps: none.steps, next: none.next(), step: none.step };
+      none();
+    }, state.toString());
+    const call = (method) =>
+      page.evaluate((m) => {
+        const returned = m === null ? undefined : window.stepper[m]();
+        return { returned, step: window.stepper.step, ...window.state("steps") };
+      }, method);
+    out.stepSteps = await page.evaluate(() => window.stepper.steps);
+    out.stepStart = await call(null);
+    out.stepForward = [];
+    for (let k = 1; k <= 5; k++) out.stepForward.push(await call("next"));
+    await page.hover('#steps rect[data-ds-item="node:a"]', { force: true });
+    out.stepHoverSuspended = await call(null);
+    await page.mouse.move(0, 0);
+    out.stepBack = [await call("previous"), await call("previous")];
+    out.stepReset = await call("reset");
+    out.stepPreviousAtZero = await call("previous");
+    await page.hover('#steps rect[data-ds-item="node:e"]', { force: true });
+    out.stepHoverAtZero = await call(null);
+    await page.mouse.move(0, 0);
+    await call("next");
+    await call("next");
+    await page.evaluate(() => window.stepper());
+    out.stepDisposed = await call(null);
+    out.stepOff = await page.evaluate(() => window.stepOff);
+    out.stepPlain = await page.evaluate(() => window.stepPlain);
     console.log(JSON.stringify(out));
   } finally {
     await browser.close();
