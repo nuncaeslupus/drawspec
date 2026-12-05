@@ -534,7 +534,8 @@ on and adds the playground's `interact.js`, so hovering an item highlights what
 it touches.
 
 The plugin reaches fences at the top level of a page. For fences inside a list
-or an admonition, register drawspec as a `pymdownx.superfences` custom fence:
+or an admonition, register drawspec as a `pymdownx.superfences` custom fence
+(`pip install pymdown-extensions`; Material for MkDocs already has it):
 
 ```yaml
 markdown_extensions:

@@ -128,6 +128,54 @@ def test_superfences_nested_fence() -> None:
     assert _svg(html) == render(SMALL, None, "inline", items=True)
 
 
+def _nested(info: str, document: object = SMALL, **config: object) -> str:
+    from drawspec.markdown import fence, validator
+
+    body = textwrap.indent(json.dumps(document), "    ")
+    text = f"- item\n\n    ```drawspec {info}\n{body}\n    ```\n"
+    extensions: list[object] = ["pymdownx.superfences"]
+    if config:
+        extensions.append("drawspec.markdown")
+    return str(
+        markdown.markdown(
+            text,
+            extensions=extensions,
+            extension_configs={
+                "drawspec.markdown": config,
+                "pymdownx.superfences": {
+                    "custom_fences": [
+                        {
+                            "name": "drawspec",
+                            "class": "drawspec",
+                            "format": fence,
+                            "validator": validator,
+                        }
+                    ]
+                },
+            },
+        )
+    )
+
+
+def test_superfences_defaults_bare_items_and_refusals() -> None:
+    pytest.importorskip("pymdownx")
+    from pymdownx.superfences import SuperFencesException
+
+    assert _svg(_nested("", theme="blueprint", items=True)) == render(
+        SMALL, "blueprint", "inline", items=True
+    )
+    assert "data-ds-item" in _nested("items")
+    with pytest.raises(SuperFencesException, match="unknown drawspec fence option"):
+        _nested('colour="red"')
+    with pytest.raises(SuperFencesException, match="nope"):
+        _nested("", {"version": 1, "kind": "nope"})
+
+
+def test_inline_code_span_is_not_a_fence() -> None:
+    page = "Use ```a``` inline.\n\n" + _page(SMALL)
+    assert "<svg" in markdown.markdown(page, extensions=["drawspec.markdown"])
+
+
 def _site(tmp_path: Path, plugin: str, page: str) -> subprocess.CompletedProcess[str]:
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "index.md").write_text(page, encoding="utf-8")
@@ -165,6 +213,7 @@ def test_mkdocs_items_off_by_default(tmp_path: Path) -> None:
 
 def test_mkdocs_bad_fence_fails_naming_page(tmp_path: Path) -> None:
     pytest.importorskip("mkdocs")
-    built = _site(tmp_path, "on_error: raise", _page({"kind": "nope"}))
+    page = "---\ntitle: x\n---\n\n" + _page({"kind": "nope"})
+    built = _site(tmp_path, "on_error: raise", page)
     assert built.returncode != 0
-    assert "index.md:3" in built.stderr
+    assert "index.md:7" in built.stderr

@@ -81,6 +81,10 @@ class DrawspecPlugin(BasePlugin[_Options]):
         # name the page they come from.
         if self.extension is not None:
             self.extension.setConfig("source", page.file.src_uri)
+            # MkDocs has cut the front matter; count it back into error lines.
+            raw = page.file.content_string
+            start = raw.find(markdown.lstrip("\n")[:200]) if markdown.strip() else -1
+            self.extension.setConfig("offset", raw.count("\n", 0, start) if start > 0 else 0)
         return markdown
 
     def on_post_build(self, *, config: MkDocsConfig) -> None:
