@@ -57,6 +57,42 @@ jobs:
   # fonts. Build it and install it into a clean environment (no checkout on the
   # path), then render with it, so a packaging slip fails here and not after a
   # tag. Linux only: one build is enough to prove the distribution's contents.
+  action:
+    # The repository's own action.yml, run as a user would: write the drawings,
+    # then check them. The SVGs are not committed, so a rendering change never
+    # needs a fixture refreshed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: check fails before the drawings exist
+        id: stale
+        continue-on-error: true
+        uses: ./
+        with:
+          paths: tests/action
+
+      - name: write
+        uses: ./
+        with:
+          paths: tests/action
+          mode: write
+          dark: "true"
+
+      - name: check passes after write
+        uses: ./
+        with:
+          paths: tests/action
+          dark: "true"
+
+      - name: assert
+        env:
+          STALE: ${{ steps.stale.outcome }}
+        run: |
+          test "$STALE" = failure
+          test -s tests/action/fixture.svg
+          test -s tests/action/fixture.dark.svg
+
   wheel:
     runs-on: ubuntu-latest
     timeout-minutes: 15

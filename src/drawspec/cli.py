@@ -234,6 +234,27 @@ def build_parser() -> argparse.ArgumentParser:
     # The same server as `drawspec-mcp`, reachable as `drawspec mcp` so a launcher
     # that can only run the package's own command (`uvx --from 'drawspec[mcp]'
     # drawspec mcp`, the MCP Registry's entry) gets to it too.
+    build = commands.add_parser(
+        "build",
+        help="draw every *.drawspec.json to the .svg beside it",
+        description=(
+            "Render each *.drawspec.json found under the paths (default: the current "
+            "directory) to a standalone .svg beside it, for a README or any page that "
+            "links an image. Only changed files are written. With --check nothing is "
+            "written, and the command fails listing the drawings that are stale or missing."
+        ),
+    )
+    build.add_argument("paths", nargs="*", default=["."], help="files or directories")
+    build.add_argument(
+        "--check", action="store_true", help="write nothing; fail if any drawing is stale"
+    )
+    build.add_argument(
+        "--dark",
+        action="store_true",
+        help="also write <name>.dark.svg with light ink, for prefers-color-scheme: dark",
+    )
+    build.add_argument("--theme", help="a bundled theme name or a theme file, for every document")
+
     commands.add_parser(
         "mcp",
         help="serve validate, render and kinds as MCP tools over stdio",
@@ -278,6 +299,8 @@ def _main(argv: Sequence[str] | None) -> int:
         return _render(arguments)
     if arguments.command == "validate":
         return _validate(arguments)
+    if arguments.command == "build":
+        return _build(arguments)
     if arguments.command == "kinds":
         return _kinds()
     if arguments.command == "agents":
@@ -450,6 +473,27 @@ def _scale(value: str) -> float:
     if not 0 < scale <= MAX_SCALE:
         raise argparse.ArgumentTypeError(f"must be above 0 and at most {MAX_SCALE:g}")
     return scale
+
+
+def _build(arguments: argparse.Namespace) -> int:
+    """Each document's drawings, written or checked; one line per change or failure."""
+    from drawspec.build import build
+
+    outcomes = build(
+        arguments.paths, arguments.theme or None, dark=arguments.dark, check=arguments.check
+    )
+    verb = "stale" if arguments.check else "wrote"
+    for outcome in outcomes:
+        if outcome.error:
+            print(f"{outcome.document}: {outcome.error}", file=sys.stderr)
+        for path in outcome.written:
+            print(f"{verb} {path}", file=sys.stderr if arguments.check else sys.stdout)
+    failed = any(o.error for o in outcomes) or (
+        arguments.check and any(o.written for o in outcomes)
+    )
+    if not outcomes:
+        print("drawspec: no *.drawspec.json found", file=sys.stderr)
+    return REFUSED if failed else OK
 
 
 def _validate(arguments: argparse.Namespace) -> int:

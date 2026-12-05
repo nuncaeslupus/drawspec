@@ -19,6 +19,12 @@ against it would stop working. Everything below is about the *package*.
   its page, line and pointer (`on_error: warn` draws the message instead); `interact: true`
   adds `interact.js`. Nested fences go through `pymdownx.superfences`
   (`drawspec.markdown.fence`).
+- **Drawings on GitHub.** `drawspec build` renders every `*.drawspec.json` to the
+  standalone `.svg` beside it (`--dark` adds `.dark.svg` with light ink, for
+  `<picture>`), writing only what changed; `--check` writes nothing and fails on a
+  stale or missing drawing. The repository is also a GitHub Action
+  (`uses: nuncaeslupus/drawspec@<tag>`, `mode: check | write`) and a pre-commit hook
+  (`drawspec-build`).
 
 ### Fixed
 

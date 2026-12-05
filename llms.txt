@@ -47,3 +47,6 @@ by name with a JSON pointer, so those mistakes cannot be expressed.
 - MkDocs: `pip install 'drawspec[mkdocs]'` and `plugins: [drawspec]` turn
   ` ```drawspec ` fences into inline SVG at build time (Python-Markdown extension
   `drawspec.markdown`); see the guide's "Embedding the output".
+- GitHub: `drawspec build [--dark] [--check]` draws each `*.drawspec.json` to the
+  standalone `.svg` beside it; the repo is also a GitHub Action
+  (`uses: nuncaeslupus/drawspec@<tag>`, `mode: check | write`) and a pre-commit hook.

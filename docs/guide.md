@@ -528,6 +528,50 @@ markdown_extensions:
 Without MkDocs, the extension is `markdown.markdown(text, extensions=["drawspec.markdown"])`,
 with the same `theme`, `items` and `on_error` settings.
 
+### On GitHub: committed SVGs, kept fresh
+
+GitHub draws Mermaid fences itself and will not run anything for drawspec, so on
+GitHub a drawing is a committed SVG next to its document. Name the document
+`<name>.drawspec.json` and build:
+
+```bash
+drawspec build            # every *.drawspec.json under . → <name>.svg beside it
+drawspec build --dark     # also <name>.dark.svg, with light ink
+drawspec build --check    # write nothing; fail listing stale or missing drawings
+```
+
+The SVG is `standalone`, because an `<img>` has no page ink to inherit. Only files
+whose bytes change are written. With `--dark`, show the pair so each reader gets
+the one for their mode:
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/flow.dark.svg">
+  <img alt="How a release moves" src="docs/flow.svg">
+</picture>
+```
+
+In CI, the action checks the drawings, or writes them for a later step to commit:
+
+```yaml
+- uses: nuncaeslupus/drawspec@<tag>
+  with:
+    mode: check        # or write
+    paths: docs        # default .
+    dark: "true"
+```
+
+It installs drawspec from the tag you pin, so the drawing matches that release, and
+in `write` mode it only writes files, so it needs no write token. As a pre-commit
+hook:
+
+```yaml
+- repo: https://github.com/nuncaeslupus/drawspec
+  rev: <tag>
+  hooks:
+    - id: drawspec-build   # add args: [--dark] if you commit dark drawings
+```
+
 ## Exporting an image
 
 An SVG is the best form for a page you control. For everywhere else — a chat

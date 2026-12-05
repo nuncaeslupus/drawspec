@@ -1,0 +1,58 @@
+# drawspec as a GitHub Action: draw every *.drawspec.json to the .svg beside it
+# (mode: write), or fail when a committed drawing is stale (mode: check).
+#
+#   - uses: nuncaeslupus/drawspec@<tag>
+#     with:
+#       mode: check
+#
+# It installs drawspec from this action's own checkout, so the drawing is the one
+# the tag you pinned makes. In write mode it only writes files: committing them
+# is your workflow's next step, so the action needs no write token.
+name: drawspec
+description: Draw every *.drawspec.json to the SVG beside it, or check that the committed SVGs are up to date.
+branding:
+  icon: image
+  color: blue
+inputs:
+  paths:
+    description: Files or directories to search, separated by spaces.
+    default: "."
+  mode:
+    description: "check (fail on a stale or missing SVG) or write (write them)."
+    default: check
+  dark:
+    description: "true also writes <name>.dark.svg with light ink, for prefers-color-scheme: dark."
+    default: "false"
+  theme:
+    description: A bundled theme name or a theme file for every document (default each document's own).
+    default: ""
+  version:
+    description: A drawspec version from PyPI to use instead of this action's own code.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Install uv
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+    - name: drawspec build
+      shell: bash
+      env:
+        DS_PATHS: ${{ inputs.paths }}
+        DS_MODE: ${{ inputs.mode }}
+        DS_DARK: ${{ inputs.dark }}
+        DS_THEME: ${{ inputs.theme }}
+        DS_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        args=(build)
+        case "$DS_MODE" in
+          check) args+=(--check) ;;
+          write) ;;
+          *) echo "::error::mode must be check or write, not '$DS_MODE'"; exit 2 ;;
+        esac
+        if [ "$DS_DARK" = "true" ]; then args+=(--dark); fi
+        if [ -n "$DS_THEME" ]; then args+=(--theme "$DS_THEME"); fi
+        read -r -a paths <<< "$DS_PATHS"
+        if [ -n "$DS_VERSION" ]; then source="drawspec==$DS_VERSION"; else source="$GITHUB_ACTION_PATH"; fi
+        uvx --python 3.12 --from "$source" drawspec "${args[@]}" "${paths[@]}"

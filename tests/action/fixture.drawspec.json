@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "kind": "flow",
+  "title": "Action fixture",
+  "nodes": [
+    {
+      "id": "a",
+      "text": "Write"
+    },
+    {
+      "id": "b",
+      "text": "Check"
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b"
+    }
+  ]
+}

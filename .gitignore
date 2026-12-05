@@ -266,3 +266,4 @@ node_modules/
 
 # Wheel is built at deploy time (make playground)
 /docs/playground/drawspec.whl
+tests/action/*.svg
