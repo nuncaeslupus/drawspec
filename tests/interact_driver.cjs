@@ -21,9 +21,12 @@ function state(id) {
   for (const element of svg.querySelectorAll("rect, path, text, polygon")) {
     const key = element.getAttribute("data-ds-item") || "(none)";
     const row = (out[key] ??= { lit: 0, faded: 0, plain: 0 });
-    if (element.classList.contains("ds-highlight")) row.lit += 1;
-    else if (element.style.opacity) row.faded += 1;
-    else row.plain += 1;
+    // Counted apart: an element that is both lit and faded shows in both.
+    const lit = element.classList.contains("ds-highlight");
+    const faded = element.style.opacity !== "";
+    row.lit += lit;
+    row.faded += faded;
+    row.plain += !lit && !faded;
   }
   out.tabStops = svg.querySelectorAll("[tabindex]").length;
   return out;
@@ -54,6 +57,10 @@ function state(id) {
     out.afterLeave = await page.evaluate(state, "tagged");
     await page.focus('#tagged [data-ds-item="node:a"][tabindex]');
     out.focusA = await page.evaluate(state, "tagged");
+    await page.hover('#tagged rect[data-ds-item="node:c"]', { force: true });
+    out.hoverCWhileFocused = await page.evaluate(state, "tagged");
+    await page.mouse.move(0, 0);
+    out.focusAfterLeave = await page.evaluate(state, "tagged");
     await page.evaluate(() => window.disposeTagged());
     out.disposed = await page.evaluate(state, "tagged");
     await page.hover("#plain rect", { force: true });

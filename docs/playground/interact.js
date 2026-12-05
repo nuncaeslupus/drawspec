@@ -9,7 +9,7 @@
 // changes, never a colour, so any theme reads the same. An SVG without
 // `data-ds-item` attributes is left alone.
 
-const FADED = "0.18";
+const FADE = 0.18;
 const HIGHLIGHT = "ds-highlight";
 const SHAPES = "rect, ellipse, circle, polygon, polyline, path, line, text";
 
@@ -37,8 +37,21 @@ export function enhance(svg, { hover = true, focus = true } = {}) {
   // Everything drawn, patterns' insides excepted: what fades.
   const drawn = [...svg.querySelectorAll(SHAPES)].filter((e) => !e.closest("defs"));
   const opacity = new Map(drawn.map((e) => [e, e.style.opacity]));
+  // Faded relative to where each element started: a hidden one stays hidden.
+  const faded = (e) => {
+    const start = opacity.get(e);
+    return String((start === "" ? 1 : parseFloat(start)) * FADE);
+  };
 
+  // Hover and focus each hold an item; the pointer wins while both do, and
+  // when one lets go the other's item shows again.
+  let hovered = null;
+  let focused = null;
   let current = null;
+  function update() {
+    const key = hovered ?? focused;
+    key === null ? clear() : show(key);
+  }
   function show(key) {
     if (key === current) return;
     current = key;
@@ -46,7 +59,7 @@ export function enhance(svg, { hover = true, focus = true } = {}) {
     for (const element of drawn) {
       const on = lit.has(element.getAttribute("data-ds-item"));
       element.classList.toggle(HIGHLIGHT, on);
-      element.style.opacity = on ? opacity.get(element) : FADED;
+      element.style.opacity = on ? opacity.get(element) : faded(element);
     }
   }
   function clear() {
@@ -66,10 +79,13 @@ export function enhance(svg, { hover = true, focus = true } = {}) {
   };
   if (hover) {
     on("pointerover", (event) => {
-      const key = keyOf(event.target);
-      key ? show(key) : clear();
+      hovered = keyOf(event.target) ?? null;
+      update();
     });
-    on("pointerleave", clear);
+    on("pointerleave", () => {
+      hovered = null;
+      update();
+    });
   }
 
   // One tab stop per node: its first drawn element.
@@ -82,10 +98,13 @@ export function enhance(svg, { hover = true, focus = true } = {}) {
       stop.setAttribute("tabindex", "0");
     }
     on("focusin", (event) => {
-      const key = keyOf(event.target);
-      if (key) show(key);
+      focused = keyOf(event.target) ?? null;
+      update();
     });
-    on("focusout", clear);
+    on("focusout", () => {
+      focused = null;
+      update();
+    });
   }
 
   return function dispose() {
