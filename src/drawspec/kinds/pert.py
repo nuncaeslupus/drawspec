@@ -47,7 +47,17 @@ from drawspec.routing import (
     minimum_rank_gap,
     route_edges,
 )
-from drawspec.scene import Path, Primitive, Rect, Scene, TextLine, TextSpan, centred_lines
+from drawspec.scene import (
+    Item,
+    Path,
+    Primitive,
+    Rect,
+    Scene,
+    TextLine,
+    TextSpan,
+    centred_lines,
+    tagged,
+)
 from drawspec.schema import Document, Edge, PertActivity
 from drawspec.schema import Node as FlowNode
 from drawspec.text.measure import TextMeasurer
@@ -268,10 +278,18 @@ def pert_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
     """
     drawing = pert_drawing(document, theme, measurer)
     primitives: list[Primitive] = []
+    # A dependency is an edge, numbered in the order written: each activity's
+    # `after` entries in turn. The start and finish milestones carry nothing.
+    waits = [
+        (before, activity.id) for activity in document.pert_activities for before in activity.after
+    ]
+    edge_items = {ends: Item(f"edge:{number}", ends) for number, ends in enumerate(waits)}
     for route in drawing.routes:
-        primitives.extend(edge_primitives(route, theme))
-    for node in drawing.nodes.values():
-        primitives.extend(node_primitives(node, theme))
+        drawn = edge_primitives(route, theme)
+        primitives.extend(tagged(drawn, edge_items.get((route.source, route.target))))
+    for identifier, node in drawing.nodes.items():
+        item = None if identifier in (START_ID, FINISH_ID) else Item.node(identifier)
+        primitives.extend(tagged(node_primitives(node, theme), item))
     if drawing.key is not None:
         primitives.extend(node_primitives(drawing.key, theme))
     primitives.extend(drawing.notes)

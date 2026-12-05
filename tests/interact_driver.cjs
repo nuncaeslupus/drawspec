@@ -58,8 +58,15 @@ function state(id) {
       );
       window.disposeTagged = enhance(document.getElementById("tagged"));
       window.disposePlain = enhance(document.getElementById("plain"));
+      enhance(document.getElementById("family"));
     });
     const out = {};
+    // A stroke with `data-ds-also` lights for every node it names.
+    await page.focus('#family [data-ds-item="node:kid"]');
+    out.familyKid = await page.evaluate(state, "family");
+    await page.focus('#family [data-ds-item="node:dad"]');
+    out.familyDad = await page.evaluate(state, "family");
+    await page.evaluate(() => document.activeElement.blur());
     out.enhanced = await page.evaluate(state, "tagged");
     await page.hover('#tagged rect[data-ds-item="node:b"]', { force: true });
     out.hoverB = await page.evaluate(state, "tagged");

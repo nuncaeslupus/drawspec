@@ -46,7 +46,12 @@ export function enhance(
     byItem.get(key).push(element);
     const from = element.getAttribute("data-ds-from");
     const to = element.getAttribute("data-ds-to");
-    for (const end of from === null ? [] : [from, to]) {
+    // `data-ds-also`: a JSON array of further nodes the same stroke joins.
+    let also = [];
+    try {
+      also = JSON.parse(element.getAttribute("data-ds-also") ?? "[]");
+    } catch {}
+    for (const end of from === null ? [] : [from, to, ...also]) {
       link(`node:${end}`, key);
       link(key, `node:${end}`);
     }

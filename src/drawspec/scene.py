@@ -37,11 +37,13 @@ class Item:
 
     An edge is keyed by its position in the document's `edges` array, so its key
     is unique whatever characters node ids contain, and parallel edges need no
-    suffix. `ends` holds an edge's `from` and `to` node ids.
+    suffix. `ends` holds an edge's `from` and `to` node ids, and `more` any
+    further nodes one stroke joins (a family tree's line from a couple to a child).
     """
 
     key: str
     ends: tuple[str, str] | None = None
+    more: tuple[str, ...] = ()
 
     @classmethod
     def node(cls, node_id: str) -> Item:

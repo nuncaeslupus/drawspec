@@ -10,6 +10,13 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Added
+
+- **`--items` tags `cycle`, `automaton`, `argument`, `sankey`, `usecase`, `wardley`,
+  `pert`, `network` and `familytree`** (a stroke that joins more than two nodes names the
+  rest in a new `data-ds-also` JSON array, which `interact.js` follows), so the playground highlights an item with what it connects
+  to; the playground steps a `cycle` arrow by arrow.
+
 ### Fixed
 
 - **The playground follows the system's light or dark mode** until Dark is pressed;
