@@ -64,6 +64,7 @@ _ID_PATTERN: Final = re.compile(r'\bid="([^"]*)"')
 _URL_PATTERN: Final = re.compile(r"url\(#([^)]*)\)")
 _PAINT_PATTERN: Final = re.compile(r'\b(fill|stroke)="([^"]*)"')
 _TEXT_CONTENT: Final = re.compile(r"(</?(?:text|tspan|title|desc)\b[^>]*>)[^<]+")
+_ITEM_ATTRIBUTE: Final = re.compile(r' data-ds-(?:item|from|to)="[^"]*"')
 _STYLE_ELEMENT: Final = re.compile(r"<style>(.*?)</style>", re.DOTALL)
 _STYLE_ATTRIBUTE: Final = re.compile(r'\bstyle="([^"]*)"')
 _FONT_REFERENCE_PATTERN: Final = re.compile(
@@ -754,8 +755,10 @@ def check_embedding_safety(
 
     # The rules are about markup. A label is text, and text may say `id="x"`,
     # `report.ttf` or `url(#a)` without being any of those, so what sits between
-    # the tags of a text-bearing element is not searched.
+    # the tags of a text-bearing element is not searched. Nor is an item
+    # attribute: its value is an author's id, which is data in the same way.
     svg = _TEXT_CONTENT.sub(r"\1", svg)
+    svg = _ITEM_ATTRIBUTE.sub("", svg)
 
     identifiers = _ID_PATTERN.findall(svg)
     prefix = namespace
