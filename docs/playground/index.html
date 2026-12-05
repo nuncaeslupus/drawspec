@@ -26,7 +26,12 @@
     </div>
   </section>
   <section class="pane" aria-label="Drawing">
-    <div id="drawing" class="drawing" aria-live="polite"></div>
+    <div id="stepper" class="stepper" role="group" aria-label="Step through the drawing" hidden>
+      <button id="previous" type="button" title="Show one step less (Left arrow while the drawing has focus)">Previous</button>
+      <button id="step" type="button" title="Show the next message or commit (Right arrow while the drawing has focus)">Step</button>
+      <span id="step-status" aria-live="polite"></span>
+    </div>
+    <div id="drawing" class="drawing" tabindex="0" aria-label="Drawing" aria-live="polite"></div>
     <div id="hint" class="hint" aria-live="polite" hidden></div>
     <div id="messages" class="messages" hidden></div>
   </section>

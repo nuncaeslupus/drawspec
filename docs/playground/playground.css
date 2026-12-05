@@ -124,6 +124,7 @@ textarea {
   transition: opacity 0.15s;
 }
 .drawing.stale { opacity: 0.4; }
+.drawing:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .drawing svg { max-width: 100%; height: auto; }
 .drawing pre { margin: 0; font: 13px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .drawing .empty { color: var(--muted); align-self: center; }
@@ -150,3 +151,7 @@ textarea {
 .hint { flex: none; margin: 0 0 6px; padding: 6px 12px; font-size: 14px; overflow-wrap: anywhere; }
 .hint[hidden] { display: none; }
 .drawing [data-ds-item] { transition: opacity 120ms; }
+.stepper { flex: none; display: flex; align-items: center; gap: 8px; }
+.stepper[hidden] { display: none; }
+.stepper button:disabled { cursor: default; opacity: 0.45; }
+#step-status { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }

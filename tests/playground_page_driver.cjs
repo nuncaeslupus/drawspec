@@ -148,6 +148,70 @@ const marked = (page) => page.$$eval("#numbers span.bad", (spans) => spans.map((
       hintHidden: await page.$eval("#hint", (h) => h.hidden),
     };
     await page.click("#interactive");
+    await page.waitForSelector('#drawing svg [data-ds-item="node:b"]', { timeout: 20000 });
+
+    // 5. Stepping: Step and Previous show for a sequence, not for a flow; they
+    //    reveal the messages in order, the arrow keys drive them while the
+    //    drawing has focus, and an edit starts again from step 0.
+    out.step = { flowHidden: await page.$eval("#stepper", (s) => s.hidden) };
+    const STEPPED = {
+      version: 1,
+      kind: "sequence",
+      participants: ["a", "b", "c"].map((id) => ({ id, text: id.toUpperCase() })),
+      messages: [
+        { from: "a", to: "b", text: "one" },
+        { from: "b", to: "c", text: "two" },
+        { from: "c", to: "b", text: "three" },
+        { from: "b", to: "a", text: "four" },
+      ],
+    };
+    const stepState = () =>
+      page.evaluate(() => {
+        const edges = {};
+        for (const e of document.querySelectorAll('#drawing [data-ds-item^="edge:"]')) {
+          const key = e.getAttribute("data-ds-item");
+          const full = parseFloat(e.style.opacity || "1") > 0.5;
+          edges[key] = edges[key] === undefined ? full : edges[key] && full;
+        }
+        return {
+          status: document.getElementById("step-status").textContent,
+          previousDisabled: document.getElementById("previous").disabled,
+          stepDisabled: document.getElementById("step").disabled,
+          full: Object.keys(edges).filter((k) => edges[k]).sort(),
+          faded: Object.keys(edges).filter((k) => !edges[k]).sort(),
+        };
+      });
+    await page.fill("#source", JSON.stringify(STEPPED, null, 2));
+    await page.waitForSelector("#stepper:not([hidden])", { timeout: 20000 });
+    out.step.shown = await page.$eval("#stepper", (s) => !s.hidden);
+    out.step.start = await stepState();
+    await page.click("#step");
+    await page.click("#step");
+    out.step.twice = await stepState();
+    await page.click("#previous");
+    out.step.back = await stepState();
+    await page.focus("#drawing");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    out.step.arrowRight = await stepState();
+    await page.keyboard.press("ArrowLeft");
+    out.step.arrowLeft = await stepState();
+    for (let n = 0; n < 2; n++) await page.click("#step");
+    out.step.end = await stepState();
+    // An arrow in the editor moves the caret, never the step.
+    await page.focus("#source");
+    await page.keyboard.press("ArrowLeft");
+    out.step.editorArrow = (await stepState()).status;
+    STEPPED.messages[0].text = "one, edited";
+    await page.fill("#source", JSON.stringify(STEPPED, null, 2));
+    await page.waitForFunction(() => /^Step 0 of/.test(document.getElementById("step-status").textContent), null, {
+      timeout: 20000,
+    });
+    out.step.edited = await stepState();
+    await page.click("#interactive");
+    await page.waitForFunction(() => !document.querySelector("#drawing [data-ds-item]"));
+    out.step.interactiveOffHidden = await page.$eval("#stepper", (s) => s.hidden);
+    await page.click("#interactive");
 
     // 4. A share URL reopens the same document, theme and view.
     const read = (p) =>

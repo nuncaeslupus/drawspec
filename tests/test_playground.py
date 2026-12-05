@@ -420,3 +420,50 @@ def test_page_shortened_label_shows_full_text(page_results: dict[str, Any]) -> N
     interactive = page_results["interactive"]
     assert interactive["bLines"] > 1
     assert interactive["hint"] == f"b: {interactive['longText']}"
+
+
+def _edges(*indexes: int) -> list[str]:
+    return sorted(f"edge:{n}" for n in indexes)
+
+
+def test_page_step_buttons_only_for_ordered_kinds(page_results: dict[str, Any]) -> None:
+    step = page_results["step"]
+    assert step["flowHidden"], "Step shows for a flow document"
+    assert step["shown"], "Step is hidden for a sequence"
+    assert step["interactiveOffHidden"], "Step shows with Interactive off"
+
+
+def test_page_step_reveals_messages_in_order(page_results: dict[str, Any]) -> None:
+    step = page_results["step"]
+    start = step["start"]
+    assert start["status"] == "Step 0 of 4"
+    assert start["previousDisabled"] and not start["stepDisabled"]
+    assert start["full"] == _edges(0, 1, 2, 3) and start["faded"] == []
+    twice = step["twice"]
+    assert twice["status"] == "Step 2 of 4"
+    assert twice["full"] == _edges(0, 1) and twice["faded"] == _edges(2, 3)
+    assert not twice["previousDisabled"] and not twice["stepDisabled"]
+    end = step["end"]
+    assert end["status"] == "Step 4 of 4" and end["stepDisabled"]
+    assert end["full"] == _edges(0, 1, 2, 3)
+
+
+def test_page_step_previous_goes_back(page_results: dict[str, Any]) -> None:
+    back = page_results["step"]["back"]
+    assert back["status"] == "Step 1 of 4"
+    assert back["full"] == _edges(0) and back["faded"] == _edges(1, 2, 3)
+
+
+def test_page_step_arrow_keys_with_drawing_focused(page_results: dict[str, Any]) -> None:
+    step = page_results["step"]
+    assert step["arrowRight"]["status"] == "Step 3 of 4"
+    assert step["arrowRight"]["faded"] == _edges(3)
+    assert step["arrowLeft"]["status"] == "Step 2 of 4"
+    # Arrows in the editor leave the step alone.
+    assert step["editorArrow"] == "Step 4 of 4"
+
+
+def test_page_step_resets_on_edit(page_results: dict[str, Any]) -> None:
+    edited = page_results["step"]["edited"]
+    assert edited["status"] == "Step 0 of 4" and edited["previousDisabled"]
+    assert edited["faded"] == [] and edited["full"] == _edges(0, 1, 2, 3)
