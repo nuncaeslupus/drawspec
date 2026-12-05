@@ -217,7 +217,7 @@ const marked = (page) => page.$$eval("#numbers span.bad", (spans) => spans.map((
     // the page follows the system's light or dark until Dark is pressed.
     out.theme = {};
     const status = () => page.$eval("#status", (s) => s.textContent);
-    await page.fill("#source", JSON.stringify(SEQUENCE, null, 2));
+    await page.fill("#source", JSON.stringify({ ...SEQUENCE, title: "Demo" }, null, 2));
     await page.selectOption("#theme", "wheel");
     await page.waitForFunction(() => /changes nothing/.test(document.getElementById("status").textContent), null, {
       timeout: 20000,
@@ -239,6 +239,8 @@ const marked = (page) => page.$$eval("#numbers span.bad", (spans) => spans.map((
     await page.emulateMedia({ colorScheme: "light" });
     out.theme.systemLight = await pageTheme();
     await page.click("#dark");
+    // Two real system changes: dark, then back to light, which must not undo the press.
+    await page.emulateMedia({ colorScheme: "dark" });
     await page.emulateMedia({ colorScheme: "light" });
     out.theme.chosenDarkKept = await pageTheme();
     await page.click("#dark");

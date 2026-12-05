@@ -46,7 +46,7 @@ for (const key of ["indexURL", "wheelURL", "fonttoolsURL"]) {
   if (params.has(key)) loadOptions[key] = params.get(key);
 }
 
-const state = { view: "svg", interactive: true, dispose: () => {}, ds: null, timer: 0, markedLines: [], firstRenderDone: false, restoreError: null };
+const state = { view: "svg", interactive: true, dispose: () => {}, ds: null, timer: 0, markedLines: [], firstRenderDone: false, restoreError: null, generation: 0 };
 const startedAt = performance.now();
 
 // ---- storage that may be unavailable ---------------------------------------
@@ -78,15 +78,17 @@ function setDark(dark) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   el.dark.setAttribute("aria-pressed", String(dark));
 }
-const chosenDark = () => recall(DARK_KEY);
-setDark(chosenDark() === null ? systemDark.matches : chosenDark() === "1");
+// Held here too, so a press still counts when storage refuses the write.
+let darkChoice = recall(DARK_KEY);
+setDark(darkChoice === null ? systemDark.matches : darkChoice === "1");
 systemDark.addEventListener("change", (event) => {
-  if (chosenDark() === null) setDark(event.matches);
+  if (darkChoice === null) setDark(event.matches);
 });
 el.dark.addEventListener("click", () => {
   const dark = el.dark.getAttribute("aria-pressed") !== "true";
   setDark(dark);
-  remember(DARK_KEY, dark ? "1" : "0");
+  darkChoice = dark ? "1" : "0";
+  remember(DARK_KEY, darkChoice);
 });
 
 // ---- JSON pointer -> line ---------------------------------------------------
@@ -327,6 +329,7 @@ function showHint(key, text) {
 
 async function render() {
   if (!state.ds) return;
+  const generation = ++state.generation;
   const text = el.source.value;
   const theme = el.theme.value || undefined;
   // A theme with a sheet of its own is shown as its exported file; inline, a
@@ -355,15 +358,27 @@ async function render() {
   setStatus("ready");
   firstRendered();
   if (result.svg !== undefined && theme && theme !== "default" && profile === "inline") {
-    noteUnchangedTheme(text, theme, result.svg);
+    noteUnchangedTheme(text, theme, result.svg, generation);
   }
 }
 
+// The id namespace hashes the theme's name, so two drawings that differ only
+// there are the same drawing.
+const sameDrawing = (a, b) => a.replace(/\bds[0-9a-f]+/g, "ds") === b.replace(/\bds[0-9a-f]+/g, "ds");
+
 /** Say so when the chosen theme draws this document exactly as the default does. */
-async function noteUnchangedTheme(text, theme, svg) {
-  const plain = await state.ds.render(text, { theme: "default", items: state.interactive });
-  if (plain.superseded || text !== el.source.value || theme !== el.theme.value) return;
-  if (plain.svg === svg) setStatus(`ready: the ${theme} theme changes nothing in this drawing`);
+async function noteUnchangedTheme(text, theme, svg, generation) {
+  let plain;
+  try {
+    plain = await state.ds.render(text, { theme: "default", items: state.interactive });
+  } catch (error) {
+    setStatus(`the runtime failed: ${error.message}`, true);
+    return;
+  }
+  if (plain.superseded || generation !== state.generation) return; // a newer render owns the status
+  if (plain.svg !== undefined && sameDrawing(plain.svg, svg)) {
+    setStatus(`ready: the ${theme} theme changes nothing in this drawing`);
+  }
 }
 
 /** Signal the first render attempt, drawn or not, so a waiting test or tool need not time out. */
