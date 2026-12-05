@@ -55,6 +55,8 @@ _OPEN = re.compile(r"^(?P<indent> {0,3})(?P<fence>`{3,}|~{3,})\s*drawspec(?:\s+(
 _TRUE = frozenset({"", "true", "yes", "1"})
 _FALSE = frozenset({"false", "no", "0"})
 
+_ANY = re.compile(r"^ {0,3}(?P<fence>`{3,}|~{3,})")
+
 
 class FenceError(DrawspecError):
     """A drawspec fence could not be drawn: where it is, and why."""
@@ -133,17 +135,23 @@ class _FencePreprocessor(Preprocessor):
         out: list[str] = []
         index = 0
         while index < len(lines):
-            opened = _OPEN.match(lines[index])
-            if opened is None:
+            other = _ANY.match(lines[index])
+            if other is None:
                 out.append(lines[index])
                 index += 1
                 continue
-            fence = opened["fence"]
+            fence = other["fence"]
             closing = re.compile(rf"^ {{0,3}}{re.escape(fence[0])}{{{len(fence)},}}\s*$")
             end = next(
                 (at for at in range(index + 1, len(lines)) if closing.match(lines[at])),
                 len(lines),
             )
+            opened = _OPEN.match(lines[index])
+            if opened is None:
+                # Another language's fence, perhaps quoting a drawspec one: kept whole.
+                out.extend(lines[index : end + 1])
+                index = end + 1
+                continue
             where = f"{self.config['source'] or '<markdown>'}:{index + 1}"
             body = "\n".join(lines[index + 1 : end])
             try:

@@ -68,6 +68,12 @@ def test_other_fences_and_text_untouched() -> None:
     )
 
 
+def test_quoted_fence_is_left_alone() -> None:
+    quoted = "````markdown\n" + _page(SMALL) + "````\n"
+    html = markdown.markdown(quoted, extensions=["drawspec.markdown", "fenced_code"])
+    assert "<svg" not in html and "```drawspec" in html
+
+
 def test_bad_fence_names_line_and_pointer() -> None:
     page = _page({"kind": "flow", "nodes": [{"label": "no id"}]})
     with pytest.raises(FenceError, match=r"^page\.md:3: .*/nodes/0"):
