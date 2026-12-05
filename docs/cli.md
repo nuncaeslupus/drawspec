@@ -3,8 +3,7 @@
 # The command line
 
 ```
-usage: drawspec [-h] [--version]
-                {render,validate,theme,schema,kinds,example,agents,mcp} ...
+usage: drawspec [-h] [--version] {render,validate,theme,schema,kinds,example,agents,build,mcp} ...
 ```
 
 Nothing is printed to stdout but the thing that was asked for — the SVG, the
@@ -154,6 +153,21 @@ Write the AGENTS.md that belongs to the installed package, so the format an agen
 ```
 usage: drawspec agents [-h]
 ```
+
+### `drawspec build`
+
+Render each *.drawspec.json found under the paths (default: the current directory) to a standalone .svg beside it, for a README or any page that links an image. Only changed files are written. With --check nothing is written, and the command fails listing the drawings that are stale or missing.
+
+```
+usage: drawspec build [-h] [--check] [--dark] [--theme THEME] [paths ...]
+```
+
+| Argument | What it does |
+|---|---|
+| `paths` | Files or directories. |
+| `--check` | Write nothing; fail if any drawing is stale. |
+| `--dark` | Also write <name>.dark.svg with light ink, for prefers-color-scheme: dark. |
+| `--theme` | A bundled theme name or a theme file, for every document. |
 
 ### `drawspec mcp`
 

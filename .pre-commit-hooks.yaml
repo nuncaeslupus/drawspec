@@ -1,0 +1,8 @@
+# pre-commit hook: fail a commit whose *.drawspec.json no longer matches its .svg.
+# Run `drawspec build` (add --dark if you commit dark drawings) to fix, then add the SVGs.
+- id: drawspec-build
+  name: drawspec drawings are up to date
+  entry: drawspec build --check
+  language: python
+  files: \.drawspec\.json$
+  pass_filenames: true

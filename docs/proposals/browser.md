@@ -1,7 +1,7 @@
 # Proposal: drawspec in the browser
 
 Status: **built** (phase 1, 2026-12-04; owner decisions settled the same day). Phase 2 built
-the same day from `arsenal/project/INTERACT/` (opt-in `data-ds-*` attributes, `interact.js`). Phase 3 built 2026-12-05 from `arsenal/project/ROLES/`: an item's `link`, and stepping through a `sequence` or `gitgraph`; collapsing a `decision`'s branches is deferred. Phase 1 is specified in full; phases 2–4 are outlines, each to get its
+the same day from `arsenal/project/INTERACT/` (opt-in `data-ds-*` attributes, `interact.js`). Phase 3 built 2026-12-05 from `arsenal/project/ROLES/`: an item's `link`, and stepping through a `sequence` or `gitgraph`; collapsing a `decision`'s branches is deferred. Phase 4 built 2026-12-05 from `arsenal/project/EMBED/`: the MkDocs plugin and Markdown extension, `drawspec build` with `--dark` and `--check`, the GitHub Action and a pre-commit hook; the client-side fallback is deferred. Phase 1 is specified in full; phases 2–4 are outlines, each to get its
 own proposal before it is built. Size **M** for phase 1 (no change to the format or to
 layout; one loader, one page, one CI job).
 
@@ -180,13 +180,13 @@ be checked against real figures before it is designed: collapse a `decision`'s b
 format holds: what cannot be drawn well is refused, and the static SVG remains complete
 without the script.
 
-## Phase 4 — embedding (outline)
+## Phase 4 — embedding (built: MkDocs and GitHub, 2026-12-05)
 
 Pre-render at build time, so readers download SVG, not Python:
 
 * **Markdown / MkDocs plugin:** ` ```drawspec ` fences become inline SVG during the site
   build (native Python, no Pyodide).
-* **GitHub Action:** render the fences or `*.drawspec.json` files in a repository and
+* **GitHub Action:** render the `*.drawspec.json` files in a repository (`drawspec build`) and
   commit or attach the SVG.
 * **Client-side fallback:** a page that cannot pre-render includes `drawspec.js` and turns
   fences into drawings on load, Mermaid-style, paying the runtime cost once.
