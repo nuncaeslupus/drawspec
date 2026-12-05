@@ -3,8 +3,7 @@
 # The command line
 
 ```
-usage: drawspec [-h] [--version]
-                {render,validate,theme,schema,kinds,example,agents,build,mcp} ...
+usage: drawspec [-h] [--version] {render,validate,theme,schema,kinds,example,agents,build,mcp} ...
 ```
 
 Nothing is printed to stdout but the thing that was asked for — the SVG, the

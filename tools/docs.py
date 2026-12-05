@@ -485,7 +485,8 @@ def cli_markdown() -> str:
         "# The command line",
         "",
         "```",
-        parser.format_usage().strip(),
+        # One line: Python 3.12 and 3.13 wrap the command list at different places.
+        " ".join(parser.format_usage().split()),
         "```",
         "",
         "Nothing is printed to stdout but the thing that was asked for — the SVG, the",
