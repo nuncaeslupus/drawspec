@@ -322,6 +322,8 @@ of milliseconds.
 - **Share** copies a link whose `#v1:` fragment carries the document, theme and
   view, compressed. Nothing is sent to a server.
 - **Text** shows the plain-text drawing for the kinds that have one.
+- **Interactive** (on by default) lights a node and its edges when you hover or
+  focus it, fades the rest, and shows the item's whole text under the drawing.
 
 To run the playground locally, `make playground` builds the wheel next to the page;
 serve `docs/playground/` with any static server.
@@ -341,6 +343,36 @@ ds.terminate();
 `doc` is an object or JSON text. A refusal resolves with `error` (and its `pointer`)
 rather than rejecting; only a runtime or network failure rejects. When calls overlap,
 the latest wins and a replaced call resolves `{superseded: true}`.
+
+### Highlighting items
+
+`drawspec render --items` (or `render(doc, items=True)`, or `items: true` in a
+`ds.render` call) tags each element drawn for a source item, so a script can find
+it. It is off by default, and without it the SVG is byte for byte the same.
+
+```
+data-ds-item="node:T1"                                  # a node, by its id
+data-ds-item="edge:3" data-ds-from="T1" data-ds-to="T2" # an edge, by its index in `edges`
+```
+
+Tagged kinds: `flow`, `states`, `lanes`, `tree`, `sequence` (a message is an edge,
+by its index in `messages`), `entities` and `mindmap` (whose branches have no ids,
+so a branch is keyed by its JSON pointer: `node:/branches/0/branches/2`, and the centre is `node:/centre`). Frames,
+legends and titles carry nothing.
+
+`docs/playground/interact.js` turns those attributes into hover and focus
+highlighting, with no build step:
+
+```js
+import { enhance } from "./interact.js";
+
+const dispose = enhance(svgElement, { hover: true, focus: true, onChange: (key) => {} });
+dispose(); // back to the static drawing
+```
+
+Hovering or focusing a node lights it and its edges (an edge lights its two nodes)
+and fades everything else, by opacity only, so every theme reads the same. Each
+node gets one tab stop. An SVG without the attributes is left alone.
 
 ## Embedding the output
 

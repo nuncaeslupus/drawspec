@@ -1,6 +1,7 @@
 # Proposal: drawspec in the browser
 
-Status: **built** (phase 1, 2026-12-04; owner decisions settled the same day). Phase 1 is specified in full; phases 2–4 are outlines, each to get its
+Status: **built** (phase 1, 2026-12-04; owner decisions settled the same day). Phase 2 built
+the same day from `arsenal/project/INTERACT/` (opt-in `data-ds-*` attributes, `interact.js`). Phase 1 is specified in full; phases 2–4 are outlines, each to get its
 own proposal before it is built. Size **M** for phase 1 (no change to the format or to
 layout; one loader, one page, one CI job).
 
@@ -150,7 +151,7 @@ The PR that builds phase 1 also updates `README.md` (a "try it in the browser" l
 (the playground as a place to check a document), `CHANGELOG.md` (Unreleased), and this
 file's row in `README.md` here.
 
-## Phase 2 — light interactivity on the drawn SVG (outline)
+## Phase 2 — light interactivity on the drawn SVG (built, 2026-12-04)
 
 Plain JavaScript over the SVG drawspec already emits, opt-in, no change to the drawing
 itself:
