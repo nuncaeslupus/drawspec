@@ -127,6 +127,14 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     render.add_argument(
+        "--items",
+        action="store_true",
+        help=(
+            "for svg: tag each element drawn for a node or edge with data-ds-* attributes, "
+            "so a script can highlight it (off by default)"
+        ),
+    )
+    render.add_argument(
         "--charset",
         choices=CHARSETS,
         help="for text: box-drawing characters, or ASCII only (default unicode)",
@@ -372,7 +380,11 @@ def _render(arguments: argparse.Namespace) -> int:
             ).rstrip("\n")
         else:
             svg = render_document(
-                document, arguments.theme, arguments.profile, variants=variants or None
+                document,
+                arguments.theme,
+                arguments.profile,
+                variants=variants or None,
+                items=arguments.items,
             )
     except DrawspecError as error:
         return _refuse(error)

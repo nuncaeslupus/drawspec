@@ -53,6 +53,7 @@ def render(
     profile: str = "inline",
     *,
     variants: Mapping[str, Theme | str | Path] | None = None,
+    items: bool = False,
 ) -> str:
     """Render a document mapping to SVG.
 
@@ -66,6 +67,9 @@ def render(
             colours as CSS custom properties and switches between them — see
             `drawspec.variants`. A variant named `dark` also follows the reader's
             `prefers-color-scheme`. `theme` is the base and answers to `light`.
+        items: write `data-ds-item` (and an edge's `data-ds-from`/`data-ds-to`) on
+            each element drawn for a node or edge, for a script to highlight. Off
+            by default; the drawing is the same either way.
 
     Raises:
         DocumentError: the document violates the schema, with the offending
@@ -76,7 +80,7 @@ def render(
         EmitError: a primitive names a role the theme does not declare, or the
             SVG failed its own embedding-safety check.
     """
-    return render_document(parse_document(document), theme, profile, variants=variants)
+    return render_document(parse_document(document), theme, profile, variants=variants, items=items)
 
 
 def render_document(
@@ -85,13 +89,14 @@ def render_document(
     profile: str = "inline",
     *,
     variants: Mapping[str, Theme | str | Path] | None = None,
+    items: bool = False,
 ) -> str:
     """Render an already-parsed `Document`. See `render`."""
     if variants:
         check_names(list(variants))
     drawing, fitted, sheet = _drawn(document, theme, profile)
     if not variants:
-        return emit(drawing, fitted, profile, sheet=sheet)
+        return emit(drawing, fitted, profile, sheet=sheet, items=items)
 
     # Every theme is drawn under the base's namespace and with patterns named by
     # use, so the drawings can differ only in paint — which `merged` checks.
@@ -100,13 +105,27 @@ def render_document(
         (
             BASE_NAME,
             fitted,
-            emit(drawing, fitted, profile, namespace=namespace, sheet=sheet, ordinal=True),
+            emit(
+                drawing,
+                fitted,
+                profile,
+                namespace=namespace,
+                sheet=sheet,
+                ordinal=True,
+                items=items,
+            ),
         )
     ]
     for name, source in variants.items():
         other, other_theme, other_sheet = _drawn(document, source, profile)
         svg = emit(
-            other, other_theme, profile, namespace=namespace, sheet=other_sheet, ordinal=True
+            other,
+            other_theme,
+            profile,
+            namespace=namespace,
+            sheet=other_sheet,
+            ordinal=True,
+            items=items,
         )
         drawings.append((name, other_theme, svg))
     svg = merged(drawings, namespace)
