@@ -204,8 +204,9 @@ _LINK: Final = FieldSpec(
         "relative to the page, or a `#fragment`. Every element drawn for the item is "
         "wrapped in an `<a>` to it, in the default SVG too, and the link opens in the "
         "same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. "
-        "**Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap` or "
-        "`entities`.**"
+        "**Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, "
+        "`entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a "
+        "`usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**"
     ),
 )
 
@@ -1254,6 +1255,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "`Reserved, idle` — drawn lighter, with the bands that reach it)."
             ),
         ),
+        _LINK,
     ),
     "sankey-flow": (
         FieldSpec(
@@ -1287,6 +1289,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "darker)."
             ),
         ),
+        _LINK,
     ),
     "axis-numberline": (
         FieldSpec(
@@ -1605,6 +1608,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "the note type, unboxed, on a dashed connector)."
             ),
         ),
+        _LINK,
     ),
     "familytree-person": (
         FieldSpec(
@@ -1707,6 +1711,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "there is no proband — a heavier symbol and a bold name."
             ),
         ),
+        _LINK,
     ),
     "familytree-couple": (
         FieldSpec(
@@ -2081,6 +2086,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "that `inherits` stands on its parent's side."
             ),
         ),
+        _LINK,
     ),
     "usecase-case": (
         FieldSpec(
@@ -2102,6 +2108,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "there is no boundary to name."
             ),
         ),
+        _LINK,
     ),
     "usecase-system": (
         FieldSpec(
@@ -2146,6 +2153,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "actor or use case to use case: a hollow triangle at the general end)."
             ),
         ),
+        _LINK,
     ),
     "packet-field": (
         FieldSpec(
@@ -2258,6 +2266,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "circles: drawspec refuses a loop and names it."
             ),
         ),
+        _LINK,
     ),
     "automaton-state": (
         FieldSpec(
@@ -2287,6 +2296,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "Give it on every state or none, and never with a transition's `output`."
             ),
         ),
+        _LINK,
     ),
     "automaton-transition": (
         FieldSpec(
@@ -2512,6 +2522,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "`10.0.1.0/24`. Words, not parsed: drawspec checks nothing about it."
             ),
         ),
+        _LINK,
     ),
     "network-attachment": (
         FieldSpec(
@@ -2569,6 +2580,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "over the bus, a jump that does not join it, and the fewest hops win."
             ),
         ),
+        _LINK,
     ),
     "network-group": (
         FieldSpec(
@@ -2781,6 +2793,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "of the value chain. The anchor is drawn above them, across the top row."
             ),
         ),
+        _LINK,
     ),
     "wardley-component": (
         FieldSpec(
@@ -2837,6 +2850,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "regulation. Drawn as a heavy bar on its right, the way it would move."
             ),
         ),
+        _LINK,
     ),
     "wardley-note": (
         _text(),

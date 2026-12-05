@@ -52,7 +52,7 @@ from drawspec.kinds.sequence import (
     stick_figure,
 )
 from drawspec.routing import Route, edge_primitives
-from drawspec.scene import Ellipse, Primitive, Scene, TextRun, centred_lines
+from drawspec.scene import Ellipse, Item, Primitive, Scene, TextRun, centred_lines, tagged
 from drawspec.schema import USECASE_DRAWN_ROLES, Document, usecase_columns, usecase_sides
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -1235,32 +1235,45 @@ def _drawn(
     document: Document, layout: _Layout, theme: Theme, measurer: TextMeasurer
 ) -> UsecaseDrawing:
     primitives: list[Primitive] = []
+    # A line is one of the document's edges, whichever way round it was drawn.
+    edge_items: dict[tuple[str, str, str], Item] = {}
+    for number, edge in enumerate(document.usecase_edges):
+        written = Item.edge(number, edge.source, edge.target)
+        edge_items.setdefault((edge.source, edge.target, edge.role), written)
+        edge_items.setdefault((edge.target, edge.source, edge.role), written)
+    line_items = [edge_items.get((line.source, line.target, line.role)) for line in layout.lines]
     for frame in layout.frames:
         primitives.extend(frame_primitives(frame, theme, measurer))
-    for line in layout.lines:
+    for line, line_item in zip(layout.lines, line_items, strict=True):
         route = Route(line.source, line.target, USECASE_DRAWN_ROLES[line.role], line.points)
-        primitives.extend(edge_primitives(route, theme))
-    for case in layout.cases.values():
+        primitives.extend(tagged(edge_primitives(route, theme), line_item))
+    for identifier, case in layout.cases.items():
         box = case.box.moved_to(case.cx - case.rx, case.cy - case.ry)
-        primitives.append(Ellipse(CASE_ROLE, cx=case.cx, cy=case.cy, rx=case.rx, ry=case.ry))
-        primitives.extend(text_runs(box, theme, measurer))
-    for actor in layout.actors.values():
-        primitives.extend(stick_figure(actor.x, actor.y + actor.figure, actor.unit))
-        primitives.extend(centred_lines(actor.name, actor.x, actor.name_rect[1], NAME_ROLE, "body"))
+        drawn: list[Primitive] = [
+            Ellipse(CASE_ROLE, cx=case.cx, cy=case.cy, rx=case.rx, ry=case.ry),
+            *text_runs(box, theme, measurer),
+        ]
+        primitives.extend(tagged(drawn, Item.node(identifier)))
+    for identifier, actor in layout.actors.items():
+        figure = [
+            *stick_figure(actor.x, actor.y + actor.figure, actor.unit),
+            *centred_lines(actor.name, actor.x, actor.name_rect[1], NAME_ROLE, "body"),
+        ]
+        primitives.extend(tagged(figure, Item.node(identifier)))
 
     size = theme.scale["label"]
     font = theme.font.default
     gap = LABEL_GAP * theme.scale["body"] / 11
     grow = theme.edge.clearance / 3
     labels: list[tuple[float, float, float, float]] = []
-    for line in layout.lines:
+    for line, line_item in zip(layout.lines, line_items, strict=True):
         word = KEYWORDS.get(line.role)
         if word is None:
             continue
         extents = measurer.measure(word, font, size)
         spot = _label_box(line, extents.width, extents.height, gap, labels, layout, grow)
         labels.append(spot)
-        primitives.append(
+        keyword = (
             # A keyword is an edge's label: a plain run, as `routing` sets one.
             TextRun(
                 USECASE_DRAWN_ROLES[line.role],
@@ -1270,8 +1283,9 @@ def _drawn(
                 level="label",
                 font=font,
                 anchor="middle",
-            )
+            ),
         )
+        primitives.extend(tagged(keyword, line_item))
 
     width = max([layout.width, *(box[2] for box in labels)])
     height = max([layout.height, *(box[3] for box in labels)])

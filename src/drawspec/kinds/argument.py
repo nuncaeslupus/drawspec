@@ -37,7 +37,18 @@ from typing import Final
 
 from drawspec.errors import FitError
 from drawspec.routing import end_marker
-from drawspec.scene import Path, Primitive, Rect, Scene, TextLine, TextRun, TextSpan, moved
+from drawspec.scene import (
+    Item,
+    Path,
+    Primitive,
+    Rect,
+    Scene,
+    TextLine,
+    TextRun,
+    TextSpan,
+    moved,
+    tagged,
+)
 from drawspec.schema import ArgumentPoint, Document
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, bold_lines, wrap
@@ -371,6 +382,10 @@ def _drawing(
         theme.mark.colour_for(theme.mark.fills.index(fill)) if fill in theme.mark.fills else ""
     )
 
+    # A connector is the `on` link of the point it rises from, keyed by that
+    # point's index in `points`; a bracketed group's is its first member's.
+    order = {point.id: number for number, point in enumerate(document.points)}
+
     for depth in depths:
         row_bottom = tops[depth] + max(box.height for box in rows[depth])
         for box in rows[depth]:
@@ -389,6 +404,7 @@ def _drawing(
             bottom = box.y + box.height
             for each, port, level in zip(box.units, plan.ports, plan.lanes, strict=True):
                 first = each.members[0]
+                unit_start = len(lines)
                 role = CONNECTOR_ROLES[first.point.role if first.point else "step"]
                 if len(each.members) > 1:
                     # A bracket over the whole group, its ends turned down onto the
@@ -430,6 +446,9 @@ def _drawing(
                 shaft = (*route[:-1], (port, bottom + tip_back * 0.6))
                 lines.append(Path(role, points=shaft))
                 lines.extend(head)
+                if first.id in order:
+                    link = Item(f"edge:{order[first.id]}", (first.id, box.id))
+                    lines[unit_start:] = tagged(lines[unit_start:], link)
                 connectors.append(
                     ConnectorDrawn(
                         members=tuple(m.id for m in each.members),
@@ -442,8 +461,8 @@ def _drawing(
     for depth in depths:
         for box in rows[depth]:
             shapes_, texts_, entry = _box_primitives(box, theme, unit, fill, fill_colour)
-            shapes.extend(shapes_)
-            texts.extend(texts_)
+            shapes.extend(tagged(shapes_, Item.node(box.id)))
+            texts.extend(tagged(texts_, Item.node(box.id)))
             if entry is not None:
                 drawn.append(entry)
 

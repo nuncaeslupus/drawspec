@@ -35,7 +35,7 @@ from typing import Final
 
 from drawspec.errors import FitError
 from drawspec.kinds.treemap import bold
-from drawspec.scene import Polygon, Primitive, Scene, TextLine, TextSpan, moved
+from drawspec.scene import Item, Polygon, Primitive, Scene, TextLine, TextSpan, moved, tagged
 from drawspec.schema import (
     SANKEY_BAND,
     Document,
@@ -289,16 +289,16 @@ def sankey_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> 
         return FLOW_TINT
 
     for position in sorted(range(len(flows)), key=lambda p: (tint(flows[p]), p)):
-        primitives.append(
-            Polygon(
-                BAND_ROLE,
-                points=bands[position],
-                fill="solid",
-                fill_colour=INK,
-                fill_opacity=tint(flows[position]),
-                region=True,
-            )
+        flow = flows[position]
+        band_drawn = Polygon(
+            BAND_ROLE,
+            points=bands[position],
+            fill="solid",
+            fill_colour=INK,
+            fill_opacity=tint(flow),
+            region=True,
         )
+        primitives.extend(tagged((band_drawn,), Item.edge(position, flow.source, flow.target)))
 
     bars: dict[str, _Rect] = {}
     label_bounds: dict[str, _Rect] = {}
@@ -307,15 +307,14 @@ def sankey_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> 
         item = items[("n", index, column)]
         left, right = bar_edges(column)
         bars[node.id] = (left, item.top, bar, item.thickness)
-        primitives.append(
-            Polygon(
-                node.role,
-                points=_corners(left, item.top, bar, item.thickness),
-                fill="solid",
-                fill_colour=INK,
-                fill_opacity=NOTE_BAR_TINT if node.role == "note" else BAR_TINT,
-            )
+        bar_drawn = Polygon(
+            node.role,
+            points=_corners(left, item.top, bar, item.thickness),
+            fill="solid",
+            fill_colour=INK,
+            fill_opacity=NOTE_BAR_TINT if node.role == "note" else BAR_TINT,
         )
+        primitives.extend(tagged((bar_drawn,), Item.node(node.id)))
         label = labels[index]
         if column == 0:
             anchor, x_text, x_left = "end", left - label_gap, left - label_gap - label.width
@@ -327,7 +326,7 @@ def sankey_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> 
             middle = (left + right) / 2
             anchor, x_text, x_left = "middle", middle, middle - label.width / 2
             y_text = item.top - label_gap - label.height
-        texts.extend(label.lines(x_text, y_text, anchor))
+        texts.extend(tagged(label.lines(x_text, y_text, anchor), Item.node(node.id)))
         label_bounds[node.id] = (x_left, y_text, label.width, label.height)
 
     # The drawing's own top and bottom: a side label may stand clear of its bar.

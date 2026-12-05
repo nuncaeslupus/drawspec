@@ -41,7 +41,17 @@ from typing import Final
 from drawspec.errors import DrawspecError, FitError
 from drawspec.layout import LayeredEngine, LayoutEdge, LayoutNode, Spacing, best_layout
 from drawspec.routing import Label, Route, edge_primitives, label_primitives
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextLine, TextSpan
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextLine,
+    TextSpan,
+    tagged,
+)
 from drawspec.schema import AutomatonTransition, Document
 from drawspec.text.measure import TextMeasurer
 from drawspec.textgrid import (
@@ -263,20 +273,27 @@ def automaton_scene(document: Document, theme: Theme, measurer: TextMeasurer) ->
     drawing = automaton_drawing(document, theme, measurer)
     body = measurer.measure("", theme.font.default, theme.scale["body"])
     primitives: list[Primitive] = []
-    for arc in drawing.arcs:
-        primitives.extend(
-            edge_primitives(Route(arc.source, arc.target, MOVE_ROLE, arc.points), theme)
-        )
+    # An arc carries every move between its two states; it is tagged by the
+    # first of them, its index in `transitions`.
+    first: dict[tuple[str, str], Item] = {}
+    for number, move in enumerate(document.automaton_transitions):
+        first.setdefault((move.source, move.target), Item.edge(number, move.source, move.target))
+    arc_items = [first.get((arc.source, arc.target)) for arc in drawing.arcs]
+    for arc, item in zip(drawing.arcs, arc_items, strict=True):
+        drawn = edge_primitives(Route(arc.source, arc.target, MOVE_ROLE, arc.points), theme)
+        primitives.extend(tagged(drawn, item))
     primitives.extend(
         edge_primitives(Route("", "", MOVE_ROLE, drawing.start), theme)  # from nowhere
     )
     gap = RING_GAP * theme.scale["body"] / 11
-    for circle in drawing.circles.values():
-        primitives.append(Ellipse(STATE_ROLE, cx=circle.cx, cy=circle.cy, rx=circle.r, ry=circle.r))
+    for identifier, circle in drawing.circles.items():
+        state: list[Primitive] = [
+            Ellipse(STATE_ROLE, cx=circle.cx, cy=circle.cy, rx=circle.r, ry=circle.r)
+        ]
         if circle.accepting:
             inner = circle.r - gap
-            primitives.append(Ellipse(STATE_ROLE, cx=circle.cx, cy=circle.cy, rx=inner, ry=inner))
-        primitives.append(
+            state.append(Ellipse(STATE_ROLE, cx=circle.cx, cy=circle.cy, rx=inner, ry=inner))
+        state.append(
             TextLine(
                 STATE_ROLE,
                 x=circle.cx,
@@ -286,8 +303,9 @@ def automaton_scene(document: Document, theme: Theme, measurer: TextMeasurer) ->
                 anchor="middle",
             )
         )
-    for label in drawing.labels:
-        primitives.extend(label_primitives(label))
+        primitives.extend(tagged(state, Item.node(identifier)))
+    for label, item in zip(drawing.labels, arc_items, strict=True):
+        primitives.extend(tagged(label_primitives(label), item))
     return Scene(
         width=drawing.width,
         height=drawing.height,

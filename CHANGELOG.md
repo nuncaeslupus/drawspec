@@ -12,6 +12,16 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- **`--items` tags `cycle`, `automaton`, `argument`, `sankey`, `usecase`, `wardley`,
+  `pert`, `network` and `familytree`** (a stroke that joins more than two nodes names the
+  rest in a new `data-ds-also` JSON array, which `interact.js` follows), so the playground highlights an item with what it connects
+  to; the playground steps a `cycle` arrow by arrow.
+
+- **`link` on the newly interactive kinds**: `cycle` steps and edges, `automaton` states,
+  `argument` points, `sankey` nodes and flows, `usecase` actors, use cases and edges,
+  `wardley` anchors and components, `pert` activities, `network` networks and hosts, and
+  `familytree` people. In text output (`pert`, `automaton`, `network`) it follows the words.
+
 - **Drawings in MkDocs and Python-Markdown.** `pip install 'drawspec[mkdocs]'` adds an
   MkDocs plugin (`drawspec`) and a Markdown extension (`drawspec.markdown`): a
   ` ```drawspec ` fence becomes its inline SVG while the site builds, byte for byte what
@@ -27,6 +37,12 @@ against it would stop working. Everything below is about the *package*.
   (`drawspec-build`).
 
 ### Fixed
+
+- **The playground follows the system's light or dark mode** until Dark is pressed;
+  before, it saved the system's mode on the first visit and never followed it again.
+- **The playground's theme picker shows what a theme changes.** A theme with a sheet of
+  its own (blueprint) is drawn as its exported file, and a theme that changes nothing in
+  the current drawing says so. The browser request takes an optional `profile`.
 
 - **SVG ids are the same on every platform.** The id prefix digest rounds floats to
   six places first, so a last-bit difference in `sin`/`cos` (glibc against Pyodide's

@@ -6,6 +6,7 @@ the same bytes whether or not primitives carry an item.
 
 from __future__ import annotations
 
+import html
 import json
 import pathlib
 import re
@@ -151,11 +152,139 @@ def test_graph_references_tag_every_node_and_edge(path: pathlib.Path) -> None:
     assert _untagged(document) == set()
 
 
-@pytest.mark.parametrize("kind", ["sequence", "tree", "mindmap", "entities", "gitgraph"])
+def _untagged_graph(document: Any) -> set[str]:
+    """As `_untagged`, for cycle, automaton and sankey.
+
+    An automaton's arc carries every move between its two states and is keyed by
+    the first; a cycle's hub is a node too.
+    """
+    found = {
+        (key, source, target) for key, source, target in TAG.findall(render(document, items=True))
+    }
+    nodes = [*(document.get("nodes") or document.get("states") or ())]
+    if "hub" in document:
+        nodes.append(document["hub"])
+    edges = document.get("edges") or document.get("transitions") or document.get("flows") or ()
+    first: dict[tuple[str, str], int] = {}
+    for index, edge in enumerate(edges):
+        first.setdefault((edge["from"], edge["to"]), index)
+    wanted = {(f"node:{node['id']}", "", "") for node in nodes}
+    wanted |= {(f"edge:{i}", *ends) for ends, i in first.items()}
+    return {key for key, _, _ in wanted - found}
+
+
+def _untagged_argument(document: Any) -> set[str]:
+    """As `_untagged`, for an argument: a connector is its point's `on`, by index.
+
+    A bracketed group shares one connector, keyed by its first member, so only
+    every point and the claim are required, and every edge found must be right.
+    """
+    tags = TAG.findall(render(document, items=True))
+    points = document["points"]
+    wanted = {f"node:{point['id']}" for point in points} | {"node:claim"}
+    missing = wanted - {key for key, _, _ in tags}
+    wrong = {
+        key
+        for key, source, target in tags
+        if key.startswith("edge:")
+        and (points[int(key[5:])]["id"], points[int(key[5:])]["on"]) != (source, target)
+    }
+    connected = {points[int(key[5:])]["on"] for key, _, _ in tags if key.startswith("edge:")}
+    lonely = {f"node:{p['on']}" for p in points} - {f"node:{on}" for on in connected}
+    return missing | wrong | lonely
+
+
+def _edges_of(document: Any) -> tuple[list[str], list[tuple[str, str]]]:
+    """The node ids and the numbered edges' ends of a usecase, wardley, pert or network."""
+    kind = document["kind"]
+    if kind == "usecase":
+        nodes = [x["id"] for x in [*document["actors"], *document["usecases"]]]
+        return nodes, [(e["from"], e["to"]) for e in document.get("edges", [])]
+    if kind == "wardley":
+        owners = [*document.get("anchors", []), *document["components"]]
+        return [x["id"] for x in owners], [(x["id"], n) for x in owners for n in x.get("needs", [])]
+    if kind == "pert":
+        activities = document["activities"]
+        ends = [(b, x["id"]) for x in activities for b in x.get("after", [])]
+        return [x["id"] for x in activities], ends
+    order = [network["id"] for network in document["networks"]]
+    ends = [
+        (host["id"], network)
+        for host in document["hosts"]
+        for network in sorted((n["network"] for n in host["networks"]), key=order.index)
+    ]
+    return [*order, *(host["id"] for host in document["hosts"])], ends
+
+
+def _untagged_numbered(document: Any) -> set[str]:
+    """As `_untagged`, for kinds whose edges are numbered in the order written.
+
+    A network host's line is one stroke past every bus it joins, so only the
+    attachments it draws apart are required there; every tag found must be right.
+    """
+    tags = TAG.findall(render(document, items=True))
+    nodes, ends = _edges_of(document)
+    wanted = {f"node:{node}" for node in nodes}
+    if document["kind"] != "network":
+        wanted |= {f"edge:{number}" for number in range(len(ends))}
+    wrong = {
+        key
+        for key, source, target in tags
+        if key.startswith("edge:") and ends[int(key[5:])] != (source, target)
+    }
+    return (wanted - {key for key, _, _ in tags}) | wrong
+
+
+def _untagged_familytree(document: Any) -> set[str]:
+    """As `_untagged`, for a family tree: a couple's lines join both partners and
+    every child (`data-ds-also`), a child's drop the partners and that child."""
+    svg = render(document, items=True)
+    found = {key for key, _, _ in TAG.findall(svg)}
+    wanted = {f"node:{person['id']}" for person in document["people"]}
+    for number, couple in enumerate(document.get("couples", [])):
+        wanted.add(f"edge:{number}")
+        if couple.get("children"):
+            also = re.search(rf'data-ds-item="edge:{number}"[^>]*data-ds-also="([^"]*)"', svg)
+            if also is None or json.loads(html.unescape(also[1])) != couple["children"]:
+                wanted.add(f"edge:{number} (children)")
+    return wanted - found
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "familytree",
+        "usecase",
+        "wardley",
+        "pert",
+        "network",
+        "sequence",
+        "tree",
+        "mindmap",
+        "entities",
+        "gitgraph",
+        "cycle",
+        "automaton",
+        "sankey",
+        "argument",
+    ],
+)
 def test_kind_references_tag_every_item(kind: str) -> None:
     paths = _references(kind)
     assert paths
-    untagged = {"mindmap": _untagged_mindmap, "gitgraph": _untagged_gitgraph}.get(kind, _untagged)
+    untagged = {
+        "mindmap": _untagged_mindmap,
+        "gitgraph": _untagged_gitgraph,
+        "cycle": _untagged_graph,
+        "automaton": _untagged_graph,
+        "sankey": _untagged_graph,
+        "argument": _untagged_argument,
+        "familytree": _untagged_familytree,
+        "usecase": _untagged_numbered,
+        "wardley": _untagged_numbered,
+        "pert": _untagged_numbered,
+        "network": _untagged_numbered,
+    }.get(kind, _untagged)
     for path in paths:
         document = json.loads(path.read_text(encoding="utf-8"))
         assert untagged(document) == set(), path.stem

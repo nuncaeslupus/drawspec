@@ -82,3 +82,14 @@ def test_handle_oversized_integer_returns_request_error() -> None:
         json.dumps({"document": '{"version": ' + huge + "}"}),
     ):
         assert json.loads(handle(request))["error"]["type"] == "RequestError"
+
+
+def test_handle_standalone_profile_draws_the_sheet() -> None:
+    inline = call(document=FLOW, theme="blueprint")["svg"]
+    standalone = call(document=FLOW, theme="blueprint", profile="standalone")["svg"]
+    assert "#0b2d52" not in inline
+    assert "#0b2d52" in standalone  # the blueprint ground
+
+
+def test_handle_bad_profile_returns_request_error() -> None:
+    assert call(document=FLOW, profile="poster")["error"]["type"] == "RequestError"

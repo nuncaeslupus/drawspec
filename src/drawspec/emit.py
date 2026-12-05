@@ -30,6 +30,7 @@ returning SVG that would fail it.
 from __future__ import annotations
 
 import dataclasses
+import json
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -365,6 +366,8 @@ def _item_attributes(item: Item) -> list[tuple[str, str]]:
     pairs = [("data-ds-item", item.key)]
     if item.ends is not None:
         pairs += [("data-ds-from", item.ends[0]), ("data-ds-to", item.ends[1])]
+        if item.more:
+            pairs.append(("data-ds-also", json.dumps(list(item.more), ensure_ascii=False)))
     return pairs
 
 
