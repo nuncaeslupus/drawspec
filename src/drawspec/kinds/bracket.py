@@ -37,7 +37,7 @@ from dataclasses import dataclass, field
 from typing import Final
 
 from drawspec.errors import DrawspecError, FitError
-from drawspec.scene import Path, Primitive, Scene, TextLine, TextSpan, moved
+from drawspec.scene import Item, Path, Primitive, Scene, TextLine, TextSpan, moved
 from drawspec.schema import Document
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -268,7 +268,7 @@ def bracket_drawing(document: Document, theme: Theme, measurer: TextMeasurer) ->
     label_rects: dict[str, Rect] = {}
 
     def write(
-        text: TextBlock, left: float, top: float, anchor: str, level: str
+        text: TextBlock, left: float, top: float, anchor: str, level: str, item: Item
     ) -> tuple[float, float, float, float]:
         for index, line in enumerate(text.lines):
             spans = tuple(
@@ -285,6 +285,7 @@ def bracket_drawing(document: Document, theme: Theme, measurer: TextMeasurer) ->
                         spans=spans,
                         level=level,
                         anchor=anchor,
+                        item=item,
                     )
                 )
         start = left if anchor == "start" else left - text.width
@@ -304,28 +305,45 @@ def bracket_drawing(document: Document, theme: Theme, measurer: TextMeasurer) ->
                 if root_words is not None:
                     top = y - rise - TEXT_GAP * unit - root_words.height
                     word_rects[identifier] = write(
-                        root_words, centre - root_words.width / 2, top, "start", "body"
+                        root_words,
+                        centre - root_words.width / 2,
+                        top,
+                        "start",
+                        "body",
+                        Item.node(identifier),
                     )
             else:
                 points = ((x(side, columns[-1]), y), (x(side, reach), y))
                 if root_words is not None:
                     at = x(side, columns[-1]) + side * PAD * unit
                     word_rects[identifier] = write(
-                        root_words, at, over(root_words, y), "start" if side > 0 else "end", "body"
+                        root_words,
+                        at,
+                        over(root_words, y),
+                        "start" if side > 0 else "end",
+                        "body",
+                        Item.node(identifier),
                     )
             (heavy if strong else lines).append(
-                Path(STRONG_ROLE if strong else LINE_ROLE, points=points)
+                Path(
+                    STRONG_ROLE if strong else LINE_ROLE, points=points, item=Item.node(identifier)
+                )
             )
             drawn[identifier] = points
             continue
         parent = nodes[node.parent]
+        # A node's line is also the edge into it, the one edge it has: it and the
+        # label go to the edge, whose `to` names the node, and the node keeps its
+        # words. A bare junction draws nothing else, so the edge is how it is found.
+        edge = Item.edge(node.edge, parent.id, identifier)
+        node_item = Item.node(identifier)
         own_at = x(side, columns[node.height])
         elbow = centre if parent.id == tree.root and middle else x(side, columns[parent.height])
         points = ((own_at, y), (elbow, y))
         if rows[parent.id] != y:
             points = (*points, (elbow, rows[parent.id]))
         (heavy if node.strong else lines).append(
-            Path(STRONG_ROLE if node.strong else LINE_ROLE, points=points)
+            Path(STRONG_ROLE if node.strong else LINE_ROLE, points=points, item=edge)
         )
         drawn[identifier] = points
         own = words[identifier]
@@ -333,18 +351,18 @@ def bracket_drawing(document: Document, theme: Theme, measurer: TextMeasurer) ->
             if past and not node.children:
                 # A cladogram's taxon: past its tip, centred on its line.
                 word_rects[identifier] = write(
-                    own, own_at + NAME_GAP * unit, y - own.height / 2, "start", "body"
+                    own, own_at + NAME_GAP * unit, y - own.height / 2, "start", "body", node_item
                 )
             else:
                 at = own_at + side * PAD * unit
                 word_rects[identifier] = write(
-                    own, at, over(own, y), "start" if side > 0 else "end", "body"
+                    own, at, over(own, y), "start" if side > 0 else "end", "body", node_item
                 )
         mark = labels[identifier]
         if mark is not None:
             at = elbow - side * PAD * unit
             label_rects[identifier] = write(
-                mark, at, over(mark, y), "end" if side > 0 else "start", "label"
+                mark, at, over(mark, y), "end" if side > 0 else "start", "label", edge
             )
 
     rects = [*word_rects.values(), *label_rects.values()]

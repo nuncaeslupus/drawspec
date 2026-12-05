@@ -55,7 +55,7 @@ from drawspec.routing import (
     place_labels,
     route_edges,
 )
-from drawspec.scene import Path, Primitive, Rect, Scene, TextLine, TextRun, TextSpan
+from drawspec.scene import Item, Path, Primitive, Rect, Scene, TextLine, TextRun, TextSpan, tagged
 from drawspec.schema import HIERARCHY_ROLES, Document, Entity, EntityField, Relation
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import Span, parse_spans
@@ -183,6 +183,8 @@ class Number:
     width: float
     height: float
     ascent: float
+    edge: int = -1
+    """The index of the relation this is an end of, as `Connector.edge`."""
 
     @property
     def box(self) -> tuple[float, float, float, float]:
@@ -216,13 +218,20 @@ def entities_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> 
             does not fit in either direction at this type scale.
     """
     drawing = entities_drawing(document, theme, measurer)
+    # A relation is its line, its end marks, its label and its numbers; an
+    # entity is its box with every row in it.
+    said = [
+        Item.edge(index, relation.source, relation.target)
+        for index, relation in enumerate(document.relations)
+    ]
     primitives: list[Primitive] = []
-    for route, relation in zip(drawing.routes, document.relations, strict=True):
-        primitives.extend(relation_primitives(route, relation, theme))
+    for route, relation, item in zip(drawing.routes, document.relations, said, strict=True):
+        primitives.extend(tagged(relation_primitives(route, relation, theme), item))
     for entity in document.entities:
-        primitives.extend(entity_primitives(drawing.boxes[entity.id], theme, measurer))
+        drawn = entity_primitives(drawing.boxes[entity.id], theme, measurer)
+        primitives.extend(tagged(drawn, Item.node(entity.id)))
     for label in drawing.labels:
-        primitives.extend(label_primitives(label))
+        primitives.extend(tagged(label_primitives(label), said[label.edge]))
     for number in drawing.numbers:
         primitives.append(
             TextRun(
@@ -232,6 +241,7 @@ def entities_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> 
                 text=number.text,
                 level="label",
                 font=theme.font.default,
+                item=said[number.edge],
             )
         )
     return Scene(
@@ -271,7 +281,8 @@ def entities_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
     middle = next((entity.id for entity in document.entities if entity.centre), "")
     spokes, rounds = _spokes(middle, boxes, document.relations) if middle else ({}, {})
     connectors = tuple(
-        _connector(relation, boxes, used, spokes, rounds) for relation in document.relations
+        replace(_connector(relation, boxes, used, spokes, rounds), edge=index)
+        for index, relation in enumerate(document.relations)
     )
     routed = route_edges(connectors, obstacles, router, direction=layout.direction)
     routes = tuple(
@@ -303,7 +314,7 @@ def entities_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
                     theme,
                     measurer,
                 )
-                numbers.append(number)
+                numbers.append(replace(number, edge=index))
                 zones.append(_box_obstacle(number.box, f"\x00number {index} {end}"))
             else:
                 zones.append(
