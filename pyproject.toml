@@ -171,6 +171,11 @@ ignore_missing_imports = true
 module = "grandalf.*"
 ignore_missing_imports = true
 
+# pymdown-extensions ships no py.typed; only the superfences hooks touch it.
+[[tool.mypy.overrides]]
+module = "pymdownx.*"
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # `tools/` holds the T7 spike harness, which the spike test asserts against.

@@ -55,7 +55,7 @@ _OPEN = re.compile(r"^(?P<indent> {0,3})(?P<fence>`{3,}|~{3,})\s*drawspec(?:\s+(
 _TRUE = frozenset({"", "true", "yes", "1"})
 _FALSE = frozenset({"false", "no", "0"})
 
-_ANY = re.compile(r"^ {0,3}(?P<fence>`{3,}|~{3,})")
+_ANY = re.compile(r"^ {0,3}(?P<fence>`{3,}|~{3,})(?P<rest>.*)$")
 
 
 class FenceError(DrawspecError):
@@ -136,7 +136,9 @@ class _FencePreprocessor(Preprocessor):
         index = 0
         while index < len(lines):
             other = _ANY.match(lines[index])
-            if other is None:
+            if other is None or (other["fence"][0] == "`" and "`" in other["rest"]):
+                # Not a fence; a backtick in a backtick opener's info string makes
+                # the line an inline code span, as CommonMark says.
                 out.append(lines[index])
                 index += 1
                 continue
@@ -152,7 +154,8 @@ class _FencePreprocessor(Preprocessor):
                 out.extend(lines[index : end + 1])
                 index = end + 1
                 continue
-            where = f"{self.config['source'] or '<markdown>'}:{index + 1}"
+            line = index + 1 + int(self.config["offset"])
+            where = f"{self.config['source'] or '<markdown>'}:{line}"
             body = "\n".join(lines[index + 1 : end])
             try:
                 drawn = render_fence(
@@ -178,6 +181,7 @@ class DrawspecExtension(Extension):
             "items": [False, "write the data-ds-* item tags on every drawing"],
             "on_error": ["raise", "raise (stop the build) or warn (draw the message)"],
             "source": ["", "the file name errors are reported against"],
+            "offset": [0, "lines removed before the text (front matter), for error lines"],
         }
         super().__init__(**kwargs)
         if self.getConfig("on_error") not in ON_ERROR:
@@ -185,6 +189,8 @@ class DrawspecExtension(Extension):
 
     def extendMarkdown(self, md: Markdown) -> None:
         # fenced_code and superfences register at 25; ours must see the fence first.
+        # Nested fences (superfences' `fence`) read the same defaults from here.
+        md.drawspec_config = self.getConfigs()  # type: ignore[attr-defined]
         md.preprocessors.register(_FencePreprocessor(md, self.getConfigs()), "drawspec", 30)
 
 
@@ -204,12 +210,22 @@ def fence(
 
     Register with `name: drawspec`, `class: drawspec`,
     `format: !!python/name:drawspec.markdown.fence` and
-    `validator: !!python/name:drawspec.markdown.validator`. Errors always raise
-    here: superfences has no warning channel.
+    `validator: !!python/name:drawspec.markdown.validator`. The `theme` and
+    `items` defaults come from `drawspec.markdown` (or the MkDocs plugin) when it
+    is loaded too. Errors always raise, as `SuperFencesException`, the one
+    exception superfences lets through: it has no warning channel.
     """
-    del language, css_class, md, kwargs
+    from pymdownx.superfences import SuperFencesException
+
+    del language, css_class, kwargs
+    defaults = getattr(md, "drawspec_config", {})
     info = " ".join(f"{key}={shlex.quote(str(value))}" for key, value in options.items())
-    return render_fence(source, info)
+    try:
+        return render_fence(
+            source, info, theme=defaults.get("theme") or None, items=bool(defaults.get("items"))
+        )
+    except FenceError as error:
+        raise SuperFencesException(str(error)) from error
 
 
 def validator(
@@ -219,10 +235,19 @@ def validator(
     attrs: dict[str, Any],
     md: Markdown,
 ) -> bool:
-    """The superfences validator for `fence`: passes `theme=` and `items` through."""
+    """The superfences validator for `fence`: passes `theme=` and `items` through.
+
+    Any other option is refused with `SuperFencesException`, as the top-level
+    fence refuses it, rather than letting another formatter take the fence.
+    """
+    from pymdownx.superfences import SuperFencesException
+
     del language, attrs, md
     for key, value in inputs.items():
         if key not in ("theme", "items"):
-            return False
-        options[key] = value
+            raise SuperFencesException(
+                f"unknown drawspec fence option {key!r} (expected theme=, items)"
+            )
+        # A bare `items` arrives as items="items".
+        options[key] = "true" if key == "items" and value in ("", "items") else value
     return True
