@@ -28,7 +28,7 @@ column of boxes with a line down the side.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from functools import partial
 from itertools import pairwise
@@ -89,7 +89,18 @@ from drawspec.routing import (
     place_loop,
     route_edges,
 )
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextLine, TextSpan, moved
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextLine,
+    TextSpan,
+    moved,
+    tagged,
+)
 from drawspec.schema import STATE_BARS, Band, Document, Edge, Node
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -273,26 +284,33 @@ def graph_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Sce
     # Lines next, then boxes over them, then labels over everything: a route
     # arrives at a border, so whichever is drawn second owns the join, and it
     # should be the box.
+    edge_items = {
+        index: Item.edge(index, edge.source, edge.target)
+        for index, edge in enumerate(document.edges)
+    }
     for route in drawing.routes:
-        primitives.extend(edge_primitives(route, theme))
+        primitives.extend(tagged(edge_primitives(route, theme), edge_items.get(route.edge)))
     status = {node.id: node.status for node in document.nodes}
     fills = class_fills(document, theme)
     for identifier in sorted(drawing.boxes):
         box = drawing.boxes[identifier]
+        drawn: Iterable[Primitive]
         if identifier in drawing.markers:
-            primitives.extend(marker_primitives(box, drawing.markers[identifier], theme))
+            drawn = marker_primitives(box, drawing.markers[identifier], theme)
         elif status.get(identifier):
-            primitives.extend(status_box_primitives(box, status[identifier], theme, measurer))
+            drawn = status_box_primitives(box, status[identifier], theme, measurer)
         elif identifier in fills:
             # A class is a fill on the box's own outline: its inner lines and its
             # words are drawn as they always are, over it.
-            primitives.extend(
+            drawn = (
                 painted(part, *fills[identifier]) for part in box_primitives(box, theme, measurer)
             )
         else:
-            primitives.extend(box_primitives(box, theme, measurer))
+            drawn = box_primitives(box, theme, measurer)
+        item = Item.node(identifier) if identifier in status else None
+        primitives.extend(tagged(drawn, item))
     for label in drawing.labels:
-        primitives.extend(label_primitives(label))
+        primitives.extend(tagged(label_primitives(label), edge_items.get(label.edge)))
     # Bands last: they sit outside the boxes, so nothing is over them, and the
     # clearance pass has the whole scene either way.
     for bar in drawing.bands:
@@ -384,7 +402,11 @@ def graph_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
     if not document.nodes:
         raise DrawspecError(f"a {document.kind} needs at least one node")
 
+    authored = len(document.edges)
     document, markers = _with_pseudo_states(document)
+    # A state machine's initial dots come first among its edges: an authored
+    # edge keeps the index it has in the document, and a pseudo-state's none.
+    offset = sum(1 for marker in markers.values() if marker == "initial")
     width = document.width if document.width else theme.canvas.width
     nesting = nesting_of(document)
     # A lanes drawing sizes its boxes again for each orientation it tries: see
@@ -527,6 +549,7 @@ def graph_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
             label=_marked(edge, theme),
             source_port=ports.get((index, 0)),
             target_port=ports.get((index, 1)),
+            edge=index - offset if offset <= index < offset + authored else -1,
         )
         for index, edge in enumerate(document.edges)
     )

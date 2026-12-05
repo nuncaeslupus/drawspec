@@ -7,8 +7,10 @@ the same bytes whether or not primitives carry an item.
 from __future__ import annotations
 
 import json
+import pathlib
 import re
 from dataclasses import replace
+from typing import Any
 
 import pytest
 
@@ -16,6 +18,11 @@ from drawspec.browser import handle
 from drawspec.emit import emit
 from drawspec.render import render
 from drawspec.scene import Item, Path, Rect, Scene, TextRun
+
+REFERENCE = pathlib.Path(__file__).parent.parent / "docs" / "reference"
+#: An item key and, for an edge, its ends; html-escaped values are compared raw,
+#: which is exact for the reference documents (their ids need no escaping).
+TAG = re.compile(r'data-ds-item="([^"]*)"(?: data-ds-from="([^"]*)" data-ds-to="([^"]*)")?')
 
 NODE = Item.node('a"<b')
 EDGE = Item.edge(0, 'a"<b', "c")
@@ -62,6 +69,31 @@ def test_handle_items_flag() -> None:
     assert refused["error"]["type"] == "RequestError"
 
 
+def _references(*kinds: str) -> list[pathlib.Path]:
+    return [
+        path
+        for path in sorted(REFERENCE.glob("*.json"))
+        if json.loads(path.read_text(encoding="utf-8")).get("kind") in kinds
+    ]
+
+
+def _untagged(document: Any) -> set[str]:
+    """Every node and edge of `document` that `--items` left without its tag."""
+    svg = render(document, items=True)
+    found = {(key, source, target) for key, source, target in TAG.findall(svg)}
+    nodes = document.get("nodes") or document.get("states") or ()
+    edges = document.get("edges") or document.get("transitions") or ()
+    wanted = {(f"node:{node['id']}", "", "") for node in nodes}
+    wanted |= {(f"edge:{i}", edge["from"], edge["to"]) for i, edge in enumerate(edges)}
+    return {key for key, _, _ in wanted - found}
+
+
+@pytest.mark.parametrize("path", _references("flow", "states", "lanes"), ids=lambda path: path.stem)
+def test_graph_references_tag_every_node_and_edge(path: pathlib.Path) -> None:
+    document = json.loads(path.read_text(encoding="utf-8"))
+    assert _untagged(document) == set()
+
+
 @pytest.mark.parametrize("node_id", ["report.ttf", "url(#external)", "currentColor"])
 def test_item_ids_are_not_markup_to_the_safety_check(node_id: str) -> None:
     # An id is the author's data: one that looks like a font, a reference or a
@@ -70,3 +102,26 @@ def test_item_ids_are_not_markup_to_the_safety_check(node_id: str) -> None:
     scene = Scene(width=40.0, height=20.0, primitives=(rect,))
     for profile in ("inline", "standalone"):
         assert "data-ds-item=" in emit(scene, profile=profile, items=True)
+
+
+def test_graph_tags_every_box_word_and_label() -> None:
+    # Each tagging path on its own: a node's words, an edge's label and a
+    # self-loop's label. A plain flow has no title or legend, so every <text>
+    # and every box is some item's.
+    doc = {
+        "version": 1,
+        "kind": "flow",
+        "nodes": [{"id": "a", "text": "Start"}, {"id": "b", "text": "Retry"}],
+        "edges": [
+            {"from": "a", "to": "b", "label": "go"},
+            {"from": "b", "to": "b", "label": "again"},
+        ],
+    }
+    svg = render(doc, items=True)
+    texts = re.findall(r"<text([^>]*)>(.*?)</text>", svg)
+    owner = {re.sub("<[^>]+>", "", words): attrs for attrs, words in texts}
+    assert 'data-ds-item="node:a"' in owner["Start"]
+    assert 'data-ds-item="node:b"' in owner["Retry"]
+    assert 'data-ds-item="edge:0"' in owner["go"]
+    assert 'data-ds-item="edge:1" data-ds-from="b" data-ds-to="b"' in owner["again"]
+    assert all("data-ds-item=" in rect for rect in re.findall(r"<rect[^>]*>", svg))
