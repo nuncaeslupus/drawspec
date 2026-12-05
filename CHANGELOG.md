@@ -12,6 +12,12 @@ against it would stop working. Everything below is about the *package*.
 
 ### Fixed
 
+- **The playground follows the system's light or dark mode** until Dark is pressed;
+  before, it saved the system's mode on the first visit and never followed it again.
+- **The playground's theme picker shows what a theme changes.** A theme with a sheet of
+  its own (blueprint) is drawn as its exported file, and a theme that changes nothing in
+  the current drawing says so. The browser request takes an optional `profile`.
+
 - **SVG ids are the same on every platform.** The id prefix digest rounds floats to
   six places first, so a last-bit difference in `sin`/`cos` (glibc against Pyodide's
   wasm libm) no longer changes every id. Existing SVGs get new ids; drawings are unchanged,

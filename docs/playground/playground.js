@@ -46,7 +46,7 @@ for (const key of ["indexURL", "wheelURL", "fonttoolsURL"]) {
   if (params.has(key)) loadOptions[key] = params.get(key);
 }
 
-const state = { view: "svg", interactive: true, dispose: () => {}, ds: null, timer: 0, markedLines: [], firstRenderDone: false, restoreError: null };
+const state = { view: "svg", interactive: true, dispose: () => {}, ds: null, timer: 0, markedLines: [], firstRenderDone: false, restoreError: null, generation: 0 };
 const startedAt = performance.now();
 
 // ---- storage that may be unavailable ---------------------------------------
@@ -68,14 +68,28 @@ const recall = (key) => {
 
 // ---- light / dark -----------------------------------------------------------
 
+// The page follows the system's light or dark until the reader presses Dark;
+// only that press is remembered. (The old key saved the system value on every
+// visit, which froze the page in whatever the system was the first time.)
+const DARK_KEY = "drawspec-playground-dark-choice";
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+
 function setDark(dark) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   el.dark.setAttribute("aria-pressed", String(dark));
-  remember("drawspec-playground-dark", dark ? "1" : "0");
 }
-const savedDark = recall("drawspec-playground-dark");
-setDark(savedDark === null ? matchMedia("(prefers-color-scheme: dark)").matches : savedDark === "1");
-el.dark.addEventListener("click", () => setDark(el.dark.getAttribute("aria-pressed") !== "true"));
+// Held here too, so a press still counts when storage refuses the write.
+let darkChoice = recall(DARK_KEY);
+setDark(darkChoice === null ? systemDark.matches : darkChoice === "1");
+systemDark.addEventListener("change", (event) => {
+  if (darkChoice === null) setDark(event.matches);
+});
+el.dark.addEventListener("click", () => {
+  const dark = el.dark.getAttribute("aria-pressed") !== "true";
+  setDark(dark);
+  darkChoice = dark ? "1" : "0";
+  remember(DARK_KEY, darkChoice);
+});
 
 // ---- JSON pointer -> line ---------------------------------------------------
 
@@ -315,8 +329,13 @@ function showHint(key, text) {
 
 async function render() {
   if (!state.ds) return;
+  const generation = ++state.generation;
   const text = el.source.value;
-  const options = { theme: el.theme.value || undefined, items: state.interactive };
+  const theme = el.theme.value || undefined;
+  // A theme with a sheet of its own is shown as its exported file; inline, a
+  // drawing takes the page's ink and ground and the sheet would never show.
+  const profile = examples.sheets?.includes(theme) ? "standalone" : "inline";
+  const options = { theme, items: state.interactive, profile };
   let result;
   try {
     result = await (state.view === "text" ? state.ds.renderText(text, options) : state.ds.render(text, options));
@@ -338,6 +357,28 @@ async function render() {
   showMessages(null, result.warnings, text);
   setStatus("ready");
   firstRendered();
+  if (result.svg !== undefined && theme && theme !== "default" && profile === "inline") {
+    noteUnchangedTheme(text, theme, result.svg, generation);
+  }
+}
+
+// The id namespace hashes the theme's name, so two drawings that differ only
+// there are the same drawing.
+const sameDrawing = (a, b) => a.replace(/\bds[0-9a-f]+/g, "ds") === b.replace(/\bds[0-9a-f]+/g, "ds");
+
+/** Say so when the chosen theme draws this document exactly as the default does. */
+async function noteUnchangedTheme(text, theme, svg, generation) {
+  let plain;
+  try {
+    plain = await state.ds.render(text, { theme: "default", items: state.interactive });
+  } catch (error) {
+    setStatus(`the runtime failed: ${error.message}`, true);
+    return;
+  }
+  if (plain.superseded || generation !== state.generation) return; // a newer render owns the status
+  if (plain.svg !== undefined && sameDrawing(plain.svg, svg)) {
+    setStatus(`ready: the ${theme} theme changes nothing in this drawing`);
+  }
 }
 
 /** Signal the first render attempt, drawn or not, so a waiting test or tool need not time out. */
@@ -382,7 +423,7 @@ el.view.addEventListener("click", () => {
 
 // ---- kinds and themes -----------------------------------------------------------
 
-let examples = { kinds: [], themes: [] };
+let examples = { kinds: [], themes: [], sheets: [] };
 
 function loadExample(kind) {
   const entry = examples.kinds.find((k) => k.kind === kind);

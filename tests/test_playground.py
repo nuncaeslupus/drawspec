@@ -467,3 +467,11 @@ def test_page_step_resets_on_edit(page_results: dict[str, Any]) -> None:
     edited = page_results["step"]["edited"]
     assert edited["status"] == "Step 0 of 4" and edited["previousDisabled"]
     assert edited["faded"] == [] and edited["full"] == _edges(0, 1, 2, 3)
+
+
+def test_page_themes_show_and_follow_system(page_results: dict[str, Any]) -> None:
+    theme = page_results["theme"]
+    assert theme["unchanged"] == "ready: the wheel theme changes nothing in this drawing"
+    assert theme["sheetStatus"] == "ready"  # blueprint's ground drawn: shown standalone
+    assert (theme["systemDark"], theme["systemLight"]) == ("dark", "light")
+    assert theme["chosenDarkKept"] == "dark"  # a pressed Dark outlasts the system

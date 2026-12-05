@@ -18,6 +18,7 @@ import tomllib
 import warnings
 from typing import Any
 
+from drawspec.emit import PROFILES
 from drawspec.errors import DrawspecError
 from drawspec.render import render, render_text
 from drawspec.schema import parse_document
@@ -34,9 +35,10 @@ def handle(request_json: str) -> str:
     """Render one request and return the response, both as JSON text.
 
     The request is `{"document": <JSON text or object>, "output": "svg" | "text",
-    "theme": <bundled name>, "theme_toml": <TOML text>, "items": <bool>}`; only
-    `document` is required. `items` asks for the `data-ds-*` attributes (see
-    `drawspec.render`). The response holds exactly one of `svg`, `text` or `error`, and
+    "theme": <bundled name>, "theme_toml": <TOML text>, "items": <bool>,
+    "profile": "inline" | "standalone"}`; only `document` is required. `items` asks
+    for the `data-ds-*` attributes, and `profile` picks the SVG profile, `inline` by
+    default (see `drawspec.render`). The response holds exactly one of `svg`, `text` or `error`, and
     always `warnings`.
     """
     with warnings.catch_warnings(record=True) as caught:
@@ -71,6 +73,8 @@ def _parse_request(request_json: str) -> dict[str, Any]:
             raise RequestError(f"the document is not JSON: {error}") from None
     if not isinstance(request.get("items", False), bool):
         raise RequestError("`items` must be true or false")
+    if request.get("profile", "inline") not in PROFILES:
+        raise RequestError(f"`profile` must be one of {', '.join(PROFILES)}")
     request["document"] = document
     request["output"] = output
     return request
@@ -95,7 +99,13 @@ def _render(request: dict[str, Any]) -> dict[str, Any]:
         raise RequestError("the document must be a JSON object")
     if request["output"] == "text":
         return {"text": render_text(parse_document(document))}
-    return {"svg": render(document, _theme(request), items=request.get("items", False))}
+    svg = render(
+        document,
+        _theme(request),
+        request.get("profile", "inline"),
+        items=request.get("items", False),
+    )
+    return {"svg": svg}
 
 
 def _error(error: DrawspecError) -> dict[str, Any]:

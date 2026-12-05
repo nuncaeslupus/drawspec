@@ -1,7 +1,7 @@
 // drawspec in the browser: a small ES module that owns a Pyodide Web Worker.
 //
 //   const ds = await load();
-//   const { svg, warnings } = await ds.render(doc, { theme, themeToml, items });
+//   const { svg, warnings } = await ds.render(doc, { theme, themeToml, items, profile });
 //   const { text } = await ds.renderText(doc);
 //
 // `doc` is an object or JSON text. Every call resolves to one of
@@ -82,8 +82,15 @@ export async function load(opts = {}) {
       queued = job;
     });
 
-  const call = (output, document, { theme, themeToml, items } = {}) =>
-    request({ document, output, theme: theme ?? null, theme_toml: themeToml ?? null, items: Boolean(items) });
+  const call = (output, document, { theme, themeToml, items, profile } = {}) =>
+    request({
+      document,
+      output,
+      theme: theme ?? null,
+      theme_toml: themeToml ?? null,
+      items: Boolean(items),
+      profile: profile ?? "inline",
+    });
 
   return {
     render: (doc, options) => call("svg", doc, options),
