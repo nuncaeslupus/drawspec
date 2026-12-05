@@ -71,3 +71,15 @@ def test_refusal_names_the_document(tree: Path, capsys: pytest.CaptureFixture[st
 def test_nothing_found(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["build", str(tmp_path)]) == 0
     assert "no *.drawspec.json" in capsys.readouterr().err
+
+
+def test_versioned_names_and_odd_files(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    for version in ("v1", "v2"):
+        (tree / f"flow.{version}.drawspec.json").write_text(json.dumps(DOC), "utf-8")
+    (tree / ".drawspec.json").write_text(json.dumps(DOC), "utf-8")
+    (tree / "docs" / "flow.svg").write_bytes(b"\xff\xfe not utf-8")
+    assert main(["build", "--dark", str(tree)]) == 1  # the nameless one only
+    assert ".drawspec.json" in capsys.readouterr().err
+    for name in ("flow.v1.svg", "flow.v2.svg", "flow.v1.dark.svg", "flow.v2.dark.svg"):
+        assert (tree / name).is_file()
+    assert (tree / "docs" / "flow.svg").read_text("utf-8").startswith("<svg")

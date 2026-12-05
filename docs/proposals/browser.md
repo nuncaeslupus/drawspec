@@ -186,7 +186,7 @@ Pre-render at build time, so readers download SVG, not Python:
 
 * **Markdown / MkDocs plugin:** ` ```drawspec ` fences become inline SVG during the site
   build (native Python, no Pyodide).
-* **GitHub Action:** render the fences or `*.drawspec.json` files in a repository and
+* **GitHub Action:** render the `*.drawspec.json` files in a repository (`drawspec build`) and
   commit or attach the SVG.
 * **Client-side fallback:** a page that cannot pre-render includes `drawspec.js` and turns
   fences into drawings on load, Mermaid-style, paying the runtime cost once.

@@ -12,6 +12,7 @@ for `<picture><source media="(prefers-color-scheme: dark)">`.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -44,14 +45,10 @@ def documents(paths: Iterable[str | Path]) -> Iterator[Path]:
     found: set[Path] = set()
     for path in map(Path, paths):
         if path.is_dir():
-            found.update(
-                candidate
-                for candidate in path.rglob(f"*{SUFFIX}")
-                if not any(
-                    part.startswith(".") or part in _SKIPPED
-                    for part in candidate.relative_to(path).parts[:-1]
-                )
-            )
+            for root, dirs, files in os.walk(path):
+                # Pruned in place, so skipped trees are never walked.
+                dirs[:] = [d for d in dirs if not d.startswith(".") and d not in _SKIPPED]
+                found.update(Path(root, f) for f in files if f.endswith(SUFFIX))
         else:
             found.add(path)
     yield from sorted(found)
@@ -59,15 +56,16 @@ def documents(paths: Iterable[str | Path]) -> Iterator[Path]:
 
 def drawings(document: Path, theme: str | None = None, *, dark: bool = False) -> dict[Path, str]:
     """The SVG files one document becomes, by path. Raises what `render` raises."""
-    if not document.name.endswith(SUFFIX):
-        raise DocumentError(f"{document}: a built document's name ends in {SUFFIX}", ())
+    stem = document.name[: -len(SUFFIX)]
+    if not document.name.endswith(SUFFIX) or not stem:
+        raise DocumentError(f"{document}: a built document is named <name>{SUFFIX}", ())
     parsed = load_document(document)
-    stem = document.with_name(document.name[: -len(SUFFIX)])
     resolved = load_theme(theme if theme is not None else (parsed.theme or None))
-    out = {stem.with_suffix(".svg"): render_document(parsed, resolved, "standalone")}
+    # Appended, not with_suffix: flow.v1 and flow.v2 must not both become flow.svg.
+    out = {document.with_name(f"{stem}.svg"): render_document(parsed, resolved, "standalone")}
     if dark:
         swapped = replace(resolved, canvas=replace(resolved.canvas, ink=DARK_INK))
-        out[stem.with_suffix(".dark.svg")] = render_document(parsed, swapped, "standalone")
+        out[document.with_name(f"{stem}.dark.svg")] = render_document(parsed, swapped, "standalone")
     return out
 
 
@@ -93,7 +91,7 @@ def build(
         changed = tuple(
             path
             for path, svg in files.items()
-            if not path.is_file() or path.read_text(encoding="utf-8") != svg
+            if not path.is_file() or path.read_bytes() != svg.encode("utf-8")
         )
         if not check:
             for path in changed:
