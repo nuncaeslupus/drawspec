@@ -10,7 +10,7 @@
 // `data-ds-item` attributes is left alone. `onChange(key)` hears each change of
 // highlight: the item's key (`node:T1`, `edge:3`), or null when it clears.
 
-const FADED = "0.18";
+const FADE = 0.18;
 const HIGHLIGHT = "ds-highlight";
 const SHAPES = "rect, ellipse, circle, polygon, polyline, path, line, text";
 
@@ -44,7 +44,21 @@ export function enhance(svg, { hover = true, focus = true, onChange = () => {} }
   const pointer = new Map(boxes.map((e) => [e, e.style.pointerEvents]));
   if (hover) for (const box of boxes) box.style.pointerEvents = "all";
 
+  // Faded relative to where each element started: a hidden one stays hidden.
+  const faded = (e) => {
+    const start = opacity.get(e);
+    return String((start === "" ? 1 : parseFloat(start)) * FADE);
+  };
+
+  // Hover and focus each hold an item; the pointer wins while both do, and
+  // when one lets go the other's item shows again.
+  let hovered = null;
+  let focused = null;
   let current = null;
+  function update() {
+    const key = hovered ?? focused;
+    key === null ? clear() : show(key);
+  }
   function show(key) {
     if (key === current) return;
     current = key;
@@ -52,7 +66,7 @@ export function enhance(svg, { hover = true, focus = true, onChange = () => {} }
     for (const element of drawn) {
       const on = lit.has(element.getAttribute("data-ds-item"));
       element.classList.toggle(HIGHLIGHT, on);
-      element.style.opacity = on ? opacity.get(element) : FADED;
+      element.style.opacity = on ? opacity.get(element) : faded(element);
     }
     onChange(key);
   }
@@ -74,10 +88,13 @@ export function enhance(svg, { hover = true, focus = true, onChange = () => {} }
   };
   if (hover) {
     on("pointerover", (event) => {
-      const key = keyOf(event.target);
-      key ? show(key) : clear();
+      hovered = keyOf(event.target) ?? null;
+      update();
     });
-    on("pointerleave", clear);
+    on("pointerleave", () => {
+      hovered = null;
+      update();
+    });
   }
 
   // One tab stop per node: its first drawn element.
@@ -90,10 +107,13 @@ export function enhance(svg, { hover = true, focus = true, onChange = () => {} }
       stop.setAttribute("tabindex", "0");
     }
     on("focusin", (event) => {
-      const key = keyOf(event.target);
-      if (key) show(key);
+      focused = keyOf(event.target) ?? null;
+      update();
     });
-    on("focusout", clear);
+    on("focusout", () => {
+      focused = null;
+      update();
+    });
   }
 
   return function dispose() {
