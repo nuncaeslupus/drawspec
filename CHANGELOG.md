@@ -67,7 +67,8 @@ against it would stop working. Everything below is about the *package*.
   `data-ds-item="node:<id>"`, and each drawn for an edge carries `data-ds-item="edge:<index>"`
   with `data-ds-from`/`data-ds-to`, so a script can highlight an item. Off by default, and
   the SVG is byte-identical without it. Tagged: `flow`, `states`, `lanes`, `tree`,
-  `sequence`, `entities`, `mindmap` (by JSON pointer).
+  `sequence`, `entities`, `mindmap` (by JSON pointer), `gitgraph` (a commit by its `id`,
+  else its `/steps/<n>` pointer; each lane, fork or merge line an edge in commit order).
 - **Interactive playground.** `docs/playground/interact.js` (`enhance(svg)`) lights a
   hovered or focused node with its edges and fades the rest; the playground's
   **Interactive** toggle uses it and shows the item's whole text.

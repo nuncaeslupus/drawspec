@@ -9,14 +9,30 @@
 // changes, never a colour, so any theme reads the same. An SVG without
 // `data-ds-item` attributes is left alone. `onChange(key)` hears each change of
 // highlight: the item's key (`node:T1`, `edge:3`), or null when it clears.
+//
+// Stepping, for drawings whose order means something (sequence, gitgraph):
+//
+//   const handle = enhance(svgElement, { step: true });
+//   handle.next(); handle.previous(); handle.reset();  // handle.step, handle.steps
+//   handle();  // still the dispose function
+//
+// Step k (0..steps, where steps is the number of edges) shows the edges with
+// index below k, in `edge:<n>` order, and the nodes they touch, and fades the
+// rest the same way a highlight does. Step 0 is the whole drawing, unfaded.
+// While a step above 0 is showing, hover and focus highlighting is suspended
+// (focus still moves); back at step 0 it works again. Each method returns the
+// step now showing; next() at the last step and previous() at 0 stay put.
 
 const FADE = 0.18;
 const HIGHLIGHT = "ds-highlight";
 const SHAPES = "rect, ellipse, circle, polygon, polyline, path, line, text";
 
-export function enhance(svg, { hover = true, focus = true, onChange = () => {} } = {}) {
+export function enhance(
+  svg,
+  { hover = true, focus = true, step: stepping = false, onChange = () => {} } = {},
+) {
   const tagged = [...svg.querySelectorAll("[data-ds-item]")];
-  if (!tagged.length) return () => {};
+  if (!tagged.length) return handle(() => {}, stepping ? () => 0 : null, 0, () => 0);
 
   const byItem = new Map();
   const touches = new Map();
@@ -55,30 +71,60 @@ export function enhance(svg, { hover = true, focus = true, onChange = () => {} }
   let hovered = null;
   let focused = null;
   let current = null;
+  // Edges in their `edge:<n>` order; step k shows the first k.
+  const edges = [...byItem.keys()]
+    .filter((key) => key.startsWith("edge:"))
+    .sort((a, b) => a.slice(5) - b.slice(5));
+  let step = 0;
+  let painted = false; // a step's fade is on the drawing
   function update() {
+    if (step > 0) return showStep();
+    if (painted) restore();
     const key = hovered ?? focused;
     key === null ? clear() : show(key);
+  }
+  function paint(lit, highlight) {
+    for (const element of drawn) {
+      const on = lit.has(element.getAttribute("data-ds-item"));
+      element.classList.toggle(HIGHLIGHT, highlight && on);
+      element.style.opacity = on ? opacity.get(element) : faded(element);
+    }
+  }
+  function restore() {
+    painted = false;
+    for (const element of drawn) {
+      element.classList.remove(HIGHLIGHT);
+      element.style.opacity = opacity.get(element);
+    }
   }
   function show(key) {
     if (key === current) return;
     current = key;
-    const lit = new Set([key, ...(touches.get(key) || [])]);
-    for (const element of drawn) {
-      const on = lit.has(element.getAttribute("data-ds-item"));
-      element.classList.toggle(HIGHLIGHT, on);
-      element.style.opacity = on ? opacity.get(element) : faded(element);
-    }
+    paint(new Set([key, ...(touches.get(key) || [])]), true);
     onChange(key);
   }
   function clear() {
     if (current === null) return;
     current = null;
-    for (const element of drawn) {
-      element.classList.remove(HIGHLIGHT);
-      element.style.opacity = opacity.get(element);
-    }
+    restore();
     onChange(null);
   }
+  function showStep() {
+    clear();
+    if (step === 0) return; // onChange(null) reset or disposed the stepper
+    const lit = new Set();
+    for (const key of edges.slice(0, step)) {
+      lit.add(key);
+      for (const end of touches.get(key) || []) lit.add(end);
+    }
+    paint(lit, false);
+    painted = true;
+  }
+  const goTo = (k) => {
+    step = Math.max(0, Math.min(edges.length, k));
+    update();
+    return step;
+  };
   const keyOf = (target) => target?.closest?.("[data-ds-item]")?.getAttribute("data-ds-item");
 
   const listeners = [];
@@ -116,12 +162,27 @@ export function enhance(svg, { hover = true, focus = true, onChange = () => {} }
     });
   }
 
-  return function dispose() {
+  function dispose() {
     for (const [type, handler] of listeners) svg.removeEventListener(type, handler);
+    step = 0;
+    if (painted) restore();
     clear();
     for (const [box, before] of pointer) box.style.pointerEvents = before;
     for (const [stop, before] of stops) {
       before === null ? stop.removeAttribute("tabindex") : stop.setAttribute("tabindex", before);
     }
-  };
+  }
+  return handle(dispose, stepping ? goTo : null, edges.length, () => step);
+}
+
+// The dispose function, carrying the stepping methods when stepping is on.
+function handle(dispose, goTo, steps, now) {
+  if (goTo === null) return dispose;
+  return Object.defineProperties(dispose, {
+    next: { value: () => goTo(now() + 1) },
+    previous: { value: () => goTo(now() - 1) },
+    reset: { value: () => goTo(0) },
+    step: { get: now },
+    steps: { value: steps },
+  });
 }
