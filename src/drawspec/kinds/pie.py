@@ -30,7 +30,7 @@ from typing import Final
 from drawspec.charts import FURNITURE_ROLE
 from drawspec.errors import FitError
 from drawspec.kinds.treemap import format_value
-from drawspec.scene import Path, Polygon, Primitive, Scene, TextLine, TextSpan
+from drawspec.scene import Item, Path, Polygon, Primitive, Scene, TextLine, TextSpan, tagged
 from drawspec.schema import Document, PiePart
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, bold_lines, wrap
@@ -226,24 +226,27 @@ def pie_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> Pie
     # shares stays solid, the emphasised sector last so its heavier outline is.
     fills = _fills(parts, theme)
     rank = {"note": 0, "step": 1, "emphasis": 2}
+    # Each part is an item, keyed by its place in the document's `parts`.
+    item = [Item.entry("part", order[position]) for position in range(len(parts))]
     primitives: list[Primitive] = []
     for position in sorted(range(len(parts)), key=lambda k: (rank.get(parts[k].role, 1), k)):
         part = parts[position]
         low, high = angles[position]
         points = _sector(cx, cy, radius, hole, low, high)
         if part.role == "note":
-            primitives.append(Polygon("note", points=points))
+            primitives.append(Polygon("note", points=points, item=item[position]))
         else:
             primitives.append(
                 Polygon(
                     "emphasis" if part.role == "emphasis" else "step",
+                    item=item[position],
                     points=points,
                     fill=fills[position],
                     fill_colour=theme.mark.colour_for(theme.mark.fills.index(fills[position])),
                 )
             )
-    for points in leaders.values():
-        primitives.append(Path(LEADER_ROLE, points=points))
+    for index, points in leaders.items():
+        primitives.append(Path(LEADER_ROLE, points=points, item=item[index]))
 
     texts: list[Primitive] = []
     boxes: list[Box] = []
@@ -256,11 +259,12 @@ def pie_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> Pie
             anchor, left_edge = "end", label.x - label.width
         top = label.y - label.height / 2
         x = label.x
-        texts.extend(_lines(label.block, x, top, anchor))
+        texts.extend(tagged(_lines(label.block, x, top, anchor), item[label.index]))
         if label.value:
             texts.append(
                 TextLine(
                     FURNITURE_ROLE,
+                    item=item[label.index],
                     x=x,
                     y=top + label.block.height + line.ascent,
                     spans=(TextSpan(text=label.value, font=theme.font.default),),

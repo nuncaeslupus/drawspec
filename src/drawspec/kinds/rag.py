@@ -27,7 +27,17 @@ from typing import Final
 from drawspec.charts import AXIS_ROLE, FURNITURE_ROLE
 from drawspec.errors import FitError
 from drawspec.kinds.treemap import bold
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextLine, TextSpan
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextLine,
+    TextSpan,
+    tag_since,
+)
 from drawspec.schema import RAG_VALUES, Document
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -206,6 +216,7 @@ def rag_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> Rag
     y = 0.0
     for index, (row, parts) in enumerate(zip(rows, names, strict=True)):
         top = y
+        drawn, written = len(primitives), len(texts)
         name = block(bold(parts[0]), name_width, "body", "the name")
         texts.extend(_lines(name, left, top, "body"))
         boxes.append((left, top, left + name.width, top + name.height))
@@ -263,6 +274,8 @@ def rag_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> Rag
             bottom = max(bottom, top + note.height)
 
         row_boxes.append((left, top, right, bottom))
+        tag_since(primitives, drawn, Item.entry("row", index))
+        tag_since(texts, written, Item.entry("row", index))
         y = bottom
         if index < len(rows) - 1:
             rule = y + gap

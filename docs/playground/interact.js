@@ -55,13 +55,25 @@ export function enhance(
       link(`node:${end}`, key);
       link(key, `node:${end}`);
     }
+    // `data-ds-with`: a JSON array of other items, by key, lit with this one
+    // (a group's members, a span's entries); the relation goes both ways.
+    let together = [];
+    try {
+      together = JSON.parse(element.getAttribute("data-ds-with") ?? "[]");
+    } catch {}
+    for (const other of together) {
+      link(other, key);
+      link(key, other);
+    }
   }
   // Everything drawn, patterns' insides excepted: what fades.
   const drawn = [...svg.querySelectorAll(SHAPES)].filter((e) => !e.closest("defs"));
   const opacity = new Map(drawn.map((e) => [e, e.style.opacity]));
   // A box drawn as an outline only takes the pointer on its line; make its
   // inside count too, so hovering anywhere on a node finds it.
-  const boxes = tagged.filter((e) => e.getAttribute("data-ds-item").startsWith("node:"));
+  const boxes = tagged.filter(
+    (e) => !e.hasAttribute("data-ds-from") && !e.getAttribute("data-ds-item").startsWith("edge:"),
+  );
   const pointer = new Map(boxes.map((e) => [e, e.style.pointerEvents]));
   if (hover) for (const box of boxes) box.style.pointerEvents = "all";
 

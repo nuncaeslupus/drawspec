@@ -39,11 +39,19 @@ class Item:
     is unique whatever characters node ids contain, and parallel edges need no
     suffix. `ends` holds an edge's `from` and `to` node ids, and `more` any
     further nodes one stroke joins (a family tree's line from a couple to a child).
+    `touches` names other items, by key, that light with this one: a group's
+    members, a span's entries, a brace's parts. The relation goes both ways.
     """
 
     key: str
     ends: tuple[str, str] | None = None
     more: tuple[str, ...] = ()
+    touches: tuple[str, ...] = ()
+
+    @classmethod
+    def entry(cls, what: str, name: str | int, touches: tuple[str, ...] = ()) -> Item:
+        """An entry of a list kind: `<what>:<id>`, or its index when it has no id."""
+        return cls(f"{what}:{name}", touches=touches)
 
     @classmethod
     def node(cls, node_id: str) -> Item:
@@ -359,6 +367,11 @@ def moved(primitive: Primitive, dx: float, dy: float) -> Primitive:
     if isinstance(primitive, TextRun | TextLine):
         return replace(primitive, x=primitive.x + dx, y=primitive.y + dy)
     raise TypeError(f"nothing here knows how to move a {type(primitive).__name__}")
+
+
+def tag_since(primitives: list[Primitive], start: int, item: Item | None) -> None:
+    """Mark what was appended to `primitives` since `start` as drawn for `item`."""
+    primitives[start:] = tagged(primitives[start:], item)
 
 
 def tagged(primitives: Iterable[Primitive], item: Item | None) -> tuple[Primitive, ...]:
