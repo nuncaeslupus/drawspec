@@ -192,7 +192,7 @@ proposal left open, and what was settled while building:
 * **Corners.** `round` is the superellipse (or, under `tintin` with `corners: round`, a
   rounded rectangle); `square` is a plain rectangle fitted to the text (`roundness` plays
   no part); `notched` is a rectangle fitted to the text with a quarter-circle
-  notch about each corner, 0.4 body-text sizes in radius (at most 30 % of the half height),
+  notch about each corner, 0.15 body-text sizes in radius (at most 30 % of the half height),
   the same on every balloon of the drawing (absolute, from the body size, not from each
   balloon's own size), so the outline turns in and out again as in the panels. `roundness` plays no part in a
   notched balloon. A caption butted into the frame keeps the corners on the frame square.
@@ -227,9 +227,20 @@ proposal left open, and what was settled while building:
   direction is nearest the speaker (leaning at most 24 degrees off it): its base runs from the
   valley before that spike to the valley after, one spike base wide like the others, so the
   ring's rhythm is unbroken, and ring and tail are one polygon in one stroke weight.
-* **A `tintin` bolt stops well short of the speaker:** its reach is 0.65 of an ordinary tail's
-  (`TAIL_BOLT_TINTIN`), and the middle fragment (the jog) is the shortest of the three, about
-  12 % of the tail's length, the last shorter than the first.
+* **A `tintin` bolt follows Hergé's measured proportions.** Measured from Hergé panels supplied
+  by the owner (7 tails, 16 corners, in the cap height of each panel's lettering; capital 24 to
+  65 px):
+
+  | | measured | used |
+  |---|---|---|
+  | corner (rounding or notch), along the edge | 0.10 to 0.4 cap, median 0.2 (a small stepped nick, never large) | 0.15 body-text sizes, every balloon alike |
+  | tail base width | 0.3 to 0.55 cap | 0.42 type sizes (0.85 of it at the outline) |
+  | tail length | 2.7 to 4.5 cap, 0.65 to 1.25 balloon heights | 0.8 of an ordinary tail |
+  | first fragment / jog / last fragment | 0.13 to 0.4, 0.10 to 0.15, 0.5 to 0.75 of the length | 0.25, 0.12, 0.63 (varying a little) |
+  | jog angle | 60 to 80 degrees to the tail's direction | 70 |
+  | edges | parallel through the first fragment and the jog, both kinked at the jog, then taper to a sharp point | held to the jog, then tapering |
+  | curvature | 0 to 2 % of a fragment, same way | 2 % (`BOLT_CURVE`) |
+
 * **The outlines' irregularity is deterministic.** A small integer LCG seeded by the
   balloon's index drives it (no `random`, no `hash()`), with the rounded `_sin`/`_cos`
   helpers for all trigonometry, so CPython and Pyodide agree. A `thought` is a cloud: 14 to 24
@@ -257,7 +268,7 @@ proposal left open, and what was settled while building:
 * **The shape is fitted line by line.** The text is wrapped at several widths and the
   smallest superellipse holding every line's corners wins, for `aspect` 1.9 (wide),
   1.25 (round) or 0.85 (tall) to one; `roundness` 1 is exponent 2, 0 is exponent 10.
-  `tintin` with `corners: round` is a rounded rectangle whose corner radius is 0.4 body-text
+  `tintin` with `corners: round` is a rounded rectangle whose corner radius is 0.15 body-text
   sizes, small and the same on every balloon of the drawing (as Hergé's are), never a share of the
   balloon's own size; a `roundness` superellipse keeps its exponent.
 * **`butted`** clips the outline 16 % of its half-size beyond the frame. `top` is only for

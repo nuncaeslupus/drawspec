@@ -79,7 +79,7 @@ TAIL_SHARE: Final = 0.55
 TAIL_LONGEST: Final = 0.85
 TAIL_LONGEST_TINTIN: Final = 0.95
 #: Under `tintin` a bolt stops well short of the speaker: this share of an ordinary tail.
-TAIL_BOLT_TINTIN: Final = 0.65
+TAIL_BOLT_TINTIN: Final = 0.8
 TAIL_SHORTEST: Final = 0.4
 TAIL_BASE: Final = 0.10
 """A tail's base width, as a share of the balloon's width."""
@@ -112,7 +112,14 @@ BOLT_JOG: Final = (0.08, 0.01)
 BOLT_TURN: Final = (80.0, 10.0)
 #: A `bolt` tail's three fragments are each bowed off their chord by `BOLT_CURVE` of their
 #: length (varying a little by balloon), all the same way round, and meet in angles.
-BOLT_CURVE: Final = (0.07, 0.015)
+BOLT_CURVE: Final = (0.02, 0.005)
+#: Hergé's own bolt, as measured (see the proposal): a short first fragment, a short jog at
+#: about 70 degrees to the tail's direction, and a long last fragment tapering to the point.
+HERGE_RUN: Final = (0.25, 0.05)
+HERGE_JOG: Final = (0.12, 0.015)
+HERGE_TURN: Final = (70.0, 8.0)
+#: Under `tintin` a tail's base is this many type sizes wide (about 0.55 of a capital's height).
+TAIL_BASE_TINTIN: Final = 0.42
 #: A smooth `snake` tail pushes the bends of its bolt this much farther from the chord.
 SNAKE_BEND: Final = 1.7
 #: A thought's trail: the radii of its three circles, in type sizes, how far the first
@@ -152,8 +159,8 @@ SHOUT_CONE: Final = math.radians(24)
 #: drawing: the radius of a `tintin` speech balloon's rounded corner and the notch cut
 #: from each corner of a `notched` one. Hergé's are small, and alike on every balloon,
 #: whatever its size.
-CORNER: Final = 0.4
-NOTCH: Final = 0.4
+CORNER: Final = 0.15
+NOTCH: Final = 0.15
 
 #: Daylight kept between a balloon and anything else's line. A balloon either
 #: overlaps nothing or clears it by this much; nothing just touches.
@@ -888,7 +895,13 @@ def _burst(
 # --------------------------------------------------------------------------
 
 
-def snake_spine(foot: Point, tip: Point, side: float, seed: int = 0) -> list[Point]:
+def snake_spine(
+    foot: Point,
+    tip: Point,
+    side: float,
+    seed: int = 0,
+    specs: tuple[tuple[float, float], tuple[float, float], tuple[float, float]] | None = None,
+) -> list[Point]:
     """The centre line of a bolt (a `snake` tail, a radio's) from `foot` to `tip`.
 
     After Hergé it leaves already heading toward the speaker, runs about half its length,
@@ -905,7 +918,9 @@ def snake_spine(foot: Point, tip: Point, side: float, seed: int = 0) -> list[Poi
     def vary(spec: tuple[float, float]) -> float:
         return spec[0] if seed < 0 else spec[0] + spec[1] * (2 * rnd() - 1)
 
-    run, jog, turn = vary(BOLT_RUN), vary(BOLT_JOG) * length, math.radians(vary(BOLT_TURN))
+    run_spec, jog_spec, turn_spec = specs or (BOLT_RUN, BOLT_JOG, BOLT_TURN)
+    run, jog = vary(run_spec), vary(jog_spec) * length
+    turn = math.radians(vary(turn_spec))
     along, across = jog * _cos(turn), jog * _sin(turn)
 
     def stroke(run: float) -> list[Point]:
@@ -923,7 +938,7 @@ def snake_spine(foot: Point, tip: Point, side: float, seed: int = 0) -> list[Poi
         return [foot, one, two, tip]
 
     spine = stroke(run)
-    while run < 0.6 and _dist(spine[2], tip) >= _dist(spine[0], spine[1]):
+    while specs is None and run < 0.6 and _dist(spine[2], tip) >= _dist(spine[0], spine[1]):
         run += 0.01
         spine = stroke(run)
     return spine
@@ -933,7 +948,7 @@ def bolt_fragments(foot: Point, tip: Point, side: float, seed: int = 0) -> list[
     """The three fragments of Hergé's bolt from `foot` to `tip`: the corners of
     `snake_spine`, but each fragment a slight curve, all bowed the same way round, so the
     joints stay angles while the whole follows one gentle arc toward the speaker."""
-    corners = _pushed(snake_spine(foot, tip, side, seed))
+    corners = snake_spine(foot, tip, side, seed, (HERGE_RUN, HERGE_JOG, HERGE_TURN))
     rnd = _Stream(seed + 31)
     curve = BOLT_CURVE[0] + (0.0 if seed < 0 else BOLT_CURVE[1] * (2 * rnd() - 1))
     flip = 1.0 if side >= 0 else -1.0
@@ -997,10 +1012,16 @@ def _chord(spine: list[Point], p: Point) -> float:
 
 
 def _bolt(
-    spine: list[Point], base_a: Point, base_b: Point, half_width: float, smooth: bool = False
+    spine: list[Point],
+    base_a: Point,
+    base_b: Point,
+    half_width: float,
+    smooth: bool = False,
+    hold: float = 0.0,
 ) -> list[Point]:
     """The outline of a thin tail along `spine`: `half_width` wide at the foot and
-    narrowing to the point, its corners mitred (up to twice the width)."""
+    narrowing to the point (after the first `hold` of its length, which keeps its width),
+    its corners mitred (up to twice the width)."""
     lengths = [_dist(p, q) for p, q in pairwise(spine)]
     total = sum(lengths) or 1.0
     walked = 0.0
@@ -1016,7 +1037,7 @@ def _bolt(
         norm = math.hypot(mx, my) or 1.0
         mx, my = mx / norm, my / norm
         miter = min(1.0 / max(mx * normals[0][0] + my * normals[0][1], 0.5), 2.0)
-        width = half_width * (1.0 - walked / total) * miter
+        width = half_width * (1.0 - max(walked / total - hold, 0.0) / (1.0 - hold)) * miter
         if smooth:
             # A bend sharper than the tail is wide would fold its inner edge over itself.
             a, b, c = spine[k - 1], spine[k], spine[k + 1]
@@ -1124,9 +1145,13 @@ def _tail_path(
         fragments = bolt_fragments(foot, tip, bow, seed)
         spine = [fragments[0][0]] + [p for part in fragments for p in part[1:]]
         width = half_width * 0.85
+        # The edges run parallel through the first fragment and the jog, then taper.
+        hold = sum(_dist(p[0], p[-1]) for p in fragments[:2]) / (
+            sum(_dist(p[0], p[-1]) for p in fragments) or 1.0
+        )
         if (base_a[0] - foot[0]) * nx + (base_a[1] - foot[1]) * ny > 0:
-            return _bolt(spine, base_b, base_a, width)[::-1]
-        return _bolt(spine, base_a, base_b, width)
+            return _bolt(spine, base_b, base_a, width, hold=hold)[::-1]
+        return _bolt(spine, base_a, base_b, width, hold=hold)
     if kind == "weak":
         # A thin wedge bowed a little, both edges carrying the same low wobble as the weak
         # outline (several small waves, in step, so the wedge stays a wedge).
@@ -1470,6 +1495,8 @@ class _Page:
         if shape.balloon.type == "shout":
             # Drawn in the heavy stroke, a thinner base would close to a single line.
             return SHOUT_BASE * shape.size / 2
+        if self.document.balloon_style == "tintin":
+            return TAIL_BASE_TINTIN * shape.size / 2
         base = TAIL_BASE * 2 * shape.a
         return max(TAIL_BASE_LEAST * shape.size, min(base, TAIL_BASE_MOST * shape.size)) / 2
 

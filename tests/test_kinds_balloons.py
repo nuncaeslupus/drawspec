@@ -376,7 +376,7 @@ def test_a_bolt_has_two_angular_joints_and_curved_fragments_bending_the_same_way
                 (x0, y0), (x1, y1) = part[0], part[-1]
                 chord = math.dist(part[0], part[-1])
                 off = [((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / chord for x, y in part]
-                assert max(abs(o) for o in off) > 0.03 * chord, (seed, side)  # curved
+                assert max(abs(o) for o in off) > 0.01 * chord, (seed, side)  # curved
                 assert max(abs(o) for o in off) < 0.2 * chord  # but only slightly
                 signs = {o > 0 for o in off[1:-1]}
                 assert len(signs) == 1  # one bend, never an S
@@ -388,8 +388,7 @@ def test_a_bolt_has_two_angular_joints_and_curved_fragments_bending_the_same_way
             for part in parts:
                 assert max(_turns(part)) < 20
             lengths = [math.dist(p[0], p[-1]) for p in parts]
-            assert lengths[2] < lengths[0]  # the point's fragment is shorter than the first
-            assert lengths[1] < lengths[2]  # the jog is the shortest of the three
+            assert lengths[1] < lengths[0] < lengths[2]  # the jog is shortest, the point's longest
             assert 0.09 <= lengths[1] / sum(lengths) <= 0.16, (seed, side, lengths)
     assert bolt_fragments((0.0, 0.0), (0.0, 50.0), 1.0, 1) != bolt_fragments(
         (0.0, 0.0), (0.0, 50.0), 1.0, 2
@@ -438,7 +437,7 @@ def test_every_tintin_balloon_has_the_same_small_corner() -> None:
         found = [corner(corners, text) for text in texts]
         assert abs(found[0] - found[1]) < 0.3, (corners, found)
         body = THEME.scale["body"]
-        assert 0.1 * body < found[0] < 0.6 * body, (corners, found)
+        assert 0.04 * body < found[0] < 0.25 * body, (corners, found)
 
 
 def test_a_bolt_tail_never_crosses_itself() -> None:
