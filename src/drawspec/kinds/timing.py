@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Final
 
 from drawspec.charts import AXIS_ROLE, FURNITURE_ROLE
@@ -278,6 +278,7 @@ def timing_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> 
     row_height = small.height + unit * 2
     for marker, centre, row in zip(named, marker_centres, marker_rows, strict=True):
         text_at(marker.text, centre, y + row * row_height + small.ascent, "label", "middle")
+        texts[-1] = replace(texts[-1], item=Item.entry("marker", markers.index(marker)))
     if named:
         y += (max(marker_rows) + 1) * row_height + unit * 2
 

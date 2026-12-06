@@ -40,7 +40,17 @@ from typing import Final, Protocol
 
 from drawspec.charts import FURNITURE_ROLE
 from drawspec.errors import FitError
-from drawspec.scene import Path, Polygon, Primitive, Rect, Scene, TextLine, TextSpan
+from drawspec.scene import (
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Rect,
+    Scene,
+    TextLine,
+    TextSpan,
+    tag_since,
+)
 from drawspec.schema import Document, RailroadItem
 from drawspec.text.measure import TextMeasurer
 from drawspec.textgrid import (
@@ -531,6 +541,25 @@ class _SvgSink:
         self.lines.append(Path(TRACK_ROLE, points=((x, y - reach), (x, y + reach))))
 
 
+def _refers(item: RailroadItem, names: set[str]) -> tuple[str, ...]:
+    """`rule:<name>` for each defined rule `item` refers to, once each, in order."""
+    found: list[str] = []
+
+    def walk(piece: RailroadItem | None) -> None:
+        if piece is None:
+            return
+        if piece.shape == "rule" and piece.text in names:
+            key = f"rule:{piece.text}"
+            if key not in found:
+                found.append(key)
+        for child in piece.items:
+            walk(child)
+        walk(piece.separator)
+
+    walk(item)
+    return tuple(found)
+
+
 def railroad_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
     """Draw `document` as railroad diagrams, one rule under another."""
     return railroad_drawing(document, theme, measurer).scene
@@ -573,7 +602,10 @@ def railroad_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
     top = 0.0
     rows_per_rule: list[int] = []
     right = 0.0
+    # A rule lights the rules it refers to, and is lit by those that refer to it.
+    names = {rule.name for rule in document.railroad_rules}
     for rule in document.railroad_rules:
+        _at_lines, _at_shapes, _at_texts = len(sink.lines), len(sink.shapes), len(sink.texts)
         name = measurer.measure(rule.name, name_font, heading, "bold")
         if name.width > width:
             raise FitError(
@@ -601,6 +633,10 @@ def railroad_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
         right = max(right, widest + theme.edge.stroke_width)
         bottom = max(track.bottom, track.ys[-1] + radius * 0.9)
         top = bottom + RULE_GAP * unit
+        _item = Item.entry("rule", rule.name, _refers(rule.expr, names))
+        tag_since(sink.lines, _at_lines, _item)
+        tag_since(sink.shapes, _at_shapes, _item)
+        tag_since(sink.texts, _at_texts, _item)
 
     height = top - RULE_GAP * unit
     scene = Scene(
