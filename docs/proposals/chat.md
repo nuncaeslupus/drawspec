@@ -111,7 +111,7 @@ security-awareness slide.
 | `names` | root | no | `auto` (default: shown over incoming groups when there are three people or more), `always` or `never`. |
 | `avatars` | root | no | `auto` (default: on with three people or more, and always in `flat`), `always`, `never`. An avatar is a circle with the initials, filled with the person's colour. No pictures. |
 | `header` | root | no | `name`, optional `subtitle`: a bar across the top with an avatar circle. Off when missing. |
-| `composer` | root | no | A placeholder string ("Message"): an input bar across the bottom, inset from the frame by its own height's half so its rounded ends sit concentric with the frame's corners (frame radius = bar radius + inset). Off when missing. |
+| `composer` | root | no | A placeholder string ("Message"), or `{"draft": "Sounds great, see y"}`: half-typed text in black with a caret after it, and the send button in the scheme colour. An input bar across the bottom, inset from the frame by its own height's half so its rounded ends sit concentric with the frame's corners (frame radius = bar radius + inset). Off when missing. |
 | `frame` | root | no | `phone` (default for `bubbles`: a rounded rectangle, narrow, about 360 px of content) or `none` (bubbles on the page). `flat` has no frame. |
 | `width` | root | no | `narrow` (default, a phone), `wide` (a desktop window). Sets the column width; bubbles are at most 75 % of it. |
 | `messages` | root | **yes** | 1–30 rows, in order. A row is a message or one of the rows below. |
@@ -127,7 +127,7 @@ security-awareness slide.
 | `message.deleted` | message | no | `true`: "This message was deleted" in italic grey instead of the text; `text` not needed. |
 | `{"date": "…"}` | row | | A centred pill, any text ("Today", "Tue 3 Dec"). Starts a new group. |
 | `{"note": "…"}` | row | | A centred grey system line ("Ana joined", "Messages are end-to-end encrypted"). Up to 20 words. |
-| `{"typing": "<id>"}` | row | | A small bubble with three dots on that person's side. Last row only. |
+| `{"typing": "<id>"}` | row | | A small bubble with three dots on that person's side. Last row only. The header's `subtitle` can say it too ("Leo is typing…"). |
 | `{"unread": n}` | row | | A full-width band "n unread messages". |
 
 ## Rules the layout follows
@@ -156,7 +156,7 @@ security-awareness slide.
   scheme; read ticks, links and quick-reply chips in the scheme's strong colour; names
   and avatars cycle the theme's categorical palette in `people` order. No per-message
   colours.
-* **`colors: mono`**: black on white for print and e-ink. Their bubbles outlined, mine
+* **`colors: mono`**: black on white for print and e-ink. Emoji drawn from the monochrome emoji font, never in colour. Their bubbles outlined, mine
   filled with a light grey (or outlined with a heavier stroke under the `blueprint`-like
   line themes); read ticks told from delivered by shape alone (✓✓ filled vs ✓✓ hollow is
   too subtle, so read adds a small "Read" under the last bubble); names in bold, avatars
