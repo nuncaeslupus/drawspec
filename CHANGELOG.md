@@ -12,6 +12,9 @@ against it would stop working. Everything below is about the *package*.
 
 ### Fixed
 
+- **`argument` arrows under the claim's rounded ends.** A connector arriving under the
+  claim's pill cap now reaches up to the curve instead of stopping at the box's
+  bottom line, short of the outline; ports stay clear of where the cap turns steep.
 - **Arrows that cross for no reason.** Where two routes cross and swapping the lanes
   they run in removes the crossing, they swap — kept only when nothing gets crowded,
   no box is hit and no arrow loses its shaft. `lanes-onboarding`'s fan out of

@@ -33,6 +33,7 @@ when no width works, `FitError` names the widest row.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from math import sqrt
 from typing import Final
 
 from drawspec.errors import FitError
@@ -354,7 +355,7 @@ def _drawing(
     plans: dict[str, _Plan] = {}
     for depth in sorted(rows):
         for box in rows[depth]:
-            plans[box.id] = _plan(box, unit)
+            plans[box.id] = _plan(box, unit, _cap(box, theme))
     tops: dict[int, float] = {}
     cursor = 0.0
     depths = sorted(rows)
@@ -401,7 +402,7 @@ def _drawing(
             lane_top = row_bottom
             lane_bottom = below - bracket_room
             levels = max(plan.levels, 1)
-            bottom = box.y + box.height
+            cap = _cap(box, theme)
             for each, port, level in zip(box.units, plan.ports, plan.lanes, strict=True):
                 first = each.members[0]
                 unit_start = len(lines)
@@ -434,6 +435,8 @@ def _drawing(
                     if first.point is not None and first.point.role == "note":
                         # Unboxed: the line reaches down to the words' tag.
                         start = (start[0], below + theme.box.padding.top - 2 * unit)
+                # Under a rounded cap the arrow reaches up to the curve itself.
+                bottom = box.y + box.height - _lift(box, cap, port)
                 route: tuple[tuple[float, float], ...]
                 if level is None:
                     start = (port, start[1])
@@ -519,10 +522,38 @@ class _Plan:
     levels: int
 
 
-def _plan(box: _Box, unit: float) -> _Plan:
+def _cap(box: _Box, theme: Theme) -> float:
+    """How far in from each side `box`'s bottom edge is still curved.
+
+    A `pill` (the claim's usual shape) is rounded the whole height through, so a
+    port inside its caps would leave the arrow head short of the outline.
+    """
+    role = CLAIM_ROLE if box.point is None else BOX_ROLES[box.point.role]
+    # SVG clamps the pill's `rx` (half its height) to half its width.
+    pill = theme.roles[role].shape == "pill"
+    return min(box.height, box.width) / 2 if pill else 0.0
+
+
+def _lift(box: _Box, cap: float, x: float) -> float:
+    """How far above `box`'s bottom its outline is at `x`, under a rounded cap."""
+    if not cap:
+        return 0.0
+    # The cap is a quarter ellipse: `cap` across, half the box's height up.
+    away = max(box.x + cap - x, x - (box.x + box.width - cap), 0.0)
+    rise = box.height / 2
+    return rise * (1 - sqrt(max(1 - (away / cap) ** 2, 0.0)))
+
+
+def _steep(across: float, rise: float) -> float:
+    """How far from a quarter ellipse's centre its slope reaches 45 degrees."""
+    return across**2 / sqrt(across**2 + rise**2) if across else 0.0
+
+
+def _plan(box: _Box, unit: float, cap: float = 0.0) -> _Plan:
     """Ports along `box`'s bottom, one per unit, and a lane for each that must move.
 
-    A port sits straight above its unit when the box's bottom reaches that far,
+    `cap` is how far in from each side the bottom is still curved. A port sits
+    straight above its unit when the box's bottom reaches that far,
     so most connectors are one vertical line; the rest arrive in order, `PORT`
     apart. A connector that moves across goes on its own lane: those moving
     right are numbered from the outermost (highest) in, and so are those moving
@@ -533,8 +564,11 @@ def _plan(box: _Box, unit: float) -> _Plan:
         return _Plan([], [], 0)
     anchors = [_anchor(each) for each in box.units]
     spans = [_reach(each, unit) for each in box.units]
-    low = box.x + INSET * unit
-    high = box.x + box.width - INSET * unit
+    # A port may sit under a rounded cap (its arrow then reaches up to the curve),
+    # but not where the curve turns steeper than 45 degrees.
+    inset = min(max(INSET * unit, cap - _steep(cap, box.height / 2)), box.width / 2)
+    low = box.x + inset
+    high = box.x + box.width - inset
     gap = PORT * unit
     if count > 1 and (high - low) / (count - 1) < gap:
         gap = (high - low) / (count - 1)
