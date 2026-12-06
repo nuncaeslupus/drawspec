@@ -1647,6 +1647,13 @@ def _grid(page: _Page, cells: list[_Shape], top: float, pad: float) -> float:
     while across > 1 and (page.width - 2 * pad) / across < widest + 2.0:
         across -= 1
     column = (page.width - 2 * pad) / across
+    for shape in cells:
+        if 2 * shape.half_w > page.width - 2 * pad:
+            raise FitError(
+                f"balloon {shape.index + 1} is wider than the drawing: break its text "
+                "into fewer, longer lines, or give it `aspect` `wide`.",
+                pointer=f"/balloons/{shape.index}/text",
+            )
     row_top = top
     gap = ROW_GAP * page.body
     for start in range(0, len(cells), across):

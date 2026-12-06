@@ -454,3 +454,11 @@ def test_seven_speakers_are_refused() -> None:
     speakers = [{"id": f"s{i}", "name": f"S{i}"} for i in range(7)]
     source = document(speakers=speakers, balloons=[{"by": "s0", "text": "x"}])
     assert "/speakers/6" in [p for p, _ in problems(source)]
+
+
+def test_a_tailless_balloon_wider_than_the_drawing_is_refused() -> None:
+    balloon = {"text": "\n".join(["x"] * 40), "tail": "none"}
+    source = {"version": 1, "kind": "balloons", "balloons": [balloon]}
+    with pytest.raises(FitError) as caught:
+        drawing(source)
+    assert caught.value.pointer == "/balloons/0/text"
