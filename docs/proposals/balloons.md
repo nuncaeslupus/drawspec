@@ -192,7 +192,7 @@ proposal left open, and what was settled while building:
 * **Corners.** `round` is the superellipse (or, under `tintin` with `corners: round`, a
   rounded rectangle); `square` is a plain rectangle fitted to the text (`roundness` plays
   no part); `notched` is a rectangle fitted to the text with a quarter-circle
-  notch about each corner, 0.15 body-text sizes in radius (at most 30 % of the half height),
+  notch about each corner, 0.3 body-text sizes in radius (at most 30 % of the half height),
   the same on every balloon of the drawing (absolute, from the body size, not from each
   balloon's own size), so the outline turns in and out again as in the panels. `roundness` plays no part in a
   notched balloon. A caption butted into the frame keeps the corners on the frame square.
@@ -233,7 +233,7 @@ proposal left open, and what was settled while building:
 
   | | measured | used |
   |---|---|---|
-  | corner (rounding or notch), along the edge | 0.10 to 0.4 cap, median 0.2 (a small stepped nick, never large) | 0.15 body-text sizes, every balloon alike |
+  | corner (rounding or notch), along the edge | 0.10 to 0.4 cap, median 0.2 (a small stepped nick, never large) | 0.3 body-text sizes, every balloon alike (0.15 looked too small to the owner) |
   | tail base width | 0.3 to 0.55 cap | 0.42 type sizes (0.85 of it at the outline) |
   | tail length | 2.7 to 4.5 cap, 0.65 to 1.25 balloon heights | 0.8 of an ordinary tail |
   | first fragment / jog / last fragment | 0.13 to 0.4, 0.10 to 0.15, 0.5 to 0.75 of the length | 0.25, 0.12, 0.63 (varying a little) |
@@ -268,7 +268,7 @@ proposal left open, and what was settled while building:
 * **The shape is fitted line by line.** The text is wrapped at several widths and the
   smallest superellipse holding every line's corners wins, for `aspect` 1.9 (wide),
   1.25 (round) or 0.85 (tall) to one; `roundness` 1 is exponent 2, 0 is exponent 10.
-  `tintin` with `corners: round` is a rounded rectangle whose corner radius is 0.15 body-text
+  `tintin` with `corners: round` is a rounded rectangle whose corner radius is 0.3 body-text
   sizes, small and the same on every balloon of the drawing (as Hergé's are), never a share of the
   balloon's own size; a `roundness` superellipse keeps its exponent.
 * **`butted`** clips the outline 16 % of its half-size beyond the frame. `top` is only for

@@ -159,8 +159,8 @@ SHOUT_CONE: Final = math.radians(24)
 #: drawing: the radius of a `tintin` speech balloon's rounded corner and the notch cut
 #: from each corner of a `notched` one. Hergé's are small, and alike on every balloon,
 #: whatever its size.
-CORNER: Final = 0.15
-NOTCH: Final = 0.15
+CORNER: Final = 0.3
+NOTCH: Final = 0.3
 
 #: Daylight kept between a balloon and anything else's line. A balloon either
 #: overlaps nothing or clears it by this much; nothing just touches.
