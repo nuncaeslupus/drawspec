@@ -1,0 +1,157 @@
+# Proposal: `balloons`: comic balloons with tails, for dialogues and callouts
+
+Status: **proposed**, awaiting the owner's approval. Owner request (2026-12-06). Size **S**,
+close to **M**: the placement is arithmetic, the work is in the outlines and the tails.
+
+The rules are from Nate Piekos (Blambot), *Comic Book Grammar & Tradition*
+(<https://blambot.com/pages/comic-book-grammar-tradition>), cited below as **[CBG]**.
+His *Better Letterer* infographics (<https://blambot.com/pages/lettering-tips>) are
+images that could not be read from here, so nothing below rests on them **(check)**.
+
+## Is it worth it?
+
+Yes, as a small kind with a hard edge on what it draws. drawspec does not draw people,
+so a balloon has nothing to point at unless the kind draws a minimal speaker mark; with
+that, the shape carries information a box cannot:
+
+* **Who says what, and how.** Speech, thought, whisper, shout and a voice from a device
+  are told apart by the outline alone [CBG]. A dialogue in course notes (a language
+  lesson ordering a coffee), a UX "says / thinks" pair, an incident told as who paged whom.
+* **A callout with a voice.** One balloon on a slide or in a README: *"Don't push to
+  main!"*, a caption box over it. Today that is a `text` block or a screenshot.
+* **Teaching lettering itself.** A sheet of every balloon type side by side, with its name
+  as a caption, is the figure a lettering tutorial needs.
+* **A script as text.** The text form is the dialogue in comic-script layout
+  (`1. ANA: …`), which is also how a writer hands it to a letterer.
+
+What it is not: a comic page. No artwork, no panels with drawings, no sound effects
+(they are never in balloons [CBG]) and no typography beyond one font from the theme,
+wrapped to fit the shape. A strip of panels is a possible later step (see *Later*).
+
+## Use cases
+
+### 1. A dialogue in a language lesson
+
+```json
+{
+  "version": 1,
+  "kind": "balloons",
+  "title": "En la cafetería",
+  "speakers": [{"id": "ana", "name": "Ana"}, {"id": "cam", "name": "Camarero"}],
+  "balloons": [
+    {"by": "cam", "text": "¡Buenos días! ¿Qué le pongo?"},
+    {"by": "ana", "text": "Un café con leche, por favor."},
+    {"by": "ana", "text": "Y una tostada.", "joined": true},
+    {"by": "cam", "type": "whisper", "text": "Se acabó el pan…"}
+  ]
+}
+```
+
+Two speaker marks on the base line; four balloons in reading order, each above its
+speaker, the third joined to the second by a short neck (same speaker, one beat later
+[CBG]), the last dashed.
+
+### 2. Says and thinks (UX research)
+
+One speaker, a `speech` and a `thought` balloon: the thought with its trail of three
+shrinking circles toward the head, not the mouth [CBG].
+
+### 3. Who paged whom
+
+`{"by": "pager", "type": "radio", "text": "SEV-1: checkout down"}`: a spiky outline with
+a lightning tail [CBG]; then `{"type": "shout", "by": "lead"}` and a `caption`
+*"03:12, Saturday"* in the top-left corner.
+
+### 4. A voice from off the panel
+
+`{"from": "right", "text": "Is anybody there?"}`: no speaker; the tail runs to the right
+edge and stops at the frame [CBG].
+
+### 5. A lettering reference sheet
+
+No `speakers`; eight balloons with `"tail": "none"` and a `label` under each (*speech*,
+*thought*, *whisper*, …), in a grid.
+
+## Balloon types (`type`)
+
+| `type` | Outline | Tail | From |
+|---|---|---|---|
+| `speech` (default) | smooth, the document's `roundness` | a tapering wedge to the mouth | [CBG] |
+| `thought` | a cloud: scallops round the same shape | three or more circles shrinking toward the head | [CBG] |
+| `whisper` | dashed stroke | dashed wedge | [CBG] |
+| `shout` | a burst: irregular spikes, heavier stroke | wedge | [CBG] |
+| `radio` | uniform zigzag (a device, a phone, a broadcast) | lightning bolt | [CBG] |
+| `weak` | wavy (distress, fading) | wavy | [CBG] |
+| `caption` | a rectangle, square corners | none; placed in a corner of the frame | [CBG] |
+
+Left out: monster balloons (rough outline plus a distorted font: the font is the point),
+the *squink* (an off-camera speaker marked by a little burst at the tail's end), butting
+a balloon against a panel border (no panels). Each can come later on request.
+
+## Fields
+
+| Field | Where | Required | Decision |
+|---|---|---|---|
+| `speakers` | root | no | 0–6 marks: `id`, `name`. Drawn as a small round head with the name under it, left to right in the order given. |
+| `balloons` | root | **yes** | 1–12, in reading order. |
+| `style` | root | no | `oval` (default: American, ellipse-like) or `boxed` (rounded rectangles with a thin straight tail: the European *ligne claire* look of Tintin). A preset for `roundness` and the tail width. |
+| `roundness` | root | no | 0–1. 1 is an ellipse, 0 a rectangle with small corners; between is a superellipse (the "TV-shaped" balloon). One per document, as lettering stays consistent through a book [CBG]. |
+| `padding` | root | no | `tight`, `normal` (default) or `loose`: the room between the text and the outline, the same on every side. |
+| `balloon.text` | balloon | **yes** | Plain text, up to 40 words. Wrapped so the lines fill the shape: shorter at the top and bottom of an oval. No markup. |
+| `balloon.by` | balloon | no | A speaker `id`: the tail points at that speaker. |
+| `balloon.from` | balloon | no | `left`, `right` or `top`: an off-panel voice; the tail stops at that edge. Not with `by`. |
+| `balloon.type` | balloon | no | See the table above. |
+| `balloon.aspect` | balloon | no | `wide`, `round` or `tall`; default `wide` (balloons are wider than tall). Sets the wrap width, so the outline follows. |
+| `balloon.tail` | balloon | no | `straight` (default), `curved` (an S-shaped "snake"), or `none`. A `thought` balloon always gets its circles, a `caption` never a tail. |
+| `balloon.joined` | balloon | no | `true`: joined to the previous balloon, which must have the same `by`, by a short neck; only the first of the pair gets a tail. |
+| `balloon.label` | balloon | no | A note under the balloon, outside it (use case 5). |
+
+## Rules the layout follows
+
+* **Reading order is the order written**: left to right, then top to bottom. Each balloon
+  sits in its speaker's column, one row lower than the balloon before it, so a reader
+  meets them in sequence and no two tails cross.
+* **Tails point at the speaker and stop short**: at about half to three fifths of the way
+  from the balloon to the head [CBG], tapering to a point; a `thought` trail aims at the
+  head itself.
+* **No tangents**: a balloon either overlaps nothing or clears it by a gap; nothing just
+  touches [CBG].
+* **The text decides the size**: the wrap width comes from `aspect` and the word count;
+  the outline is the text block grown by `padding` and fitted with the chosen shape.
+* **Captions go in the top-left corner** (the first thing read), stacked if several.
+
+## Refused, and why
+
+| Refused | Why |
+|---|---|
+| `font`, `size`, `bold`, `italic`, markup in `text` | Typography is out of scope (owner decision); one font from the theme. |
+| `x`, `y`, `width`, a tail `angle` | Placement and tails follow from the order and the speaker. |
+| `roundness` on a balloon | One balloon shape per document [CBG]. |
+| `by` and `from` together; `by` naming no speaker | A tail has one end. |
+| `joined` on the first balloon or across speakers | A neck joins one speaker's beats. |
+| A tail on a `caption`; `curved` on a `thought` | A caption is a narrator; a thought trail is circles. |
+| More than 40 words in a balloon, 12 balloons, 6 speakers | Readability budget: a balloon past that is a paragraph. |
+| Sound effects, `sfx` | They are never in balloons [CBG]. |
+| `edges` | A balloon is related to a speaker by its tail. |
+
+## Output
+
+* **SVG**: the theme's paper colour fills balloons, the ink colour strokes them; new
+  theme keys `[balloons] stroke` (width) and `shout-stroke`. Each balloon and speaker is
+  an interactive item; a speaker's neighbours are its balloons.
+* **Text form**: the script, one numbered line per balloon,
+  `2. ANA (whisper): Un café con leche, por favor.`, captions as `CAPTION:`,
+  off-panel voices as `ANA (off):`.
+
+## Later, not in this proposal
+
+* `panels`: a strip of two to four frames, the balloons split among them, captions butted
+  to the frame.
+* A balloon as a callout on other kinds (a `note` drawn as a balloon pointing at a node).
+
+## Decisions for the owner
+
+1. **Speaker marks**: a small round head with the name (proposed), or a name only?
+2. **`style: boxed`** as the name for the Tintin look, rather than naming Tintin in a
+   field value?
+3. **Scope of types**: the seven above, with monster and squink left out?
