@@ -3,7 +3,7 @@
 // Page config comes from the query string so a test or a mirror can point the
 // runtime at local files: ?indexURL=...&wheelURL=...&fonttoolsURL=...
 //
-// Share URL: `#v1:` + base64url(deflate-raw(JSON {doc, theme, view})).
+// Share URL: `#v1:` + base64url(deflate-raw(JSON {doc, theme, view, collapsed?})).
 
 import { load } from "./drawspec.js";
 import { enhance } from "./interact.js";
@@ -32,6 +32,7 @@ const el = {
   messages: $("messages"),
   hint: $("hint"),
   stepper: $("stepper"),
+  branches: $("branches"),
   previous: $("previous"),
   step: $("step"),
   stepStatus: $("step-status"),
@@ -46,7 +47,7 @@ for (const key of ["indexURL", "wheelURL", "fonttoolsURL"]) {
   if (params.has(key)) loadOptions[key] = params.get(key);
 }
 
-const state = { view: "svg", interactive: true, dispose: () => {}, ds: null, timer: 0, markedLines: [], firstRenderDone: false, restoreError: null, generation: 0 };
+const state = { view: "svg", collapsed: [], interactive: true, dispose: () => {}, ds: null, timer: 0, markedLines: [], firstRenderDone: false, restoreError: null, generation: 0 };
 const startedAt = performance.now();
 
 // ---- storage that may be unavailable ---------------------------------------
@@ -365,7 +366,7 @@ async function render() {
   // A theme with a sheet of its own is shown as its exported file; inline, a
   // drawing takes the page's ink and ground and the sheet would never show.
   const profile = examples.sheets?.includes(theme) ? "standalone" : "inline";
-  const options = { theme, items: state.interactive, profile };
+  const options = { theme, items: state.interactive, profile, collapse: state.collapsed };
   let result;
   try {
     result = await (state.view === "text" ? state.ds.renderText(text, options) : state.ds.render(text, options));
@@ -384,6 +385,7 @@ async function render() {
     return;
   }
   showOutput(result, text);
+  showBranches(result.branches);
   showMessages(null, result.warnings, text);
   setStatus("ready");
   firstRendered();
@@ -428,7 +430,35 @@ function setStatus(message, failed = false) {
   el.status.classList.toggle("failed", failed);
 }
 
+// ---- folding a decision's branches -------------------------------------------------
+
+/** One toggle per branch out of a `decision` step; a folded branch is redrawn as `…`. */
+function showBranches(branches) {
+  if (branches === undefined) return void (el.branches.hidden = true); // the text form folds nothing
+  el.branches.hidden = !branches.length;
+  if (!branches.length) return el.branches.replaceChildren();
+  const label = document.createElement("span");
+  label.textContent = "Branches";
+  el.branches.replaceChildren(
+    label,
+    ...branches.map(({ index, label: name }) => {
+      const folded = state.collapsed.includes(index);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${folded ? "▸" : "▾"} ${name || `edge ${index}`}`;
+      button.setAttribute("aria-pressed", String(folded));
+      button.title = folded ? "Show this branch again" : "Fold this branch into one … step";
+      button.addEventListener("click", () => {
+        state.collapsed = folded ? state.collapsed.filter((i) => i !== index) : [...state.collapsed, index];
+        render();
+      });
+      return button;
+    }),
+  );
+}
+
 el.source.addEventListener("input", () => {
+  state.collapsed = []; // an edit may renumber the edges: show the whole drawing again
   paintGutter();
   schedule();
 });
@@ -459,6 +489,7 @@ function loadExample(kind) {
   const entry = examples.kinds.find((k) => k.kind === kind);
   if (!entry) return;
   el.source.value = JSON.stringify(entry.document, null, 2);
+  state.collapsed = [];
   paintGutter();
   render();
 }
@@ -495,8 +526,8 @@ const fromBase64Url = (text) => {
   return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
 };
 
-export async function encodeShare({ doc, theme, view }) {
-  const json = new TextEncoder().encode(JSON.stringify({ doc, theme, view }));
+export async function encodeShare({ doc, theme, view, collapsed }) {
+  const json = new TextEncoder().encode(JSON.stringify({ doc, theme, view, ...(collapsed?.length ? { collapsed } : {}) }));
   return SHARE_PREFIX + toBase64Url(await pipe(json, new CompressionStream("deflate-raw")));
 }
 
@@ -514,7 +545,7 @@ async function currentShare() {
   } catch {
     /* share the text as typed */
   }
-  return encodeShare({ doc, theme: el.theme.value, view: state.view });
+  return encodeShare({ doc, theme: el.theme.value, view: state.view, collapsed: state.collapsed });
 }
 
 el.share.addEventListener("click", async () => {
@@ -544,6 +575,7 @@ async function restoreShare() {
     el.source.value = typeof shared.doc === "string" ? shared.doc : JSON.stringify(shared.doc, null, 2);
     if (examples.themes.includes(shared.theme)) el.theme.value = shared.theme;
     state.view = shared.view === "text" ? "text" : "svg";
+    state.collapsed = Array.isArray(shared.collapsed) ? shared.collapsed.filter(Number.isInteger) : [];
     el.view.setAttribute("aria-pressed", String(state.view === "text"));
     const kind = typeof shared.doc === "object" ? shared.doc?.kind : null;
     if (examples.kinds.some((k) => k.kind === kind)) el.kind.value = kind;

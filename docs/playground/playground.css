@@ -153,5 +153,8 @@ textarea {
 .drawing [data-ds-item] { transition: opacity 120ms; }
 .stepper { flex: none; display: flex; align-items: center; gap: 8px; }
 .stepper[hidden] { display: none; }
+.branches { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
+.branches[hidden] { display: none; }
+.branches span { color: var(--muted); }
 .stepper button:disabled { cursor: default; opacity: 0.45; }
 #step-status { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }

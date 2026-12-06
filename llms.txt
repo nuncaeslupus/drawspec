@@ -42,7 +42,7 @@ by name with a JSON pointer, so those mistakes cannot be expressed.
   edge or list entry with `data-ds-*` attributes (off by default), which the playground's
   `interact.js` uses to highlight an item and its edges on hover, and, for a
   `sequence`, `gitgraph`, `cycle`, `timeline` or `journey`, to step through it in order (Step, Previous, or the
-  arrow keys). An item's `link` (https, http, relative or `#fragment`; on graph nodes and
+  arrow keys); in a `flow` or `lanes`, it can fold a `decision`'s branch into one `…` note. An item's `link` (https, http, relative or `#fragment`; on graph nodes and
   edges and on most list entries) is drawn as
   `<a href>` in every SVG and as `<url>` after its words in text.
 - MkDocs: `pip install 'drawspec[mkdocs]'` and `plugins: [drawspec]` turn
