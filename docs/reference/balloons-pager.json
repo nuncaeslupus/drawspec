@@ -1,0 +1,11 @@
+{
+  "version": 1, "kind": "balloons", "title": "Who paged whom", "corners": "square",
+  "speakers": [{"id": "pager", "name": "Pager"}, {"id": "lead", "name": "On-call lead"}, {"id": "eng", "name": "Engineer"}],
+  "balloons": [
+    {"type": "caption", "text": "03:12, Saturday"},
+    {"by": "pager", "type": "radio", "text": "SEV-1: checkout down"},
+    {"by": "lead", "type": "shout", "text": "Who touched the payment config?!"},
+    {"by": "eng", "type": "speech", "text": "Not me. Looking at the deploy log now."},
+    {"by": "lead", "type": "weak", "text": "Please hurry."}
+  ]
+}

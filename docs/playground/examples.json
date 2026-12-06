@@ -1063,6 +1063,26 @@
    }
   },
   {
+   "kind": "balloons",
+   "purpose": "comic balloons with tails to named speakers: a dialogue, a thought, a shout",
+   "document": {
+    "version": 1,
+    "kind": "balloons",
+    "speakers": [
+     {
+      "id": "ana",
+      "name": "Ana"
+     }
+    ],
+    "balloons": [
+     {
+      "by": "ana",
+      "text": "Hello!"
+     }
+    ]
+   }
+  },
+  {
    "kind": "neuralnet",
    "purpose": "a neural network's layers: columns of neurons fully joined, or boxes with shapes",
    "document": {

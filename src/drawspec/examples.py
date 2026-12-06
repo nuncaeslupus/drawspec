@@ -76,6 +76,7 @@ PURPOSE: Final[Mapping[str, str]] = {
     "automaton": "a finite automaton (DFA, NFA, Mealy, Moore): circles, symbols on arcs",
     "coverage": "equal circles on a lattice with a declared overlap: Wi-Fi cells, tower ranges",
     "neuralnet": "a neural network's layers: columns of neurons fully joined, or boxes with shapes",
+    "balloons": "comic balloons with tails to named speakers: a dialogue, a thought, a shout",
 }
 
 #: The smallest document of each kind that renders.
@@ -461,6 +462,12 @@ EXAMPLES: Final[Mapping[str, Mapping[str, Any]]] = {
         "kind": "coverage",
         "overlap": 0.18,
         "cells": [{"id": "a", "text": "AP"}, {"id": "b", "text": "AP"}],
+    },
+    "balloons": {
+        "version": 1,
+        "kind": "balloons",
+        "speakers": [{"id": "ana", "name": "Ana"}],
+        "balloons": [{"by": "ana", "text": "Hello!"}],
     },
     "neuralnet": {
         "version": 1,

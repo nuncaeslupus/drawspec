@@ -1777,6 +1777,40 @@ class PacketStyle:
         )
 
 
+@dataclass(frozen=True)
+class BalloonsStyle:
+    """How a balloons drawing strokes its outlines.
+
+    Each is a node role, because a role is where a line's weight and dash live: the
+    page's ink round the paper, the same weight on every ordinary balloon, a heavier
+    one on a shout, a dashed one on a whisper.
+    """
+
+    stroke: str = "step"
+    """The node role every balloon, caption and thought-circle is stroked in."""
+
+    shout_stroke: str = "emphasis"
+    """The node role a shout's burst is stroked in: heavier than the rest."""
+
+    whisper_stroke: str = "note"
+    """The node role a whisper is stroked in: dashed, so it is told by its line and not by
+    a colour."""
+
+    @classmethod
+    def from_mapping(cls, mapping: Mapping[str, Any]) -> BalloonsStyle:
+        keys = ("stroke", "shout_stroke", "whisper_stroke")
+        _reject_unknown(mapping, keys, "[balloons]")
+        defaults = cls()
+        return cls(
+            **{
+                key: _choice(
+                    mapping.get(key, getattr(defaults, key)), NODE_ROLES, f"[balloons] {key}"
+                )
+                for key in keys
+            }
+        )
+
+
 #: The fills an `against` box may take: a pattern faint enough to read words over.
 ARGUMENT_FILLS: Final = ("hatch", "dots", "cross", "grid")
 
@@ -2386,6 +2420,7 @@ _TOP_LEVEL_KEYS: Final = (
     "timing",
     "gitgraph",
     "packet",
+    "balloons",
     "pert",
     "argument",
     "familytree",
@@ -2433,6 +2468,7 @@ class Theme:
     timing: TimingStyle = TimingStyle()
     gitgraph: GitgraphStyle = GitgraphStyle()
     packet: PacketStyle = PacketStyle()
+    balloons: BalloonsStyle = BalloonsStyle()
     pert: PertStyle = PertStyle()
     argument: ArgumentStyle = ArgumentStyle()
     familytree: FamilytreeStyle = FamilytreeStyle()
@@ -2508,6 +2544,7 @@ class Theme:
             timing=TimingStyle.from_mapping(_section(mapping, "timing")),
             gitgraph=GitgraphStyle.from_mapping(_section(mapping, "gitgraph")),
             packet=PacketStyle.from_mapping(_section(mapping, "packet")),
+            balloons=BalloonsStyle.from_mapping(_section(mapping, "balloons")),
             pert=PertStyle.from_mapping(_section(mapping, "pert")),
             argument=ArgumentStyle.from_mapping(_section(mapping, "argument")),
             familytree=FamilytreeStyle.from_mapping(_section(mapping, "familytree")),
@@ -2826,6 +2863,7 @@ __all__ = [
     "THEME_VERSION",
     "TYPE_LEVELS",
     "WIDTH_MODES",
+    "BalloonsStyle",
     "BoxStyle",
     "Canvas",
     "EdgeRole",

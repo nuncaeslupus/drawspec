@@ -77,6 +77,8 @@ ASCII_SPELLINGS: Final = {
     "\N{YEN SIGN}": "JPY ",
     "\N{DEGREE SIGN}": " deg",
     "\N{NO-BREAK SPACE}": " ",
+    "\N{INVERTED EXCLAMATION MARK}": "!",
+    "\N{INVERTED QUESTION MARK}": "?",
 }
 
 

@@ -1,0 +1,5 @@
+CAPTION: 03:12, Saturday
+1. PAGER (radio): SEV-1: checkout down
+2. ON-CALL LEAD (shout): Who touched the payment config?!
+3. ENGINEER: Not me. Looking at the deploy log now.
+4. ON-CALL LEAD (weak): Please hurry.

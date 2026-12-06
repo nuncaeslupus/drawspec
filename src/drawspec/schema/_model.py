@@ -9,6 +9,7 @@ from drawspec.filetree import Entry
 from drawspec.schema._constants import (
     ARGUMENT_KINDS,
     AUTOMATON_KINDS,
+    BALLOONS_KINDS,
     BARMODEL_KINDS,
     BOARD_KINDS,
     CHART_KINDS,
@@ -332,6 +333,34 @@ class CoverageCell:
     id: str
     text: str = ""
     role: str = "step"
+
+
+@dataclass(frozen=True)
+class BalloonSpeaker:
+    """One speaker of a `balloons` drawing: a name on the base line."""
+
+    id: str
+    name: str
+
+
+@dataclass(frozen=True)
+class Balloon:
+    """One balloon, in reading order: what is said, how, and by whom."""
+
+    text: str
+    type: str = "speech"
+    by: str = ""
+    source: str = ""
+    """The edge an off-panel voice comes from (`from` in the document), or empty."""
+
+    size: str = "normal"
+    aspect: str = "wide"
+    tail: str = "curved"
+    """`straight`, `curved`, `snake`, `bolt` or `none`."""
+
+    joined: bool = False
+    butted: str = ""
+    label: str = ""
 
 
 @dataclass(frozen=True)
@@ -1138,6 +1167,36 @@ class Document:
     coverage_note: str = ""
     """The words under a `coverage`, naming the overlap the picture shows."""
 
+    balloon_speakers: tuple[BalloonSpeaker, ...] = ()
+    """A `balloons` drawing's speakers, left to right."""
+
+    balloon_items: tuple[Balloon, ...] = ()
+    """A `balloons` drawing's balloons, in reading order."""
+
+    balloon_figures: bool = False
+    """Whether each speaker is drawn as a stick figure."""
+
+    balloon_frame: bool = False
+    """Whether a panel border is drawn round a `balloons` drawing."""
+
+    balloon_style: str = "oval"
+    """`oval` or `tintin`."""
+
+    balloon_roundness: float | None = None
+    """0 (a rectangle) to 1 (an ellipse), or None for the style's own."""
+
+    balloon_corners: str = "round"
+    """`round`, `notched` or `square`."""
+
+    balloon_trail: str = "apart"
+    """`apart` or `touching`: a thought's trail of circles."""
+
+    balloon_case: str = "as-written"
+    """`as-written` or `upper`."""
+
+    balloon_padding: str = "normal"
+    """`tight`, `normal` or `loose`."""
+
     number_axis: NumberAxis | None = None
     """A `numberline`'s scale."""
 
@@ -1335,6 +1394,7 @@ class Document:
             ("treemap", TREEMAP_KINDS),
             ("sankey", SANKEY_KINDS),
             ("coverage", COVERAGE_KINDS),
+            ("balloons", BALLOONS_KINDS),
             ("numberline", NUMBERLINE_KINDS),
             ("barmodel", BARMODEL_KINDS),
             ("waterfall", WATERFALL_KINDS),
