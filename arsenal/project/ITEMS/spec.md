@@ -3,7 +3,7 @@
 **Date**: 2026-12-06
 **Source**: owner's ask (2026-12-06): interactivity for the remaining kinds, and collapsing a `decision`'s branches (deferred in `arsenal/project/ROLES/spec.md`, option C)
 **Revision**: 1
-**Status**: draft, for the owner's approval
+**Status**: approved as proposed (2026-12-06, revision 1)
 **Revision log**:
 - r1: first draft
 
