@@ -44,7 +44,17 @@ from typing import Final
 
 from drawspec.errors import DrawspecError, FitError
 from drawspec.legend import entries_for, height_of, primitives_for
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextRun, centred_lines
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextRun,
+    centred_lines,
+    tagged,
+)
 from drawspec.schema import Axis, Document, Position, Series
 from drawspec.text.measure import Extents, TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -307,30 +317,30 @@ def chart_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Sce
     line_paths = [
         points for item, points in zip(document.series, paths, strict=True) if item.mark == "line"
     ]
+    number_of = {id(item): index for index, item in enumerate(document.series)}
     for series, points in zip(lines, line_paths, strict=True):
-        primitives.extend(_series(series, points, theme))
+        primitives.extend(_series(series, points, theme, number_of[id(series)]))
     if lines and document.values:
         decimals = _point_decimals(lines)
         for series, points in zip(lines, line_paths, strict=True):
-            primitives.extend(
-                _point_labels(
-                    series,
-                    points,
-                    # A point label dodges the filled marks as well as the
-                    # lines. When there is nowhere left, the series loses its
-                    # labels — which is the rule this kind already had for a
-                    # label with no clean spot, applied to a fuller plot.
-                    [*line_paths, *(_outline(mark) for mark in marked.primitives)],
-                    theme,
-                    measurer,
-                    plot_left,
-                    plot_right,
-                    plot_top,
-                    plot_bottom,
-                    decimals,
-                    taken,
-                )
+            labels = _point_labels(
+                series,
+                points,
+                # A point label dodges the filled marks as well as the
+                # lines. When there is nowhere left, the series loses its
+                # labels — which is the rule this kind already had for a
+                # label with no clean spot, applied to a fuller plot.
+                [*line_paths, *(_outline(mark) for mark in marked.primitives)],
+                theme,
+                measurer,
+                plot_left,
+                plot_right,
+                plot_top,
+                plot_bottom,
+                decimals,
+                taken,
             )
+            primitives.extend(tagged(labels, _series_item(number_of[id(series)])))
 
     return Scene(
         width=width,
@@ -669,7 +679,7 @@ def _caption_band(line: Extents, gap: float) -> float:
 
 
 def _series(
-    series: Series, points: tuple[tuple[float, float], ...], theme: Theme
+    series: Series, points: tuple[tuple[float, float], ...], theme: Theme, number: int
 ) -> tuple[Primitive, ...]:
     """The line, then a marker at every point — both from the same coordinates.
 
@@ -677,9 +687,23 @@ def _series(
     what makes "markers land on the line" structural rather than checked.
     """
     radius = theme.edge.head_length * MARKER_FRACTION
-    line: list[Primitive] = [Path(series.role, points=points)]
-    line.extend(Ellipse(series.role, cx=x, cy=y, rx=radius, ry=radius) for x, y in points)
+    whole = _series_item(number)
+    line: list[Primitive] = [Path(series.role, points=points, item=whole)]
+    line.extend(
+        Ellipse(series.role, cx=x, cy=y, rx=radius, ry=radius, item=_point_item(number, at))
+        for at, (x, y) in enumerate(points)
+    )
     return tuple(line)
+
+
+def _series_item(number: int) -> Item:
+    """A series, by its index in `series`."""
+    return Item.entry("series", number)
+
+
+def _point_item(number: int, at: int) -> Item:
+    """One value of a series, `point:<series>.<index>`, lit with its series."""
+    return Item.entry("point", f"{number}.{at}", (_series_item(number).key,))
 
 
 def _filled_marks(
@@ -713,6 +737,7 @@ def _filled_marks(
 
     fills = {id(item): theme.mark.fill_for(index) for index, (item, _) in enumerate(filled)}
     inks = {id(item): theme.mark.colour_for(index) for index, (item, _) in enumerate(filled)}
+    number_of = {id(item): index for index, item in enumerate(series)}
     primitives: list[Primitive] = []
 
     # Where each stack of areas has reached, per x. Separate from the bars' own
@@ -744,9 +769,10 @@ def _filled_marks(
                 fill=fills[id(item)],
                 fill_colour=inks[id(item)],
                 region=True,
+                item=_series_item(number_of[id(item)]),
             )
         )
-        primitives.append(Path(item.role, points=crest))
+        primitives.append(Path(item.role, points=crest, item=_series_item(number_of[id(item)])))
 
     bars = [(item, points) for item, points in filled if item.mark == "bar"]
     if not bars:
@@ -762,7 +788,7 @@ def _filled_marks(
     for item, points in bars:
         column = columns.index(item.stack or item.name)
         offset = -usable / 2 + column * width
-        for (x, y), (_, value) in zip(points, item.data, strict=True):
+        for at, ((x, y), (_, value)) in enumerate(zip(points, item.data, strict=True)):
             if item.stack:
                 # A stack grows from wherever the pile has reached, not from the
                 # baseline — which is the whole difference between stacked and
@@ -783,6 +809,7 @@ def _filled_marks(
                     points=((left, low), (right, low), (right, high), (left, high)),
                     fill=fills[id(item)],
                     fill_colour=inks[id(item)],
+                    item=_point_item(number_of[id(item)], at),
                 )
             )
             # `low` and `high` are sorted by y, and y grows downwards — so `low`
