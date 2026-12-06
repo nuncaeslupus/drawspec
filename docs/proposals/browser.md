@@ -1,7 +1,7 @@
 # Proposal: drawspec in the browser
 
 Status: **built** (phase 1, 2026-12-04; owner decisions settled the same day). Phase 2 built
-the same day from `arsenal/project/INTERACT/` (opt-in `data-ds-*` attributes, `interact.js`). Phase 3 built 2026-12-05 from `arsenal/project/ROLES/`: an item's `link`, and stepping through a `sequence` or `gitgraph`; collapsing a `decision`'s branches is deferred. Phase 4 built 2026-12-05 from `arsenal/project/EMBED/`: the MkDocs plugin and Markdown extension, `drawspec build` with `--dark` and `--check`, the GitHub Action and a pre-commit hook; then the client-side fallback (`docs/playground/fences.js`) and MCP `profile`. Sphinx and pandoc stay unbuilt until someone asks. Phase 1 is specified in full; phases 2–4 are outlines, each to get its
+the same day from `arsenal/project/INTERACT/` (opt-in `data-ds-*` attributes, `interact.js`). Phase 3 built 2026-12-05 from `arsenal/project/ROLES/`: an item's `link`, and stepping through a `sequence` or `gitgraph`; collapsing a `decision`'s branches is deferred. Phase 4 built 2026-12-05 from `arsenal/project/EMBED/`: the MkDocs plugin and Markdown extension, `drawspec build` with `--dark` and `--check`, the GitHub Action and a pre-commit hook; then the client-side fallback (`docs/playground/fences.js`) and MCP `profile`. Then, 2026-12-06, the Sphinx directive and the pandoc filter. Phase 1 is specified in full; phases 2–4 are outlines, each to get its
 own proposal before it is built. Size **M** for phase 1 (no change to the format or to
 layout; one loader, one page, one CI job).
 

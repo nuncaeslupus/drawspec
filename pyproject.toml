@@ -57,6 +57,8 @@ drawspec = "drawspec.cli:main"
 # extra are indistinguishable to whoever pasted the config. This way the failure
 # is `pip install 'drawspec[mcp]'` in the last line of the log.
 drawspec-mcp = "drawspec.mcp:main"
+# The pandoc filter: `pandoc in.md --filter drawspec-pandoc`. Needs no extra.
+drawspec-pandoc = "drawspec.pandoc:main"
 
 [project.optional-dependencies]
 dev = [
@@ -66,6 +68,8 @@ dev = [
     "ruff>=0.6",
     "types-Markdown>=3.5",
     "pymdown-extensions>=10.0",
+    "sphinx>=7.0",
+    "types-docutils>=0.20",
 ]
 spike = [
     "grandalf>=0.8",
@@ -95,6 +99,11 @@ png = [
 mkdocs = [
     "markdown>=3.5",
     "mkdocs>=1.6",
+]
+
+# The Sphinx extension (`extensions = ["drawspec.sphinx"]`).
+sphinx = [
+    "sphinx>=7.0",
 ]
 
 [project.entry-points."mkdocs.plugins"]

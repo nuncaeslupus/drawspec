@@ -35,6 +35,11 @@ against it would stop working. Everything below is about the *package*.
   stale or missing drawing. The repository is also a GitHub Action
   (`uses: nuncaeslupus/drawspec@<tag>`, `mode: check | write`) and a pre-commit hook
   (`drawspec-build`).
+- **Drawings in Sphinx and pandoc.** `extensions = ["drawspec.sphinx"]`
+  (`pip install 'drawspec[sphinx]'`) adds a `drawspec` directive (MyST: ` ```{drawspec} `),
+  options `:theme:` and `:items:`, site defaults `drawspec_theme` and `drawspec_items`.
+  The `drawspec-pandoc` filter draws ` ```drawspec ` blocks. Both write inline SVG for
+  HTML and a standalone SVG image for other outputs; a refused block stops the build.
 - **Fences drawn in the reader's browser.** `docs/playground/fences.js`'s
   `renderFences()` turns `language-drawspec` code blocks into inline SVG on page load,
   for pages that cannot pre-render; a refused fence keeps its code and shows the message.

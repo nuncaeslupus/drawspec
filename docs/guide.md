@@ -594,6 +594,44 @@ hook:
     - id: drawspec-build   # add args: [--dark] if you commit dark drawings
 ```
 
+### Sphinx
+
+`pip install 'drawspec[sphinx]'`, then in `conf.py`:
+
+```python
+extensions = ["drawspec.sphinx"]
+drawspec_theme = None    # optional site default
+drawspec_items = False   # optional: data-ds-* item tags on every drawing
+```
+
+```rst
+.. drawspec::
+   :theme: blueprint
+   :items:
+
+   {"version": 1, "kind": "flow", ...}
+```
+
+With MyST Markdown the same directive is a ` ```{drawspec} ` fence. HTML builders get
+the inline SVG in `<div class="drawspec">`, byte for byte what `render` makes; other
+builders (LaTeX, ...) get the standalone SVG as an image. A refused body stops the build
+with its file, line and pointer.
+
+### pandoc
+
+The `drawspec-pandoc` command is a pandoc filter; it needs no extra:
+
+```sh
+pandoc notes.md --filter drawspec-pandoc -o notes.html
+pandoc notes.md --filter drawspec-pandoc -o notes.pdf
+```
+
+A ` ```drawspec ` code block (options as attributes: ` ```{.drawspec theme=blueprint items=true} `)
+becomes inline SVG for HTML targets. For any other target the standalone SVG is
+written to `drawspec-svg/` (or `$DRAWSPEC_PANDOC_DIR`) and the block becomes an image of
+it; pandoc needs `rsvg-convert` to put SVG in a PDF or Word file. A refused block stops
+the conversion with its reason. Blocks inside lists, quotes and divs are drawn too.
+
 ### Any other page: fences drawn in the reader's browser
 
 Where nothing can run at build time — a static host, a CMS, a hand-written page —
