@@ -242,6 +242,25 @@ Vertex = tuple[float, Point]
 TAU: Final = 2 * math.pi
 
 
+# Transcendental results are rounded to 12 places so that every platform's libm gives
+# the same digits: CPython and Pyodide (wasm) differ in the last bit of sin, cos, atan2
+# and a fractional power, and a balloon's wave count and wrap choice follow from them.
+def _sin(x: float) -> float:
+    return round(math.sin(x), 12)
+
+
+def _cos(x: float) -> float:
+    return round(math.cos(x), 12)
+
+
+def _atan2(y: float, x: float) -> float:
+    return round(math.atan2(y, x), 12)
+
+
+def _pow(x: float, y: float) -> float:
+    return round(float(x**y), 12)
+
+
 def _vertices(points: list[Point]) -> list[Vertex]:
     """`points`, generated clockwise from the right, with their angles made non-decreasing.
 
@@ -252,7 +271,7 @@ def _vertices(points: list[Point]) -> list[Vertex]:
     out: list[Vertex] = []
     floor = -1e-6
     for x, y in points:
-        angle = math.atan2(y, x) % TAU
+        angle = _atan2(y, x) % TAU
         if out and angle < floor and floor - angle > math.pi:
             angle = angle  # wrapped past the start: the first turn is complete
         angle = max(angle, floor + 1e-6)
@@ -266,11 +285,11 @@ def _superellipse(a: float, b: float, n: float, count: int = 192) -> list[Point]
     points = []
     for step in range(count):
         t = TAU * step / count
-        c, s = math.cos(t), math.sin(t)
+        c, s = _cos(t), _sin(t)
         points.append(
             (
-                a * math.copysign(abs(c) ** (2 / n), c),
-                b * math.copysign(abs(s) ** (2 / n), s),
+                a * math.copysign(_pow(abs(c), 2 / n), c),
+                b * math.copysign(_pow(abs(s), 2 / n), s),
             )
         )
     return points
@@ -306,7 +325,7 @@ def _hit(outline: list[Vertex], theta: float) -> Point:
     theta %= TAU
     after = bisect_right(angles, theta) % len(outline)
     p, q = outline[after - 1][1], outline[after][1]
-    dx, dy = math.cos(theta), math.sin(theta)
+    dx, dy = _cos(theta), _sin(theta)
     ex, ey = q[0] - p[0], q[1] - p[1]
     denominator = ex * dy - ey * dx
     if abs(denominator) < 1e-9:
@@ -413,7 +432,7 @@ def _fit(block: TextBlock, n: float, ratio: float, pad: float) -> tuple[float, f
         top = -height / 2 + index * block.advance
         x = line.width / 2 + pad
         y = max(abs(top), abs(top + block.advance)) + pad
-        least = max(least, ((x / ratio) ** n + y**n) ** (1 / n))
+        least = max(least, _pow(_pow(x / ratio, n) + _pow(y, n), 1 / n))
     return ratio * least, least
 
 
@@ -533,8 +552,8 @@ def _outline(shape: _Shape, seed: int) -> list[Vertex]:
         waves = max(8, round(perimeter / (size * 3.2)))
         points = [
             (
-                p[0] + nx * shape.reach * math.sin(TAU * waves * i / len(samples)),
-                p[1] + ny * shape.reach * math.sin(TAU * waves * i / len(samples)),
+                p[0] + nx * shape.reach * _sin(TAU * waves * i / len(samples)),
+                p[1] + ny * shape.reach * _sin(TAU * waves * i / len(samples)),
             )
             for i, (p, (nx, ny)) in enumerate(samples)
         ]
@@ -555,17 +574,17 @@ def _cloud(base: list[Point], size: float) -> list[Point]:
         sag = 0.3 * chord
         radius = (chord * chord / 4 + sag * sag) / (2 * sag)
         centre = (mid[0] - nx * (radius - sag), mid[1] - ny * (radius - sag))
-        start = math.atan2(p[1] - centre[1], p[0] - centre[0])
-        end = math.atan2(q[1] - centre[1], q[0] - centre[0])
+        start = _atan2(p[1] - centre[1], p[0] - centre[0])
+        end = _atan2(q[1] - centre[1], q[0] - centre[0])
         sweep = (end - start + math.pi) % TAU - math.pi
         # The bump is the arc on the outward side of the chord.
-        if (centre[0] + radius * math.cos(start + sweep / 2) - mid[0]) * nx + (
-            centre[1] + radius * math.sin(start + sweep / 2) - mid[1]
+        if (centre[0] + radius * _cos(start + sweep / 2) - mid[0]) * nx + (
+            centre[1] + radius * _sin(start + sweep / 2) - mid[1]
         ) * ny < 0:
             sweep = sweep - math.copysign(TAU, sweep)
         for step in range(8):
             t = start + sweep * step / 8
-            points.append((centre[0] + radius * math.cos(t), centre[1] + radius * math.sin(t)))
+            points.append((centre[0] + radius * _cos(t), centre[1] + radius * _sin(t)))
     return points
 
 
@@ -609,11 +628,9 @@ def _tail_path(
     if kind == "curved":
         amplitude = min(0.14 * length, 3 * half_width + 3)
         steps = 8
-        left = [
-            at(base_a, k / steps, amplitude * math.sin(TAU * k / steps)) for k in range(1, steps)
-        ]
+        left = [at(base_a, k / steps, amplitude * _sin(TAU * k / steps)) for k in range(1, steps)]
         right = [
-            at(base_b, k / steps, amplitude * math.sin(TAU * k / steps))
+            at(base_b, k / steps, amplitude * _sin(TAU * k / steps))
             for k in range(steps - 1, 0, -1)
         ]
         return [base_a, *left, tip, *right, base_b]
@@ -622,11 +639,11 @@ def _tail_path(
         amplitude = 1.6
         waves = max(2, round(length / 14))
         left = [
-            at(base_a, k / steps, amplitude * math.sin(TAU * waves * k / steps))
+            at(base_a, k / steps, amplitude * _sin(TAU * waves * k / steps))
             for k in range(1, steps)
         ]
         right = [
-            at(base_b, k / steps, amplitude * math.sin(TAU * waves * k / steps))
+            at(base_b, k / steps, amplitude * _sin(TAU * waves * k / steps))
             for k in range(steps - 1, 0, -1)
         ]
         return [base_a, *left, tip, *right, base_b]
@@ -818,7 +835,7 @@ class _Page:
     @staticmethod
     def ends(shape: _Shape, target: Point, outline: list[Vertex]) -> tuple[Point, Point]:
         """Where a tail leaves a balloon and where it stops, both relative to its centre."""
-        theta = math.atan2(target[1], target[0])
+        theta = _atan2(target[1], target[0])
         start = _hit(outline, theta)
         if shape.balloon.by:
             gap = _dist(start, target)
@@ -956,8 +973,8 @@ class _Page:
         neck = 0.85 * last.size
         windows = [
             (
-                math.atan2(neck, _radius(outline, math.pi / 2)),
-                math.atan2(neck, _radius(outline, 3 * math.pi / 2)),
+                _atan2(neck, _radius(outline, math.pi / 2)),
+                _atan2(neck, _radius(outline, 3 * math.pi / 2)),
             )
             for outline in outlines
         ]
@@ -976,8 +993,8 @@ class _Page:
         if target is not None:
             cx, cy = centres[-1]
             local = (target[0] - cx, target[1] - cy)
-            theta = math.atan2(local[1], local[0])
-            half = math.atan2(half_tail, _radius(outlines[-1], theta))
+            theta = _atan2(local[1], local[0])
+            half = _atan2(half_tail, _radius(outlines[-1], theta))
             base_a = _hit(outlines[-1], theta - half)
             base_b = _hit(outlines[-1], theta + half)
             first, tip = self.ends(last, local, outlines[-1])
