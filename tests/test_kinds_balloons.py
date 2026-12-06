@@ -351,7 +351,7 @@ def test_a_snake_tail_is_one_bolt_aimed_at_the_speaker() -> None:
             assert 55 <= turn <= 105, (seed, side, turn)
             strokes = [math.dist(p, q) for p, q in pairwise(spine)]
             assert strokes[2] < strokes[0], strokes  # the point's stroke is the shorter
-            assert 0.1 * 58 < strokes[1] < 0.25 * 58, strokes  # a short jog
+            assert 0.05 * 58 < strokes[1] < 0.25 * 58, strokes  # a short jog
             along = math.dist(foot, spine[1]) / math.dist(foot, tip)
             assert 0.4 <= along <= 0.6, along
     # Each balloon has its own few degrees of difference, the same every time.
@@ -388,7 +388,9 @@ def test_a_bolt_has_two_angular_joints_and_curved_fragments_bending_the_same_way
             for part in parts:
                 assert max(_turns(part)) < 20
             lengths = [math.dist(p[0], p[-1]) for p in parts]
-            assert lengths[2] < lengths[0]  # the point's fragment is the shortest of the run
+            assert lengths[2] < lengths[0]  # the point's fragment is shorter than the first
+            assert lengths[1] < lengths[2]  # the jog is the shortest of the three
+            assert 0.09 <= lengths[1] / sum(lengths) <= 0.16, (seed, side, lengths)
     assert bolt_fragments((0.0, 0.0), (0.0, 50.0), 1.0, 1) != bolt_fragments(
         (0.0, 0.0), (0.0, 50.0), 1.0, 2
     )
@@ -681,11 +683,21 @@ def test_a_shout_ring_and_tail_are_one_heavy_outline_with_spikes_beside_the_tail
 
     bare = relative({**shout, "tail": "none"})
     tailed = relative(shout)
-    # The tail takes the valley between two spikes and not a spike: every spike of the
-    # full ring is still on the outline, those either side of the tail included.
-    for tip in spikes(bare):
-        assert min(math.dist(tip, p) for p in tailed) < 1e-6, tip
-    assert len(spikes(tailed)) == len(spikes(bare)) + 1  # and the tail's own point
+    # The tail is one more spike of the ring, replacing exactly one: the other spikes of the
+    # full ring are all still on the outline, and the ring's valleys all are, so the tail's
+    # base runs from one valley to the next, one spike base wide like the others.
+    gone = [t for t in spikes(bare) if min(math.dist(t, p) for p in tailed) > 1e-6]
+    assert len(gone) == 1
+    assert len(spikes(tailed)) == len(spikes(bare))
+    bare_ring = [p for p in bare]
+    peak = bare_ring.index(gone[0])
+    before, after = bare_ring[peak - 1], bare_ring[(peak + 1) % len(bare_ring)]
+    for valley in (before, after):
+        assert min(math.dist(valley, p) for p in tailed) < 1e-6
+    at = tailed.index(before)
+    assert tailed[at + 2] == after or math.dist(tailed[at + 2], after) < 1e-6  # tip, then valley
+    tip = tailed[at + 1]
+    assert math.hypot(*tip) > max(math.hypot(*t) for t in spikes(bare))  # a longer spike
 
 
 def test_the_spikes_of_a_shout_vary_by_a_quarter_at_most() -> None:

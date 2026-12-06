@@ -78,6 +78,8 @@ TAIL_SHARE: Final = 0.55
 #: kept between 0.4 and 0.9 type sizes (6 to 14 px at the normal size).
 TAIL_LONGEST: Final = 0.85
 TAIL_LONGEST_TINTIN: Final = 0.95
+#: Under `tintin` a bolt stops well short of the speaker: this share of an ordinary tail.
+TAIL_BOLT_TINTIN: Final = 0.65
 TAIL_SHORTEST: Final = 0.4
 TAIL_BASE: Final = 0.10
 """A tail's base width, as a share of the balloon's width."""
@@ -106,7 +108,7 @@ WEAK_BOW: Final = 0.1
 #: speaker, jogs sideways by `BOLT_JOG` of it at about `BOLT_TURN` degrees to that
 #: direction, and resumes for the rest; each of the three varies a little by balloon.
 BOLT_RUN: Final = (0.49, 0.03)
-BOLT_JOG: Final = (0.185, 0.025)
+BOLT_JOG: Final = (0.08, 0.01)
 BOLT_TURN: Final = (80.0, 10.0)
 #: A `bolt` tail's three fragments are each bowed off their chord by `BOLT_CURVE` of their
 #: length (varying a little by balloon), all the same way round, and meet in angles.
@@ -140,11 +142,10 @@ SHOUT_EACH: Final = 1.9
 SHOUT_HEIGHT: Final = 1.5
 SHOUT_VARY: Final = 0.25
 #: A shout's tail is `SHOUT_BASE` type sizes wide at its base (it is drawn in the heavy
-#: stroke); it leaves a valley between two spikes and leans at most `SHOUT_CONE`
-#: radians off the valley's outward direction, so it fits between their flanks.
+#: stroke); it is one more, longer spike of the ring (its base the valley before to the
+#: valley after, like any spike's) and leans at most `SHOUT_CONE` radians off its outward
+#: direction.
 SHOUT_BASE: Final = 1.2
-#: and its base spans this share of each flank of the valley's two spikes.
-SHOUT_WINDOW: Final = 0.7
 SHOUT_CONE: Final = math.radians(24)
 
 #: The corner of a rectangular balloon, in body-text sizes, one value for the whole
@@ -1041,26 +1042,29 @@ def _bolt(
     return [base_a, *left, spine[-1], *reversed(right), base_b]
 
 
-def _valley_tail(outline: list[Vertex], first: Point, tip: Point) -> tuple[Point, Point]:
-    """Where a shout's tail leaves and ends: from the valley between two spikes, the one
-    whose outward direction lies nearest the way the tail wants to go, and no more than
-    `SHOUT_CONE` degrees off that direction, so the spikes run on to both sides of the tail's
-    base and neither stands in its way."""
+def _spike_tail(outline: list[Vertex], first: Point, tip: Point) -> tuple[int, Point, Point]:
+    """Where a shout's tail leaves and ends: it is one more spike of the ring, a longer one,
+    taking the place of the spike whose outward direction lies nearest the way the tail
+    wants to go (no more than `SHOUT_CONE` radians off it), its base the spike's own, from
+    the valley before it to the valley after. Returns the spike's index, the middle of
+    that base and the tip."""
     want = (tip[0] - first[0], tip[1] - first[1])
     length = math.hypot(*want) or 1.0
     ahead = _atan2(want[1], want[0])
-    best: tuple[float, Point, float] | None = None
-    for _, (x, y) in outline[::2]:
+    best: tuple[float, int, float] | None = None
+    for k in range(1, len(outline) - 1, 2):
+        x, y = outline[k][1]
         if y <= 0:
             continue
         outward = _atan2(y, x)
         turn = (ahead - outward + math.pi) % TAU - math.pi
         if best is None or abs(turn) < best[0]:
-            best = (abs(turn), (x, y), outward + max(-SHOUT_CONE, min(SHOUT_CONE, turn)))
+            best = (abs(turn), k, outward + max(-SHOUT_CONE, min(SHOUT_CONE, turn)))
     if best is None:
-        return first, tip
-    _, valley, heading = best
-    return valley, (valley[0] + length * _cos(heading), valley[1] + length * _sin(heading))
+        return -1, first, tip
+    _, k, heading = best
+    mid = _lerp(outline[k - 1][1], outline[(k + 1) % len(outline)][1], 0.5)
+    return k, mid, (mid[0] + length * _cos(heading), mid[1] + length * _sin(heading))
 
 
 def _tail_path(
@@ -1446,6 +1450,8 @@ class _Page:
         gap = _dist(start, target)
         reach = min(TAIL_SHARE * gap, longest) if balloon.by else min(gap, longest)
         reach = max(reach, min(2 * tall * shortest, 0.8 * gap))
+        if self.document.balloon_style == "tintin" and balloon.type not in ("thought", "shout"):
+            reach *= TAIL_BOLT_TINTIN
         if balloon.type == "thought":
             reach = _trail_length(shape.size, self.document.balloon_trail == "touching")
         if below:
@@ -1691,8 +1697,9 @@ class _Page:
             local = (target[0] - cx, target[1] - cy)
             first, tip = self.ends(last, local, outlines[-1])
             theta = _atan2(first[1], first[0])
+            spike = -1
             if kind == "shout":
-                first, tip = _valley_tail(outlines[-1], first, tip)
+                spike, first, tip = _spike_tail(outlines[-1], first, tip)
                 theta = _atan2(first[1], first[0])
             half = _atan2(half_tail, _radius(outlines[-1], theta))
             for _ in range(4):
@@ -1702,12 +1709,11 @@ class _Page:
             base_a = _hit(outlines[-1], theta - half)
             base_b = _hit(outlines[-1], theta + half)
             ring = outlines[-1]
-            seat = next((k for k, v in enumerate(ring) if v[1] == first), 0)
-            if kind == "shout":
-                # The tail takes the place of the valley between two spikes: its base runs
-                # from a point up the flank of one to a point up the flank of the other.
-                base_a = _lerp(ring[seat][1], ring[seat - 1][1], SHOUT_WINDOW)
-                base_b = _lerp(ring[seat][1], ring[(seat + 1) % len(ring)][1], SHOUT_WINDOW)
+            if kind == "shout" and spike >= 0:
+                # The tail is one more spike of the ring, its base the valley before the
+                # spike it replaces to the valley after, as wide as any other's.
+                base_a = ring[spike - 1][1]
+                base_b = ring[(spike + 1) % len(ring)][1]
             segment = ((first[0] + cx, first[1] + cy), (tip[0] + cx, tip[1] + cy))
             end_point = segment[1]
             bow = self.bow(last, first, tip, local)
@@ -1737,9 +1743,13 @@ class _Page:
                     last.index,
                     last.size,
                 )
-                if kind == "shout":
-                    angle = ring[seat][0]
-                    pieces[-1] = [*ring[:seat], *((angle, p) for p in path), *ring[seat + 1 :]]
+                if kind == "shout" and spike >= 0:
+                    angle = ring[spike][0]
+                    pieces[-1] = [
+                        *ring[: spike - 1],
+                        *((angle, p) for p in path),
+                        *ring[spike + 2 :],
+                    ]
                 else:
                     pieces[-1] = _cut(pieces[-1], theta, half, path)
 

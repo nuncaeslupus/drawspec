@@ -211,7 +211,7 @@ proposal left open, and what was settled while building:
   fragment turns more than 20 degrees; the outline is the plain mitred bolt, 0.85 of the base's
   half width tapering to the point. `tintin` defaults to it.
 * **A `snake` is one purposeful bolt** (`snake_spine`): a straight run of 49 % (+/-3) of its
-  length, a jog of 18.5 % (+/-2.5) at 80 (+/-10) degrees to the way it was going, then the
+  length, a jog of 8 % (+/-1) at 80 (+/-10) degrees to the way it was going, then the
   rest toward the speaker; the first and last strokes lean equally to the side the jog
   leaves, so both head within 20 degrees of the speaker, and the last is made shorter than
   the first. The variation is an LCG seeded by the balloon's index. It narrows linearly
@@ -219,14 +219,17 @@ proposal left open, and what was settled while building:
   pushed out 1.7 times from the chord and rounded (quadratic curves through the middles of
   the strokes) into one S, the width held under 0.7 of the local radius of curvature and
   averaged so the inner edge never folds; no interior corner turns more than 30 degrees. A
-  `radio`'s tail stays the angular bolt, without the variation (49 %, 18.5 %, 80 degrees,
+  `radio`'s tail stays the angular bolt, without the variation (49 %, 8 %, 80 degrees,
   corners mitred). A `weak`'s is a thin wedge bowed 0.1 of its length whose two edges carry,
   in step, the weak outline's kind of wobble: waves 1.7 type sizes long and 0.17 type sizes
   high (several small waves, tapering). A `shout`'s tail is part of its one heavy outline:
-  it leaves the valley between two spikes (the one whose outward direction is nearest the
-  speaker, the tail leaning at most 24 degrees off it) with a base 0.7 of the way up the
-  flank of each, so every spike of the ring runs on to either side of it, and ring and
-  tail are one polygon in one stroke weight.
+  it is one more spike of the ring, a longer one, standing in place of the spike whose outward
+  direction is nearest the speaker (leaning at most 24 degrees off it): its base runs from the
+  valley before that spike to the valley after, one spike base wide like the others, so the
+  ring's rhythm is unbroken, and ring and tail are one polygon in one stroke weight.
+* **A `tintin` bolt stops well short of the speaker:** its reach is 0.65 of an ordinary tail's
+  (`TAIL_BOLT_TINTIN`), and the middle fragment (the jog) is the shortest of the three, about
+  12 % of the tail's length, the last shorter than the first.
 * **The outlines' irregularity is deterministic.** A small integer LCG seeded by the
   balloon's index drives it (no `random`, no `hash()`), with the rounded `_sin`/`_cos`
   helpers for all trigonometry, so CPython and Pyodide agree. A `thought` is a cloud: 14 to 24
