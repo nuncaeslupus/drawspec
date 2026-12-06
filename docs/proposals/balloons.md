@@ -1,6 +1,6 @@
 # Proposal: `balloons`: comic balloons with tails, for dialogues and callouts
 
-Status: **proposed**, awaiting the owner's approval. Owner request (2026-12-06). Size **S**,
+Status: **proposed**; owner answers folded in 2026-12-06. Owner request (2026-12-06). Size **S**,
 close to **M**: the placement is arithmetic, the work is in the outlines and the tails.
 
 The rules are from Nate Piekos (Blambot), *Comic Book Grammar & Tradition*
@@ -11,8 +11,9 @@ images that could not be read from here, so nothing below rests on them **(check
 ## Is it worth it?
 
 Yes, as a small kind with a hard edge on what it draws. drawspec does not draw people,
-so a balloon has nothing to point at unless the kind draws a minimal speaker mark; with
-that, the shape carries information a box cannot:
+so a speaker is only a name on the base line, the point a tail aims at (or, optionally,
+the stick figure `sequence` and `usecase` already draw, for a simple strip). With that,
+the shape carries information a box cannot:
 
 * **Who says what, and how.** Speech, thought, whisper, shout and a voice from a device
   are told apart by the outline alone [CBG]. A dialogue in course notes (a language
@@ -47,7 +48,7 @@ wrapped to fit the shape. A strip of panels is a possible later step (see *Later
 }
 ```
 
-Two speaker marks on the base line; four balloons in reading order, each above its
+Two speaker names on the base line; four balloons in reading order, each above its
 speaker, the third joined to the second by a short neck (same speaker, one beat later
 [CBG]), the last dashed.
 
@@ -92,9 +93,11 @@ a balloon against a panel border (no panels). Each can come later on request.
 
 | Field | Where | Required | Decision |
 |---|---|---|---|
-| `speakers` | root | no | 0–6 marks: `id`, `name`. Drawn as a small round head with the name under it, left to right in the order given. |
+| `speakers` | root | no | 0–6: `id`, `name`. Drawn as the name alone on the base line, left to right in the order given; the tail aims just above it. |
+| `figures` | root | no | `true`: each speaker is drawn as the stick figure of `sequence`/`usecase`, its name under it, for a simple comic. Default `false`. |
+| `frame` | root | no | `true`: a panel border round the drawing. On by itself when a balloon is `butted`. |
 | `balloons` | root | **yes** | 1–12, in reading order. |
-| `style` | root | no | `oval` (default: American, ellipse-like) or `boxed` (rounded rectangles with a thin straight tail: the European *ligne claire* look of Tintin). A preset for `roundness` and the tail width. |
+| `style` | root | no | `oval` (default: American, ellipse-like) or `tintin` (Hergé's *ligne claire*: rounded rectangles, a thin straight tail, captions butted into the top corner). A preset for `roundness`, the tail width and caption placement. |
 | `roundness` | root | no | 0–1. 1 is an ellipse, 0 a rectangle with small corners; between is a superellipse (the "TV-shaped" balloon). One per document, as lettering stays consistent through a book [CBG]. |
 | `padding` | root | no | `tight`, `normal` (default) or `loose`: the room between the text and the outline, the same on every side. |
 | `balloon.text` | balloon | **yes** | Plain text, up to 40 words. Wrapped so the lines fill the shape: shorter at the top and bottom of an oval. No markup. |
@@ -104,6 +107,7 @@ a balloon against a panel border (no panels). Each can come later on request.
 | `balloon.aspect` | balloon | no | `wide`, `round` or `tall`; default `wide` (balloons are wider than tall). Sets the wrap width, so the outline follows. |
 | `balloon.tail` | balloon | no | `straight` (default), `curved` (an S-shaped "snake"), or `none`. A `thought` balloon always gets its circles, a `caption` never a tail. |
 | `balloon.joined` | balloon | no | `true`: joined to the previous balloon, which must have the same `by`, by a short neck; only the first of the pair gets a tail. |
+| `balloon.butted` | balloon | no | `top`, `left`, `right` or `bottom`: the balloon is cut flat on that side and set against the frame, to save room [CBG]. A `caption` is butted `top` by default under `tintin`. Not with `from` on the same side (the tail would run along the border). |
 | `balloon.label` | balloon | no | A note under the balloon, outside it (use case 5). |
 
 ## Rules the layout follows
@@ -119,6 +123,8 @@ a balloon against a panel border (no panels). Each can come later on request.
 * **The text decides the size**: the wrap width comes from `aspect` and the word count;
   the outline is the text block grown by `padding` and fitted with the chosen shape.
 * **Captions go in the top-left corner** (the first thing read), stacked if several.
+* **A butted balloon** keeps its shape on three sides and is cut by a straight line on
+  the fourth, which lies on the frame's inner edge; its text wraps to the cut shape.
 
 ## Refused, and why
 
@@ -133,6 +139,7 @@ a balloon against a panel border (no panels). Each can come later on request.
 | More than 40 words in a balloon, 12 balloons, 6 speakers | Readability budget: a balloon past that is a paragraph. |
 | Sound effects, `sfx` | They are never in balloons [CBG]. |
 | `edges` | A balloon is related to a speaker by its tail. |
+| Breaking the frame (the gutter showing through a butted balloon) | A page-design choice, with no panels to design [CBG]. |
 
 ## Output
 
@@ -145,13 +152,12 @@ a balloon against a panel border (no panels). Each can come later on request.
 
 ## Later, not in this proposal
 
-* `panels`: a strip of two to four frames, the balloons split among them, captions butted
-  to the frame.
+* `panels`: a strip of two to four frames, the balloons split among them.
 * A balloon as a callout on other kinds (a `note` drawn as a balloon pointing at a node).
 
 ## Decisions for the owner
 
-1. **Speaker marks**: a small round head with the name (proposed), or a name only?
-2. **`style: boxed`** as the name for the Tintin look, rather than naming Tintin in a
-   field value?
-3. **Scope of types**: the seven above, with monster and squink left out?
+Decided 2026-12-06: speakers are names, with stick figures optional (`figures`); the
+Tintin style is `style: tintin`; balloons can butt against the frame (`butted`).
+
+1. **Scope of types**: the seven above, or also monster and squink?
