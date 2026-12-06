@@ -111,7 +111,7 @@ a balloon against a panel border (no panels). Each can come later on request.
 | `balloon.from` | balloon | no | `left`, `right` or `top`: an off-panel voice; the tail stops at that edge. Not with `by`. |
 | `balloon.type` | balloon | no | See the table above. |
 | `balloon.aspect` | balloon | no | `wide`, `round` or `tall`; default `wide` (balloons are wider than tall). Sets the wrap width, so the outline follows. |
-| `balloon.tail` | balloon | no | `straight` (default), `curved` (an S-shaped "snake"), or `none`. A `thought` balloon always gets its circles, a `caption` never a tail. |
+| `balloon.tail` | balloon | no | `curved` (default: a comma, a wedge bent gently toward the speaker), `straight` (a plain wedge), or `none`. A `thought` balloon always gets its circles, a `caption` never a tail. |
 | `balloon.joined` | balloon | no | `true`: joined to the previous balloon, which must have the same `by`, by a short neck; only the first of the pair gets a tail. |
 | `balloon.butted` | balloon | no | `top`, `left`, `right` or `bottom`: the balloon is cut flat on that side and set against the frame, to save room [CBG]. A `caption` is butted `top` by default under `tintin`. Not with `from` on the same side (the tail would run along the border). |
 | `balloon.label` | balloon | no | A note under the balloon, outside it (use case 5). |
@@ -175,10 +175,27 @@ proposal left open, and what was settled while building:
 * **The tail is on the last of a joined chain, not the first.** A tail from the first
   balloon of a stacked pair would run through the second; the neck joins the beats and
   the lowest balloon, nearest the speaker, carries the tail. The chain is one outline.
-* **A tail is at most 1.1 balloon heights long.** Fifty-five per cent of the way down a
-  staircase of six rows is a needle; the tail stops at 55 % or at that length, whichever
-  is shorter. A thought's trail follows the same rule. An off-panel voice's tail runs to
-  the frame in full.
+* **A tail is a wedge scaled to its balloon.** Its base is about a quarter of the balloon's
+  width (a half width of 12.5 %, kept between 0.45 and 1.5 type sizes), and it is at most
+  0.8 balloon heights long (0.45 for `tintin`); it stops at 55 % of the way to the speaker
+  or at that length, whichever is shorter, so it is never a needle. A thought's trail
+  follows the same rule, and so does an off-panel voice's tail: it points at the frame but
+  does not reach it. `curved` (now the default) is a comma, both edges bent the same way
+  and tapering to the tip, bowed away from the side it travels to so that it leaves steeply
+  and hooks toward the speaker; `straight` is a plain wedge. `tintin` always draws a
+  straight one. A `radio` or `weak` balloon's own tail (lightning, wavy) is what `curved`
+  means for it; `straight` there gives a plain wedge. The S-shaped snake is gone.
+* **Balloons lean toward the middle of the page** by up to 40 % of their half width (8 %
+  of the page), a lone speaker's alternately, so that tails leave on a diagonal; the
+  sideways search for a free place starts from there.
+* **The outlines' irregularity is deterministic.** A small integer LCG seeded by the
+  balloon's index drives it (no `random`, no `hash()`), with the rounded `_sin`/`_cos`
+  helpers for all trigonometry, so CPython and Pyodide agree. A `thought` is a cloud of
+  bumps of varied widths and heights; a `shout` radiates spikes from one centre (two foci
+  when the balloon is a wide ellipse), each tip on a ray from its centre, with spikes of
+  clearly different lengths and spacing, valleys just outside the text's shape; a `radio`
+  is a zigzag whose teeth divide the perimeter evenly, pointing radially; a `weak` outline
+  is two slow, slightly irregular waves.
 * **Balloons are slid sideways to keep tails apart.** Each is first put in its speaker's
   column, and moved the least that clears every earlier tail (and its own tail clears the
   balloons above it). If no place is free the drawing is a `FitError`.
@@ -190,7 +207,7 @@ proposal left open, and what was settled while building:
 * **The shape is fitted line by line.** The text is wrapped at several widths and the
   smallest superellipse holding every line's corners wins, for `aspect` 1.9 (wide),
   1.25 (round) or 0.85 (tall) to one; `roundness` 1 is exponent 2, 0 is exponent 10.
-  `tintin` is `roundness` 0.3 with a tail a third the width.
+  `tintin` is a rounded rectangle (corner radius 60 % of the half height) with a thin straight tail a third the width.
 * **`butted`** clips the outline 16 % of its half-size beyond the frame. `top` is only for
   the first balloon (and the first caption) and not when a caption holds the corner;
   `bottom` only for the last balloon of a drawing with no speakers. A `tintin` caption is
@@ -214,4 +231,5 @@ proposal left open, and what was settled while building:
 
 References: `balloons-cafe` (use case 1), `-says-thinks` (2, with figures), `-pager` (3,
 with a caption), `-offpanel` (4, in the `tintin` style with butted balloons and capitals)
-and `-lettering` (5, a grid of eight).
+`-lettering` (5, a grid of eight) and `-tintin` (a three-balloon exchange in the `tintin` style,
+with a caption butted into the top corner, capitals, figures).

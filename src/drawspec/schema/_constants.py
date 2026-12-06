@@ -1185,7 +1185,7 @@ BALLOON_SIZES: Final = ("small", "normal", "large")
 BALLOON_ASPECTS: Final = ("wide", "round", "tall")
 
 
-#: How the tail runs: a straight wedge, an S-shaped snake, or none.
+#: How the tail runs: a gently curved comma (the default), a straight wedge, or none.
 BALLOON_TAILS: Final = ("straight", "curved", "none")
 
 

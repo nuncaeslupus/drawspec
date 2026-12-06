@@ -1785,7 +1785,8 @@ the script. Examples:
 [`reference/balloons-says-thinks.json`](reference/balloons-says-thinks.json),
 [`reference/balloons-pager.json`](reference/balloons-pager.json),
 [`reference/balloons-offpanel.json`](reference/balloons-offpanel.json),
-[`reference/balloons-lettering.json`](reference/balloons-lettering.json).
+[`reference/balloons-lettering.json`](reference/balloons-lettering.json),
+[`reference/balloons-tintin.json`](reference/balloons-tintin.json).
 
 ## A sequence diagram
 

@@ -267,7 +267,7 @@ def _balloons_document(document: Mapping[str, Any]) -> Document:
                 source=str(entry.get("from", "")),
                 size=str(entry.get("size", "normal")),
                 aspect=str(entry.get("aspect", "wide")),
-                tail=str(entry.get("tail", "straight")),
+                tail=str(entry.get("tail", "curved")),
                 joined=bool(entry.get("joined", False)),
                 butted=str(entry.get("butted", "")),
                 label=str(entry.get("label", "")),

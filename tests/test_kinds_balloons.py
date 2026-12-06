@@ -9,6 +9,7 @@ butted balloon is cut flat on the frame. Each refusal is asserted at its pointer
 from __future__ import annotations
 
 import json
+import math
 from itertools import combinations
 from pathlib import Path
 from typing import Any
@@ -138,7 +139,7 @@ def test_a_butted_balloon_is_cut_flat_on_the_frame() -> None:
     assert sum(1 for x, _ in placed.outline if abs(x) < 1e-6) >= 2
 
 
-def test_an_off_panel_voice_runs_its_tail_to_the_edge() -> None:
+def test_an_off_panel_voice_points_its_short_tail_at_the_edge() -> None:
     source = {
         "version": 1,
         "kind": "balloons",
@@ -147,7 +148,13 @@ def test_an_off_panel_voice_runs_its_tail_to_the_edge() -> None:
     result = drawing(source)
     (placed,) = result.balloons
     assert placed.tail is not None
-    assert placed.tail[1][0] == pytest.approx(result.scene.width - 1.0)
+    start, end = placed.tail
+    assert end[0] > start[0]
+    assert math.hypot(end[0] - start[0], end[1] - start[1]) <= 0.85 * (
+        placed.box[3] - placed.box[1]
+    )
+    assert placed.target is not None
+    assert placed.target[0] == pytest.approx(result.scene.width - 1.0)
 
 
 def test_a_thought_has_three_shrinking_circles_toward_the_head() -> None:
@@ -272,3 +279,41 @@ def test_a_word_wider_than_the_balloon_is_a_fit_error() -> None:
     source = document(balloons=[{"by": "a", "text": "x" * 400}])
     with pytest.raises(FitError):
         drawing(source)
+
+
+def test_a_tail_is_a_wedge_scaled_to_its_balloon() -> None:
+    source = document(balloons=[{"by": "a", "text": "A fairly long line of speech here."}])
+    (placed,) = drawing(source).balloons
+    assert placed.tail is not None
+    height = placed.box[3] - placed.box[1]
+    length = math.hypot(
+        placed.tail[1][0] - placed.tail[0][0], placed.tail[1][1] - placed.tail[0][1]
+    )
+    assert 0.2 * height <= length <= 0.9 * (height - length)
+
+
+def test_a_radio_zigzag_has_evenly_spaced_teeth() -> None:
+    source = document(
+        balloons=[{"by": "a", "type": "radio", "tail": "none", "text": "Radio check."}]
+    )
+    (placed,) = drawing(source).balloons
+    points = placed.outline
+    cx, cy = placed.centre
+    tips = points[1::2]
+    gaps = [
+        math.hypot(tips[i][0] - tips[i - 1][0], tips[i][1] - tips[i - 1][1])
+        for i in range(len(tips))
+    ]
+    assert max(gaps) < 1.3 * min(gaps), (cx, cy, gaps)
+
+
+def test_the_irregular_outlines_are_deterministic() -> None:
+    source = document(
+        balloons=[
+            {"by": "a", "type": kind, "tail": "none", "text": "Same every time."}
+            for kind in ("thought", "shout", "weak")
+        ]
+    )
+    assert [p.outline for p in drawing(source).balloons] == [
+        p.outline for p in drawing(source).balloons
+    ]

@@ -355,7 +355,7 @@ class Balloon:
 
     size: str = "normal"
     aspect: str = "wide"
-    tail: str = "straight"
+    tail: str = "curved"
     """`straight`, `curved` or `none`."""
 
     joined: bool = False

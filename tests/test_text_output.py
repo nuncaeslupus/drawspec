@@ -107,6 +107,7 @@ MORE_GOLDENS: Final = (
     "neuralnet-inception",
     "balloons-pager",
     "balloons-offpanel",
+    "balloons-tintin",
 )
 
 CHARSETS: Final = ("unicode", "ascii")
