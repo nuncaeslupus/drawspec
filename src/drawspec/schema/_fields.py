@@ -1187,12 +1187,13 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             enum=BALLOON_TAILS,
             description=(
                 "`curved` (a thin comma that bends toward its speaker; the default), "
-                "`straight` (a thin wedge), `snake` (Hergé's thin tail that kinks once or "
-                "twice, like lightning, its last stroke the shortest; the default under "
+                "`straight` (a thin wedge), `snake` (Hergé's thin tail: it leaves heading toward "
+                "the speaker, jogs sideways once and resumes, ending in a shorter stroke; the "
+                "default under "
                 "`style: tintin`) or `none`. A tail leaves the side of the balloon away from "
                 "its speaker and crosses diagonally toward them, thin where it meets the "
-                "balloon and tapering to a point. A `shout`'s tail is a jagged zigzag "
-                "(`curved` and `snake` both give it); `straight` keeps it a wedge. A "
+                "balloon and tapering to a point. A `shout`'s tail is one plain "
+                "wedge whichever is said. A "
                 "`thought` always gets its curving trail of circles: leave `tail` out to draw "
                 "them, say `none` to leave them out; `curved` and `snake` are refused. A "
                 "`caption` never has a tail. A balloon with no `by` and no `from` needs "

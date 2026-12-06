@@ -1196,8 +1196,8 @@ BALLOON_ASPECTS: Final = ("wide", "round", "tall")
 
 
 #: How the tail runs: a thin comma (the default), a thin straight wedge, Hergé's `snake`
-#: (a thin tail that kinks like a lightning bolt), or none. A shout's tail is a jagged
-#: zigzag unless it is `straight`.
+#: (a thin tail that jogs once like a lightning bolt), or none. A shout's tail is a plain
+#: wedge whichever is said.
 BALLOON_TAILS: Final = ("straight", "curved", "snake", "none")
 
 

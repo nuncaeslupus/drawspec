@@ -1756,7 +1756,7 @@ A `balloons` drawing says **who says what, and how**. Speakers are names on a ba
 (or, with `figures`, the stick figure `sequence` and `usecase` draw); each balloon is
 one row lower than the one before, in its speaker's column, with a tail aimed at the
 speaker that stops short of them. The outline tells the type: `speech` (default), a
-`thought` cloud with a trail of circles, a dashed `whisper`, a `shout` burst, a zigzag
+`thought` cloud with a trail of circles, a dashed `whisper`, a `shout` burst of spikes, a zigzag
 `radio` with a lightning tail, a wavy `weak`, and a `caption` rectangle in the top-left
 corner. The text is wrapped to the shape; a `*word*` is italic, `**word**` bold:
 
@@ -1781,8 +1781,8 @@ corner. The text is wrapped to the shape; a `*word*` is italic, `**word**` bold:
 circles for a `thought`), `case`, `padding` and per-balloon `size`, `aspect`
 and `tail` (`curved`, `straight`, `snake`) set the look. A tail is always thin at the
 balloon and tapers, and after Hergé leaves the side away from its speaker and crosses
-diagonally toward them; a `snake` ends in its shortest stroke, a `shout`'s tail is a jagged
-zigzag, a `thought`'s circles run diagonally toward the speaker. Without `speakers`, balloons with `"tail": "none"` and a
+diagonally toward them; a `snake` leaves heading toward the speaker, jogs once and ends in its shortest stroke,
+a `shout`'s tail is a plain wedge, a `thought`'s circles run diagonally toward the speaker. Without `speakers`, balloons with `"tail": "none"` and a
 `label` make a lettering sheet. Lettering craft (fonts, point sizes, letter spacing,
 colour), placement (`x`, `y`, an angle) and sound effects are refused. The text form is
 the script. Examples:

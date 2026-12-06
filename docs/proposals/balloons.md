@@ -79,11 +79,11 @@ No `speakers`; eight balloons with `"tail": "none"` and a `label` under each (*s
 | `type` | Outline | Tail | From |
 |---|---|---|---|
 | `speech` (default) | smooth, the document's `roundness` | a tapering wedge to the mouth | [CBG] |
-| `thought` | a cloud: scallops round the same shape | three or more circles shrinking toward the head | [CBG] |
+| `thought` | a cloud: many small arcs on the same shape, so it keeps its ellipse | three or more circles shrinking toward the head | [CBG] |
 | `whisper` | dashed stroke | dashed wedge | [CBG] |
-| `shout` | a burst: long sharp spikes of varied length, heavier stroke | a jagged zigzag, lightning-like (`straight` gives a wedge) | [CBG] |
-| `radio` | uniform zigzag (a device, a phone, a broadcast) | lightning bolt | [CBG] |
-| `weak` | wavy (distress, fading) | wavy | [CBG] |
+| `shout` | a burst: a regular ring of sharp spikes, heavier stroke, one gap | one long sharp wedge, in the ordinary stroke | [CBG] |
+| `radio` | uniform zigzag (a device, a phone, a broadcast) | a plain lightning bolt, one zigzag | [CBG] |
+| `weak` | wavy (distress, fading) | a thin wedge, its edges with one gentle wave | [CBG] |
 | `caption` | a rectangle, square corners | none; placed in a corner of the frame | [CBG] |
 
 Type defaults for the text, as the conventions go [CBG]: `thought`, `radio` and `caption`
@@ -113,7 +113,7 @@ a balloon against a panel border (no panels). Each can come later on request.
 | `balloon.from` | balloon | no | `left`, `right` or `top`: an off-panel voice; the tail stops at that edge. Not with `by`. |
 | `balloon.type` | balloon | no | See the table above. |
 | `balloon.aspect` | balloon | no | `wide`, `round` or `tall`; default `wide` (balloons are wider than tall). Sets the wrap width, so the outline follows. |
-| `balloon.tail` | balloon | no | `curved` (default: a thin comma bent toward the speaker), `straight` (a thin wedge), `snake` (Hergé's thin tail with one or two kinks, like lightning, its last stroke the shortest; the default under `tintin`) or `none`. A tail leaves the side of the balloon away from its speaker and crosses diagonally toward them. A `shout`'s is a jagged zigzag whichever of `curved` and `snake` is said; `straight` keeps it a wedge. A `thought` balloon always gets its circles, a `caption` never a tail. |
+| `balloon.tail` | balloon | no | `curved` (default: a thin comma bent toward the speaker), `straight` (a thin wedge), `snake` (Hergé's thin tail: it leaves heading toward the speaker, jogs sideways once and resumes, ending in a shorter stroke; the default under `tintin`) or `none`. A tail leaves the side of the balloon away from its speaker and crosses diagonally toward them. A `shout`'s is one plain wedge whichever of the three is said. A `thought` balloon always gets its circles, a `caption` never a tail. |
 | `balloon.joined` | balloon | no | `true`: joined to the previous balloon, which must have the same `by`, by a short neck; only the first of the pair gets a tail. |
 | `balloon.butted` | balloon | no | `top`, `left`, `right` or `bottom`: the balloon is cut flat on that side and set against the frame, to save room [CBG]. A `caption` is butted `top` by default under `tintin`. Not with `from` on the same side (the tail would run along the border). |
 | `balloon.label` | balloon | no | A note under the balloon, outside it (use case 5). |
@@ -185,10 +185,10 @@ proposal left open, and what was settled while building:
   An off-panel voice's tail points at the frame but does not reach it. `curved` (the
   default) is a comma, both edges bent the same way, bowed away from the side it travels
   to so that it leaves steeply and hooks toward the speaker; `straight` is a thin wedge;
-  `snake` is Hergé's bolt, a thin tail with two kinks either side of its axis, narrowing to a
-  point. `tintin` defaults to `snake`. A `radio` or `weak`
-  balloon's own tail (lightning, wavy) is what `curved` and `snake` mean for it;
-  `straight` there gives a plain wedge.
+  `snake` is Hergé's bolt, a thin tail that leaves already heading toward the speaker, runs
+  about half its length, jogs sideways and resumes toward them, narrowing to a point. `tintin` defaults to `snake`. A `radio` or `weak`
+  balloon's own tail (a plain bolt, a gently waved wedge) is what `curved` and `snake`
+  mean for it; `straight` there gives a plain wedge; a `shout` always has a plain wedge.
 * **Corners.** `round` is the superellipse (or, under `tintin` with `corners: round`, a
   rounded rectangle); `square` is a plain rectangle fitted to the text (`roundness` plays
   no part); `notched` is a rectangle fitted to the text with a quarter-circle
@@ -203,22 +203,31 @@ proposal left open, and what was settled while building:
   of the page, a lone speaker's alternately, by the distance that makes the angle about 45
   degrees (up to 17 % of the page), so the tail is clearly diagonal; the sideways search for
   a free place starts from there. A voice from a side or the top leaves straight toward it.
-* **A `snake`'s last stroke is its shortest**: kinks at 40 % and 74 % of the way out, 13 %
-  of the length either side of the axis. A `shout`'s jagged tail has three, at 30, 56 and
-  80 %, 12 %, narrower at the base (0.7), and the burst leaves no spike where the tail
-  crosses.
+* **A `snake` is one purposeful bolt** (`snake_spine`): a straight run of 49 % (+/-3) of its
+  length, a jog of 18.5 % (+/-2.5) at 80 (+/-10) degrees to the way it was going, then the
+  rest toward the speaker; the first and last strokes lean equally to the side the jog
+  leaves, so both head within 20 degrees of the speaker, and the last is made shorter than
+  the first. The variation is an LCG seeded by the balloon's index. It narrows linearly
+  from 0.85 of the base's half width to the point (corners mitred). A `radio`'s is the same
+  bolt without the variation (49 %, 18.5 %, 80 degrees). A `weak`'s is a thin wedge whose two
+  edges carry one sine wave of 1.4 units. A `shout`'s is a straight wedge in the ordinary
+  stroke: the shout is drawn as a filled region, its heavy ring as an open path round the
+  spikes, and the tail as a separate open path in the ordinary role (a shout butted into
+  the frame keeps one outline).
 * **The outlines' irregularity is deterministic.** A small integer LCG seeded by the
   balloon's index drives it (no `random`, no `hash()`), with the rounded `_sin`/`_cos`
-  helpers for all trigonometry, so CPython and Pyodide agree. A `thought` is a cloud: round
-  bumps centred on the text's shape (pulled in by 0.7 of a bump's radius), evenly spaced,
-  their radii two slow waves within 30 % of the mean (the mean grows with the balloon, to
-  about twelve bumps round it), each overlapping its neighbours, the outline the outer
-  contour of the union; its trail is three shrinking circles on a gentle diagonal arc toward
-  the speaker, the first the widest and grown out of the cloud's edge as part of its outline;
-  `trail: apart` leaves 0.45 of the smaller circle's radius between them, `touching` none.
-  A `shout` radiates long sharp spikes (1 to 2.8 type sizes) from one centre (two foci
-  when the balloon is a wide ellipse), each tip on a ray from its centre, with spikes of
-  clearly different lengths and spacing, valleys just outside the text's shape; a `radio`
+  helpers for all trigonometry, so CPython and Pyodide agree. A `thought` is a cloud: 14 to 24
+  round bumps (about one for every 2.4 type sizes of the text shape's perimeter) centred
+  ON the text's shape and evenly spaced, 1.3 radii apart, their radii within 18 % of the
+  mean, each overlapping its neighbours, the outline the outer contour of the union, so
+  the cloud keeps a clear elliptical silhouette; its trail is three shrinking circles on a
+  gentle diagonal arc toward the speaker, the first the widest and grown out of the cloud's
+  edge as part of its outline; `trail: apart` leaves 0.45 of the smaller circle's radius
+  between them, `touching` none. A `shout` is a regular ring of 16 to 28 sharp spikes (one
+  for every 1.9 type sizes of perimeter, 1.5 type sizes tall, varying by up to 25 %) round
+  the text's shape, each tip on a ray from its centre (the rays run parallel along the
+  middle of a wide ellipse and fan out at its ends), with one small gap where the tail
+  leaves; a `radio`
   is a zigzag whose teeth divide the perimeter evenly, pointing radially; a `weak` outline
   is one even wave of about nine type sizes' wavelength (as first built).
 * **Balloons are slid sideways to keep tails apart.** Each is first put in its speaker's

@@ -330,12 +330,50 @@ def test_a_tail_is_thin_where_it_meets_the_balloon() -> None:
         assert max(widths) <= 10.5, style
 
 
-def test_a_snake_tail_kinks_like_a_bolt() -> None:
-    from drawspec.kinds.balloons import _tail_path
+def _angle(p: tuple[float, float], q: tuple[float, float]) -> float:
+    return math.degrees(math.atan2(q[0] - p[0], q[1] - p[1]))
 
-    path = _tail_path("snake", (-5.0, 0.0), (5.0, 0.0), (0.0, 40.0), 5.0, 8.0)
-    centre = [(path[k][0] + path[-1 - k][0]) / 2 for k in range(1, len(path) // 2)]
-    assert max(centre) > 4 and min(centre) < -4  # out one way, then the other
+
+def test_a_snake_tail_is_one_bolt_aimed_at_the_speaker() -> None:
+    from drawspec.kinds.balloons import snake_spine
+
+    for seed in range(12):
+        for side in (1.0, -1.0):
+            foot, tip = (0.0, 0.0), (-30.0, 50.0)
+            spine = snake_spine(foot, tip, side, seed)
+            assert len(spine) == 4 and spine[0] == foot and spine[-1] == tip
+            first, jog, last = (_angle(p, q) for p, q in pairwise(spine))
+            aim = _angle(foot, tip)
+            # It leaves heading toward the speaker and comes back to head there.
+            assert abs(first - aim) < 20 and abs(last - aim) < 20, (seed, side)
+            # The jog turns 60 to 100 degrees off the way it was going.
+            turn = abs((jog - first + 180) % 360 - 180)
+            assert 55 <= turn <= 105, (seed, side, turn)
+            strokes = [math.dist(p, q) for p, q in pairwise(spine)]
+            assert strokes[2] < strokes[0], strokes  # the point's stroke is the shorter
+            assert 0.1 * 58 < strokes[1] < 0.25 * 58, strokes  # a short jog
+            along = math.dist(foot, spine[1]) / math.dist(foot, tip)
+            assert 0.4 <= along <= 0.6, along
+    # Each balloon has its own few degrees of difference, the same every time.
+    a, b = (
+        snake_spine((0.0, 0.0), (0.0, 50.0), 1.0, 1),
+        snake_spine((0.0, 0.0), (0.0, 50.0), 1.0, 2),
+    )
+    assert a != b and a == snake_spine((0.0, 0.0), (0.0, 50.0), 1.0, 1)
+
+
+def test_a_bolt_tail_never_crosses_itself() -> None:
+    from drawspec.kinds.balloons import _tail_path, segments_cross
+
+    for kind in ("snake", "radio"):
+        for seed in range(12):
+            for side in (8.0, -8.0):
+                path = _tail_path(kind, (-5.0, 0.0), (5.0, 0.0), (-20.0, 60.0), 5.0, side, seed)
+                edges = list(pairwise(path))
+                for i, (p, q) in enumerate(edges):
+                    for r, t in edges[i + 2 :]:
+                        if (r, t) != (path[-1], path[0]):
+                            assert not segments_cross(p, q, r, t), (kind, seed, side)
 
 
 def test_the_tintin_style_notches_the_corners_and_snakes_the_tails() -> None:
@@ -352,18 +390,35 @@ def test_the_tintin_style_notches_the_corners_and_snakes_the_tails() -> None:
     assert near and all(top <= p[1] <= bottom for p in near)
 
 
-def test_a_cloud_is_overlapping_arcs_with_smooth_radii() -> None:
-    from drawspec.kinds.balloons import _cloud, _shape, _Stream
+def test_a_cloud_is_many_small_arcs_on_an_elliptical_silhouette() -> None:
+    from drawspec.kinds.balloons import _cloud, _cloud_layout, _shape, _Stream
 
-    parsed = parse_document(
-        document(balloons=[{"by": "a", "type": "thought", "text": "A long thought in a cloud."}])
-    )
-    shape = _shape(0, parsed.balloon_items[0], parsed, 600.0, THEME, MEASURER)
-    points = _cloud(shape, _Stream(0))
-    # Many arcs, and no long straight run between points.
-    assert len(points) >= 40
-    steps = [math.dist(points[k], points[k - 1]) for k in range(len(points))]
-    assert max(steps) < 0.5 * shape.size * 2.6 * 2  # no long flat run
+    for text in ("Hm.", "A long thought in a cloud.", "word " * 30):
+        parsed = parse_document(
+            document(balloons=[{"by": "a", "type": "thought", "text": text.strip()}])
+        )
+        shape = _shape(0, parsed.balloon_items[0], parsed, 600.0, THEME, MEASURER)
+        count, mean = _cloud_layout(shape.a, shape.b, shape.n, shape.size)
+        assert 14 <= count <= 24
+        # Small beside the ellipse, so its silhouette survives.
+        assert mean < 0.4 * min(shape.a, shape.b) or count == 14
+        points = _cloud(shape, _Stream(0))
+        assert len(points) >= 8 * count
+        steps = [math.dist(points[k], points[k - 1]) for k in range(len(points))]
+        assert max(steps) < 1.2 * mean  # no long flat run
+        # Nothing strays past a bump's reach of the base ellipse.
+        far = max(
+            abs((abs(x / shape.a) ** shape.n + abs(y / shape.b) ** shape.n) ** (1 / shape.n) - 1)
+            * min(shape.a, shape.b)
+            for x, y in points
+        )
+        assert far <= 1.25 * mean
+
+
+def test_the_bumps_of_a_cloud_vary_only_modestly() -> None:
+    from drawspec.kinds.balloons import CLOUD_VARY
+
+    assert 0.15 <= CLOUD_VARY <= 0.2
 
 
 def test_the_trail_of_a_thought_bends_toward_its_speaker() -> None:
@@ -492,17 +547,6 @@ def test_a_touching_trail_touches_and_an_apart_trail_has_small_gaps() -> None:
     assert "/trail" in [p for p, _ in problems(document(trail="near"))]
 
 
-def test_a_snake_tail_ends_in_its_shortest_stroke() -> None:
-    from drawspec.kinds.balloons import JAGGED_STOPS, snake_spine
-
-    for stops in (None, JAGGED_STOPS):
-        for bow in (4.0, -4.0, 9.0):
-            args = (stops,) if stops else ()
-            spine = snake_spine((0.0, 0.0), (-30.0, 50.0), bow, *args)
-            strokes = [math.dist(p, q) for p, q in pairwise(spine)]
-            assert len(strokes) >= 3 and strokes[-1] < min(strokes[:-1]), strokes
-
-
 def test_a_tail_leaves_the_side_away_from_its_speaker_and_crosses_diagonally() -> None:
     for kind in ("curved", "straight", "snake"):
         source = document(
@@ -522,13 +566,64 @@ def test_a_tail_leaves_the_side_away_from_its_speaker_and_crosses_diagonally() -
             assert 30 <= degrees <= 61, (kind, speaker, degrees)
 
 
-def test_a_shout_has_a_jagged_tail_unless_it_is_straight() -> None:
-    def tail_points(tail: str | None) -> int:
+def test_a_shout_has_one_plain_wedge_of_a_tail_whatever_its_tail() -> None:
+    def outline(tail: str | None) -> tuple[tuple[float, float], ...]:
         shout: dict[str, Any] = {"by": "a", "type": "shout", "text": "Stop!"}
         if tail:
             shout["tail"] = tail
-        found = drawing(document(balloons=[shout]))
-        return len(found.balloons[0].outline)
+        return tuple(drawing(document(balloons=[shout])).balloons[0].outline)
 
-    assert tail_points(None) > tail_points("straight") + 4
-    assert tail_points("curved") == tail_points(None) == tail_points("snake")
+    assert outline("curved") == outline(None) == outline("snake") == outline("straight")
+
+
+def test_a_shout_is_a_ring_of_spikes_with_one_gap_where_the_tail_leaves() -> None:
+    from drawspec.kinds.balloons import _burst, _Stream
+
+    full = _burst(60.0, 30.0, 2.0, 14.0, _Stream(1))
+    gapped = _burst(60.0, 30.0, 2.0, 14.0, _Stream(1), (math.radians(80), math.radians(110)))
+    ring = full[1::2]  # a valley, then a tip, all the way round
+    assert 16 <= len(ring) <= 28
+    steps = [math.dist(ring[k], ring[k - 1]) for k in range(len(ring))]
+    assert max(steps) < 2.0 * min(steps), steps  # the ring is regular all round
+    left_out = [p for p in ring if p not in gapped]
+    assert 1 <= len(left_out) <= 3
+    angles = sorted(math.degrees(math.atan2(y, x)) % 360 for x, y in left_out)
+    assert all(70 <= a <= 120 for a in angles), angles  # all in the one gap
+    assert len(gapped) == len(full) - len(left_out)
+
+
+def test_a_shouts_tail_is_drawn_in_the_ordinary_weight_over_a_heavy_ring() -> None:
+    shout = {"by": "a", "type": "shout", "text": "Stop!"}
+    found = drawing(document(balloons=[shout]))
+    roles = [
+        type(p).__name__ + ":" + p.role for p in found.scene.primitives if hasattr(p, "points")
+    ]
+    theme = THEME.balloons
+    assert f"Path:{theme.shout_stroke}" in roles and f"Path:{theme.stroke}" in roles
+    heavy = next(p for p in found.scene.primitives if getattr(p, "role", "") == theme.shout_stroke)
+    assert len(heavy.points) >= 28
+
+
+def test_the_spikes_of_a_shout_vary_by_a_quarter_at_most() -> None:
+    from drawspec.kinds.balloons import SHOUT_LEAST, SHOUT_MOST, SHOUT_VARY, _burst, _Stream
+
+    assert SHOUT_LEAST >= 16 and SHOUT_MOST <= 28 and SHOUT_VARY <= 0.25
+    points = _burst(60.0, 30.0, 2.0, 14.0, _Stream(3))
+    valleys, tips = points[0::2], points[1::2]
+    assert 16 <= len(tips) <= 28
+    heights = [
+        math.hypot(*t) - (math.hypot(*v) + math.hypot(*w)) / 2
+        for t, v, w in zip(tips, valleys, valleys[1:] + valleys[:1], strict=True)
+    ]
+    assert max(heights) < 1.7 * min(heights)
+
+
+def test_a_weak_tail_is_a_thin_wedge_with_at_most_one_wave() -> None:
+    from drawspec.kinds.balloons import _tail_path
+
+    path = _tail_path("weak", (-4.0, 0.0), (4.0, 0.0), (0.0, 60.0), 4.0)
+    left = path[1 : path.index((0.0, 60.0))]
+    offsets = [x - (-4.0 * (1 - y / 60.0)) for x, y in left]
+    signs = [o > 0.05 for o in offsets if abs(o) > 0.05]
+    changes = sum(1 for a, b in pairwise(signs) if a != b)
+    assert changes <= 1 and max(abs(o) for o in offsets) < 2.0
