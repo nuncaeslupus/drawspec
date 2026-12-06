@@ -43,7 +43,6 @@ from drawspec.kinds.treemap import bold
 from drawspec.scene import (
     Ellipse,
     Item,
-    Path,
     Polygon,
     Primitive,
     Scene,
@@ -99,14 +98,18 @@ LEAN_MOST: Final = 0.17
 
 #: How far a curved tail bows off its chord, as a share of its length.
 TAIL_BOW: Final = 0.18
-#: How far a weak tail's edges wave, in user units: one gentle wave along each.
-WEAK_WAVE: Final = 1.4
+#: A weak tail's wobble: its wavelength and amplitude in type sizes, and how far it bows.
+WEAK_WAVELENGTH: Final = 1.7
+WEAK_WOBBLE: Final = 0.17
+WEAK_BOW: Final = 0.1
 #: A bolt (a `snake` tail, a radio's) runs `BOLT_RUN` of its length straight toward the
 #: speaker, jogs sideways by `BOLT_JOG` of it at about `BOLT_TURN` degrees to that
 #: direction, and resumes for the rest; each of the three varies a little by balloon.
 BOLT_RUN: Final = (0.49, 0.03)
 BOLT_JOG: Final = (0.185, 0.025)
 BOLT_TURN: Final = (80.0, 10.0)
+#: A smooth `snake` tail pushes the bends of its bolt this much farther from the chord.
+SNAKE_BEND: Final = 1.7
 #: A thought's trail: the radii of its three circles, in type sizes, how far the first
 #: sits inside the cloud's edge as a share of its radius, how far the trail bows, and the
 #: gap `apart` leaves between circles as a share of the smaller one's radius.
@@ -133,9 +136,20 @@ SHOUT_MOST: Final = 28
 SHOUT_EACH: Final = 1.9
 SHOUT_HEIGHT: Final = 1.5
 SHOUT_VARY: Final = 0.25
+#: A shout's tail is `SHOUT_BASE` type sizes wide at its base (it is drawn in the heavy
+#: stroke); it leaves a valley between two spikes and leans at most `SHOUT_CONE`
+#: radians off the valley's outward direction, so it fits between their flanks.
+SHOUT_BASE: Final = 1.2
+#: and its base spans this share of each flank of the valley's two spikes.
+SHOUT_WINDOW: Final = 0.7
+SHOUT_CONE: Final = math.radians(24)
 
-#: The notch cut from each corner of a `notched` balloon, in type sizes.
-NOTCH: Final = 0.45
+#: The corner of a rectangular balloon, in body-text sizes, one value for the whole
+#: drawing: the radius of a `tintin` speech balloon's rounded corner and the notch cut
+#: from each corner of a `notched` one. Hergé's are small, and alike on every balloon,
+#: whatever its size.
+CORNER: Final = 0.4
+NOTCH: Final = 0.4
 
 #: Daylight kept between a balloon and anything else's line. A balloon either
 #: overlaps nothing or clears it by this much; nothing just touches.
@@ -632,6 +646,10 @@ class _Shape:
     """A rectangle with a notch cut from each corner (Hergé's) rather than a smooth shape."""
     square: bool = False
     """A plain rectangle."""
+    corner: float = 0.0
+    """The radius of a rounded corner, the same for every balloon in the drawing."""
+    notch: float = 0.0
+    """The size of a notch, likewise."""
 
     @property
     def half_w(self) -> float:
@@ -734,6 +752,8 @@ def _shape(
         and not square,
         notched,
         square,
+        CORNER * theme.scale["body"],
+        NOTCH * theme.scale["body"],
     )
 
 
@@ -743,15 +763,14 @@ def _body(shape: _Shape, count: int = 192) -> list[Point]:
         a, b = shape.a, shape.b
         return [(a, 0.0), (a, b), (0.0, b), (-a, b), (-a, 0.0), (-a, -b), (0.0, -b), (a, -b)]
     if shape.notched:
-        return _notched(shape.a, shape.b, min(NOTCH * shape.size, 0.3 * min(shape.a, shape.b)))
+        return _notched(shape.a, shape.b, min(shape.notch, 0.3 * min(shape.a, shape.b)))
     if shape.boxy:
-        return _rounded(shape.a, shape.b, min(0.6 * shape.b, 0.5 * shape.a))
+        return _rounded(shape.a, shape.b, min(shape.corner, 0.5 * shape.b, 0.5 * shape.a))
     return _superellipse(shape.a, shape.b, shape.n, count)
 
 
-def _outline(shape: _Shape, seed: int, bare: tuple[float, float] | None = None) -> list[Vertex]:
-    """The balloon's outline about its centre, before any tail is spliced in. A burst
-    leaves no spike in the angles `bare`, where its tail will cross."""
+def _outline(shape: _Shape, seed: int) -> list[Vertex]:
+    """The balloon's outline about its centre, before any tail is spliced in."""
     kind, a, b, n, size = shape.balloon.type, shape.a, shape.b, shape.n, shape.size
     if kind == "caption":
         if shape.notched:
@@ -786,7 +805,7 @@ def _outline(shape: _Shape, seed: int, bare: tuple[float, float] | None = None) 
             lift = shape.reach * _sin(TAU * waves * i / len(samples))
             points.append((p[0] + nx * lift, p[1] + ny * lift))
         return _vertices(points)
-    return _vertices(_burst(a, b, n, size, rnd, bare))
+    return _vertices(_burst(a, b, n, size, rnd))
 
 
 def _cloud(shape: _Shape, rnd: _Stream) -> list[Point]:
@@ -833,10 +852,9 @@ def _burst(
     n: float,
     size: float,
     rnd: _Stream,
-    bare: tuple[float, float] | None = None,
 ) -> list[Point]:
     """A burst: a regular ring of sharp spikes round the text's shape, their heights
-    varying by `SHOUT_VARY`, with one gap, `bare`, where the tail leaves.
+    varying by `SHOUT_VARY`.
 
     Each spike's tip lies on a ray from the burst's centre through the middle of its
     foot; a wide ellipse has two centres, one for each half, so the rays fan out evenly
@@ -857,8 +875,6 @@ def _burst(
         norm = math.hypot(dx, dy) or 1.0
         height = size * SHOUT_HEIGHT * (1.0 + SHOUT_VARY * (2 * rnd() - 1))
         points.append(valleys[i])
-        if bare is not None and (_atan2(foot[1], foot[0]) - bare[0]) % TAU <= bare[1] - bare[0]:
-            continue
         points.append((foot[0] + dx / norm * height, foot[1] + dy / norm * height))
     return points
 
@@ -909,14 +925,42 @@ def snake_spine(foot: Point, tip: Point, side: float, seed: int = 0) -> list[Poi
     return spine
 
 
-def _bolt(spine: list[Point], base_a: Point, base_b: Point, half_width: float) -> list[Point]:
+def _smooth(spine: list[Point], steps: int = 10) -> list[Point]:
+    """`spine` with its corners rounded: straight to the middle of each stroke, a
+    quadratic curve about each corner between the middles, so the line is one smooth S."""
+    middles = [_lerp(p, q, 0.5) for p, q in pairwise(spine)]
+    out: list[Point] = [spine[0]]
+    for k in range(1, len(spine) - 1):
+        start, end, control = middles[k - 1], middles[k], spine[k]
+        for step in range(0 if k == 1 else 1, steps + 1):
+            t, u = step / steps, 1 - step / steps
+            out.append(
+                (
+                    u * u * start[0] + 2 * u * t * control[0] + t * t * end[0],
+                    u * u * start[1] + 2 * u * t * control[1] + t * t * end[1],
+                )
+            )
+    out.append(spine[-1])
+    return out
+
+
+def _chord(spine: list[Point], p: Point) -> float:
+    """How far along the chord of `spine` the foot of the perpendicular from `p` falls."""
+    (x0, y0), (x1, y1) = spine[0], spine[-1]
+    length = (x1 - x0) ** 2 + (y1 - y0) ** 2 or 1.0
+    return ((p[0] - x0) * (x1 - x0) + (p[1] - y0) * (y1 - y0)) / length
+
+
+def _bolt(
+    spine: list[Point], base_a: Point, base_b: Point, half_width: float, smooth: bool = False
+) -> list[Point]:
     """The outline of a thin tail along `spine`: `half_width` wide at the foot and
     narrowing to the point, its corners mitred (up to twice the width)."""
     lengths = [_dist(p, q) for p, q in pairwise(spine)]
     total = sum(lengths) or 1.0
-    left: list[Point] = []
-    right: list[Point] = []
     walked = 0.0
+    widths: list[float] = []
+    directions: list[Point] = []
     for k in range(1, len(spine) - 1):
         walked += lengths[k - 1]
         normals = []
@@ -928,9 +972,51 @@ def _bolt(spine: list[Point], base_a: Point, base_b: Point, half_width: float) -
         mx, my = mx / norm, my / norm
         miter = min(1.0 / max(mx * normals[0][0] + my * normals[0][1], 0.5), 2.0)
         width = half_width * (1.0 - walked / total) * miter
-        left.append((spine[k][0] - mx * width, spine[k][1] - my * width))
-        right.append((spine[k][0] + mx * width, spine[k][1] + my * width))
+        if smooth:
+            # A bend sharper than the tail is wide would fold its inner edge over itself.
+            a, b, c = spine[k - 1], spine[k], spine[k + 1]
+            area2 = abs(_cross(a, b, c))
+            if area2 > 1e-9:
+                width = min(width, 0.7 * _dist(a, b) * _dist(b, c) * _dist(c, a) / (2 * area2))
+        widths.append(width)
+        directions.append((mx, my))
+    if smooth:
+        for _ in range(6):
+            widths = [
+                (widths[max(k - 1, 0)] + 2 * widths[k] + widths[min(k + 1, len(widths) - 1)]) / 4
+                for k in range(len(widths))
+            ]
+    left = [
+        (p[0] - m[0] * w, p[1] - m[1] * w)
+        for p, m, w in zip(spine[1:-1], directions, widths, strict=True)
+    ]
+    right = [
+        (p[0] + m[0] * w, p[1] + m[1] * w)
+        for p, m, w in zip(spine[1:-1], directions, widths, strict=True)
+    ]
     return [base_a, *left, spine[-1], *reversed(right), base_b]
+
+
+def _valley_tail(outline: list[Vertex], first: Point, tip: Point) -> tuple[Point, Point]:
+    """Where a shout's tail leaves and ends: from the valley between two spikes, the one
+    whose outward direction lies nearest the way the tail wants to go, and no more than
+    `SHOUT_CONE` degrees off that direction, so the spikes run on to both sides of the tail's
+    base and neither stands in its way."""
+    want = (tip[0] - first[0], tip[1] - first[1])
+    length = math.hypot(*want) or 1.0
+    ahead = _atan2(want[1], want[0])
+    best: tuple[float, Point, float] | None = None
+    for _, (x, y) in outline[::2]:
+        if y <= 0:
+            continue
+        outward = _atan2(y, x)
+        turn = (ahead - outward + math.pi) % TAU - math.pi
+        if best is None or abs(turn) < best[0]:
+            best = (abs(turn), (x, y), outward + max(-SHOUT_CONE, min(SHOUT_CONE, turn)))
+    if best is None:
+        return first, tip
+    _, valley, heading = best
+    return valley, (valley[0] + length * _cos(heading), valley[1] + length * _sin(heading))
 
 
 def _tail_path(
@@ -941,6 +1027,7 @@ def _tail_path(
     half_width: float,
     bow: float = 0.0,
     seed: int = 0,
+    size: float = 15.0,
 ) -> list[Point]:
     """The tail from `base_a` out to `tip` and back to `base_b`, as the type draws it.
 
@@ -976,16 +1063,46 @@ def _tail_path(
         return [base_a, *left, tip, *right, base_b]
     if kind in ("snake", "radio"):
         spine = snake_spine(foot, tip, bow, seed if kind == "snake" else -1)
+        if kind == "snake":
+            # Drawn smooth, the S is flatter than the bolt it is made from, so its bends
+            # are pushed out a little from the chord before they are rounded.
+            spine = _smooth(
+                [
+                    spine[0],
+                    *(
+                        (
+                            c[0] + SNAKE_BEND * (p[0] - c[0]),
+                            c[1] + SNAKE_BEND * (p[1] - c[1]),
+                        )
+                        for p in spine[1:-1]
+                        for c in (_lerp(spine[0], spine[-1], _chord(spine, p)),)
+                    ),
+                    spine[-1],
+                ]
+            )
+        width = half_width * 0.85
         if (base_a[0] - foot[0]) * nx + (base_a[1] - foot[1]) * ny > 0:
-            return _bolt(spine, base_b, base_a, half_width * 0.85)[::-1]
-        return _bolt(spine, base_a, base_b, half_width * 0.85)
+            return _bolt(spine, base_b, base_a, width, kind == "snake")[::-1]
+        return _bolt(spine, base_a, base_b, width, kind == "snake")
     if kind == "weak":
-        steps = max(6, round(length / 5))
-        left = [at(base_a, k / steps, WEAK_WAVE * _sin(TAU * k / steps)) for k in range(1, steps)]
-        right = [
-            at(base_b, k / steps, WEAK_WAVE * _sin(TAU * k / steps))
-            for k in range(steps - 1, 0, -1)
-        ]
+        # A thin wedge bowed a little, both edges carrying the same low wobble as the weak
+        # outline (several small waves, in step, so the wedge stays a wedge).
+        waves = max(2, round(length / (WEAK_WAVELENGTH * size)))
+        steps = waves * 8
+        pull = (foot[0] + tip[0]) / 2 + nx * bow, (foot[1] + tip[1]) / 2 + ny * bow
+
+        def wobbly(side: Point, k: int) -> Point:
+            t = k / steps
+            control = (pull[0] + (side[0] - foot[0]) / 2, pull[1] + (side[1] - foot[1]) / 2)
+            u = 1 - t
+            lift = WEAK_WOBBLE * size * _sin(TAU * waves * t) * (1 - 0.5 * t)
+            return (
+                u * u * side[0] + 2 * u * t * control[0] + t * t * tip[0] + nx * lift,
+                u * u * side[1] + 2 * u * t * control[1] + t * t * tip[1] + ny * lift,
+            )
+
+        left = [wobbly(base_a, k) for k in range(1, steps)]
+        right = [wobbly(base_b, k) for k in range(steps - 1, 0, -1)]
         return [base_a, *left, tip, *right, base_b]
     return [base_a, tip, base_b]
 
@@ -1204,12 +1321,21 @@ def _attach(
     return _cut(outline, theta + (after - before) / 2, (before + after) / 2, arc)
 
 
-_BASES: dict[tuple[float, float, float, float, bool, bool, bool], list[Vertex]] = {}
+_BASES: dict[tuple[float, float, float, float, float, bool, bool, bool], list[Vertex]] = {}
 
 
 def _base(shape: _Shape) -> list[Vertex]:
     """The smooth outline a balloon's tail is first reckoned from, kept for reuse."""
-    key = (shape.a, shape.b, shape.size, shape.n, shape.boxy, shape.notched, shape.square)
+    key = (
+        shape.a,
+        shape.b,
+        shape.corner,
+        shape.notch,
+        shape.n,
+        shape.boxy,
+        shape.notched,
+        shape.square,
+    )
     if key not in _BASES:
         _BASES[key] = _vertices(_body(shape, 160))
     return _BASES[key]
@@ -1296,6 +1422,9 @@ class _Page:
         0.4 and 0.9 type sizes. A thought's is its first circle's radius."""
         if shape.balloon.type == "thought":
             return TRAIL_RADII[0] * shape.size
+        if shape.balloon.type == "shout":
+            # Drawn in the heavy stroke, a thinner base would close to a single line.
+            return SHOUT_BASE * shape.size / 2
         base = TAIL_BASE * 2 * shape.a
         return max(TAIL_BASE_LEAST * shape.size, min(base, TAIL_BASE_MOST * shape.size)) / 2
 
@@ -1319,6 +1448,7 @@ class _Page:
             "curved": TAIL_BOW,
             "snake": 1.0,
             "radio": 1.0,
+            "weak": WEAK_BOW,
             "trail": TRAIL_BOW,
         }.get(self.tail_style(shape))
         if share is None:
@@ -1335,7 +1465,9 @@ class _Page:
             return abs(self.bow(shape, start, tip, target)) / 2
         if style in ("snake", "radio"):
             return 0.12 * _dist(start, tip)
-        return WEAK_WAVE if style == "weak" else 0.0
+        if style == "weak":
+            return abs(self.bow(shape, start, tip, target)) / 2 + WEAK_WOBBLE * shape.size
+        return 0.0
 
     # -- keeping clear ------------------------------------------------------
 
@@ -1450,7 +1582,7 @@ class _Page:
             corners = tuple(
                 (cx + x, cy + y)
                 for x, y in _notched(
-                    half_w, half_h, min(NOTCH * shape.size, 0.3 * min(half_w, half_h)), cut
+                    half_w, half_h, min(shape.notch, 0.3 * min(half_w, half_h)), cut
                 )
             )
         self.primitives.append(Polygon(self.theme.balloons.stroke, points=corners))
@@ -1491,16 +1623,7 @@ class _Page:
         half_tail = self.half_tail(last)
         count = len(members)
         start = len(self.primitives)
-        bare: tuple[float, float] | None = None
-        if target is not None and kind == "shout":
-            local = (target[0] - centres[-1][0], target[1] - centres[-1][1])
-            seat, reached = self.ends(last, local, _base(last))
-            angle = _atan2(seat[1], seat[0])
-            far = _atan2(seat[1], reached[0]) + math.copysign(0.25, local[0])
-            bare = (angle - 0.15, far) if local[0] < 0 else (far, angle + 0.15)
-        outlines = [
-            _outline(member, member.index, bare if member is last else None) for member in members
-        ]
+        outlines = [_outline(member, member.index) for member in members]
         neck = 0.85 * last.size
         windows = [
             (
@@ -1528,6 +1651,9 @@ class _Page:
             local = (target[0] - cx, target[1] - cy)
             first, tip = self.ends(last, local, outlines[-1])
             theta = _atan2(first[1], first[0])
+            if kind == "shout":
+                first, tip = _valley_tail(outlines[-1], first, tip)
+                theta = _atan2(first[1], first[0])
             half = _atan2(half_tail, _radius(outlines[-1], theta))
             for _ in range(4):
                 # Where the outline slants, a fixed angle spans more than the base asked.
@@ -1535,6 +1661,13 @@ class _Page:
                 half *= min(2 * half_tail / span, 1.0) if span > 1e-6 else 1.0
             base_a = _hit(outlines[-1], theta - half)
             base_b = _hit(outlines[-1], theta + half)
+            ring = outlines[-1]
+            seat = next((k for k, v in enumerate(ring) if v[1] == first), 0)
+            if kind == "shout":
+                # The tail takes the place of the valley between two spikes: its base runs
+                # from a point up the flank of one to a point up the flank of the other.
+                base_a = _lerp(ring[seat][1], ring[seat - 1][1], SHOUT_WINDOW)
+                base_b = _lerp(ring[seat][1], ring[(seat + 1) % len(ring)][1], SHOUT_WINDOW)
             segment = ((first[0] + cx, first[1] + cy), (tip[0] + cx, tip[1] + cy))
             end_point = segment[1]
             bow = self.bow(last, first, tip, local)
@@ -1555,9 +1688,20 @@ class _Page:
                     merged = True
             else:
                 path = _tail_path(
-                    self.tail_style(last), base_a, base_b, tip, half_tail, bow, last.index
+                    self.tail_style(last),
+                    base_a,
+                    base_b,
+                    tip,
+                    half_tail,
+                    bow,
+                    last.index,
+                    last.size,
                 )
-                pieces[-1] = _cut(pieces[-1], theta, half, path)
+                if kind == "shout":
+                    angle = ring[seat][0]
+                    pieces[-1] = [*ring[:seat], *((angle, p) for p in path), *ring[seat + 1 :]]
+                else:
+                    pieces[-1] = _cut(pieces[-1], theta, half, path)
 
         if count == 1:
             points = [(centres[0][0] + x, centres[0][1] + y) for _, (x, y) in pieces[0]]
@@ -1591,21 +1735,7 @@ class _Page:
             if kind == "whisper"
             else theme.balloons.stroke
         )
-        spliced = count == 1 and not butt and path is not None and kind == "shout"
-        if spliced and path is not None:
-            # A shout's heavy stroke runs round its spikes only; its tail is drawn in the
-            # ordinary weight, over the fill, so the tail is not the thing that shouts.
-            cx, cy = centres[0]
-            first_at = points.index((cx + path[1][0], cy + path[1][1])) - 1
-            last_at = first_at + len(path) - 1
-            ring = [*points[last_at:], *points[: first_at + 1]]
-            self.primitives.append(Polygon(role, points=tuple(points), region=True))
-            self.primitives.append(Path(role, points=tuple(ring)))
-            self.primitives.append(
-                Path(theme.balloons.stroke, points=tuple(points[first_at : last_at + 1]))
-            )
-        else:
-            self.primitives.append(Polygon(role, points=tuple(points)))
+        self.primitives.append(Polygon(role, points=tuple(points)))
         for ccx, ccy, radius in circles[1 if merged else 0 :]:
             self.primitives.append(
                 Ellipse(theme.balloons.stroke, cx=ccx, cy=ccy, rx=radius, ry=radius)

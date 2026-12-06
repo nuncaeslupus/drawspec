@@ -1781,8 +1781,8 @@ corner. The text is wrapped to the shape; a `*word*` is italic, `**word**` bold:
 circles for a `thought`), `case`, `padding` and per-balloon `size`, `aspect`
 and `tail` (`curved`, `straight`, `snake`) set the look. A tail is always thin at the
 balloon and tapers, and after Hergé leaves the side away from its speaker and crosses
-diagonally toward them; a `snake` leaves heading toward the speaker, jogs once and ends in its shortest stroke,
-a `shout`'s tail is a plain wedge, a `thought`'s circles run diagonally toward the speaker. Without `speakers`, balloons with `"tail": "none"` and a
+diagonally toward them; a `snake` is a smooth thin S that leaves heading toward the speaker, jogs once and ends in its shortest stroke,
+a `shout`'s tail is a plain wedge in its one heavy outline, corners of `tintin` and `notched` balloons are small and alike on every balloon, a `thought`'s circles run diagonally toward the speaker. Without `speakers`, balloons with `"tail": "none"` and a
 `label` make a lettering sheet. Lettering craft (fonts, point sizes, letter spacing,
 colour), placement (`x`, `y`, an angle) and sound effects are refused. The text form is
 the script. Examples:

@@ -362,6 +362,51 @@ def test_a_snake_tail_is_one_bolt_aimed_at_the_speaker() -> None:
     assert a != b and a == snake_spine((0.0, 0.0), (0.0, 50.0), 1.0, 1)
 
 
+def _turns(points: list[tuple[float, float]]) -> list[float]:
+    out = []
+    for p, q, r in zip(points, points[1:], points[2:], strict=False):
+        one = math.atan2(q[1] - p[1], q[0] - p[0])
+        two = math.atan2(r[1] - q[1], r[0] - q[0])
+        out.append(abs(math.degrees((two - one + math.pi) % (2 * math.pi) - math.pi)))
+    return out
+
+
+def test_a_snake_tail_is_a_smooth_s_and_a_radios_stays_a_sharp_bolt() -> None:
+    from drawspec.kinds.balloons import _tail_path
+
+    base_a, base_b, tip = (0.0, 0.0), (8.0, 0.0), (-6.0, 60.0)
+    for seed in range(8):
+        snake = _tail_path("snake", base_a, base_b, tip, 4.0, 1.0, seed)
+        edge = snake[1 : snake.index(tip)]  # one side, between the base and the point
+        assert len(edge) > 12
+        assert max(_turns(edge)) < 30, (seed, max(_turns(edge)))  # no sharp interior corner
+        assert math.dist(snake[snake.index(tip)], tip) == 0
+    radio = _tail_path("radio", base_a, base_b, tip, 4.0, 1.0)
+    assert max(_turns(radio[: radio.index(tip) + 1])) > 50
+
+
+def test_every_tintin_balloon_has_the_same_small_corner() -> None:
+    texts = ["Hi.", "A rather longer line that wraps onto a second and a third line of text."]
+
+    def corner(corners: str, text: str) -> float:
+        source = document(
+            style="tintin",
+            corners=corners,
+            balloons=[{"by": "a", "text": text, "tail": "none"}],
+        )
+        placed = drawing(source).balloons[0]
+        left, top = placed.box[0], placed.box[1]
+        # The distance from the box's top left corner to the outline: the notch's radius,
+        # or, for a rounded corner of radius r, r (sqrt 2 - 1).
+        return min(math.dist((left, top), p) for p in placed.outline)
+
+    for corners in ("notched", "round"):
+        found = [corner(corners, text) for text in texts]
+        assert abs(found[0] - found[1]) < 0.3, (corners, found)
+        body = THEME.scale["body"]
+        assert 0.1 * body < found[0] < 0.6 * body, (corners, found)
+
+
 def test_a_bolt_tail_never_crosses_itself() -> None:
     from drawspec.kinds.balloons import _tail_path, segments_cross
 
@@ -576,32 +621,33 @@ def test_a_shout_has_one_plain_wedge_of_a_tail_whatever_its_tail() -> None:
     assert outline("curved") == outline(None) == outline("snake") == outline("straight")
 
 
-def test_a_shout_is_a_ring_of_spikes_with_one_gap_where_the_tail_leaves() -> None:
-    from drawspec.kinds.balloons import _burst, _Stream
-
-    full = _burst(60.0, 30.0, 2.0, 14.0, _Stream(1))
-    gapped = _burst(60.0, 30.0, 2.0, 14.0, _Stream(1), (math.radians(80), math.radians(110)))
-    ring = full[1::2]  # a valley, then a tip, all the way round
-    assert 16 <= len(ring) <= 28
-    steps = [math.dist(ring[k], ring[k - 1]) for k in range(len(ring))]
-    assert max(steps) < 2.0 * min(steps), steps  # the ring is regular all round
-    left_out = [p for p in ring if p not in gapped]
-    assert 1 <= len(left_out) <= 3
-    angles = sorted(math.degrees(math.atan2(y, x)) % 360 for x, y in left_out)
-    assert all(70 <= a <= 120 for a in angles), angles  # all in the one gap
-    assert len(gapped) == len(full) - len(left_out)
-
-
-def test_a_shouts_tail_is_drawn_in_the_ordinary_weight_over_a_heavy_ring() -> None:
-    shout = {"by": "a", "type": "shout", "text": "Stop!"}
+def test_a_shout_ring_and_tail_are_one_heavy_outline_with_spikes_beside_the_tail() -> None:
+    shout: dict[str, Any] = {"by": "a", "type": "shout", "text": "Stop!"}
     found = drawing(document(balloons=[shout]))
-    roles = [
-        type(p).__name__ + ":" + p.role for p in found.scene.primitives if hasattr(p, "points")
-    ]
     theme = THEME.balloons
-    assert f"Path:{theme.shout_stroke}" in roles and f"Path:{theme.stroke}" in roles
-    heavy = next(p for p in found.scene.primitives if getattr(p, "role", "") == theme.shout_stroke)
-    assert len(heavy.points) >= 28
+    drawn = [p for p in found.scene.primitives if hasattr(p, "points")]
+    # Ring and tail are one polygon in the one heavy weight, with no thinner line over it.
+    assert [(type(p).__name__, p.role) for p in drawn] == [("Polygon", theme.shout_stroke)]
+
+    def relative(source: dict[str, Any]) -> list[tuple[float, float]]:
+        placed = drawing(document(balloons=[source])).balloons[0]
+        return [(x - placed.centre[0], y - placed.centre[1]) for x, y in placed.outline]
+
+    def spikes(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+        radii = [math.hypot(*p) for p in points]
+        return [
+            points[k]
+            for k in range(len(points))
+            if radii[k] > radii[k - 1] and radii[k] >= radii[(k + 1) % len(points)]
+        ]
+
+    bare = relative({**shout, "tail": "none"})
+    tailed = relative(shout)
+    # The tail takes the valley between two spikes and not a spike: every spike of the
+    # full ring is still on the outline, those either side of the tail included.
+    for tip in spikes(bare):
+        assert min(math.dist(tip, p) for p in tailed) < 1e-6, tip
+    assert len(spikes(tailed)) == len(spikes(bare)) + 1  # and the tail's own point
 
 
 def test_the_spikes_of_a_shout_vary_by_a_quarter_at_most() -> None:
@@ -618,12 +664,16 @@ def test_the_spikes_of_a_shout_vary_by_a_quarter_at_most() -> None:
     assert max(heights) < 1.7 * min(heights)
 
 
-def test_a_weak_tail_is_a_thin_wedge_with_at_most_one_wave() -> None:
+def test_a_weak_tail_is_a_thin_wedge_whose_edges_share_a_small_wobble() -> None:
     from drawspec.kinds.balloons import _tail_path
 
-    path = _tail_path("weak", (-4.0, 0.0), (4.0, 0.0), (0.0, 60.0), 4.0)
-    left = path[1 : path.index((0.0, 60.0))]
+    path = _tail_path("weak", (-4.0, 0.0), (4.0, 0.0), (0.0, 60.0), 4.0, 0.0, 0, 15.0)
+    at = path.index((0.0, 60.0))
+    left, right = path[1:at], path[:at:-1][1:]
     offsets = [x - (-4.0 * (1 - y / 60.0)) for x, y in left]
     signs = [o > 0.05 for o in offsets if abs(o) > 0.05]
     changes = sum(1 for a, b in pairwise(signs) if a != b)
-    assert changes <= 1 and max(abs(o) for o in offsets) < 2.0
+    assert changes >= 3  # several small waves, not one bend
+    assert max(abs(o) for o in offsets) < 0.2 * 15.0  # low
+    gaps = [r[0] - left_[0] for left_, r in zip(left, right, strict=True)]
+    assert all(g1 >= g2 - 1e-6 for g1, g2 in pairwise(gaps))  # still a wedge

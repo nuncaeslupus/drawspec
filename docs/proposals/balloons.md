@@ -188,12 +188,13 @@ proposal left open, and what was settled while building:
   `snake` is Hergé's bolt, a thin tail that leaves already heading toward the speaker, runs
   about half its length, jogs sideways and resumes toward them, narrowing to a point. `tintin` defaults to `snake`. A `radio` or `weak`
   balloon's own tail (a plain bolt, a gently waved wedge) is what `curved` and `snake`
-  mean for it; `straight` there gives a plain wedge; a `shout` always has a plain wedge.
+  mean for it; `straight` there gives a plain wedge; a `shout` always has a plain wedge, part of its one heavy outline.
 * **Corners.** `round` is the superellipse (or, under `tintin` with `corners: round`, a
   rounded rectangle); `square` is a plain rectangle fitted to the text (`roundness` plays
   no part); `notched` is a rectangle fitted to the text with a quarter-circle
-  notch about each corner, 0.45 type sizes in radius (at most 30 % of the half height),
-  so the outline turns in and out again as in the panels. `roundness` plays no part in a
+  notch about each corner, 0.4 body-text sizes in radius (at most 30 % of the half height),
+  the same on every balloon of the drawing (absolute, from the body size, not from each
+  balloon's own size), so the outline turns in and out again as in the panels. `roundness` plays no part in a
   notched balloon. A caption butted into the frame keeps the corners on the frame square.
   A `thought`, `shout`, `radio` and `weak` balloon keep their own outlines.
 * **Tails are diagonal, after Hergé.** With the speaker to one side of the balloon's centre
@@ -208,12 +209,18 @@ proposal left open, and what was settled while building:
   rest toward the speaker; the first and last strokes lean equally to the side the jog
   leaves, so both head within 20 degrees of the speaker, and the last is made shorter than
   the first. The variation is an LCG seeded by the balloon's index. It narrows linearly
-  from 0.85 of the base's half width to the point (corners mitred). A `radio`'s is the same
-  bolt without the variation (49 %, 18.5 %, 80 degrees). A `weak`'s is a thin wedge whose two
-  edges carry one sine wave of 1.4 units. A `shout`'s is a straight wedge in the ordinary
-  stroke: the shout is drawn as a filled region, its heavy ring as an open path round the
-  spikes, and the tail as a separate open path in the ordinary role (a shout butted into
-  the frame keeps one outline).
+  from 0.85 of the base's half width to the point. A `snake` is drawn smooth: its bends are
+  pushed out 1.7 times from the chord and rounded (quadratic curves through the middles of
+  the strokes) into one S, the width held under 0.7 of the local radius of curvature and
+  averaged so the inner edge never folds; no interior corner turns more than 30 degrees. A
+  `radio`'s tail stays the angular bolt, without the variation (49 %, 18.5 %, 80 degrees,
+  corners mitred). A `weak`'s is a thin wedge bowed 0.1 of its length whose two edges carry,
+  in step, the weak outline's kind of wobble: waves 1.7 type sizes long and 0.17 type sizes
+  high (several small waves, tapering). A `shout`'s tail is part of its one heavy outline:
+  it leaves the valley between two spikes (the one whose outward direction is nearest the
+  speaker, the tail leaning at most 24 degrees off it) with a base 0.7 of the way up the
+  flank of each, so every spike of the ring runs on to either side of it, and ring and
+  tail are one polygon in one stroke weight.
 * **The outlines' irregularity is deterministic.** A small integer LCG seeded by the
   balloon's index drives it (no `random`, no `hash()`), with the rounded `_sin`/`_cos`
   helpers for all trigonometry, so CPython and Pyodide agree. A `thought` is a cloud: 14 to 24
@@ -226,8 +233,8 @@ proposal left open, and what was settled while building:
   between them, `touching` none. A `shout` is a regular ring of 16 to 28 sharp spikes (one
   for every 1.9 type sizes of perimeter, 1.5 type sizes tall, varying by up to 25 %) round
   the text's shape, each tip on a ray from its centre (the rays run parallel along the
-  middle of a wide ellipse and fan out at its ends), with one small gap where the tail
-  leaves; a `radio`
+  middle of a wide ellipse and fan out at its ends), the tail replacing the valley between
+  two of them; a `radio`
   is a zigzag whose teeth divide the perimeter evenly, pointing radially; a `weak` outline
   is one even wave of about nine type sizes' wavelength (as first built).
 * **Balloons are slid sideways to keep tails apart.** Each is first put in its speaker's
@@ -241,7 +248,9 @@ proposal left open, and what was settled while building:
 * **The shape is fitted line by line.** The text is wrapped at several widths and the
   smallest superellipse holding every line's corners wins, for `aspect` 1.9 (wide),
   1.25 (round) or 0.85 (tall) to one; `roundness` 1 is exponent 2, 0 is exponent 10.
-  `tintin` with `corners: round` is a rounded rectangle (corner radius 60 % of the half height).
+  `tintin` with `corners: round` is a rounded rectangle whose corner radius is 0.4 body-text
+  sizes, small and the same on every balloon of the drawing (as Hergé's are), never a share of the
+  balloon's own size; a `roundness` superellipse keeps its exponent.
 * **`butted`** clips the outline 16 % of its half-size beyond the frame. `top` is only for
   the first balloon (and the first caption) and not when a caption holds the corner;
   `bottom` only for the last balloon of a drawing with no speakers. A `tintin` caption is
