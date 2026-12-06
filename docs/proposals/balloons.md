@@ -26,8 +26,9 @@ the shape carries information a box cannot:
   (`1. ANA: …`), which is also how a writer hands it to a letterer.
 
 What it is not: a comic page. No artwork, no panels with drawings, no sound effects
-(they are never in balloons [CBG]) and no typography beyond one font from the theme,
-wrapped to fit the shape. A strip of panels is a possible later step (see *Later*).
+(they are never in balloons [CBG]) and no lettering craft: one font from the theme,
+with the basic styling other kinds have (bold, italic, code, three sizes, capitals),
+wrapped to fit the shape. Fonts, the crossbar *I*, letter spacing and the like stay out. A strip of panels is a possible later step (see *Later*).
 
 ## Use cases
 
@@ -85,6 +86,9 @@ No `speakers`; eight balloons with `"tail": "none"` and a `label` under each (*s
 | `weak` | wavy (distress, fading) | wavy | [CBG] |
 | `caption` | a rectangle, square corners | none; placed in a corner of the frame | [CBG] |
 
+Type defaults for the text, as the conventions go [CBG]: `thought`, `radio` and `caption`
+are set in italic, `shout` in bold; a span in the text can still mark a word.
+
 Left out: monster balloons (rough outline plus a distorted font: the font is the point),
 the *squink* (an off-camera speaker marked by a little burst at the tail's end), butting
 a balloon against a panel border (no panels). Each can come later on request.
@@ -99,8 +103,10 @@ a balloon against a panel border (no panels). Each can come later on request.
 | `balloons` | root | **yes** | 1–12, in reading order. |
 | `style` | root | no | `oval` (default: American, ellipse-like) or `tintin` (Hergé's *ligne claire*: rounded rectangles, a thin straight tail, captions butted into the top corner). A preset for `roundness`, the tail width and caption placement. |
 | `roundness` | root | no | 0–1. 1 is an ellipse, 0 a rectangle with small corners; between is a superellipse (the "TV-shaped" balloon). One per document, as lettering stays consistent through a book [CBG]. |
+| `case` | root | no | `as-written` (default) or `upper`: all capitals, the comic convention and Tintin's [CBG]. Code spans keep their case. |
 | `padding` | root | no | `tight`, `normal` (default) or `loose`: the room between the text and the outline, the same on every side. |
-| `balloon.text` | balloon | **yes** | Plain text, up to 40 words. Wrapped so the lines fill the shape: shorter at the top and bottom of an oval. No markup. |
+| `balloon.text` | balloon | **yes** | Up to 40 words. Wrapped so the lines fill the shape: shorter at the top and bottom of an oval. Carries the inline spans other kinds accept, `code` and **bold** (stress on a word [CBG]), plus *italic* (`*word*`), new here. A newline breaks the line. |
+| `balloon.size` | balloon | no | `small`, `normal` (default) or `large`: the text size for the whole balloon. A small whisper in a big balloon, a large shout [CBG]. |
 | `balloon.by` | balloon | no | A speaker `id`: the tail points at that speaker. |
 | `balloon.from` | balloon | no | `left`, `right` or `top`: an off-panel voice; the tail stops at that edge. Not with `by`. |
 | `balloon.type` | balloon | no | See the table above. |
@@ -130,7 +136,7 @@ a balloon against a panel border (no panels). Each can come later on request.
 
 | Refused | Why |
 |---|---|
-| `font`, `size`, `bold`, `italic`, markup in `text` | Typography is out of scope (owner decision); one font from the theme. |
+| `font`, a size in points, letter spacing, underline, colour per word, the crossbar *I* rule | Lettering craft is out of scope (owner decision); one font from the theme and three sizes. |
 | `x`, `y`, `width`, a tail `angle` | Placement and tails follow from the order and the speaker. |
 | `roundness` on a balloon | One balloon shape per document [CBG]. |
 | `by` and `from` together; `by` naming no speaker | A tail has one end. |
@@ -159,4 +165,4 @@ a balloon against a panel border (no panels). Each can come later on request.
 
 Decided 2026-12-06: speakers are names, with stick figures optional (`figures`); the
 Tintin style is `style: tintin`; balloons can butt against the frame (`butted`); the
-seven types above, monster and squink skipped for now. No questions remain open.
+seven types above, monster and squink skipped for now. Basic styling is in (bold, italic, code, `size`, `case`); lettering craft is not. No questions remain open.
