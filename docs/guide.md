@@ -417,6 +417,20 @@ id: `stack`, `columns` and `timeline` an `item`, `pyramid` a `level`, `rings` a 
 `packet` a `field` (every row's piece of it), `coverage` a `cell` and `numberline` a
 `point` and a `range`. A timeline `span:<n>` names, in `data-ds-with`, the entries it
 runs between, so hovering it lights them and hovering one of them lights its spans.
+The kinds with structure name their relations in `data-ds-with`: a `board` `column:<id>`
+its cards (`card:<index>`); a `venn` `region:<index>` the sets it is in (`set:<id>`); a
+`treemap` `group:<id>` its parts (`part:<index>`); a `fishbone` `cause:<i>.<j>` its
+`category:<i>`; a `sunburst` `node:<path>` (`node:0.2.1`) its parent; a `barmodel`
+`part:<id or row.column>` its `bar:<id or row>`, and a `brace:<index>` the parts (or, at
+the right, the bars) it spans; a `matrix` `edge:<index>` its two `cell:<id or index>`;
+a `gantt` `group:<id>` its tasks (`task:<id>`) and an `edge:<index>` its two tasks
+(`mark:<index>` stands alone); a `timing` `interval:<index>` its `signal:<index>`
+(`marker:<index>` stands alone); a `railroad` `rule:<name>` the rules it refers to; a
+`files` `entry:<path>` the folders above it (the root's own row is `entry:`); a `chart`
+`point:<series>.<index>` (a bar, or a line's marker) its `series:<index>` (a line or an
+area). `quadrant` and `scatter` tag each `position:<index>`, and `curve` each
+`curve:<index>` and `span:<index>`.
+
 Axes, ticks, headers and captions carry nothing.
 
 `docs/playground/interact.js` turns those attributes into hover and focus
