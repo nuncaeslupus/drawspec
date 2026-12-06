@@ -10,16 +10,20 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 from arrows import JUNCTION, RATIO, crowded_junctions, short_arrows
 
 from drawspec import render
-from drawspec.routing import arrow_run
+from drawspec.kinds import graph
+from drawspec.kinds.graph import GraphDrawing, graph_drawing
+from drawspec.routing import _head_hits, arrow_run
 from drawspec.theme import load_theme
 
 REFERENCE = Path(__file__).resolve().parents[1] / "docs" / "reference"
 REFERENCES = sorted(REFERENCE.glob("*.json"))
+THEME = load_theme()
 
 
 @pytest.mark.parametrize("path", REFERENCES, ids=lambda path: path.stem)
@@ -88,3 +92,29 @@ def test_a_finding_names_the_ratio_it_failed() -> None:
     line = '<path d="M 0 0 L 86 0 L 86 50 L 100 50" stroke="black"/>'
     drawing = f'<svg xmlns="http://www.w3.org/2000/svg">{line}{head}</svg>'
     assert "wants 16.0" in str(short_arrows(drawing, ratio=2.0)[0])
+
+
+def _routed_as_a_graph(path: Path) -> bool:
+    document = json.loads(path.read_text(encoding="utf-8"))
+    return document.get("kind") in {"flow", "tree", "lanes"} and document.get("style") != "bracket"
+
+
+GRAPHS = [path for path in REFERENCES if _routed_as_a_graph(path)]
+
+
+@pytest.mark.parametrize("path", GRAPHS, ids=lambda path: path.stem)
+def test_no_line_crosses_an_arrow_just_behind_its_head(
+    path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A head and a clearance behind it are the arrow's own: no other line crosses there."""
+    drawn: list[GraphDrawing] = []
+
+    def kept(*args: Any) -> GraphDrawing:
+        drawn.append(graph_drawing(*args))
+        return drawn[-1]
+
+    monkeypatch.setattr(graph, "graph_drawing", kept)
+    render(json.loads(path.read_text(encoding="utf-8")))
+    routes = drawn[-1].routes
+    hits = _head_hits(routes, THEME)
+    assert [(routes[i].source, routes[i].target) for i, _, _ in hits] == []

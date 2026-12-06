@@ -488,6 +488,7 @@ def _placed(
     spacing = Spacing(
         node_gap=theme.box.padding.horizontal,
         rank_gap=max(minimum_rank_gap(theme), theme.box.padding.horizontal * 1.25),
+        lane_gap=theme.edge.lane_spacing,
     )
     boxes = [LayoutNode(identifier, node.width, node.height) for identifier, node in nodes.items()]
     links = [LayoutEdge(source, target) for source, target, _ in edges]
