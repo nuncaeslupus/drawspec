@@ -63,6 +63,7 @@ mentions as `schema.py` mean that package.
 | `make schema` | `schema/drawspec-v1.schema.json` |
 | `make docs` | `docs/format.md`, `docs/cli.md`, `docs/theme.md` |
 | `make gallery` | `docs/gallery/<reference>.svg` and `docs/gallery/index.html` |
+| `uv run python tools/playground_examples.py` | `docs/playground/examples.json` (the playground's example per kind; `tests/test_playground.py` fails when stale) |
 
 ## Prose documents
 
