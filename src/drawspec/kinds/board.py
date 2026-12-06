@@ -34,7 +34,7 @@ from typing import Final
 from drawspec.errors import FitError
 from drawspec.geometry import Box, size_box
 from drawspec.kinds.common import lead_rule, outline, text_runs
-from drawspec.scene import Path, Polygon, Primitive, Scene, TextLine, TextSpan
+from drawspec.scene import Item, Path, Polygon, Primitive, Scene, TextLine, TextSpan, tagged
 from drawspec.schema import BoardColumn, Card, Document
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, bold_lines, wrap
@@ -168,15 +168,29 @@ def board_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> B
         for column in columns
     }
     heading_height = max(block.height for block in heading_blocks.values())
+    # A column lights its cards; a card is keyed by its index in `cards`.
+    owned = {
+        column.id: Item.entry(
+            "column",
+            column.id,
+            tuple(f"card:{i}" for i, card in enumerate(document.cards) if card.column == column.id),
+        )
+        for column in columns
+    }
     for column in columns:
         block = heading_blocks[column.id]
         left = lefts[column.id]
-        texts.extend(_centred(block, left + column_width / 2, heading_height - block.height))
+        heading = _centred(block, left + column_width / 2, heading_height - block.height)
+        texts.extend(tagged(heading, owned[column.id]))
     rule = heading_height + RULE_GAP * unit
     for column in columns:
         left = lefts[column.id]
         primitives.append(
-            Path(headings[column.id][1], points=((left, rule), (left + column_width, rule)))
+            Path(
+                headings[column.id][1],
+                points=((left, rule), (left + column_width, rule)),
+                item=owned[column.id],
+            )
         )
 
     # Cards, sized once, each the column's width.
@@ -199,8 +213,9 @@ def board_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> B
                 box, note, height = sized[index]
                 left = lefts[column.id]
                 placed[index] = (left, y, left + column_width, y + box.height)
-                primitives.extend(_card_outline(card, box, left, y, theme))
-                texts.extend(_card_text(box, note, left, y, theme, measurer))
+                item = Item.entry("card", index)
+                primitives.extend(tagged(_card_outline(card, box, left, y, theme), item))
+                texts.extend(tagged(_card_text(box, note, left, y, theme, measurer), item))
                 y += height + gap
             bottom = max(bottom, y - gap if y > top else top)
         if row in labels:

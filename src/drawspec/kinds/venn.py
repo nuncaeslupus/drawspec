@@ -32,6 +32,7 @@ from typing import Final
 from drawspec.errors import FitError
 from drawspec.scene import (
     Ellipse,
+    Item,
     Path,
     Polygon,
     Primitive,
@@ -39,6 +40,8 @@ from drawspec.scene import (
     TextLine,
     TextSpan,
     moved,
+    tag_since,
+    tagged,
 )
 from drawspec.schema import Document, Region, VennSet
 from drawspec.text.measure import TextMeasurer
@@ -201,7 +204,10 @@ def venn_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> Ve
     circles = tuple((x * radius, y * radius) for x, y in centres)
     fills: list[tuple[frozenset[str], tuple[tuple[float, float], ...]]] = []
     regions: list[tuple[frozenset[str], _Rect]] = []
+    # A region lights the sets it is in, and a set its regions.
+    number = {id(region): index for index, region in enumerate(document.regions)}
     for region, block, cx, cy in layout:
+        drawn, written = len(primitives), len(texts)
         membership = frozenset(region.members)
         if region.role == "emphasis":
             points = _outline(_mask(region, order), count, radius)
@@ -220,8 +226,13 @@ def venn_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> Ve
         regions.append(
             (membership, (cx - block.width / 2, top, cx + block.width / 2, top + block.height))
         )
+        sets_in = tuple(f"set:{member}" for member in region.members)
+        tag_since(primitives, drawn, Item.entry("region", number[id(region)], sets_in))
+        tag_since(texts, written, Item.entry("region", number[id(region)], sets_in))
     for item, (cx, cy) in zip(sets, circles, strict=True):
-        primitives.append(Ellipse(item.role, cx=cx, cy=cy, rx=radius, ry=radius))
+        primitives.append(
+            Ellipse(item.role, cx=cx, cy=cy, rx=radius, ry=radius, item=Item.entry("set", item.id))
+        )
 
     # The names: above two circles; above the top one and below the others of three.
     names: dict[str, _Rect] = {}
@@ -232,7 +243,7 @@ def venn_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> Ve
         room = 2 * radius if count == 3 and index == 0 else neighbour
         block = _named(item.text, room, theme, measurer)
         top = cy - radius - gap - block.height if above else cy + radius + gap
-        texts.extend(_lines(block, cx, top, TEXT_ROLE))
+        texts.extend(tagged(_lines(block, cx, top, TEXT_ROLE), Item.entry("set", item.id)))
         names[item.id] = (cx - block.width / 2, top, cx + block.width / 2, top + block.height)
 
     left = min(min(x for x, _ in circles) - radius, *(rect[0] for rect in names.values()))
@@ -836,7 +847,10 @@ def _four_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> V
     texts: list[Primitive] = []
     fills: list[tuple[frozenset[str], tuple[tuple[float, float], ...]]] = []
     regions: list[tuple[frozenset[str], _Rect]] = []
+    # A region lights the sets it is in, and a set its regions.
+    number = {id(region): index for index, region in enumerate(document.regions)}
     for region, block, cx, cy in layout:
+        drawn, written = len(primitives), len(texts)
         membership = frozenset(region.members)
         if region.role == "emphasis":
             points = _four_outline(_mask(region, order), radius)
@@ -855,14 +869,19 @@ def _four_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> V
         regions.append(
             (membership, (cx - block.width / 2, top, cx + block.width / 2, top + block.height))
         )
+        sets_in = tuple(f"set:{member}" for member in region.members)
+        tag_since(primitives, drawn, Item.entry("region", number[id(region)], sets_in))
+        tag_since(texts, written, Item.entry("region", number[id(region)], sets_in))
     outlines = [_ellipse_points(ellipse, radius) for ellipse in ELLIPSES]
     for item, outline in zip(sets, outlines, strict=True):
-        primitives.append(Path(item.role, points=outline, closed=True))
+        primitives.append(
+            Path(item.role, points=outline, closed=True, item=Item.entry("set", item.id))
+        )
 
     names = _four_names(sets, outlines, radius, unit, theme, measurer)
     for item in sets:
         block, x, top = names[item.id]
-        texts.extend(_lines(block, x, top, TEXT_ROLE))
+        texts.extend(tagged(_lines(block, x, top, TEXT_ROLE), Item.entry("set", item.id)))
     name_rects = {
         key: (x - block.width / 2, top, x + block.width / 2, top + block.height)
         for key, (block, x, top) in names.items()
