@@ -302,10 +302,10 @@ def _attempt(
         far = (junction - bone.run, sign * bone.length)
         heavy: tuple[float, float] | None = None
         causes_drawn: list[CauseDrawn] = []
-        # A cause lights its category, and so the category all its causes.
-        category = Item.entry("category", number)
+        # A cause lights its bone_item, and so the bone_item all its causes.
+        bone_item = Item.entry("bone_item", number)
         for place, (cause, block, left, top, tick, bone_x) in enumerate(bone.causes):
-            item = Item.entry("cause", f"{number}.{place}", (category.key,))
+            item = Item.entry("cause", f"{number}.{place}", (bone_item.key,))
             open_end = (junction + left, tick)
             on_bone = (junction + bone_x, tick)
             role = (
@@ -329,12 +329,12 @@ def _attempt(
                 heavy = on_bone
         point = (junction, 0.0)
         if heavy is None:
-            primitives.append(Path(theme.fishbone.bone, points=(far, point), item=category))
+            primitives.append(Path(theme.fishbone.bone, points=(far, point), item=bone_item))
         else:
-            primitives.append(Path(theme.fishbone.bone, points=(far, heavy), item=category))
-            primitives.append(Path(theme.fishbone.spine, points=(heavy, point), item=category))
+            primitives.append(Path(theme.fishbone.bone, points=(far, heavy), item=bone_item))
+            primitives.append(Path(theme.fishbone.spine, points=(heavy, point), item=bone_item))
         label_top = far[1] - label_gap - bone.label.height if bone.above else far[1] + label_gap
-        texts.extend(tagged(_centred(bone.label, far[0], label_top), category))
+        texts.extend(tagged(_centred(bone.label, far[0], label_top), bone_item))
         drawn.append(
             BoneDrawn(
                 far=far,
