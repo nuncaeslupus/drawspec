@@ -626,7 +626,9 @@ def _matrix(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
     # Every cell's words as boxes, so an edge label can be kept off them.
     words: list[tuple[float, float, float, float]] = []
 
+    number = {id(cell): index for index, cell in enumerate(document.cells)}
     for cell in cells:
+        item = SceneItem.entry("cell", cell.id or number[id(cell)])
         left, right = across_of(cell)
         cell_width = right - left
         top = tops[cell.row] + inset
@@ -645,6 +647,7 @@ def _matrix(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
                 fill=fills[cell.group],
                 fill_colour=inks[cell.group],
                 fill_opacity=tones.get(cell.group, 1.0),
+                item=item,
             )
         )
         placed = (
@@ -653,7 +656,7 @@ def _matrix(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
             .moved_to(left, top)
         )
         runs = text_runs(placed, theme, measurer)
-        primitives.extend(runs)
+        primitives.extend(tagged(runs, item))
         words.extend(_line_box(run, theme, measurer) for run in runs)
 
     primitives.extend(_cell_edges(document, placements, words, plans, theme, measurer))
@@ -1005,7 +1008,9 @@ def _cell_edges(
     primitives: list[Primitive] = []
     labels: list[tuple[float, float, float, float]] = []
     size = theme.scale["label"]
+    starts: list[int] = []
     for index, edge in enumerate(document.edges):
+        starts.append(len(primitives))
         source, target = placements[edge.source], placements[edge.target]
         turn = turns.get(index)
         route = _turned(source, target) if turn is not None else _facing(source, target)
@@ -1102,6 +1107,13 @@ def _cell_edges(
                 font=theme.font.default,
                 anchor="middle",
             )
+        )
+    # Each relation is `edge:<index>`, naming the two cells it joins.
+    starts.append(len(primitives))
+    for index, edge in enumerate(document.edges):
+        ends = tuple(f"cell:{end}" for end in (edge.source, edge.target))
+        primitives[starts[index] : starts[index + 1]] = tagged(
+            primitives[starts[index] : starts[index + 1]], SceneItem(f"edge:{index}", touches=ends)
         )
     return primitives
 
