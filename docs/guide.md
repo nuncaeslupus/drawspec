@@ -600,8 +600,8 @@ hook:
 
 ```python
 extensions = ["drawspec.sphinx"]
-drawspec_theme = None    # optional site default
-drawspec_items = False   # optional: data-ds-* item tags on every drawing
+drawspec_theme = None  # optional site default
+drawspec_items = False  # optional: data-ds-* item tags on every drawing
 ```
 
 ```rst
