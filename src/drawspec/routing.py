@@ -2099,7 +2099,8 @@ def _off_heads(
                 continue
             walls = (*obstacles, *(fences[index] if index < len(fences) else ()))
             placed = None
-            for offset in (distance, distance + spacing / 2, distance + spacing):
+            step = math.copysign(spacing, distance)
+            for offset in (distance, distance + step / 2, distance + step):
                 candidate = _shifted(moved[index], segment, offset)
                 if candidate is None or not _is_clear(candidate, walls, theme):
                     continue
