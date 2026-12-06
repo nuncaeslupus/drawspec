@@ -19,7 +19,8 @@
 //
 // Step k (0..steps, where steps is the number of edges) shows the edges with
 // index below k, in `edge:<n>` order, and the nodes they touch, and fades the
-// rest the same way a highlight does. Step 0 is the whole drawing, unfaded.
+// rest the same way a highlight does. Without edges, the steps are the
+// `item:` or `stage:` entries (a timeline, a journey), in drawn order. Step 0 is the whole drawing, unfaded.
 // While a step above 0 is showing, hover and focus highlighting is suspended
 // (focus still moves); back at step 0 it works again. Each method returns the
 // step now showing; next() at the last step and previous() at 0 stay put.
@@ -89,10 +90,15 @@ export function enhance(
   let hovered = null;
   let focused = null;
   let current = null;
-  // Edges in their `edge:<n>` order; step k shows the first k.
-  const edges = [...byItem.keys()]
+  // Edges in their `edge:<n>` order; step k shows the first k. A drawing with no
+  // edges but entries read in order (a timeline's items, a journey's stages)
+  // steps through those instead, in the order they are drawn.
+  let edges = [...byItem.keys()]
     .filter((key) => key.startsWith("edge:"))
     .sort((a, b) => a.slice(5) - b.slice(5));
+  if (!edges.length) {
+    edges = [...byItem.keys()].filter((key) => /^(item|stage):/.test(key));
+  }
   let step = 0;
   let painted = false; // a step's fade is on the drawing
   function update() {

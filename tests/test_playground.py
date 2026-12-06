@@ -205,6 +205,7 @@ def interact_results(tmp_path_factory: pytest.TempPathFactory) -> Iterator[dict[
         "spans": [{"text": "first two", "from": "a", "to": "b"}],
     }
     timeline = render(timeline_document, items=True).replace("<svg ", '<svg id="timeline" ', 1)
+    timeline += render(timeline_document, items=True).replace("<svg ", '<svg id="tsteps" ', 1)
     (root / "enhance.html").write_text(
         f"<!doctype html><body>{tagged}{plain}{steps}{family}{timeline}</body>"
     )
@@ -505,6 +506,13 @@ def test_page_themes_show_and_follow_system(page_results: dict[str, Any]) -> Non
     assert theme["sheetStatus"] == "ready"  # blueprint's ground drawn: shown standalone
     assert (theme["systemDark"], theme["systemLight"]) == ("dark", "light")
     assert theme["chosenDarkKept"] == "dark"  # a pressed Dark outlasts the system
+
+
+def test_enhance_steps_through_entries_without_edges(interact_results: dict[str, Any]) -> None:
+    entries = interact_results["entrySteps"]
+    assert entries["steps"] == 3 and entries["step"] == 2
+    assert entries["item:a"]["faded"] == 0 and entries["item:b"]["faded"] == 0
+    assert entries["item:c"]["faded"] > 0
 
 
 def test_enhance_lights_what_an_item_names_with(interact_results: dict[str, Any]) -> None:
