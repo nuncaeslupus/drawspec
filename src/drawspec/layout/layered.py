@@ -21,7 +21,7 @@ arrangement this can produce in which two boxes intersect.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from typing import Final
@@ -189,6 +189,7 @@ class LayeredEngine:
         centres = self._aligned(sizes, order, edges, total_width)
 
         placements: dict[str, Placement] = {}
+        ranks_of = {identifier: rank for rank, layer in enumerate(order) for identifier in layer}
         y = 0.0
         for rank, layer in enumerate(order):
             band = max((sizes[identifier].height for identifier in layer), default=0.0)
@@ -204,6 +205,12 @@ class LayeredEngine:
                     rank=rank,
                 )
             y += band + self.spacing.rank_gap
+            if rank + 1 < len(order):
+                # One lane fits the rank gap. Each further one takes a lane
+                # spacing, and so does the room that keeps the lowest of them
+                # clear of the heads arriving below.
+                lanes = _lanes_needed(rank, ranks_of, centres, edges)
+                y += self.spacing.lane_gap * (lanes if lanes > 1 else 0)
 
         left = min((place.x for place in placements.values()), default=0.0)
         if abs(left) > _TOLERANCE:
@@ -376,3 +383,36 @@ def _barycentre(neighbours: Sequence[str], reference: dict[str, int]) -> float:
 
 
 __all__ = ["ORDERING_PASSES", "LayeredEngine"]
+
+
+def _lanes_needed(
+    rank: int,
+    ranks_of: Mapping[str, int],
+    centres: Mapping[str, float],
+    edges: Sequence[LayoutEdge],
+) -> int:
+    """How many arrows turn side by side in the gap after `rank`, at the most.
+
+    An arrow whose ends are not in line turns in the gap after its upper end or
+    the one before its lower end — the same gap when the ranks are adjacent —
+    and runs across it from one end's centre to the other's. A longer arrow is
+    counted in both, since the router may turn it in either. Where
+    those runs overlap they need a lane each; the most that overlap at one
+    point is how many lanes the gap must hold. At least one.
+    """
+    runs: list[tuple[float, float]] = []
+    for edge in edges:
+        if edge.source not in ranks_of or edge.target not in ranks_of:
+            continue
+        upper, lower = sorted((ranks_of[edge.source], ranks_of[edge.target]))
+        if rank not in (upper, lower - 1) or lower <= rank:
+            continue
+        low, high = sorted((centres[edge.source], centres[edge.target]))
+        if high - low > _TOLERANCE:
+            runs.append((low, high))
+    points = sorted([(low, 1) for low, _ in runs] + [(high, -1) for _, high in runs])
+    most = depth = 0
+    for _, step in points:
+        depth += step
+        most = max(most, depth)
+    return max(most, 1)

@@ -2004,7 +2004,7 @@ def separate_lanes(
         if not groups:
             break
         moved = _separated(moved, groups, obstacles, theme, spacing, fences)
-    return _uncrossed(moved, obstacles, theme, fences)
+    return _off_heads(_uncrossed(moved, obstacles, theme, fences), obstacles, theme, fences)
 
 
 def _uncrossed(
@@ -2035,6 +2035,89 @@ def _uncrossed(
             break
         moved, crossings, crowding = swap
         tried += 1
+    return tuple(moved)
+
+
+def _head_hits(routes: Sequence[Route], theme: Theme) -> list[tuple[int, int, float]]:
+    """Runs that cross an arrow too near its head: (route, segment, how far to move).
+
+    An arrow's head and a clearance behind it are its own: a line crossing the
+    shaft there runs into the head, or so close to it that the two read as one
+    mark. The distance is how far the crossing run has to move back along the
+    shaft to clear it.
+    """
+    hits: list[tuple[int, int, float]] = []
+    for arrow in routes:
+        role = theme.role_for(arrow.role)
+        if getattr(role, "head", "none") == "none" or len(arrow.points) < 2:
+            continue
+        (ax, ay), (tip_x, tip_y) = arrow.points[-2], arrow.points[-1]
+        axis = 0 if abs(ax - tip_x) < _TOLERANCE else 1 if abs(ay - tip_y) < _TOLERANCE else None
+        if axis is None:
+            continue
+        line, tip, start = (ax, tip_y, ay) if axis == 0 else (ay, tip_x, ax)
+        reach = theme.head_length_for(arrow.role) + theme.edge.clearance
+        for index, route in enumerate(routes):
+            if route is arrow:
+                continue
+            for segment, (first, second) in enumerate(route.segments):
+                across = 1 - axis
+                if abs(first[across] - second[across]) >= _TOLERANCE:
+                    continue
+                at = first[across]
+                low, high = sorted((first[axis], second[axis]))
+                if not low + _TOLERANCE < line < high - _TOLERANCE:
+                    continue
+                if not min(start, tip) + _TOLERANCE < at < max(start, tip) - _TOLERANCE:
+                    continue
+                if abs(tip - at) < reach - _TOLERANCE:
+                    away = 1.0 if start > tip else -1.0
+                    hits.append((index, segment, away * (reach - abs(tip - at))))
+    return hits
+
+
+def _off_heads(
+    routes: tuple[Route, ...],
+    obstacles: Sequence[Obstacle],
+    theme: Theme,
+    fences: Sequence[Sequence[Obstacle]] = (),
+) -> tuple[Route, ...]:
+    """A run that crosses an arrow just behind its head moves back along the shaft.
+
+    Kept only where it makes things plainly better: fewer such crossings, no
+    more crossings or crowded lines than before, and still clear of every box.
+    """
+    spacing = theme.edge.lane_spacing
+    moved = list(routes)
+    hits = _head_hits(moved, theme)
+    for _ in range(UNCROSSING_SWAPS):
+        if not hits:
+            break
+        crossings, crowding = _crossing_count(moved), _crowding(moved, spacing)
+        for index, segment, distance in hits:
+            if not 0 < segment < len(moved[index].segments) - 1:
+                continue
+            walls = (*obstacles, *(fences[index] if index < len(fences) else ()))
+            placed = None
+            for offset in (distance, distance + spacing / 2, distance + spacing):
+                candidate = _shifted(moved[index], segment, offset)
+                if candidate is None or not _is_clear(candidate, walls, theme):
+                    continue
+                trial = list(moved)
+                trial[index] = candidate
+                if (
+                    len(_head_hits(trial, theme)) < len(hits)
+                    and _crossing_count(trial) <= crossings
+                    and _crowding(trial, spacing) <= crowding
+                ):
+                    placed = trial
+                    break
+            if placed is not None:
+                moved = placed
+                hits = _head_hits(moved, theme)
+                break
+        else:
+            break
     return tuple(moved)
 
 

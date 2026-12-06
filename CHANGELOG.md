@@ -16,6 +16,10 @@ against it would stop working. Everything below is about the *package*.
   they run in removes the crossing, they swap — kept only when nothing gets crowded,
   no box is hit and no arrow loses its shaft. `lanes-onboarding`'s fan out of
   *Contract signed* no longer crosses itself.
+- **Lines crossing an arrow just behind its head.** No line crosses an arrow within
+  its head and a clearance of it: a run that does moves back along the shaft, and in
+  the layered layouts (`flow`, `tree`, `pert`, …) a rank gap where several arrows turn
+  side by side is widened by a lane for each, so they have room to do it.
 
 ## [0.5.0] — 2026-12-06
 

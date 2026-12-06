@@ -72,6 +72,11 @@ class Spacing:
     turn_gap: float = 0.0
     """Room for an arrow to turn in, where `rank_gap` was widened for something
     else — a causal loop's marker. Zero means `rank_gap` is that room."""
+    lane_gap: float = 0.0
+    """Room added to a rank gap for each further arrow that turns in it beside
+    another: where turning runs overlap across the gap, they need a lane each,
+    a lane spacing apart, and still a head's room before the boxes below. Zero
+    keeps every gap at `rank_gap`."""
 
 
 @dataclass(frozen=True)
