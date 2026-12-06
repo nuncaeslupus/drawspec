@@ -21,7 +21,7 @@ arrangement this can produce in which two boxes intersect.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from typing import Final
@@ -189,6 +189,7 @@ class LayeredEngine:
         centres = self._aligned(sizes, order, edges, total_width)
 
         placements: dict[str, Placement] = {}
+        runs = _turning_runs(order, centres, edges) if self.spacing.lane_gap else {}
         y = 0.0
         for rank, layer in enumerate(order):
             band = max((sizes[identifier].height for identifier in layer), default=0.0)
@@ -204,6 +205,12 @@ class LayeredEngine:
                     rank=rank,
                 )
             y += band + self.spacing.rank_gap
+            if rank + 1 < len(order):
+                # One lane fits the rank gap. Each further one takes a lane
+                # spacing, and so does the room that keeps the lowest of them
+                # clear of the heads arriving below.
+                lanes = _lanes_needed(runs.get(rank, ()))
+                y += self.spacing.lane_gap * (lanes if lanes > 1 else 0)
 
         left = min((place.x for place in placements.values()), default=0.0)
         if abs(left) > _TOLERANCE:
@@ -376,3 +383,39 @@ def _barycentre(neighbours: Sequence[str], reference: dict[str, int]) -> float:
 
 
 __all__ = ["ORDERING_PASSES", "LayeredEngine"]
+
+
+def _turning_runs(
+    order: Sequence[Sequence[str]],
+    centres: Mapping[str, float],
+    edges: Sequence[LayoutEdge],
+) -> dict[int, list[tuple[float, float]]]:
+    """The runs across each rank gap, by the rank the gap follows.
+
+    An arrow whose ends are not in line turns in the gap after its upper end or
+    the one before its lower end — the same gap when the ranks are adjacent —
+    and runs across it from one end's centre to the other's. A longer arrow is
+    counted in both, since the router may turn it in either.
+    """
+    ranks_of = {identifier: rank for rank, layer in enumerate(order) for identifier in layer}
+    runs: dict[int, list[tuple[float, float]]] = {}
+    for edge in edges:
+        if edge.source not in ranks_of or edge.target not in ranks_of:
+            continue
+        upper, lower = sorted((ranks_of[edge.source], ranks_of[edge.target]))
+        low, high = sorted((centres[edge.source], centres[edge.target]))
+        if lower == upper or high - low <= _TOLERANCE:
+            continue
+        for gap in {upper, lower - 1}:
+            runs.setdefault(gap, []).append((low, high))
+    return runs
+
+
+def _lanes_needed(runs: Sequence[tuple[float, float]]) -> int:
+    """How many of a gap's runs overlap at one point, at the most: at least one."""
+    points = sorted([(low, 1) for low, _ in runs] + [(high, -1) for _, high in runs])
+    most = depth = 0
+    for _, step in points:
+        depth += step
+        most = max(most, depth)
+    return max(most, 1)

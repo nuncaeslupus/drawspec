@@ -10,6 +10,7 @@ an objection to how co-premises combine is refused with the way to say it.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -114,16 +115,45 @@ def test_one_connector_per_separate_reason(path: Path) -> None:
     assert len(drawing.connectors) == len(document["points"]) - extras
 
 
+def outline(name: str, box: tuple[float, ...], x: float) -> float:
+    """Where the bottom of box `name` is at `x`: the claim is a pill, rounded at both ends."""
+    left, top, right, bottom = box
+    if name != "claim" or THEME.roles["terminal"].shape != "pill":
+        return bottom
+    # SVG clamps `rx` (half the height) to half the width: the caps may be elliptical.
+    rise = (bottom - top) / 2
+    across = min(rise, (right - left) / 2)
+    away = max(left + across - x, x - (right - across), 0.0)
+    # Where the slope of x²/a² + y²/b² = 1 is 1: x = a² / sqrt(a² + b²).
+    steep = across**2 / math.sqrt(across**2 + rise**2)
+    assert away <= steep + 1e-6, "not where the cap turns steep"
+    return bottom - rise + rise * math.sqrt(1 - (away / across) ** 2)
+
+
+def test_a_claim_narrower_than_tall_is_met_at_its_bottom() -> None:
+    document = contract()
+    document["claim"] = "\n".join("A" * 10)
+    drawing = drawn(document)
+    left, top, right, bottom = drawing.claim
+    assert right - left < bottom - top
+    arriving = [c for c in drawing.connectors if c.to == "claim"]
+    assert any(c.points[-1][0] != pytest.approx((left + right) / 2) for c in arriving)
+    for connector in arriving:
+        x, y = connector.points[-1]
+        assert y == pytest.approx(outline("claim", drawing.claim, x))
+
+
 @pytest.mark.parametrize("path", REFERENCES, ids=lambda path: path.stem)
 def test_connectors_arrive_from_below_at_the_box_they_bear_on(path: Path) -> None:
     drawing = drawn(json.loads(path.read_text(encoding="utf-8")))
     boxes = {point.id: point.box for point in drawing.points}
     boxes["claim"] = drawing.claim
     for connector in drawing.connectors:
-        left, _, right, bottom = boxes[connector.to]
+        left, _, right, _ = boxes[connector.to]
         (x0, y0), (x1, y1) = connector.points[-2], connector.points[-1]
         assert x0 == pytest.approx(x1), "the last run is vertical"
-        assert y1 == pytest.approx(bottom) and y0 > y1, "and arrives from below"
+        assert y1 == pytest.approx(outline(connector.to, boxes[connector.to], x1))
+        assert y0 > y1, "and arrives from below"
         assert left < x1 < right
         for (ax, ay), (bx, by) in zip(connector.points, connector.points[1:], strict=False):
             assert ax == pytest.approx(bx) or ay == pytest.approx(by), "square runs only"
@@ -137,10 +167,12 @@ def test_no_box_touches_another_or_a_connector(path: Path) -> None:
         for other in boxes[index + 1 :]:
             assert not overlaps(box, other)
     for connector in drawing.connectors:
-        # A note is unboxed, so its line reaches down into its margin to its tag.
-        others = [point.box for point in drawing.points if point.id not in connector.members] + [
-            drawing.claim
-        ]
+        # A note is unboxed, so its line reaches down into its margin to its tag;
+        # and under the claim's rounded cap the line reaches up into its bounds to
+        # the curve (the arrival test holds it to the outline).
+        others = [point.box for point in drawing.points if point.id not in connector.members]
+        if connector.to != "claim":
+            others.append(drawing.claim)
         words = [point.words for point in drawing.points] + [point.tag for point in drawing.points]
         for (ax, ay), (bx, by) in zip(connector.points, connector.points[1:], strict=False):
             run = (min(ax, bx) - 0.1, min(ay, by), max(ax, bx) + 0.1, max(ay, by))
