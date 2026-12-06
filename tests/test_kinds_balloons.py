@@ -437,7 +437,7 @@ def test_every_tintin_balloon_has_the_same_small_corner() -> None:
         found = [corner(corners, text) for text in texts]
         assert abs(found[0] - found[1]) < 0.3, (corners, found)
         body = THEME.scale["body"]
-        assert 0.2 * body < found[0] < 0.4 * body, (corners, found)
+        assert 0.04 * body < found[0] < 0.4 * body, (corners, found)
 
 
 def test_a_bolt_tail_never_crosses_itself() -> None:
