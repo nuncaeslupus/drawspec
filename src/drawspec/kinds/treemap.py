@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 from typing import Final
 
 from drawspec.errors import FitError
-from drawspec.scene import Polygon, Primitive, Scene, TextLine, TextSpan
+from drawspec.scene import Item, Polygon, Primitive, Scene, TextLine, TextSpan, tagged
 from drawspec.schema import Document, TreemapPart
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -233,13 +233,16 @@ def _drawing(
     labels: dict[int, _Rect] = {}
     caption_bounds: dict[str, _Rect] = {}
     for group, (left, top, frame_width, frame_height) in frames.items():
+        # A group lights its parts; a part is keyed by its index in `parts`.
+        members = tuple(f"part:{i}" for i, part in enumerate(parts) if part.group == group)
+        item = Item.entry("group", group, members)
         primitives.append(
-            Polygon(GROUP_ROLE, points=_corners(left, top, frame_width, frame_height))
+            Polygon(GROUP_ROLE, points=_corners(left, top, frame_width, frame_height), item=item)
         )
         caption = captions[group]
         assert caption is not None
         x, y = left + frame_pad, top + frame_pad
-        texts.extend(caption.lines(x, y))
+        texts.extend(tagged(caption.lines(x, y), item))
         caption_bounds[group] = (x, y, caption.width, caption.height)
 
     failures: list[int] = []
@@ -268,11 +271,12 @@ def _drawing(
                 points=_corners(left, top, cell_width, cell_height),
                 fill=fill,
                 fill_colour=colour,
+                item=Item.entry("part", index),
             )
         )
         label = blocks[index]
         x, y = left + inset, top + inset
-        texts.extend(label.lines(x, y))
+        texts.extend(tagged(label.lines(x, y), Item.entry("part", index)))
         labels[index] = (x, y, label.width, label.height)
 
     scene = Scene(

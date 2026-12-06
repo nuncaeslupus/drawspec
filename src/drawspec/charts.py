@@ -37,14 +37,25 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from itertools import pairwise
 from typing import Final
 
 from drawspec.errors import DrawspecError, FitError
 from drawspec.legend import entries_for, height_of, primitives_for
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextRun, centred_lines
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextRun,
+    centred_lines,
+    tag_since,
+    tagged,
+)
 from drawspec.schema import Axis, Document, Position, Series
 from drawspec.text.measure import Extents, TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -307,30 +318,30 @@ def chart_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Sce
     line_paths = [
         points for item, points in zip(document.series, paths, strict=True) if item.mark == "line"
     ]
+    number_of = {id(item): index for index, item in enumerate(document.series)}
     for series, points in zip(lines, line_paths, strict=True):
-        primitives.extend(_series(series, points, theme))
+        primitives.extend(_series(series, points, theme, number_of[id(series)]))
     if lines and document.values:
         decimals = _point_decimals(lines)
         for series, points in zip(lines, line_paths, strict=True):
-            primitives.extend(
-                _point_labels(
-                    series,
-                    points,
-                    # A point label dodges the filled marks as well as the
-                    # lines. When there is nowhere left, the series loses its
-                    # labels — which is the rule this kind already had for a
-                    # label with no clean spot, applied to a fuller plot.
-                    [*line_paths, *(_outline(mark) for mark in marked.primitives)],
-                    theme,
-                    measurer,
-                    plot_left,
-                    plot_right,
-                    plot_top,
-                    plot_bottom,
-                    decimals,
-                    taken,
-                )
+            labels = _point_labels(
+                series,
+                points,
+                # A point label dodges the filled marks as well as the
+                # lines. When there is nowhere left, the series loses its
+                # labels — which is the rule this kind already had for a
+                # label with no clean spot, applied to a fuller plot.
+                [*line_paths, *(_outline(mark) for mark in marked.primitives)],
+                theme,
+                measurer,
+                plot_left,
+                plot_right,
+                plot_top,
+                plot_bottom,
+                decimals,
+                taken,
             )
+            primitives.extend(tagged(labels, _series_item(number_of[id(series)])))
 
     return Scene(
         width=width,
@@ -669,7 +680,7 @@ def _caption_band(line: Extents, gap: float) -> float:
 
 
 def _series(
-    series: Series, points: tuple[tuple[float, float], ...], theme: Theme
+    series: Series, points: tuple[tuple[float, float], ...], theme: Theme, number: int
 ) -> tuple[Primitive, ...]:
     """The line, then a marker at every point — both from the same coordinates.
 
@@ -677,9 +688,23 @@ def _series(
     what makes "markers land on the line" structural rather than checked.
     """
     radius = theme.edge.head_length * MARKER_FRACTION
-    line: list[Primitive] = [Path(series.role, points=points)]
-    line.extend(Ellipse(series.role, cx=x, cy=y, rx=radius, ry=radius) for x, y in points)
+    whole = _series_item(number)
+    line: list[Primitive] = [Path(series.role, points=points, item=whole)]
+    line.extend(
+        Ellipse(series.role, cx=x, cy=y, rx=radius, ry=radius, item=_point_item(number, at))
+        for at, (x, y) in enumerate(points)
+    )
     return tuple(line)
+
+
+def _series_item(number: int) -> Item:
+    """A series, by its index in `series`."""
+    return Item.entry("series", number)
+
+
+def _point_item(number: int, at: int) -> Item:
+    """One value of a series, `point:<series>.<index>`, lit with its series."""
+    return Item.entry("point", f"{number}.{at}", (_series_item(number).key,))
 
 
 def _filled_marks(
@@ -713,6 +738,7 @@ def _filled_marks(
 
     fills = {id(item): theme.mark.fill_for(index) for index, (item, _) in enumerate(filled)}
     inks = {id(item): theme.mark.colour_for(index) for index, (item, _) in enumerate(filled)}
+    number_of = {id(item): index for index, item in enumerate(series)}
     primitives: list[Primitive] = []
 
     # Where each stack of areas has reached, per x. Separate from the bars' own
@@ -744,9 +770,10 @@ def _filled_marks(
                 fill=fills[id(item)],
                 fill_colour=inks[id(item)],
                 region=True,
+                item=_series_item(number_of[id(item)]),
             )
         )
-        primitives.append(Path(item.role, points=crest))
+        primitives.append(Path(item.role, points=crest, item=_series_item(number_of[id(item)])))
 
     bars = [(item, points) for item, points in filled if item.mark == "bar"]
     if not bars:
@@ -762,7 +789,7 @@ def _filled_marks(
     for item, points in bars:
         column = columns.index(item.stack or item.name)
         offset = -usable / 2 + column * width
-        for (x, y), (_, value) in zip(points, item.data, strict=True):
+        for at, ((x, y), (_, value)) in enumerate(zip(points, item.data, strict=True)):
             if item.stack:
                 # A stack grows from wherever the pile has reached, not from the
                 # baseline — which is the whole difference between stacked and
@@ -783,6 +810,7 @@ def _filled_marks(
                     points=((left, low), (right, low), (right, high), (left, high)),
                     fill=fills[id(item)],
                     fill_colour=inks[id(item)],
+                    item=_point_item(number_of[id(item)], at),
                 )
             )
             # `low` and `high` are sorted by y, and y grows downwards — so `low`
@@ -1172,7 +1200,9 @@ def _quadrant(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene
     )
     placed: list[tuple[float, float, float, float]] = [box for box, _ in names]
     primitives.extend(run for _, run in names)
+    number_of = {id(entry): index for index, entry in enumerate(document.positions)}
     for item in positions:
+        point = Item.entry("position", number_of[id(item)])
         x, y = across.to_pixels(item.across), up.to_pixels(item.up)
         dot = (x - radius, y - radius, x + radius, y + radius)
         for box, run in names:
@@ -1182,7 +1212,7 @@ def _quadrant(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene
                     f"{run.text!r}, written in that quarter's outer corner. Leave the "
                     f"corner its room — widen the axis's `min`/`max` — or shorten the name."
                 )
-        primitives.append(Ellipse(item.role, cx=x, cy=y, rx=radius, ry=radius))
+        primitives.append(Ellipse(item.role, cx=x, cy=y, rx=radius, ry=radius, item=point))
         label = _place_label(
             item,
             x,
@@ -1204,7 +1234,7 @@ def _quadrant(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene
             )
         box, primitive = label
         placed.append(box)
-        primitives.append(primitive)
+        primitives.append(replace(primitive, item=point))
 
     return Scene(
         width=width,
@@ -1430,9 +1460,11 @@ def _scatter(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
 
     radius = theme.edge.head_length * MARKER_FRACTION
     placed: list[tuple[float, float, float, float]] = []
+    number_of = {id(entry): index for index, entry in enumerate(document.positions)}
     for item in positions:
+        point = Item.entry("position", number_of[id(item)])
         x, y = across.to_pixels(item.across), up.to_pixels(item.up)
-        primitives.append(Ellipse(item.role, cx=x, cy=y, rx=radius, ry=radius))
+        primitives.append(Ellipse(item.role, cx=x, cy=y, rx=radius, ry=radius, item=point))
         label = _place_label(
             item, x, y, placed, (), theme, measurer, plot_left, plot_right, plot_top, plot_bottom
         )
@@ -1444,7 +1476,7 @@ def _scatter(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
             )
         box, primitive = label
         placed.append(box)
-        primitives.append(primitive)
+        primitives.append(replace(primitive, item=point))
 
     return Scene(
         width=width,
@@ -1633,8 +1665,11 @@ def _curve(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
     # the end of a curve does not land on the curve's own name — the two would
     # be saying different things about the same point.
     placed: list[tuple[float, float, float, float]] = []
+    curve_of = {
+        id(curve): Item.entry("curve", index) for index, curve in enumerate(document.curves)
+    }
     for item, path in zip(curves, drawn, strict=True):
-        primitives.append(Path(item.role, points=path))
+        primitives.append(Path(item.role, points=path, item=curve_of[id(item)]))
         if not item.name:
             continue
         end_x, end_y = path[-1]
@@ -1658,6 +1693,7 @@ def _curve(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
                 level="label",
                 font=theme.font.default,
                 anchor="start",
+                item=curve_of[id(item)],
             )
         )
 
@@ -1667,7 +1703,9 @@ def _curve(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
             if not point.text:
                 continue
             x, y = across.to_pixels(point.across), up.to_pixels(point.up)
-            primitives.append(Ellipse(item.role, cx=x, cy=y, rx=radius, ry=radius))
+            primitives.append(
+                Ellipse(item.role, cx=x, cy=y, rx=radius, ry=radius, item=curve_of[id(item)])
+            )
             label = _place_label(
                 Position(text=point.text, across=point.across, up=point.up, role=item.role),
                 x,
@@ -1689,7 +1727,7 @@ def _curve(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
                 )
             box, primitive = label
             placed.append(box)
-            primitives.append(primitive)
+            primitives.append(replace(primitive, item=curve_of[id(item)]))
 
     primitives.extend(_curve_spans(document, across, up, width, height, theme, measurer))
     primitives.extend(
@@ -1896,7 +1934,8 @@ def _curve_spans(
     }
     cap = theme.edge.head_length * MARKER_FRACTION * 2
     primitives: list[Primitive] = []
-    for span in document.spans:
+    for number, span in enumerate(document.spans):
+        _at_primitives = len(primitives)
         start, finish = marked[span.start], marked[span.end]
         length = math.hypot(finish[0] - start[0], finish[1] - start[1])
         if length <= _TOLERANCE:
@@ -1952,6 +1991,8 @@ def _curve_spans(
                 f"more width."
             )
         primitives.extend(centred_lines(block, x, y - block.height / 2, AXIS_ROLE, "label"))
+        _item = Item.entry("span", number)
+        tag_since(primitives, _at_primitives, _item)
     return primitives
 
 
@@ -2104,9 +2145,9 @@ def _across_bars(document: Document, theme: Theme, measurer: TextMeasurer) -> Sc
     bars: list[Primitive] = []
     numbers: list[tuple[Series, float, tuple[float, float, float, float]]] = []
     reached: dict[tuple[str, float], float] = {}
-    for item in document.series:
+    for number, item in enumerate(document.series):
         slot = columns.index(item.stack or item.name)
-        for amount, position in item.data:
+        for at, (amount, position) in enumerate(item.data):
             upper = middle(position) - usable / 2 + slot * thickness
             lower = upper + thickness
             start = reached.get((item.stack, position), zero) if item.stack else zero
@@ -2120,6 +2161,7 @@ def _across_bars(document: Document, theme: Theme, measurer: TextMeasurer) -> Sc
                     points=((low, upper), (high, upper), (high, lower), (low, lower)),
                     fill=fills[id(item)],
                     fill_colour=inks[id(item)],
+                    item=_point_item(number, at),
                 )
             )
             numbers.append((item, amount, (low, upper, high, lower)))

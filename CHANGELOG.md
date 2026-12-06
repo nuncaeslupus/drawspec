@@ -12,6 +12,12 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- **Items on the structured kinds and charts.** `--items` now tags `board`, `venn`,
+  `treemap`, `fishbone`, `sunburst`, `barmodel`, `matrix`, `gantt`, `timing`, `railroad`,
+  `files`, `chart`, `quadrant`, `scatter` and `curve`; each relation the document states
+  (a group and its members, a brace and what it spans, a rule and the rules it refers to)
+  is in `data-ds-with`, so hovering one lights the other. Every kind but `neuralnet` is
+  now interactive.
 - **Items on the list kinds.** `--items` now tags `stack`, `columns`, `timeline` (entries
   and spans), `pyramid`, `rings`, `funnel`, `pie`, `waterfall`, `meter`, `rag`, `clock`,
   `packet`, `coverage`, `journey` and `numberline` (points and ranges). A new

@@ -17,7 +17,7 @@ from typing import Final
 
 from drawspec.filetree import Row, rows, text
 from drawspec.kinds.common import DRAWN_MARKS
-from drawspec.scene import Path, Polygon, Primitive, Rect, Scene, TextRun
+from drawspec.scene import Item, Path, Polygon, Primitive, Rect, Scene, TextRun, tag_since
 from drawspec.schema import Document
 from drawspec.text.measure import TextMeasurer
 from drawspec.theme import Theme
@@ -180,6 +180,22 @@ def _metrics(theme: Theme, measurer: TextMeasurer, font: str, pitch: float) -> _
 # ---------------------------------------------------------------------------
 
 
+def _items(tree: tuple[Row, ...]) -> list[Item]:
+    """Each row as `entry:<path>`, naming the folders above it, nearest first.
+
+    The root's own row, which no entry writes, is `entry:` with no path.
+    """
+    items: list[Item] = []
+    for row in tree:
+        folders: list[str] = []
+        parent = row.parent
+        while parent is not None:
+            folders.append(f"entry:{tree[parent].path}")
+            parent = tree[parent].parent
+        items.append(Item(f"entry:{row.path}", touches=tuple(folders)))
+    return items
+
+
 def _as_text(
     tree: tuple[Row, ...], charset: str, theme: Theme, measurer: TextMeasurer
 ) -> tuple[list[Primitive], float, float]:
@@ -195,7 +211,9 @@ def _as_text(
     lines = text(tree, "unicode" if charset == "unicode" else "ascii").splitlines()
     primitives: list[Primitive] = []
     widest = 0.0
+    items = _items(tree)
     for index, line in enumerate(lines):
+        drawn = len(primitives)
         baseline = index * metrics.pitch + (metrics.pitch + metrics.ascent - metrics.descent) / 2
         column = 0
         for word in line.split(" "):
@@ -211,6 +229,8 @@ def _as_text(
                     )
                 )
             column += len(word) + 1
+        if index < len(items):
+            tag_since(primitives, drawn, items[index])
         widest = max(widest, len(line) * advance)
     return primitives, widest, len(lines) * metrics.pitch
 
@@ -259,9 +279,11 @@ def _drawn(
 
     primitives: list[Primitive] = []
     ends: list[float] = []
-    names: list[TextRun] = []
+    names: list[Primitive] = []
+    items = _items(tree)
 
     for index, row in enumerate(tree):
+        _at_primitives, _at_names = len(primitives), len(names)
         y = middle(index)
         baseline = y + (metrics.ascent - metrics.descent) / 2
         x = name_x(row)
@@ -294,6 +316,9 @@ def _drawn(
         if icons and row.kind != "more":
             label = labels.get(index, "")
             primitives.extend(_picture(row, centre(row), y, label, tag, theme, metrics))
+        _item = items[index]
+        tag_since(primitives, _at_primitives, _item)
+        tag_since(names, _at_names, _item)
 
     # Guides: a vertical from each parent down to its last child, and a stub
     # across to every child. Drawn from the rows, so a '...' row is joined too.
@@ -317,7 +342,9 @@ def _drawn(
     for index in noted:
         baseline = middle(index) + (metrics.ascent - metrics.descent) / 2
         note = tree[index].note
-        names.append(TextRun(PICTURE, x=column, y=baseline, text=note, level="label"))
+        names.append(
+            TextRun(PICTURE, x=column, y=baseline, text=note, level="label", item=items[index])
+        )
         ends[index] = column + measurer.advance(note, "sans", metrics.label)
 
     width = max(ends, default=0.0)
@@ -333,7 +360,7 @@ def _pill(
     x: float,
     y: float,
     primitives: list[Primitive],
-    names: list[TextRun],
+    names: list[Primitive],
     metrics: _Metrics,
     measurer: TextMeasurer,
 ) -> float:

@@ -26,12 +26,12 @@ upright at their right, its words beside it.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Final
 
 from drawspec.charts import FURNITURE_ROLE
 from drawspec.errors import FitError
-from drawspec.scene import Path, Polygon, Primitive, Scene, TextLine, TextSpan
+from drawspec.scene import Item, Path, Polygon, Primitive, Scene, TextLine, TextSpan, tagged
 from drawspec.schema import Document, ModelBar, ModelBrace, ModelPart
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, bold_lines, wrap
@@ -262,6 +262,25 @@ def barmodel_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
     primitives: list[Primitive] = []
     texts: list[Primitive] = []
     parts: dict[tuple[int, int], tuple[Box, ...]] = {}
+
+    # A bar is `bar:<id or row>`, a part `part:<id or row.column>` naming its bar,
+    # and a brace `brace:<index>` naming the parts (or, at the right, the bars) it spans.
+    def bar_item(row: int) -> Item:
+        return Item.entry("bar", bars[row].id or row)
+
+    def part_item(row: int, column: int) -> Item:
+        part = bars[row].parts[column]
+        return Item.entry("part", part.id or f"{row}.{column}", (bar_item(row).key,))
+
+    def brace_item(index: int) -> Item:
+        side, row, spanned = sides[index]
+        keys = (
+            tuple(bar_item(each).key for each in spanned)
+            if side == "right"
+            else tuple(part_item(row, each).key for each in spanned)
+        )
+        return Item.entry("brace", index, keys)
+
     rank = {"note": 0, "step": 1, "emphasis": 2}
     order = sorted(
         ((row, column) for row, bar in enumerate(bars) for column in range(len(bar.parts))),
@@ -273,21 +292,20 @@ def barmodel_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
         boxes: list[Box] = []
         for low, high in spans[(row, column)]:
             boxes.append((low, top, high, top + height))
-            primitives.append(_box(part, low, top, high, top + height, theme))
+            item = part_item(row, column)
+            primitives.append(replace(_box(part, low, top, high, top + height, theme), item=item))
             written_block = texts_of.get((row, column))
             if written_block is not None:
-                texts.extend(
-                    _centred(
-                        written_block, (low + high) / 2, top + (height - written_block.height) / 2
-                    )
-                )
+                middle = top + (height - written_block.height) / 2
+                texts.extend(tagged(_centred(written_block, (low + high) / 2, middle), item))
         parts[(row, column)] = tuple(boxes)
     bar_boxes = tuple(
         (left, top, spans[(row, len(bar.parts) - 1)][-1][1], top + height)
         for row, (bar, top) in enumerate(zip(bars, tops, strict=True))
     )
     for row, block in names.items():
-        texts.extend(_lines(block, 0.0, tops[row] + (height - block.height) / 2))
+        name = _lines(block, 0.0, tops[row] + (height - block.height) / 2)
+        texts.extend(tagged(name, bar_item(row)))
 
     # The braces and their words.
     extents: list[tuple[str, Box]] = [("", (0.0, 0.0, 0.0, 0.0))] * len(sides)
@@ -306,21 +324,23 @@ def barmodel_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
             tip = base + depth
             label_top = tip + gap
             extents[brace.index] = ("below", (brace.low, base, brace.high, tip))
-        primitives.append(
-            Path(BRACE_ROLE, points=_curl(brace.low, brace.high, base, tip, upright=False))
+        curl = _curl(brace.low, brace.high, base, tip, upright=False)
+        primitives.append(Path(BRACE_ROLE, points=curl, item=brace_item(brace.index)))
+        texts.extend(
+            tagged(_centred(block, start + block.width / 2, label_top), brace_item(brace.index))
         )
-        texts.extend(_centred(block, start + block.width / 2, label_top))
         labels[brace.index] = (start, label_top, start + block.width, label_top + block.height)
     for index, level in levels.items():
         rows = sides[index][2]
         low, high = tops[rows[0]], tops[rows[-1]] + height
         base = right + offsets[level]
         tip = base + depth
-        primitives.append(Path(BRACE_ROLE, points=_curl(low, high, base, tip, upright=True)))
+        curl = _curl(low, high, base, tip, upright=True)
+        primitives.append(Path(BRACE_ROLE, points=curl, item=brace_item(index)))
         block = blocks[index]
         label_left = tip + gap
         label_top = (low + high) / 2 - block.height / 2
-        texts.extend(_lines(block, label_left, label_top))
+        texts.extend(tagged(_lines(block, label_left, label_top), brace_item(index)))
         extents[index] = ("right", (base, low, tip, high))
         labels[index] = (label_left, label_top, label_left + block.width, label_top + block.height)
 

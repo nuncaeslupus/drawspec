@@ -45,7 +45,17 @@ if TYPE_CHECKING:
 from drawspec.charts import AXIS_ROLE, FURNITURE_ROLE, TARGET_TICKS, Scale, _nice_step, _ticks
 from drawspec.errors import FitError
 from drawspec.routing import Route, arrow_run, edge_primitives, end_marker
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextLine, TextSpan
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextLine,
+    TextSpan,
+    tagged,
+)
 from drawspec.schema import Axis, Document, Task, _figure
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, bold_lines, wrap
@@ -267,13 +277,20 @@ def gantt_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
     centres: dict[str, float] = {}
     heading_rows: list[tuple[float, float, str]] = []
     y = header
+    # A group lights its tasks, a dependency the two tasks it joins.
+    group_item = {
+        group.id: Item.entry("group", group.id, tuple(f"task:{m}" for m in group.members))
+        for group in document.groups
+    }
     for task in document.tasks:
         group = first_of.get(task.id)
         if group is not None:
             block = headings[group.id]
             height = max(block.height, bar) + 2 * ROW_PAD * unit
             heading_rows.append((y, y + height, group.id))
-            texts.extend(_lines(block, 0.0, y + (height - block.height) / 2))
+            texts.extend(
+                tagged(_lines(block, 0.0, y + (height - block.height) / 2), group_item[group.id])
+            )
             y += height
         block = blocks[task.id]
         tallest = bar * (FOCAL if task.milestone and task.role == "emphasis" else 1.0)
@@ -291,7 +308,7 @@ def gantt_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
         label_top = min(
             max(centres[task.id] - block.height / 2, pad_top), pad_top + inner - block.height
         )
-        texts.extend(_lines(block, indent, label_top))
+        texts.extend(tagged(_lines(block, indent, label_top), Item.entry("task", task.id)))
         y += height
     rows_bottom = y
 
@@ -312,6 +329,7 @@ def gantt_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
                     (end, middle),
                     (end, middle + drop),
                 ),
+                item=group_item[identifier],
             )
         )
 
@@ -321,7 +339,9 @@ def gantt_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
     ends: dict[str, tuple[tuple[float, float], tuple[float, float]]] = {}
     on_bars: dict[str, tuple[tuple[float, float], ...]] = {}
     iterations: dict[str, tuple[tuple[tuple[float, float], ...], ...]] = {}
+    starts: list[tuple[str, int, int]] = []
     for task in document.tasks:
+        starts.append((task.id, len(primitives), len(texts)))
         middle = centres[task.id]
         if task.milestone:
             half = bar * MILESTONE / 2 * (FOCAL / MILESTONE if task.role == "emphasis" else 1.0)
@@ -364,6 +384,12 @@ def gantt_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
                 )
             )
 
+    starts.append(("", len(primitives), len(texts)))
+    for (name, drawn, written), (_, drawn_end, written_end) in pairwise(starts):
+        item = Item.entry("task", name)
+        primitives[drawn:drawn_end] = tagged(primitives[drawn:drawn_end], item)
+        texts[written:written_end] = tagged(texts[written:written_end], item)
+
     # Dependencies, finish to start: the first candidate that crosses no other task.
     order = {task.id: index for index, task in enumerate(document.tasks)}
     shapes = {
@@ -375,7 +401,7 @@ def gantt_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
         },
     }
     routes: list[tuple[tuple[float, float], ...]] = []
-    for edge in document.edges:
+    for number, edge in enumerate(document.edges):
         candidates = _candidates(
             tasks[edge.source],
             tasks[edge.target],
@@ -405,20 +431,30 @@ def gantt_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
             ),
         )[1]
         routes.append(points)
+        joined = (f"task:{edge.source}", f"task:{edge.target}")
         primitives.extend(
-            edge_primitives(Route(edge.source, edge.target, edge.role, points), theme)
+            tagged(
+                edge_primitives(Route(edge.source, edge.target, edge.role, points), theme),
+                Item(f"edge:{number}", touches=joined),
+            )
         )
 
     # Marks: a line across every row, its name above the first.
     marks: list[float] = []
-    for mark, lane, (left, _) in zip(document.marks, mark_lanes, mark_boxes, strict=True):
+    for number, (mark, lane, (left, _)) in enumerate(
+        zip(document.marks, mark_lanes, mark_boxes, strict=True)
+    ):
         x = scale.to_pixels(mark.at)
         marks.append(x)
         label_top = lane * advance
-        primitives.append(Path(theme.gantt.marks, points=((x, label_top), (x, rows_bottom))))
+        item = Item.entry("mark", number)
+        primitives.append(
+            Path(theme.gantt.marks, points=((x, label_top), (x, rows_bottom)), item=item)
+        )
         texts.append(
             TextLine(
                 FURNITURE_ROLE,
+                item=item,
                 x=left,
                 y=label_top + line.ascent + (advance - line.height) / 2,
                 spans=(TextSpan(text=mark.text, font=theme.font.default),),
