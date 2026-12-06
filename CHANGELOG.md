@@ -10,6 +10,12 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`argument` arrows under the claim's rounded ends.** A connector arriving under the
+  claim's pill cap now reaches up to the curve instead of stopping at the box's
+  bottom line, short of the outline; ports stay clear of where the cap turns steep.
+
 ## [0.5.0] — 2026-12-06
 
 ### Added
