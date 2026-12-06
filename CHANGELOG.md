@@ -12,6 +12,11 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- **`link` on the list and structured kinds.** Items of `stack`, `columns`, `timeline`,
+  `matrix` (cells and edges), `coverage`, `pyramid`, `rings`, `funnel`, `journey`,
+  `sunburst`, `quadrant`, `scatter`, `gantt` (tasks), `board` (cards), `fishbone` (causes),
+  `meter`, `rag`, `packet` and `railroad` (rules) take a `link`, drawn as `<a href>`; the
+  text forms print it after the words.
 - **Items on the structured kinds and charts.** `--items` now tags `board`, `venn`,
   `treemap`, `fishbone`, `sunburst`, `barmodel`, `matrix`, `gantt`, `timing`, `railroad`,
   `files`, `chart`, `quadrant`, `scatter` and `curve`; each relation the document states

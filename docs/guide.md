@@ -316,8 +316,13 @@ A node or an edge can take a `link`: where a click on it goes. It is accepted in
 `mindmap` (branches), `entities` (entities and relations), `cycle` (steps and edges),
 `automaton` (states), `argument` (points), `sankey` (nodes and flows), `usecase`
 (actors, use cases and edges), `wardley` (anchors and components), `pert` (activities),
-`network` (networks and hosts) and `familytree` (people), and refused anywhere else
-with its pointer.
+`network` (networks and hosts) and `familytree` (people); and in the entries of
+`stack`, `columns` and `timeline` (items), `matrix` (cells and edges), `coverage`
+(cells), `pyramid` (levels), `rings`, `funnel` and `journey` (stages), `sunburst` (nodes,
+at any depth), `quadrant` and `scatter` (positions), `gantt` (tasks), `board` (cards),
+`fishbone` (causes), `meter` (meters), `rag` (rows), `packet` (fields) and `railroad`
+(rules). It is refused anywhere else with its pointer. (A `files` entry's `link` is a
+symlink's target, drawn as text, not an address.)
 
 ```json
 {"id": "auth", "text": "Auth service", "link": "https://example.com/runbooks/auth"}

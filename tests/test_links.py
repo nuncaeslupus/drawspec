@@ -22,6 +22,7 @@ from drawspec.links import link_refusal
 from drawspec.render import render, render_text
 from drawspec.scene import Item, Rect, Scene
 from drawspec.schema import parse_document, validate_document
+from drawspec.schema._checks import ENTRY_KEYS, ENTRY_LINK_KINDS
 from drawspec.schema._constants import LINK_ARRAYS, LINK_KINDS
 from drawspec.theme import load_theme
 
@@ -216,26 +217,19 @@ def test_check_every_linking_kind_accepts_and_points(kind: str) -> None:
         assert [violation.pointer for violation in validate_document(broken)] == [pointer]
 
 
-@pytest.mark.parametrize(
-    ("document", "pointer"),
-    [
-        (
-            {
-                "version": 1,
-                "kind": "matrix",
-                "cells": [
-                    {"id": "a", "text": "A", "column": 0, "row": 0},
-                    {"id": "b", "text": "B", "column": 1, "row": 0},
-                ],
-                "edges": [{"from": "a", "to": "b", "link": "#ab"}],
-            },
-            "/edges/0/link",
-        ),
-    ],
-    ids=["matrix"],
-)
-def test_check_kinds_sharing_the_tables_refuse_it(document: dict[str, Any], pointer: str) -> None:
-    assert [violation.pointer for violation in validate_document(document)] == [pointer]
+def test_check_matrix_edges_take_a_link() -> None:
+    # A matrix's relations are items now (ITEMS spec), so an edge's link is drawn.
+    document = {
+        "version": 1,
+        "kind": "matrix",
+        "cells": [
+            {"id": "a", "text": "A", "column": 0, "row": 0},
+            {"id": "b", "text": "B", "column": 1, "row": 0},
+        ],
+        "edges": [{"from": "a", "to": "b", "link": "#ab"}],
+    }
+    assert validate_document(document) == ()
+    assert '<a href="#ab">' in render(document)
 
 
 def test_check_other_kinds_do_not_take_the_field() -> None:
@@ -264,6 +258,19 @@ def _linked_everywhere(document: dict[str, Any]) -> dict[str, Any]:
         for index, entry in enumerate(entries):
             entry["link"] = f"#item-{index}"
             walk(entry.get("branches", []))
+            walk(entry.get("children", []))
+
+    kind = document.get("kind")
+    if kind in ENTRY_LINK_KINDS:
+        arrays = [name for owner, name in ENTRY_KEYS if owner == kind]
+        arrays += {"gantt": ["tasks"], "railroad": ["rules"], "matrix": ["edges"]}.get(kind, [])
+        for name in arrays:
+            walk(linked.get(name, []))
+        if kind == "sunburst":
+            walk(linked.get("nodes", []))
+        for category in linked.get("categories", []) if kind == "fishbone" else []:
+            walk(category.get("causes", []))
+        return linked
 
     for name in LINK_ARRAYS:
         if name == "transitions" and document.get("kind") == "automaton":
@@ -376,3 +383,48 @@ def test_text_form_writes_the_url_after_the_words(kind: str) -> None:
     for _, link in parse_document(document).links:
         assert f"<{link}>" in text
     assert "<#" not in render_text(parse_document(_without_links(document)))
+
+
+#: Where the list and structured kinds take a `link` (ITEMS spec § 3, ★): the
+#: array, the entry's path inside it, and the key its elements are tagged with.
+ENTRY_LINKS = {
+    "stack": ("items", (0,), "item:{id}"),
+    "columns": ("items", (0,), "item:{id}"),
+    "timeline": ("items", (0,), "item:{id}"),
+    "matrix": ("cells", (0,), "cell:{id}"),
+    "coverage": ("cells", (0,), "cell:{id}"),
+    "pyramid": ("levels", (0,), "level:0"),
+    "rings": ("rings", (0,), "ring:0"),
+    "funnel": ("stages", (0,), "stage:0"),
+    "journey": ("stages", (0,), "stage:0"),
+    "quadrant": ("positions", (0,), "position:0"),
+    "scatter": ("positions", (0,), "position:0"),
+    "board": ("cards", (0,), "card:0"),
+    "meter": ("meters", (0,), "meter:0"),
+    "rag": ("rows", (0,), "row:0"),
+    "packet": ("fields", (0,), "field:0"),
+    "gantt": ("tasks", (0,), "task:{id}"),
+    "railroad": ("rules", (0,), "rule:{name}"),
+    "fishbone": ("categories", (0, "causes", 0), "cause:0.0"),
+    "sunburst": ("nodes", (0, "children", 0), "node:0.0"),
+}
+
+
+@pytest.mark.parametrize("kind", sorted(ENTRY_LINKS))
+def test_entry_kinds_draw_their_links(kind: str) -> None:
+    path = next(
+        p
+        for p in sorted(REFERENCE.glob(f"{kind}-*.json"))
+        if json.loads(p.read_text("utf-8")).get("kind") == kind
+    )
+    document = json.loads(path.read_text("utf-8"))
+    array, steps, pattern = ENTRY_LINKS[kind]
+    entry = document[array]
+    for step in steps:
+        entry = entry[step]
+    entry["link"] = "#there"
+    index = steps[0]
+    key = pattern.format(id=entry.get("id") or index, name=entry.get("name", ""))
+    plain, tagged = render(document), render(document, items=True)
+    assert plain.count('<a href="#there">') >= 1
+    assert re.search(rf'<a href="#there"><[a-z]+ data-ds-item="{re.escape(key)}"', tagged), key

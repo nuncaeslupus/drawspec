@@ -256,6 +256,31 @@ def _words_with_links(document: Document) -> Document:
             replace(n, text=after(n.text or n.id, f"node:{n.id}")) for n in document.networks
         ),
         hosts=tuple(replace(h, text=after(h.text or h.id, f"node:{h.id}")) for h in document.hosts),
+        items=tuple(
+            replace(item, text=after(item.text, f"item:{item.id or index}"))
+            for index, item in enumerate(document.items)
+        ),
+        tasks=tuple(replace(t, text=after(t.text, f"task:{t.id}")) for t in document.tasks),
+        cards=tuple(
+            replace(card, text=after(card.text, f"card:{index}"))
+            for index, card in enumerate(document.cards)
+        ),
+        rag_rows=tuple(
+            replace(row, text=after(row.text, f"row:{index}"))
+            for index, row in enumerate(document.rag_rows)
+        ),
+        meters=tuple(
+            replace(meter, text=after(meter.text, f"meter:{index}"))
+            for index, meter in enumerate(document.meters)
+        ),
+        packet_fields=tuple(
+            replace(field, text=after(field.text, f"field:{index}"))
+            for index, field in enumerate(document.packet_fields)
+        ),
+        railroad_rules=tuple(
+            replace(rule, name=after(rule.name, f"rule:{rule.name}"))
+            for rule in document.railroad_rules
+        ),
     )
 
 

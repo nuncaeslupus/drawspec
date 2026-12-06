@@ -923,6 +923,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "`note` (outside the plan, drawn lighter)."
             ),
         ),
+        _LINK,
     ),
     "task-event": (
         FieldSpec(
@@ -1091,6 +1092,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             "string",
             description=("A short aside hung under the card, smaller: `blocked on a decision`."),
         ),
+        _LINK,
     ),
     "coverage-cell": (
         FieldSpec(
@@ -1109,6 +1111,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "a heavier outline."
             ),
         ),
+        _LINK,
     ),
     "venn-set": (
         FieldSpec(
@@ -1195,6 +1198,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "A row it does not name is drawn as an empty cell."
             ),
         ),
+        _LINK,
     ),
     "detail": (
         FieldSpec(
@@ -1828,6 +1832,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "and reading bold)."
             ),
         ),
+        _LINK,
     ),
     "clock-face": (
         FieldSpec(
@@ -1891,6 +1896,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "`**bold**` for a decision asked for."
             ),
         ),
+        _LINK,
     ),
     "meter-band": (
         FieldSpec(
@@ -2214,6 +2220,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "heavier outline and a bold name; at most two)."
             ),
         ),
+        _LINK,
     ),
     "pert-activity": (
         FieldSpec(
@@ -2498,6 +2505,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "the hierarchy."
             ),
         ),
+        _LINK,
     ),
     "network-segment": (
         FieldSpec(
@@ -2686,6 +2694,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "wraps onto further lines, a return track leading each line into the next."
             ),
         ),
+        _LINK,
     ),
     "railroad-item": (
         FieldSpec(
@@ -2902,6 +2911,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "tick drawn light and dashed)."
             ),
         ),
+        _LINK,
     ),
     "group": (
         FieldSpec("id", "string", required=True, description="Unique within the document."),
@@ -2970,15 +2980,18 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "Give it to every entry or to none."
             ),
         ),
+        _LINK,
     ),
     "level": (
         _text(),
         _role(PLAIN_NODE_ROLES, "step"),
         FieldSpec("note", "string", description=_NOTE_DESCRIPTION),
+        _LINK,
     ),
     "ring": (
         _text(),
         _role(PLAIN_NODE_ROLES, "step"),
+        _LINK,
     ),
     "cell": (
         FieldSpec(
@@ -3011,6 +3024,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             ),
         ),
         _role(PLAIN_NODE_ROLES, "step"),
+        _LINK,
     ),
     "waypoint": (
         FieldSpec(
@@ -3108,6 +3122,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             description="Where this sits on the vertical axis. Data, not a coordinate.",
         ),
         _role(PLAIN_NODE_ROLES, "step"),
+        _LINK,
     ),
     "stage": (
         _text(),
@@ -3133,6 +3148,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "scale. Every stage or none, never more than the stage before."
             ),
         ),
+        _LINK,
     ),
     "span": (
         _text(),

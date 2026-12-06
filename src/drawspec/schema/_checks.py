@@ -620,7 +620,7 @@ def _link_violations(document: Mapping[str, Any], kind: str) -> list[Violation]:
     draw links, so the structural pass lets the field through; it is refused
     here, at the field, as is every link `link_refusal` says no to.
     """
-    if kind not in LINK_KINDS and kind not in ("cycle", "matrix"):
+    if kind not in LINK_KINDS and kind != "cycle":
         return []
     found: list[Violation] = []
 
@@ -643,10 +643,94 @@ def _link_violations(document: Mapping[str, Any], kind: str) -> list[Violation]:
                 found.append(Violation(pointer, link_refusal(link)))
             if kind == "mindmap":
                 walk(entry.get("branches"), *at, index, "branches")
+            elif kind == "sunburst":
+                walk(entry.get("children"), *at, index, "children")
+            elif kind == "fishbone":
+                walk(entry.get("causes"), *at, index, "causes")
 
     for name in LINK_ARRAYS:
         walk(document.get(name), name)
     return found
+
+
+#: What an entry of each list or structured kind is keyed as (`<what>:<id or index>`),
+#: by the array it is in: the keys `--items` writes (arsenal/project/ITEMS/spec.md).
+ENTRY_KEYS: Mapping[tuple[str, str], str] = {
+    **{(kind, "items"): "item" for kind in ("stack", "columns", "timeline")},
+    ("matrix", "cells"): "cell",
+    ("coverage", "cells"): "cell",
+    ("pyramid", "levels"): "level",
+    ("rings", "rings"): "ring",
+    ("funnel", "stages"): "stage",
+    ("journey", "stages"): "stage",
+    ("quadrant", "positions"): "position",
+    ("scatter", "positions"): "position",
+    ("board", "cards"): "card",
+    ("meter", "meters"): "meter",
+    ("rag", "rows"): "row",
+    ("packet", "fields"): "field",
+}
+
+
+def _entry_links(document: Mapping[str, Any], kind: str) -> list[tuple[str, str]]:
+    """The links of the list and structured kinds, keyed as their items are."""
+    found: list[tuple[str, str]] = []
+    for (owner, name), what in ENTRY_KEYS.items():
+        if owner == kind:
+            for index, entry in enumerate(document.get(name, ())):
+                if "link" in entry:
+                    found.append((f"{what}:{entry.get('id') or index}", entry["link"]))
+    if kind == "gantt":
+        found += [(f"task:{t['id']}", t["link"]) for t in document.get("tasks", ()) if "link" in t]
+    elif kind == "railroad":
+        found += [
+            (f"rule:{r['name']}", r["link"]) for r in document.get("rules", ()) if "link" in r
+        ]
+    elif kind == "fishbone":
+        for i, category in enumerate(document.get("categories", ())):
+            for j, cause in enumerate(category.get("causes", ())):
+                if "link" in cause:
+                    found.append((f"cause:{i}.{j}", cause["link"]))
+    elif kind == "sunburst":
+
+        def walk(nodes: Sequence[Mapping[str, Any]], prefix: str) -> None:
+            for index, node in enumerate(nodes):
+                if "link" in node:
+                    found.append((f"node:{prefix}{index}", node["link"]))
+                walk(node.get("children", ()), f"{prefix}{index}.")
+
+        walk(document.get("nodes", ()), "")
+    elif kind == "matrix":
+        found += [
+            (f"edge:{index}", edge["link"])
+            for index, edge in enumerate(document.get("edges", ()))
+            if "link" in edge
+        ]
+    return found
+
+
+#: The kinds whose links are keyed by `_entry_links` rather than as nodes and edges.
+ENTRY_LINK_KINDS: Final = (
+    "stack",
+    "columns",
+    "timeline",
+    "matrix",
+    "pyramid",
+    "rings",
+    "funnel",
+    "sunburst",
+    "quadrant",
+    "scatter",
+    "gantt",
+    "board",
+    "fishbone",
+    "journey",
+    "meter",
+    "rag",
+    "packet",
+    "railroad",
+    "coverage",
+)
 
 
 def _links(document: Mapping[str, Any], kind: str) -> tuple[tuple[str, str], ...]:
@@ -657,6 +741,8 @@ def _links(document: Mapping[str, Any], kind: str) -> tuple[tuple[str, str], ...
     """
     if kind not in LINK_KINDS:
         return ()
+    if kind in ENTRY_LINK_KINDS:
+        return tuple(_entry_links(document, kind))
     found: list[tuple[str, str]] = []
 
     def walk(entries: Sequence[Mapping[str, Any]], at: str, edges: bool) -> None:
