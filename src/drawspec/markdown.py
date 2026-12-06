@@ -22,7 +22,6 @@ The MkDocs plugin (`drawspec.mkdocs`) does both for a site.
 from __future__ import annotations
 
 import html
-import json
 import logging
 import re
 import shlex
@@ -31,8 +30,7 @@ from typing import Any
 from markdown import Extension, Markdown
 from markdown.preprocessors import Preprocessor
 
-from drawspec.errors import DocumentError, DrawspecError
-from drawspec.render import render
+from drawspec.fence import FenceError, render_fence
 
 __all__ = [
     "DrawspecExtension",
@@ -52,69 +50,7 @@ ON_ERROR = ("raise", "warn")
 _OPEN = re.compile(r"^(?P<indent> {0,3})(?P<fence>`{3,}|~{3,})\s*drawspec(?:\s+(?P<info>.*?))?\s*$")
 
 
-_TRUE = frozenset({"", "true", "yes", "1"})
-_FALSE = frozenset({"false", "no", "0"})
-
 _ANY = re.compile(r"^ {0,3}(?P<fence>`{3,}|~{3,})(?P<rest>.*)$")
-
-
-class FenceError(DrawspecError):
-    """A drawspec fence could not be drawn: where it is, and why."""
-
-
-def _options(info: str) -> dict[str, Any]:
-    """`theme=x items` → {"theme": "x", "items": True}; anything else is refused.
-
-    `items="true"` is the same as `items`: superfences only reads `key="value"`.
-    """
-    options: dict[str, Any] = {}
-    for word in shlex.split(info or ""):
-        name, _, value = word.partition("=")
-        if name == "items" and value.lower() in _TRUE | _FALSE:
-            options["items"] = value.lower() in _TRUE
-        elif name == "theme" and value:
-            options["theme"] = value
-        else:
-            raise ValueError(
-                f"unknown fence option {word!r} (expected theme=<name>, items or items=false)"
-            )
-    return options
-
-
-def _reason(error: Exception) -> str:
-    if isinstance(error, DocumentError) and error.violations:
-        return "; ".join(str(violation) for violation in error.violations)
-    return str(error)
-
-
-def render_fence(
-    source: str,
-    info: str = "",
-    *,
-    theme: str | None = None,
-    items: bool = False,
-    where: str = "",
-) -> str:
-    """The `<div class="drawspec">` for one fence's body, or `FenceError`.
-
-    `theme` and `items` are the defaults; the fence's own options win.
-    `where` (such as "docs/index.md:12") leads the error message.
-    """
-    prefix = f"{where}: " if where else ""
-    try:
-        options = {"theme": theme, "items": items, **_options(info)}
-        document = json.loads(source)
-        if not isinstance(document, dict):
-            raise ValueError("a drawspec fence holds one JSON object")
-        svg = render(document, options["theme"], "inline", items=bool(options["items"]))
-    except json.JSONDecodeError as error:
-        raise FenceError(
-            f"{prefix}the fence is not JSON: {error.msg}"
-            f" (fence line {error.lineno}, column {error.colno})"
-        ) from error
-    except (DrawspecError, ValueError, OSError) as error:
-        raise FenceError(f"{prefix}{_reason(error)}") from error
-    return f'<div class="drawspec">{svg}</div>'
 
 
 def _failed(error: FenceError, on_error: str) -> str:
