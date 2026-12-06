@@ -3,7 +3,7 @@
 **Date**: 2026-12-05
 **Source**: `docs/proposals/browser.md` § Phase 4 (outline accepted with the proposal, PR #230)
 **Revision**: 1
-**Status**: approved (2026-12-05, revision 1): A + B with `.dark.svg`; C and D deferred
+**Status**: approved (2026-12-05, revision 1): A + B with `.dark.svg`; C built afterwards on the owner's ask (2026-12-06); D deferred
 **Revision log**:
 - r1: first draft of phase 4 (embedding)
 

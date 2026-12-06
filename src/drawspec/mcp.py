@@ -58,6 +58,7 @@ except ImportError as error:  # pragma: no cover - the extra is installed in CI
 
 from drawspec import __version__
 from drawspec import theme as _theme_module
+from drawspec.emit import PROFILES
 from drawspec.errors import DrawspecError, ThemeError
 from drawspec.examples import EXAMPLES, PURPOSE
 from drawspec.export import BACKGROUNDS, DEFAULT_SCALE, MAX_SCALE, render_png
@@ -269,6 +270,16 @@ TOOLS: Final[tuple[types.Tool, ...]] = (
                     "enum": list(BACKGROUNDS),
                     "description": "png only: the page the drawing is on (default light).",
                 },
+                "profile": {
+                    "type": "string",
+                    "enum": list(PROFILES),
+                    "description": (
+                        "svg only: `inline` (default) to paste into a Markdown or HTML page, "
+                        "where the drawing takes the page's ink and follows dark mode; "
+                        "`standalone` for a linked `.svg` or `<img>`, with the ink fixed, as "
+                        "`drawspec build` writes for a README."
+                    ),
+                },
                 "items": {
                     "type": "boolean",
                     "description": (
@@ -453,6 +464,13 @@ def _render(arguments: dict[str, Any]) -> str | bytes:
         raise _ArgumentError("InvalidArgument", "`items` must be true or false")
     if items and arguments.get("format", "svg") != "svg":
         raise DrawspecError("`items` applies to format svg only")
+    profile = arguments.get("profile", "inline")
+    if profile not in PROFILES:
+        raise _ArgumentError(
+            "InvalidArgument", f"`profile` is one of {', '.join(PROFILES)}, not {profile!r}"
+        )
+    if profile != "inline" and arguments.get("format", "svg") != "svg":
+        raise DrawspecError("`profile` applies to format svg only")
     width, height = _number(arguments, "width"), _number(arguments, "height")
     if arguments.get("format") == "text":
         if width is not None and width != int(width):
@@ -480,7 +498,7 @@ def _render(arguments: dict[str, Any]) -> str | bytes:
                 f"unknown background {background!r}; expected one of {', '.join(BACKGROUNDS)}",
             )
         return render_png(document, theme, scale=scale, background=background)
-    return render_document(document, theme, variants=variants, items=items)
+    return render_document(document, theme, profile, variants=variants, items=items)
 
 
 def _kinds() -> dict[str, Any]:

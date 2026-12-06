@@ -245,6 +245,16 @@ def test_render_tags_items_only_when_asked(client: Client) -> None:
     assert refused.get("isError"), refused
 
 
+def test_render_profile_standalone_and_refusals(client: Client) -> None:
+    inline = client.tool("render_document", document=GOOD)["content"][0]["text"]
+    alone = client.tool("render_document", document=GOOD, profile="standalone")
+    assert "currentColor" in inline
+    assert "currentColor" not in alone["content"][0]["text"]
+    assert client.tool("render_document", document=GOOD, profile="print").get("isError")
+    wrong = client.tool("render_document", document=GOOD, profile="standalone", format="text")
+    assert wrong.get("isError"), wrong
+
+
 def test_a_linked_node_renders_as_a_link(client: Client) -> None:
     linked = json.loads(json.dumps(GOOD))
     linked["nodes"][0]["link"] = "https://example.com/a"

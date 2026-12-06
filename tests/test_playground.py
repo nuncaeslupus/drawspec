@@ -311,6 +311,16 @@ def test_examples_json_is_current() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_fences_fallback_draws_and_refuses(results: dict[str, Any]) -> None:
+    fences = results["fences"]
+    assert fences["counts"] == {"drawn": 2, "refused": 1}
+    assert fences["drawings"] == 2
+    assert fences["tagged"]
+    assert fences["sameAsRender"]
+    assert fences["refusedNote"].startswith("drawspec: ") and "/edges/0" in fences["refusedNote"]
+    assert fences["python"] == "print(1)"
+
+
 def test_loader_rejects_after_terminate(results: dict[str, Any]) -> None:
     assert "terminated" in results["afterTerminate"]
 

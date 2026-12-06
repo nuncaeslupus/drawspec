@@ -35,6 +35,11 @@ against it would stop working. Everything below is about the *package*.
   stale or missing drawing. The repository is also a GitHub Action
   (`uses: nuncaeslupus/drawspec@<tag>`, `mode: check | write`) and a pre-commit hook
   (`drawspec-build`).
+- **Fences drawn in the reader's browser.** `docs/playground/fences.js`'s
+  `renderFences()` turns `language-drawspec` code blocks into inline SVG on page load,
+  for pages that cannot pre-render; a refused fence keeps its code and shows the message.
+- **MCP `render_document` takes `profile`** (`inline` or `standalone`), so a model can
+  write an SVG for an `<img>` or a README.
 
 ### Fixed
 
