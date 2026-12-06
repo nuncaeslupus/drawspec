@@ -756,3 +756,12 @@ def test_punctuation_after_emphasis_stays_in_its_word() -> None:
     source = document(balloons=[{"by": "a", "text": " ".join(["*hello*,"] * 21)}])
     words = [m for p, m in problems(source) if p == "/balloons/0/text"]
     assert not any("42" in m for m in words)
+
+
+def test_a_joined_chain_with_two_butted_sides_is_refused() -> None:
+    chain = [
+        {"by": "a", "text": "One", "butted": "left"},
+        {"by": "a", "text": "Two", "joined": True},
+        {"by": "a", "text": "Three", "joined": True, "butted": "right"},
+    ]
+    assert "/balloons/2/butted" in [p for p, _ in problems(document(balloons=chain))]

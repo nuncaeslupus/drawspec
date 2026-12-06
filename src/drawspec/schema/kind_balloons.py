@@ -146,6 +146,7 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
         for entry in entries
         if entry.get("type") != "caption"
     )
+    group_side: object = None  # the `butted` side declared so far in a joined chain
     for index, entry in enumerate(entries):
         here = _pointer("balloons", index)
         kind = entry.get("type", "speech")
@@ -255,8 +256,8 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
                 )
             elif (
                 entry.get("butted") is not None
-                and previous.get("butted") is not None
-                and entry.get("butted") != previous.get("butted")
+                and group_side is not None
+                and entry.get("butted") != group_side
             ):
                 found.append(
                     Violation(
@@ -266,6 +267,8 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
                     )
                 )
         butted = entry.get("butted")
+        if not entry.get("joined") or group_side is None:
+            group_side = butted
         if butted is not None:
             if gridded and kind != "caption":
                 found.append(
