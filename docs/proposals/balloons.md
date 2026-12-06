@@ -158,6 +158,5 @@ a balloon against a panel border (no panels). Each can come later on request.
 ## Decisions for the owner
 
 Decided 2026-12-06: speakers are names, with stick figures optional (`figures`); the
-Tintin style is `style: tintin`; balloons can butt against the frame (`butted`).
-
-1. **Scope of types**: the seven above, or also monster and squink?
+Tintin style is `style: tintin`; balloons can butt against the frame (`butted`); the
+seven types above, monster and squink skipped for now. No questions remain open.
