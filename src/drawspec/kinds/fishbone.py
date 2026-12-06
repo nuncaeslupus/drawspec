@@ -302,8 +302,8 @@ def _attempt(
         far = (junction - bone.run, sign * bone.length)
         heavy: tuple[float, float] | None = None
         causes_drawn: list[CauseDrawn] = []
-        # A cause lights its bone_item, and so the bone_item all its causes.
-        bone_item = Item.entry("bone_item", number)
+        # A cause lights its category, and so the category all its causes.
+        bone_item = Item.entry("category", number)
         for place, (cause, block, left, top, tick, bone_x) in enumerate(bone.causes):
             item = Item.entry("cause", f"{number}.{place}", (bone_item.key,))
             open_end = (junction + left, tick)
