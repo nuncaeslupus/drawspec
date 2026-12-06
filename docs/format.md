@@ -9,7 +9,7 @@ and never its input. The [refused fields](#what-may-not-be-written) at
 the end of this page are that rule made mechanical.
 
 Every document declares `"version": 1` and one of the
-48 kinds. The machine-readable form of this page is the published
+49 kinds. The machine-readable form of this page is the published
 JSON Schema, `https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json` — point an editor at it with a `$schema` key and
 get completion and inline validation for free.
 
@@ -28,7 +28,7 @@ These fields are legal whatever the kind is.
 |---|---|---|---|
 | `$schema` | string | no | Optional, and only for editors: the URL of this schema. |
 | `version` | integer | **yes** | 'version' is required. Declare it so a future format change is a loud failure rather than a misread document. |
-| `kind` | string — one of `flow`, `tree`, `cycle`, `stack`, `timeline`, `columns`, `matrix`, `pyramid`, `rings`, `funnel`, `chart`, `quadrant`, `scatter`, `curve`, `files`, `states`, `sequence`, `lanes`, `entities`, `gantt`, `board`, `fishbone`, `venn`, `journey`, `treemap`, `sankey`, `numberline`, `barmodel`, `waterfall`, `pie`, `mindmap`, `argument`, `familytree`, `meter`, `rag`, `clock`, `sunburst`, `packet`, `network`, `timing`, `gitgraph`, `railroad`, `usecase`, `wardley`, `pert`, `automaton`, `neuralnet`, `coverage` | **yes** | Which of the forty-eight diagrams this is. It selects the fields that are legal below, so it is the first thing to get right. |
+| `kind` | string — one of `flow`, `tree`, `cycle`, `stack`, `timeline`, `columns`, `matrix`, `pyramid`, `rings`, `funnel`, `chart`, `quadrant`, `scatter`, `curve`, `files`, `states`, `sequence`, `lanes`, `entities`, `gantt`, `board`, `fishbone`, `venn`, `journey`, `treemap`, `sankey`, `numberline`, `barmodel`, `waterfall`, `pie`, `mindmap`, `argument`, `familytree`, `meter`, `rag`, `clock`, `sunburst`, `packet`, `network`, `timing`, `gitgraph`, `railroad`, `usecase`, `wardley`, `pert`, `automaton`, `neuralnet`, `coverage`, `balloons` | **yes** | Which of the forty-nine diagrams this is. It selects the fields that are legal below, so it is the first thing to get right. |
 | `title` | string | no | The diagram's accessible name. |
 | `description` | string | no | The diagram's accessible description. |
 | `caption` | string | no | A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element. |
@@ -222,6 +222,19 @@ ignored — a `chart` with `nodes` in it is a mistake worth hearing about.
 | `cells` | array of [coverage-cell](#coverage-cell-object), at least 2 | **yes** | Two to 8 cells, equal circles filled into the lattice row by row, in the order written. |
 | `centre_marks` | boolean | no | Whether to draw a small dot at each centre, the access point. Defaults to true. |
 | `note` | string | no | A caption under the drawing, such as the overlap in words. |
+
+### `balloons`
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `speakers` | array of [balloon-speaker](#balloon-speaker-object) | no | 0 to 6 speakers: `id` and `name`, drawn as the name alone on the base line, left to right in the order given. A balloon's `by` names one. Leave them out for a sheet of balloons with no tails. |
+| `figures` | boolean | no | `true`: each speaker is drawn as the stick figure `sequence` and `usecase` draw, its name under it. Defaults to false. |
+| `frame` | boolean | no | `true`: a panel border round the drawing. On by itself when a balloon is `butted`. |
+| `balloons` | array of [balloon](#balloon-object), at least 1 | **yes** | 1 to 12 balloons in reading order. Each sits in its speaker's column, one row lower than the one before, so tails never cross. |
+| `style` | string — one of `oval`, `tintin` | no | `oval` (the default: American, ellipse-like) or `tintin` (Hergé's ligne claire: rounded rectangles, a thin straight tail, captions butted into the top corner). A preset for `roundness`, the tail width and caption placement. |
+| `roundness` | number | no | 0 to 1: 1 is an ellipse, 0 a rectangle with small corners, between is a superellipse (the TV-shaped balloon). One per document, as lettering stays consistent through a book. Overrides the `style`'s. |
+| `case` | string — one of `as-written`, `upper` | no | `as-written` (the default) or `upper`: all capitals, the comic convention. Code spans keep their case. |
+| `padding` | string — one of `tight`, `normal`, `loose` | no | `tight`, `normal` (the default) or `loose`: the room between the text and the outline, the same on every side. |
 
 ### `venn`
 
@@ -512,6 +525,7 @@ largest reference document of its kind, so nothing in the gallery is refused.
 | `automaton` | 12 `states`, 36 `transitions` |
 | `neuralnet` | 16 `layers`, 6 `skips`, 3 `repeats` |
 | `coverage` | 8 `cells` |
+| `balloons` | 12 `balloons`, 6 `speakers` |
 
 A `tree` with `"style": "bracket"` counts its leaves instead: 16
 leaves, a sixteen-team knockout, in place of its 15 nodes.
@@ -779,6 +793,28 @@ name, so a misspelt key is an error at the point it was written.
 | `actor` | string | no | Who holds it — free text, drawn as the card's lead, as in a `flow` box. A card with an actor may not put a newline in `text`. |
 | `note` | string | no | A short aside hung under the card, smaller: `blocked on a decision`. |
 | `link` | string | no | Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.** |
+
+### `balloon-speaker` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | **yes** | Unique among the speakers: what a balloon's `by` names. |
+| `name` | string | **yes** | The name, drawn alone on the base line (under the stick figure when the document says `figures`): the point a tail aims just above. |
+
+### `balloon` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `text` | string | **yes** | What is said, up to 40 words, wrapped to fill the shape. Inline spans: **bold** for stress on a word, `code`, and `*italic*`, new in this kind. A newline breaks the line. Sound effects do not go in a balloon. |
+| `by` | string | no | A speaker `id`: the tail points at that speaker. Not with `from`. |
+| `from` | string — one of `left`, `right`, `top` | no | An off-panel voice: `left`, `right` or `top`. The tail runs to that edge of the frame and stops there. Not with `by`. |
+| `type` | string — one of `speech`, `thought`, `whisper`, `shout`, `radio`, `weak`, `caption` | no | `speech` (the default: a smooth outline, a wedge tail), `thought` (a cloud, a trail of circles to the head), `whisper` (dashed), `shout` (a burst), `radio` (a zigzag and a lightning tail: a phone, a broadcast), `weak` (wavy: distress, fading) or `caption` (a rectangle in the top-left corner, no tail). |
+| `size` | string — one of `small`, `normal`, `large` | no | The text size of the whole balloon: `small`, `normal` (the default) or `large`. A small whisper, a large shout. |
+| `aspect` | string — one of `wide`, `round`, `tall` | no | The proportions the text is wrapped to: `wide` (the default: balloons are wider than tall), `round` or `tall`. The outline follows. |
+| `tail` | string — one of `straight`, `curved`, `none` | no | `straight` (the default, a tapering wedge), `curved` (an S-shaped snake) or `none`. A `thought` always gets its circles (`none` leaves them out), and a `caption` never has a tail. A balloon with no `by` and no `from` needs `none`. |
+| `joined` | boolean | no | `true`: joined to the previous balloon by a short neck, one beat later. It must have the same `by`; the tail is the last of the beats'. |
+| `butted` | string — one of `top`, `left`, `right`, `bottom` | no | `top`, `left`, `right` or `bottom`: cut flat on that side and set against the frame, to save room (the frame is drawn). `top` is for the first balloon, `bottom` for the last of a drawing with no speakers. Not on the side an off-panel voice comes from. |
+| `label` | string | no | A note by the balloon, outside it, set small: the type's name in a lettering sheet. |
 
 ### `coverage-cell` object
 

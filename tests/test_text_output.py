@@ -90,6 +90,7 @@ GOLDENS: Final = {
     "pert": "pert-textbook",
     "automaton": "automaton-epsilon-nfa",
     "neuralnet": "neuralnet-mnist",
+    "balloons": "balloons-cafe",
 }
 
 #: Golden files beyond one per kind: a second style of a kind, held the same way.
@@ -104,6 +105,8 @@ MORE_GOLDENS: Final = (
     "neuralnet-lenet",
     "neuralnet-transformer-encoder",
     "neuralnet-inception",
+    "balloons-pager",
+    "balloons-offpanel",
 )
 
 CHARSETS: Final = ("unicode", "ascii")
@@ -204,6 +207,10 @@ def _labels(document: Document) -> list[str]:
         ]
         found += [layer.type for layer in document.neural_layers]
         found += [layer.shape for layer in document.neural_layers]
+    elif document.kind == "balloons":
+        upper = document.balloon_case == "upper"
+        for balloon in document.balloon_items:
+            found += [balloon.text.upper() if upper else balloon.text, balloon.label]
     found.append(document.caption)
     return [line for label in found for line in plain(label).split("\n") if line.strip()]
 
@@ -218,7 +225,17 @@ def _railroad_words(item: RailroadItem) -> list[str]:
 
 #: The kinds whose SVG wraps a label, and whose text form may therefore break
 #: one at spaces. Everywhere else a label must appear on one line, whole.
-WRAPPING: Final = ("sequence", "timeline", "board", "stack", "rag", "network", "packet", "pert")
+WRAPPING: Final = (
+    "balloons",
+    "sequence",
+    "timeline",
+    "board",
+    "stack",
+    "rag",
+    "network",
+    "packet",
+    "pert",
+)
 
 
 # ---------------------------------------------------------------------------

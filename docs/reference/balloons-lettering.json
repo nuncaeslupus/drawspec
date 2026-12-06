@@ -1,0 +1,13 @@
+{
+  "version": 1, "kind": "balloons", "title": "Balloon types",
+  "balloons": [
+    {"type": "speech", "tail": "none", "text": "Speech", "label": "speech"},
+    {"type": "thought", "tail": "none", "text": "Thought", "label": "thought"},
+    {"type": "whisper", "tail": "none", "text": "Whisper", "label": "whisper"},
+    {"type": "shout", "tail": "none", "text": "Shout!", "label": "shout"},
+    {"type": "radio", "tail": "none", "text": "Radio", "label": "radio"},
+    {"type": "weak", "tail": "none", "text": "Weak", "label": "weak"},
+    {"type": "caption", "text": "Caption"},
+    {"type": "speech", "tail": "none", "aspect": "round", "text": "Round", "label": "speech, round"}
+  ]
+}

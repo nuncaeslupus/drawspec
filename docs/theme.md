@@ -367,6 +367,16 @@ How a packet marks its reserved bits.
 |---|---|---|
 | `reserved_fill` | `"hatch"` | The pattern a reserved field is filled with; every other field is plain. The patterns are drawn faint, so a reserved field's name stays readable over it. |
 
+### `[balloons]`
+
+How a balloons drawing strokes its outlines.
+
+| Key | Default | What it is |
+|---|---|---|
+| `stroke` | `"step"` | The node role every balloon, caption and thought-circle is stroked in. |
+| `shout_stroke` | `"emphasis"` | The node role a shout's burst is stroked in: heavier than the rest. |
+| `whisper_stroke` | `"note"` | The node role a whisper is stroked in: dashed, so it is told by its line and not by a colour. |
+
 ### `[pert]`
 
 Whether a project network carries a key to its boxes' cells.

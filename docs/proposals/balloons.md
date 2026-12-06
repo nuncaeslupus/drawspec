@@ -1,6 +1,6 @@
 # Proposal: `balloons`: comic balloons with tails, for dialogues and callouts
 
-Status: **proposed**; owner answers folded in 2026-12-06. Owner request (2026-12-06). Size **S**,
+Status: **built** (see *As built* at the end); owner answers folded in 2026-12-06. Owner request (2026-12-06). Size **S**,
 close to **M**: the placement is arithmetic, the work is in the outlines and the tails.
 
 The rules are from Nate Piekos (Blambot), *Comic Book Grammar & Tradition*
@@ -166,3 +166,52 @@ a balloon against a panel border (no panels). Each can come later on request.
 Decided 2026-12-06: speakers are names, with stick figures optional (`figures`); the
 Tintin style is `style: tintin`; balloons can butt against the frame (`butted`); the
 seven types above, monster and squink skipped for now. Basic styling is in (bold, italic, code, `size`, `case`); lettering craft is not. No questions remain open.
+
+## As built
+
+Built as proposed, as its own kind (`kinds/balloons.py`), with a text form. What the
+proposal left open, and what was settled while building:
+
+* **The tail is on the last of a joined chain, not the first.** A tail from the first
+  balloon of a stacked pair would run through the second; the neck joins the beats and
+  the lowest balloon, nearest the speaker, carries the tail. The chain is one outline.
+* **A tail is at most 1.1 balloon heights long.** Fifty-five per cent of the way down a
+  staircase of six rows is a needle; the tail stops at 55 % or at that length, whichever
+  is shorter. A thought's trail follows the same rule. An off-panel voice's tail runs to
+  the frame in full.
+* **Balloons are slid sideways to keep tails apart.** Each is first put in its speaker's
+  column, and moved the least that clears every earlier tail (and its own tail clears the
+  balloons above it). If no place is free the drawing is a `FitError`.
+* **No speakers means a grid.** With no `speakers` and every balloon `tail: none` the
+  balloons sit in a grid of up to four, each with its `label` under it (the lettering
+  sheet). A balloon with no `by` and no `from` must say `"tail": "none"`; so must a
+  `thought` that is to have no trail.
+* **A `label` goes above a balloon whose tail leaves from below**, under it otherwise.
+* **The shape is fitted line by line.** The text is wrapped at several widths and the
+  smallest superellipse holding every line's corners wins, for `aspect` 1.9 (wide),
+  1.25 (round) or 0.85 (tall) to one; `roundness` 1 is exponent 2, 0 is exponent 10.
+  `tintin` is `roundness` 0.3 with a tail a third the width.
+* **`butted`** clips the outline 16 % of its half-size beyond the frame. `top` is only for
+  the first balloon (and the first caption) and not when a caption holds the corner;
+  `bottom` only for the last balloon of a drawing with no speakers. A `tintin` caption is
+  butted into the top-left corner, which turns the frame on.
+* **Captions** (also `by`, `from` or `joined` on one) are refused with a pointer; they
+  stack from the top-left corner, in the order written.
+* **Theme keys are roles**, as `[sequence] lifeline` is: `[balloons] stroke` (`step`),
+  `shout_stroke` (`emphasis`) and `whisper_stroke` (`note`), because weight and dash live
+  in a role. Balloons are not filled: the outline and its tail are one stroke, so no
+  paper colour is needed.
+* **`*italic*`** is parsed only where a kind asks (`wrap(..., italic=True)`), so a stray
+  asterisk in another kind's label stays text. `Span` and `TextSpan` gained a `style`,
+  drawn as `font-style`, measured upright. The embedding-safety check's `style="..."`
+  pattern had matched inside `font-style`; it no longer does.
+* **The script** numbers balloons but not captions (`CAPTION:`); an off-panel voice is
+  `VOICE (off, left)`, a joined beat `(cont'd)`, a balloon with no speaker `VOICE`, a
+  `label` follows in square brackets. Inline markers other than the asterisks are
+  dropped. `¡` and `¿` spell as `!` and `?` in ASCII.
+* **Interaction:** each balloon is item `balloon:<index>` (a joined chain is one item,
+  its first) and each speaker `speaker:<id>`, touching its balloons.
+
+References: `balloons-cafe` (use case 1), `-says-thinks` (2, with figures), `-pager` (3,
+with a caption), `-offpanel` (4, in the `tintin` style with butted balloons and capitals)
+and `-lettering` (5, a grid of eight).

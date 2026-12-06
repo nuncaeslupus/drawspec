@@ -1,0 +1,274 @@
+"""`balloons` — comic balloons with tails to named speakers.
+
+The promises are asserted on the geometry the renderer reports: every reference
+renders without collisions or clipping, no two tails cross and none runs through a
+balloon, text lies inside its outline, a tail stops short of its speaker, and a
+butted balloon is cut flat on the frame. Each refusal is asserted at its pointer.
+"""
+
+from __future__ import annotations
+
+import json
+from itertools import combinations
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from drawspec import render
+from drawspec.errors import FitError
+from drawspec.kinds.balloons import (
+    TAIL_SHARE,
+    balloons_drawing,
+    point_in_polygon,
+    segment_box_distance,
+    segment_distance,
+)
+from drawspec.schema import READABILITY_BUDGET, parse_document, validate_document
+from drawspec.text import TextMeasurer
+from drawspec.theme import load_theme
+
+THEME = load_theme()
+MEASURER = TextMeasurer(THEME.font.stacks(), search_paths=[])
+REFERENCE = Path(__file__).resolve().parent.parent / "docs" / "reference"
+REFERENCES = sorted(REFERENCE.glob("balloons-*.json"))
+
+
+def drawing(source: dict[str, Any]) -> Any:
+    return balloons_drawing(parse_document(source), THEME, MEASURER)
+
+
+def document(**extra: Any) -> dict[str, Any]:
+    found: dict[str, Any] = {
+        "version": 1,
+        "kind": "balloons",
+        "speakers": [{"id": "a", "name": "Ana"}, {"id": "b", "name": "Ben"}],
+        "balloons": [
+            {"by": "a", "text": "Hello there, how are you?"},
+            {"by": "b", "text": "Fine, thanks."},
+            {"by": "a", "text": "Good to hear.", "type": "whisper"},
+        ],
+    }
+    found.update(extra)
+    return found
+
+
+def problems(source: dict[str, Any]) -> list[tuple[str, str]]:
+    return [(v.pointer, v.message) for v in validate_document(source)]
+
+
+@pytest.mark.parametrize("path", REFERENCES, ids=lambda p: p.stem)
+def test_every_reference_is_valid_and_renders_whole(path: Path) -> None:
+    source = json.loads(path.read_text(encoding="utf-8"))
+    assert not validate_document(source)
+    svg = render(source)
+    assert "<svg" in svg
+    scene = drawing(source).scene
+    for primitive in scene.primitives:
+        for x, y in getattr(primitive, "points", ()):
+            assert -0.5 <= x <= scene.width + 0.5 and -0.5 <= y <= scene.height + 0.5
+
+
+@pytest.mark.parametrize("path", REFERENCES, ids=lambda p: p.stem)
+def test_tails_never_cross_and_never_run_through_a_balloon(path: Path) -> None:
+    placed = drawing(json.loads(path.read_text(encoding="utf-8"))).balloons
+    tails = [(b.index, b.tail) for b in placed if b.tail]
+    for (_, one), (_, two) in combinations(tails, 2):
+        assert one and two and segment_distance(*one, *two) > 0
+    for index, tail in tails:
+        assert tail
+        for other in placed:
+            if other.index != index:
+                assert segment_box_distance(tail[0], tail[1], other.box) > 0, (index, other.index)
+
+
+@pytest.mark.parametrize("path", REFERENCES, ids=lambda p: p.stem)
+def test_text_lies_inside_its_outline(path: Path) -> None:
+    for placed in drawing(json.loads(path.read_text(encoding="utf-8"))).balloons:
+        if not placed.outline:
+            continue
+        left, top, right, bottom = placed.text_box
+        for corner in ((left, top), (right, top), (right, bottom), (left, bottom)):
+            assert point_in_polygon(corner, placed.outline), (placed.index, corner)
+
+
+def test_a_tail_stops_short_of_its_speaker() -> None:
+    result = drawing(document())
+    anchors = dict(result.speakers)
+    for placed in result.balloons:
+        assert placed.tail is not None and placed.target is not None
+        start, end = placed.tail
+        reach = ((end[0] - start[0]) ** 2 + (end[1] - start[1]) ** 2) ** 0.5
+        gap = ((placed.target[0] - start[0]) ** 2 + (placed.target[1] - start[1]) ** 2) ** 0.5
+        assert reach <= TAIL_SHARE * gap + 1e-6
+        assert placed.target in anchors.values()
+
+
+def test_balloons_are_one_row_lower_each_in_reading_order() -> None:
+    centres = [b.centre[1] for b in drawing(document()).balloons]
+    assert centres == sorted(centres) and len(set(centres)) == 3
+
+
+def test_a_balloon_sits_near_its_speakers_column() -> None:
+    result = drawing(document())
+    first, second = result.balloons[0], result.balloons[1]
+    assert first.centre[0] < second.centre[0]
+
+
+def test_joined_balloons_share_an_axis_and_one_outline() -> None:
+    source = document(
+        balloons=[
+            {"by": "a", "text": "One"},
+            {"by": "a", "text": "Two", "joined": True},
+        ]
+    )
+    first, second = drawing(source).balloons
+    assert first.centre[0] == second.centre[0]
+    assert first.tail is None and second.tail is not None
+
+
+def test_a_butted_balloon_is_cut_flat_on_the_frame() -> None:
+    source = document(
+        balloons=[{"by": "a", "text": "Against the wall", "butted": "left"}],
+    )
+    result = drawing(source)
+    assert result.framed
+    (placed,) = result.balloons
+    assert min(x for x, _ in placed.outline) == pytest.approx(0.0)
+    assert sum(1 for x, _ in placed.outline if abs(x) < 1e-6) >= 2
+
+
+def test_an_off_panel_voice_runs_its_tail_to_the_edge() -> None:
+    source = {
+        "version": 1,
+        "kind": "balloons",
+        "balloons": [{"from": "right", "text": "Is anybody there?"}],
+    }
+    result = drawing(source)
+    (placed,) = result.balloons
+    assert placed.tail is not None
+    assert placed.tail[1][0] == pytest.approx(result.scene.width - 1.0)
+
+
+def test_a_thought_has_three_shrinking_circles_toward_the_head() -> None:
+    source = document(balloons=[{"by": "a", "type": "thought", "text": "Hmm."}])
+    (placed,) = drawing(source).balloons
+    radii = [r for _, _, r in placed.circles]
+    assert len(radii) == 3 and radii == sorted(radii, reverse=True)
+
+
+def test_italic_spans_are_drawn_italic_and_asterisks_elsewhere_are_text() -> None:
+    svg = render(document(balloons=[{"by": "a", "text": "A *stressed* word"}]))
+    assert 'font-style="italic"' in svg
+    other = render({"version": 1, "kind": "flow", "nodes": [{"id": "a", "text": "a *b* c"}]})
+    assert "italic" not in other and "*b*" in other
+
+
+def test_captions_and_thoughts_are_set_in_italic_a_shout_in_bold() -> None:
+    svg = render(
+        document(
+            balloons=[
+                {"type": "caption", "text": "Later"},
+                {"by": "a", "type": "shout", "text": "Stop"},
+            ]
+        )
+    )
+    assert 'font-style="italic"' in svg and 'font-weight="bold"' in svg
+
+
+def test_upper_case_keeps_code_spans() -> None:
+    svg = render(document(case="upper", balloons=[{"by": "a", "text": "run `ls` now"}]))
+    assert "RUN" in svg and "ls</tspan>" in svg
+
+
+def test_roundness_changes_the_outline() -> None:
+    round_ = drawing(document(roundness=1))
+    boxy = drawing(document(roundness=0))
+    one, two = round_.balloons[0].outline, boxy.balloons[0].outline
+    assert one != two
+
+
+def test_the_script_is_the_text_form() -> None:
+    from drawspec import render_text
+
+    text = render_text(parse_document(document()))
+    assert text.splitlines()[0].startswith("1. ANA: Hello there")
+    assert "3. ANA (whisper): Good to hear." in text
+
+
+@pytest.mark.parametrize(
+    ("patch", "pointer"),
+    [
+        ({"balloons": [{"by": "a", "from": "left", "text": "x"}]}, "/balloons/0/from"),
+        ({"balloons": [{"by": "zed", "text": "x"}]}, "/balloons/0/by"),
+        ({"balloons": [{"by": "a", "text": "x", "joined": True}]}, "/balloons/0/joined"),
+        (
+            {"balloons": [{"by": "a", "text": "x"}, {"by": "b", "text": "y", "joined": True}]},
+            "/balloons/1/joined",
+        ),
+        ({"balloons": [{"type": "caption", "text": "x", "tail": "straight"}]}, "/balloons/0/tail"),
+        (
+            {"balloons": [{"by": "a", "type": "thought", "tail": "curved", "text": "x"}]},
+            "/balloons/0/tail",
+        ),
+        ({"balloons": [{"text": "x"}]}, "/balloons/0"),
+        ({"balloons": [{"by": "a", "text": " ".join(["w"] * 41)}]}, "/balloons/0/text"),
+        ({"balloons": [{"from": "left", "butted": "left", "text": "x"}]}, "/balloons/0/butted"),
+        (
+            {"balloons": [{"by": "a", "text": "x"}, {"by": "a", "text": "y", "butted": "top"}]},
+            "/balloons/1/butted",
+        ),
+        ({"balloons": [{"by": "a", "text": "x", "butted": "bottom"}]}, "/balloons/0/butted"),
+        ({"roundness": 1.5}, "/roundness"),
+        ({"speakers": [{"id": "a", "name": "A"}, {"id": "a", "name": "B"}]}, "/speakers/1/id"),
+        (
+            {"speakers": [], "figures": True, "balloons": [{"text": "x", "tail": "none"}]},
+            "/figures",
+        ),
+    ],
+)
+def test_refusals_are_at_their_pointers(patch: dict[str, Any], pointer: str) -> None:
+    assert pointer in [p for p, _ in problems(document(**patch))]
+
+
+@pytest.mark.parametrize(
+    ("entry", "word"),
+    [
+        ({"x": 3}, "placement"),
+        ({"width": 3}, "text decides"),
+        ({"angle": 3}, "tails follow"),
+        ({"roundness": 0.5}, "one balloon shape"),
+        ({"font": "serif"}, "lettering"),
+        ({"sfx": "BOOM"}, "sound effects"),
+        ({"underline": True}, "lettering"),
+    ],
+)
+def test_fields_an_author_reaches_for_are_refused_with_the_reason(
+    entry: dict[str, Any], word: str
+) -> None:
+    source = document(balloons=[{"by": "a", "text": "x", **entry}])
+    found = problems(source)
+    assert any(word in message for _, message in found), found
+
+
+def test_edges_are_refused() -> None:
+    assert any("tail" in m for _, m in problems(document(edges=[])))
+
+
+def test_the_budget_is_twelve_balloons_and_six_speakers() -> None:
+    assert dict(READABILITY_BUDGET["balloons"]) == {"balloons": 12, "speakers": 6}
+    too_many = document(balloons=[{"by": "a", "text": "x"}] * 13)
+    assert "/balloons/12" in [p for p, _ in problems(too_many)]
+
+
+def test_twelve_balloons_across_six_speakers_still_lay_out() -> None:
+    speakers = [{"id": f"s{i}", "name": f"S{i}"} for i in range(6)]
+    balloons = [{"by": f"s{(i * 5) % 6}", "text": f"Number {i} is a few words."} for i in range(12)]
+    result = drawing({"version": 1, "kind": "balloons", "speakers": speakers, "balloons": balloons})
+    assert len(result.balloons) == 12
+
+
+def test_a_word_wider_than_the_balloon_is_a_fit_error() -> None:
+    source = document(balloons=[{"by": "a", "text": "x" * 400}])
+    with pytest.raises(FitError):
+        drawing(source)

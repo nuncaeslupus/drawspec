@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "kind": "balloons",
+  "title": "Land ahead",
+  "style": "tintin",
+  "case": "upper",
+  "figures": true,
+  "speakers": [{"id": "cap", "name": "Captain"}, {"id": "mate", "name": "Mate"}],
+  "balloons": [
+    {"type": "caption", "text": "Meanwhile, on the bridge..."},
+    {"by": "cap", "text": "Billions of blistering barnacles!", "butted": "left"},
+    {"by": "mate", "text": "What is it, Captain?"},
+    {"from": "top", "text": "Land ahead!", "butted": "right"},
+    {"by": "cap", "type": "shout", "text": "Hard to port, you *scoundrels*!"}
+  ]
+}

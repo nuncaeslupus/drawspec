@@ -40,6 +40,12 @@ BREAK_AFTER: Final = "-/_.:,)]}>"
 #: concept — which is why an author may write them and may not write a font size.
 _SPAN_PATTERN: Final = re.compile(r"`([^`]+)`|\*\*([^*]+)\*\*")
 
+#: The same with `*italic*` as well, for the kinds that ask for it (`balloons`). Not
+#: the default: a lone asterisk in another kind's label is a character an author meant.
+_ITALIC_PATTERN: Final = re.compile(
+    r"`([^`]+)`|\*\*([^*]+)\*\*|(?<![*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])"
+)
+
 
 @dataclass(frozen=True)
 class Span:
@@ -48,9 +54,11 @@ class Span:
     text: str
     font: str = "sans"
     weight: str = "normal"
+    style: str = "normal"
+    """`italic` for a `*word*` in a kind that parses them; measured upright."""
 
     def with_text(self, text: str) -> Span:
-        return Span(text=text, font=self.font, weight=self.weight)
+        return Span(text=text, font=self.font, weight=self.weight, style=self.style)
 
 
 @dataclass(frozen=True)
@@ -142,7 +150,7 @@ def bold_lines(text: str) -> str:
     )
 
 
-def parse_spans(text: str, *, font: str = "sans") -> tuple[Span, ...]:
+def parse_spans(text: str, *, font: str = "sans", italic: bool = False) -> tuple[Span, ...]:
     """Split `text` into spans on its inline markers.
 
     An unmatched marker is literal text: a stray backtick or asterisk in a
@@ -151,14 +159,17 @@ def parse_spans(text: str, *, font: str = "sans") -> tuple[Span, ...]:
     """
     spans: list[Span] = []
     position = 0
-    for match in _SPAN_PATTERN.finditer(text):
+    pattern = _ITALIC_PATTERN if italic else _SPAN_PATTERN
+    for match in pattern.finditer(text):
         if match.start() > position:
             spans.append(Span(text[position : match.start()], font=font))
-        code, bold = match.groups()
+        code, bold, *slanted = match.groups()
         if code is not None:
             spans.append(Span(code, font="mono"))
-        else:
+        elif bold is not None:
             spans.append(Span(bold, font=font, weight="bold"))
+        else:
+            spans.append(Span(slanted[0], font=font, style="italic"))
         position = match.end()
     if position < len(text):
         spans.append(Span(text[position:], font=font))
@@ -183,6 +194,7 @@ def wrap(
     level: str = "body",
     lead: bool | None = None,
     boxed: bool = False,
+    italic: bool = False,
 ) -> TextBlock:
     """Break `text` to `max_width` and size the block it makes.
 
@@ -199,6 +211,7 @@ def wrap(
             explained ones is still a name: whether a particular member happens
             to carry an explanation is incidental, and it should not decide how
             that member's name is set.
+        italic: whether `*word*` is an italic span (off: the asterisks are text).
         boxed: whether this block will be drawn inside a box. Only a box gets
             `[box] lead = "rule"`, because that treatment is a line across the
             column the text sits in, and a caption, a band's name or a tick
@@ -234,7 +247,13 @@ def wrap(
     lead_lines = 0
     for index, paragraph in enumerate(paragraphs):
         wrapped = _wrap_paragraph(
-            paragraph, max_width, measurer, size, default_font, bold=lead_set and index == 0
+            paragraph,
+            max_width,
+            measurer,
+            size,
+            default_font,
+            bold=lead_set and index == 0,
+            italic=italic,
         )
         if index == 0:
             lead_lines = len(wrapped)
@@ -261,8 +280,9 @@ def _wrap_paragraph(
     default_font: str,
     *,
     bold: bool = False,
+    italic: bool = False,
 ) -> list[Line]:
-    words = _words(paragraph, measurer, size, default_font, bold=bold)
+    words = _words(paragraph, measurer, size, default_font, bold=bold, italic=italic)
     if not words:
         return [Line(spans=(Span("", font=default_font),), width=0.0)]
 
@@ -298,6 +318,7 @@ def _words(
     default_font: str,
     *,
     bold: bool = False,
+    italic: bool = False,
 ) -> list[_Word]:
     """Split a paragraph into measured words, keeping each word's span.
 
@@ -307,7 +328,7 @@ def _words(
     gets the bold.
     """
     words: list[_Word] = []
-    for original in parse_spans(paragraph, font=default_font):
+    for original in parse_spans(paragraph, font=default_font, italic=italic):
         span = replace(original, weight="bold") if bold else original
         for piece in span.text.split():
             words.append(

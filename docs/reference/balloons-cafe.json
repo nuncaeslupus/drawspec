@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "kind": "balloons",
+  "title": "En la cafetería",
+  "speakers": [{"id": "ana", "name": "Ana"}, {"id": "cam", "name": "Camarero"}],
+  "balloons": [
+    {"by": "cam", "text": "¡Buenos días! ¿Qué le pongo?"},
+    {"by": "ana", "text": "Un café con leche, por favor."},
+    {"by": "ana", "text": "Y una tostada.", "joined": true},
+    {"by": "cam", "type": "whisper", "text": "Se acabó el pan…"}
+  ]
+}

@@ -10,6 +10,11 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Added
+
+- **A `balloons` kind.** Comic balloons in reading order with tails to named speakers (names on a base line, or the stick figure of `sequence` and `usecase` with `figures`): `speech`, `thought` (a cloud and a trail of circles), `whisper`, `shout`, `radio`, `weak` and `caption`, told by the outline; `style` `oval` or `tintin`, `roundness`, `case`, `padding`, per-balloon `size`, `aspect`, `tail`, `joined`, `butted` (cut flat on the `frame`), `label`, and off-panel voices with `from`. Each balloon sits in its speaker's column one row lower than the last, slid sideways so no tails cross; a tail stops short of its speaker. Text is wrapped to the shape. The text form is the script (`2. ANA (whisper): ...`). Refuses fonts, sizes in points, placement, a tail angle, `roundness` on a balloon, `by` with `from`, a tail on a caption, sound effects. New `*italic*` span (this kind only), new theme section `[balloons]`. References: `balloons-cafe`, `-says-thinks`, `-pager`, `-offpanel`, `-lettering`.
+- The embedding-safety check no longer mistakes a `font-style` attribute for a `style` one.
+
 ## [0.5.0] — 2026-12-06
 
 ### Added
