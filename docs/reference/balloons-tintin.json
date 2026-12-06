@@ -9,7 +9,7 @@
   "balloons": [
     {"type": "caption", "text": "Next morning, on the quay..."},
     {"by": "reporter", "text": "Look at this old map, Captain! It leads straight to the island."},
-    {"by": "captain", "text": "Ten thousand thundering typhoons! Who drew it?"},
+    {"by": "captain", "text": "Great heavens! Who drew it?"},
     {"by": "reporter", "text": "Nobody knows. But the ink is still wet."}
   ]
 }
