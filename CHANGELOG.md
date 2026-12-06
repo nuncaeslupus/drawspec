@@ -10,6 +10,8 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-12-06
+
 ### Added
 
 - **A `balloons` kind.** Comic balloons in reading order with tails to named speakers (names on a base line, or the stick figure of `sequence` and `usecase` with `figures`): `speech`, `thought` (a cloud and a trail of circles), `whisper`, `shout`, `radio`, `weak` and `caption`, told by the outline; `style` `oval` or `tintin` (notched corners, `bolt` tails, capitals), `roundness`, `corners` (`round`, Hergé's `notched` or a plain `square`), `trail` (a thought's circles `apart` or `touching`), `case`, `padding`, per-balloon `size`, `aspect`, `tail` (`curved`, `straight`, Hergé's smooth `snake` or his angular `bolt`), `joined`, `butted` (cut flat on the `frame`), `label`, and off-panel voices with `from`. Each balloon sits in its speaker's column one row lower than the last, slid sideways so no tails cross; a tail stops short of its speaker, thin where it meets the balloon (a tenth of its width, 6 to 14 px) and 0.4 to 0.85 of its height long, a comma, a wedge or a kinked bolt, and after Hergé leaves the side away from its speaker and crosses diagonally toward them (38 to 60 degrees off the vertical; balloons are set aside from their speakers to make it so); a `snake` is a smooth thin S that leaves heading toward the speaker, jogs once and ends in its shortest stroke, a `bolt` the same three fragments joined in angles, each slightly curved the same way (the default of `tintin`; a `radio`'s stays a plain angular bolt), a `shout` is a regular ring of sharp spikes whose tail is one more, longer spike (its base one spike wide, valley to valley), ring and tail one heavy outline; under `tintin` a bolt is 0.8 of an ordinary tail's length, 0.42 type sizes wide at the base, a short first fragment, a short jog and a long tapering last one, as measured from Hergé's panels. Text is wrapped to the shape. The text form is the script (`2. ANA (whisper): ...`). Refuses fonts, sizes in points, placement, a tail angle, `roundness` on a balloon, `by` with `from`, a tail on a caption, sound effects. New `*italic*` span (this kind only), new theme section `[balloons]`. References: `balloons-cafe`, `-says-thinks`, `-pager`, `-offpanel`, `-lettering`, `-rounded`, `-tintin`. Thought clouds are 14 to 24 small overlapping bumps centred on the text's ellipse (radii within 18 %) and a trail of circles curving toward the speaker, radio zigzags are evenly spaced with a plain one-zigzag bolt tail, weak outlines are an even wave with a thin gently bowed wedge tail carrying the same small wobble, and `tintin` speech is a near-rectangle with small notched corners (0.3 type sizes), the same size on every balloon of the drawing.
@@ -1386,7 +1388,8 @@ renderer, and a CLI.
      against. `main...HEAD` compares the default branch with itself, and a
      link to an unpushed tag is a 404: both show a reader nothing. -->
 
-[Unreleased]: https://github.com/nuncaeslupus/drawspec/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/nuncaeslupus/drawspec/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/nuncaeslupus/drawspec/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.4.3...v0.5.0
 [0.3.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/nuncaeslupus/drawspec/compare/v0.2.0...v0.2.1
