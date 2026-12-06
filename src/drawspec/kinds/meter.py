@@ -35,7 +35,17 @@ from typing import Final
 from drawspec.charts import AXIS_ROLE, FURNITURE_ROLE, _nice_step
 from drawspec.errors import FitError
 from drawspec.kinds.treemap import bold
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextLine, TextSpan
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextLine,
+    TextSpan,
+    tag_since,
+)
 from drawspec.schema import METER_CURRENCIES, Document, Meter
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -412,6 +422,7 @@ class _Layout:
         bands_placed: list[tuple[Box, ...]] = []
         y = 0.0
         for index, meter in enumerate(self.meters):
+            _at_primitives, _at_texts = len(primitives), len(texts)
             scale = track_width / meter.max
 
             def x_of(value: float, scale: float = scale) -> float:
@@ -529,6 +540,9 @@ class _Layout:
             texts.extend(placed_texts)
             words.extend(boxes)
             y += bottom + 2.5 * gap
+            _item = Item.entry("meter", index)
+            tag_since(primitives, _at_primitives, _item)
+            tag_since(texts, _at_texts, _item)
 
         height = y - 2.5 * gap
         return MeterDrawing(
@@ -566,6 +580,7 @@ class _Layout:
         targets: list[float | None] = []
         bottom = 0.0
         for index, meter in enumerate(self.meters):
+            _at_primitives, _at_texts = len(primitives), len(texts)
             labels = _ticks(
                 meter.max,
                 length,
@@ -638,6 +653,9 @@ class _Layout:
             texts.extend(_lines(name, middle, top, "middle"))
             words.append((middle - name.width / 2, top, middle + name.width / 2, top + name.height))
             bottom = max(bottom, top + name.height)
+            _item = Item.entry("meter", index)
+            tag_since(primitives, _at_primitives, _item)
+            tag_since(texts, _at_texts, _item)
 
         return MeterDrawing(
             scene=self.scene([*primitives, *texts], bottom),
@@ -692,6 +710,7 @@ class _Layout:
             hub_y = row_top + above + radius
             row_bottom = hub_y
             for slot, index in enumerate(members):
+                _at_primitives, _at_texts = len(primitives), len(texts)
                 meter = self.meters[index]
                 cx = offset + column * (slot + 0.5)
                 span = meter.max - meter.min
@@ -829,6 +848,9 @@ class _Layout:
                 texts.extend(_lines(name, cx, top, "middle"))
                 words.append((cx - name.width / 2, top, cx + name.width / 2, top + name.height))
                 row_bottom = max(row_bottom, top + name.height)
+                _item = Item.entry("meter", index)
+                tag_since(primitives, _at_primitives, _item)
+                tag_since(texts, _at_texts, _item)
             row_top = row_bottom + 2.5 * gap
 
         return MeterDrawing(

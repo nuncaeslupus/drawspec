@@ -28,7 +28,6 @@ from drawspec.geometry import Box, normalise, size_box
 from drawspec.kinds.common import box_primitives, level_tones, line_bounds, text_runs, toned
 from drawspec.legend import Entry, entries_for, height_of, primitives_for
 from drawspec.scene import Item as SceneItem
-from drawspec.scene import tagged
 from drawspec.scene import (
     Path,
     Polygon,
@@ -38,6 +37,7 @@ from drawspec.scene import (
     TextRun,
     TextSpan,
     centred_lines,
+    tagged,
 )
 from drawspec.schema import Cell, Document, Item
 from drawspec.text.measure import TextMeasurer

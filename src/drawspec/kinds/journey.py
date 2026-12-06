@@ -27,12 +27,24 @@ larger and solid: size and fill, not colour. Every heading's rule is one weight.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from typing import Final
 
 from drawspec.errors import FitError
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Rect, Scene, TextLine, TextSpan
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Rect,
+    Scene,
+    TextLine,
+    TextSpan,
+    tag_since,
+    tagged,
+)
 from drawspec.schema import Document
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, bold_lines, wrap
@@ -156,8 +168,9 @@ def journey_drawing(document: Document, theme: Theme, measurer: TextMeasurer) ->
     top = TOP * unit
     headings = [_wrapped(_bold(stage.text), inner, theme, measurer, "stage") for stage in stages]
     heading_height = max(block.height for block in headings)
-    for block, centre in zip(headings, centres, strict=True):
-        texts.extend(_lines(block, centre, top + heading_height - block.height, "middle"))
+    for index, (block, centre) in enumerate(zip(headings, centres, strict=True)):
+        heading = _lines(block, centre, top + heading_height - block.height, "middle")
+        texts.extend(tagged(heading, Item.entry("stage", index)))
     rule = top + heading_height + RULE_GAP * unit
     for left, right in columns:
         primitives.append(Path(HEADING_RULE_ROLE, points=((left, rule), (right, rule))))
@@ -186,7 +199,8 @@ def journey_drawing(document: Document, theme: Theme, measurer: TextMeasurer) ->
     primitives.append(Path(theme.journey.line, points=line))
     radius = theme.edge.head_length * MARKER_FRACTION
     markers: list[Primitive] = []
-    for stage, (x, y) in zip(stages, points, strict=True):
+    for index, (stage, (x, y)) in enumerate(zip(stages, points, strict=True)):
+        _at_markers = len(markers)
         if stage.role == "emphasis":
             size = radius * EMPHASIS_MARKER
             markers.append(
@@ -202,6 +216,8 @@ def journey_drawing(document: Document, theme: Theme, measurer: TextMeasurer) ->
             )
         else:
             markers.append(Ellipse("step", cx=x, cy=y, rx=radius, ry=radius))
+        _item = Item.entry("stage", index)
+        tag_since(markers, _at_markers, _item)
 
     # The rows, each above a separator, one cell per stage, top-aligned.
     bottom = band_bottom
@@ -218,7 +234,9 @@ def journey_drawing(document: Document, theme: Theme, measurer: TextMeasurer) ->
             if detail is None:
                 continue
             block = _wrapped(detail.text, inner, theme, measurer, "detail")
-            texts.extend(_lines(block, centre, row_top, "middle"))
+            texts.extend(
+                tagged(_lines(block, centre, row_top, "middle"), Item.entry("stage", index))
+            )
             cells.append(
                 (
                     row.id,
@@ -239,12 +257,12 @@ def journey_drawing(document: Document, theme: Theme, measurer: TextMeasurer) ->
     # The frame of each emphasis stage, from above its heading to the last row.
     frames: list[tuple[float, float, float, float]] = []
     reach = min(FRAME_PAD * unit, gutter / 2 - unit)
-    for stage, (left, right) in zip(stages, columns, strict=True):
+    for index, (stage, (left, right)) in enumerate(zip(stages, columns, strict=True)):
         if stage.role != "emphasis":
             continue
         box = (left - reach, 0.0, right + reach, bottom)
         frames.append(box)
-        primitives.insert(0, _frame(box, theme))
+        primitives.insert(0, replace(_frame(box, theme), item=Item.entry("stage", index)))
 
     scene = Scene(
         width=width,

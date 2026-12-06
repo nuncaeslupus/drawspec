@@ -30,14 +30,25 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from typing import Final
 
 from drawspec.charts import AXIS_ROLE, FURNITURE_ROLE, Scale, _format_value, _nice_step
 from drawspec.errors import FitError
 from drawspec.routing import end_marker
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextLine, TextSpan, moved
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextLine,
+    TextSpan,
+    moved,
+    tagged,
+)
 from drawspec.schema import Document, NumberAxis, NumberPoint, NumberRange
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, bold_lines, wrap
@@ -258,8 +269,16 @@ def numberline_drawing(
                 sides[index] = (side, row)
                 if leader is not None:
                     leaders.append(leader)
-                    primitives.append(Path(LEADER_ROLE, points=((x, leader[1]), (x, leader[2]))))
-                texts.extend(_centred(block, left + block.width / 2, top))
+                    primitives.append(
+                        Path(
+                            LEADER_ROLE,
+                            points=((x, leader[1]), (x, leader[2])),
+                            item=Item.entry("point", index),
+                        )
+                    )
+                texts.extend(
+                    tagged(_centred(block, left + block.width / 2, top), Item.entry("point", index))
+                )
                 placed = True
                 break
             if placed:
@@ -288,7 +307,7 @@ def numberline_drawing(
         right = scale.to_pixels(entry.end) if entry.end is not None else width
         tracks[index] = (left, right, y)
         drawn, marks = _range(entry, left, right, y, width, brackets, theme, unit)
-        primitives.extend(drawn)
+        primitives.extend(tagged(drawn, Item.entry("range", index)))
         ends[index] = marks
         top = y - half
         if entry.text:
@@ -296,7 +315,7 @@ def numberline_drawing(
             middle = (left + right) / 2
             middle = min(max(middle, block.width / 2), width - block.width / 2)
             top = y - half - gap - block.height
-            texts.extend(_centred(block, middle, top))
+            texts.extend(tagged(_centred(block, middle, top), Item.entry("range", index)))
         floor = top - TRACK_GAP * unit
 
     # The axis line, broken round each hollow point, with an arrowhead at each end.
@@ -319,8 +338,11 @@ def numberline_drawing(
         primitives.append(Path(AXIS_ROLE, points=((x, -tick), (x, tick))))
 
     # The dots last, so a filled one covers the line it sits on.
-    for point, (x, y, radius, hollow) in zip(document.number_points, dots, strict=True):
-        primitives.append(_disc(point.role, x, y, radius, hollow))
+    for index, (point, (x, y, radius, hollow)) in enumerate(
+        zip(document.number_points, dots, strict=True)
+    ):
+        disc = _disc(point.role, x, y, radius, hollow)
+        primitives.append(replace(disc, item=Item.entry("point", index)))
 
     # The caption: what the numbers measure, under everything below the line.
     lowest = max([band_bottom] + [box[3] for box in labels.values()])
