@@ -37,7 +37,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from itertools import pairwise
 from typing import Final
@@ -53,6 +53,7 @@ from drawspec.scene import (
     Scene,
     TextRun,
     centred_lines,
+    tag_since,
     tagged,
 )
 from drawspec.schema import Axis, Document, Position, Series
@@ -1199,7 +1200,9 @@ def _quadrant(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene
     )
     placed: list[tuple[float, float, float, float]] = [box for box, _ in names]
     primitives.extend(run for _, run in names)
+    number_of = {id(entry): index for index, entry in enumerate(document.positions)}
     for item in positions:
+        point = Item.entry("position", number_of[id(item)])
         x, y = across.to_pixels(item.across), up.to_pixels(item.up)
         dot = (x - radius, y - radius, x + radius, y + radius)
         for box, run in names:
@@ -1209,7 +1212,7 @@ def _quadrant(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene
                     f"{run.text!r}, written in that quarter's outer corner. Leave the "
                     f"corner its room — widen the axis's `min`/`max` — or shorten the name."
                 )
-        primitives.append(Ellipse(item.role, cx=x, cy=y, rx=radius, ry=radius))
+        primitives.append(Ellipse(item.role, cx=x, cy=y, rx=radius, ry=radius, item=point))
         label = _place_label(
             item,
             x,
@@ -1231,7 +1234,7 @@ def _quadrant(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene
             )
         box, primitive = label
         placed.append(box)
-        primitives.append(primitive)
+        primitives.append(replace(primitive, item=point))
 
     return Scene(
         width=width,
@@ -1457,9 +1460,11 @@ def _scatter(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
 
     radius = theme.edge.head_length * MARKER_FRACTION
     placed: list[tuple[float, float, float, float]] = []
+    number_of = {id(entry): index for index, entry in enumerate(document.positions)}
     for item in positions:
+        point = Item.entry("position", number_of[id(item)])
         x, y = across.to_pixels(item.across), up.to_pixels(item.up)
-        primitives.append(Ellipse(item.role, cx=x, cy=y, rx=radius, ry=radius))
+        primitives.append(Ellipse(item.role, cx=x, cy=y, rx=radius, ry=radius, item=point))
         label = _place_label(
             item, x, y, placed, (), theme, measurer, plot_left, plot_right, plot_top, plot_bottom
         )
@@ -1471,7 +1476,7 @@ def _scatter(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
             )
         box, primitive = label
         placed.append(box)
-        primitives.append(primitive)
+        primitives.append(replace(primitive, item=point))
 
     return Scene(
         width=width,
@@ -1660,8 +1665,11 @@ def _curve(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
     # the end of a curve does not land on the curve's own name — the two would
     # be saying different things about the same point.
     placed: list[tuple[float, float, float, float]] = []
+    curve_of = {
+        id(curve): Item.entry("curve", index) for index, curve in enumerate(document.curves)
+    }
     for item, path in zip(curves, drawn, strict=True):
-        primitives.append(Path(item.role, points=path))
+        primitives.append(Path(item.role, points=path, item=curve_of[id(item)]))
         if not item.name:
             continue
         end_x, end_y = path[-1]
@@ -1685,6 +1693,7 @@ def _curve(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
                 level="label",
                 font=theme.font.default,
                 anchor="start",
+                item=curve_of[id(item)],
             )
         )
 
@@ -1694,7 +1703,9 @@ def _curve(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
             if not point.text:
                 continue
             x, y = across.to_pixels(point.across), up.to_pixels(point.up)
-            primitives.append(Ellipse(item.role, cx=x, cy=y, rx=radius, ry=radius))
+            primitives.append(
+                Ellipse(item.role, cx=x, cy=y, rx=radius, ry=radius, item=curve_of[id(item)])
+            )
             label = _place_label(
                 Position(text=point.text, across=point.across, up=point.up, role=item.role),
                 x,
@@ -1716,7 +1727,7 @@ def _curve(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
                 )
             box, primitive = label
             placed.append(box)
-            primitives.append(primitive)
+            primitives.append(replace(primitive, item=curve_of[id(item)]))
 
     primitives.extend(_curve_spans(document, across, up, width, height, theme, measurer))
     primitives.extend(
@@ -1923,7 +1934,8 @@ def _curve_spans(
     }
     cap = theme.edge.head_length * MARKER_FRACTION * 2
     primitives: list[Primitive] = []
-    for span in document.spans:
+    for number, span in enumerate(document.spans):
+        _at_primitives = len(primitives)
         start, finish = marked[span.start], marked[span.end]
         length = math.hypot(finish[0] - start[0], finish[1] - start[1])
         if length <= _TOLERANCE:
@@ -1979,6 +1991,8 @@ def _curve_spans(
                 f"more width."
             )
         primitives.extend(centred_lines(block, x, y - block.height / 2, AXIS_ROLE, "label"))
+        _item = Item.entry("span", number)
+        tag_since(primitives, _at_primitives, _item)
     return primitives
 
 
