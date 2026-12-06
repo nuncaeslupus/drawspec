@@ -765,3 +765,17 @@ def test_a_joined_chain_with_two_butted_sides_is_refused() -> None:
         {"by": "a", "text": "Three", "joined": True, "butted": "right"},
     ]
     assert "/balloons/2/butted" in [p for p, _ in problems(document(balloons=chain))]
+
+
+def test_a_grid_label_wider_than_the_drawing_is_refused() -> None:
+    balloon = {
+        "text": "i",
+        "tail": "none",
+        "size": "small",
+        "aspect": "tall",
+        "label": "`WWWWWWWWWWWW`",
+    }
+    source = {"version": 1, "kind": "balloons", "width": 60, "balloons": [balloon]}
+    with pytest.raises(FitError) as caught:
+        drawing(source)
+    assert caught.value.pointer == "/balloons/0/label"
