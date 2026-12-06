@@ -42,7 +42,7 @@ import math
 from bisect import bisect_left, bisect_right
 from collections.abc import Iterator, Mapping, Sequence, Set
 from dataclasses import dataclass, field, replace
-from itertools import pairwise
+from itertools import combinations, pairwise
 from types import MappingProxyType
 from typing import Final
 
@@ -113,6 +113,10 @@ _TOLERANCE: Final = 1e-7
 #: lengthens the runs either side of it, so a pass can create the overlap the
 #: next one settles; three is one more than any reference document has needed.
 SEPARATION_PASSES: Final = 3
+
+#: How many lane swaps `_uncrossed` makes at most: each removes a crossing, so
+#: this bounds the work on a drawing whose crossings no swap can undo.
+UNCROSSING_SWAPS: Final = 8
 
 #: How far a hollow triangle reaches either side of its shaft, in head lengths:
 #: wider than an arrow head's spread, so the outline encloses a visible space.
@@ -2000,7 +2004,145 @@ def separate_lanes(
         if not groups:
             break
         moved = _separated(moved, groups, obstacles, theme, spacing, fences)
-    return moved
+    return _uncrossed(moved, obstacles, theme, fences)
+
+
+def _uncrossed(
+    routes: tuple[Route, ...],
+    obstacles: Sequence[Obstacle],
+    theme: Theme,
+    fences: Sequence[Sequence[Obstacle]] = (),
+) -> tuple[Route, ...]:
+    """Two crossing routes that run alongside each other swap their lanes.
+
+    The separation gives each run of a band its lane by a key that reads each
+    run on its own, and a fan out of a rounded box defeats it: the ports stand
+    out by different amounts, so two arrows that start and end in one order are
+    given lanes in the other, and cross on the way. Swapping the two lanes —
+    lines the separation already spaced — undoes it. A swap is kept only when
+    it is plainly better: fewer crossings, no line newly drawn alongside
+    another, both routes still clear of every box, and no arrow left shorter
+    after its last turn than the drawing's worst arrow, or than two heads.
+    """
+    spacing = theme.edge.lane_spacing
+    moved = list(routes)
+    crossings, crowding = _crossing_count(moved), _crowding(moved, spacing)
+    worst = min(_worst_approach(moved, theme), 2.0)
+    tried = 0
+    while crossings and tried < UNCROSSING_SWAPS:
+        swap = _a_swap(moved, obstacles, theme, fences, spacing, (crossings, crowding, worst))
+        if swap is None:
+            break
+        moved, crossings, crowding = swap
+        tried += 1
+    return tuple(moved)
+
+
+def _a_swap(
+    routes: list[Route],
+    obstacles: Sequence[Obstacle],
+    theme: Theme,
+    fences: Sequence[Sequence[Obstacle]],
+    spacing: float,
+    now: tuple[int, int, float],
+) -> tuple[list[Route], int, int] | None:
+    """The first lane swap between two crossing routes that `_uncrossed` keeps."""
+    crossings, crowding, worst = now
+    for one, two in combinations(range(len(routes)), 2):
+        if not _crossing_count((routes[one], routes[two])):
+            continue
+        for first in _free_runs(routes[one]):
+            for second in _free_runs(routes[two]):
+                (axis, line, low, high), (other_axis, other_line, other_low, other_high) = (
+                    first[1:],
+                    second[1:],
+                )
+                if (
+                    axis != other_axis
+                    or abs(line - other_line) < _TOLERANCE
+                    or abs(line - other_line) > spacing * 3
+                    or min(high, other_high) - max(low, other_low) <= _TOLERANCE
+                ):
+                    continue
+                moved_one = _shifted(routes[one], first[0], other_line - line)
+                moved_two = _shifted(routes[two], second[0], line - other_line)
+                if moved_one is None or moved_two is None:
+                    continue
+                if not all(
+                    _is_clear(route, (*obstacles, *(fences[i] if i < len(fences) else ())), theme)
+                    for i, route in ((one, moved_one), (two, moved_two))
+                ):
+                    continue
+                candidate = list(routes)
+                candidate[one], candidate[two] = moved_one, moved_two
+                fewer, crowded = _crossing_count(candidate), _crowding(candidate, spacing)
+                if (
+                    fewer < crossings
+                    and crowded <= crowding
+                    and _worst_approach(candidate, theme) >= worst
+                ):
+                    return candidate, fewer, crowded
+    return None
+
+
+def _free_runs(route: Route) -> Iterator[tuple[int, int, float, float, float]]:
+    """Each run with a corner at both ends: segment, axis, line, and its stretch."""
+    for segment, (first, second) in enumerate(route.segments):
+        if not 0 < segment < len(route.segments) - 1:
+            continue
+        for axis in (0, 1):
+            if abs(first[axis] - second[axis]) < _TOLERANCE:
+                low, high = sorted((first[1 - axis], second[1 - axis]))
+                yield segment, axis, first[axis], low, high
+                break
+
+
+def _crowding(routes: Sequence[Route], spacing: float) -> int:
+    """How many pairs of runs of two routes go alongside within `spacing`."""
+    runs: list[tuple[int, int, float, float, float]] = []
+    for index, route in enumerate(routes):
+        for first, second in route.segments:
+            for axis in (0, 1):
+                if abs(first[axis] - second[axis]) < _TOLERANCE:
+                    low, high = sorted((first[1 - axis], second[1 - axis]))
+                    runs.append((index, axis, first[axis], low, high))
+                    break
+    return sum(
+        1
+        for position, (one, axis, line, low, high) in enumerate(runs)
+        for other, other_axis, other_line, other_low, other_high in runs[position + 1 :]
+        if one != other
+        and axis == other_axis
+        and abs(line - other_line) < spacing - _TOLERANCE
+        and min(high, other_high) - max(low, other_low) > _TOLERANCE
+    )
+
+
+def _crossing_count(routes: Sequence[Route]) -> int:
+    """How many times a straight run of one route passes through another's.
+
+    Square crossings only — one run horizontal, the other vertical, each strictly
+    inside the other's stretch — so two routes meeting at a shared endpoint, or
+    leaving one port together, are not counted.
+    """
+    flat: list[tuple[int, float, float, float]] = []
+    tall: list[tuple[int, float, float, float]] = []
+    for index, route in enumerate(routes):
+        for first, second in route.segments:
+            if abs(first[1] - second[1]) < _TOLERANCE and abs(first[0] - second[0]) >= _TOLERANCE:
+                left, right = sorted((first[0], second[0]))
+                flat.append((index, first[1], left, right))
+            elif abs(first[0] - second[0]) < _TOLERANCE and abs(first[1] - second[1]) >= _TOLERANCE:
+                top, bottom = sorted((first[1], second[1]))
+                tall.append((index, first[0], top, bottom))
+    return sum(
+        1
+        for one, y, left, right in flat
+        for other, x, top, bottom in tall
+        if one != other
+        and left + _TOLERANCE < x < right - _TOLERANCE
+        and top + _TOLERANCE < y < bottom - _TOLERANCE
+    )
 
 
 def _separated(

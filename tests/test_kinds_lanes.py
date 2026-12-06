@@ -22,6 +22,7 @@ from drawspec.errors import DocumentError, FitError, ThemeError
 from drawspec.kinds.graph import GraphDrawing, graph_drawing, graph_scene
 from drawspec.kinds.lanes import Swimlanes, acyclic
 from drawspec.layout import LayoutEdge
+from drawspec.routing import _crossing_count
 from drawspec.scene import Polygon, TextLine, TextRun
 from drawspec.schema import (
     LANES_MAX,
@@ -253,6 +254,21 @@ def test_an_edge_crosses_an_odd_number_of_times_exactly_the_boundaries_between_i
                 route.target,
                 lane.name,
             )
+
+
+def test_a_fan_out_of_a_rounded_start_leaves_in_lanes_that_do_not_cross() -> None:
+    """Three hand-offs out of *Contract signed*: no two cross on the way out.
+
+    The start is a stadium, so its ports stand out by different amounts and the
+    lane order the key picks alone crossed the two arrows into IT.
+    """
+    document = parse_document(
+        json.loads((REFERENCE / "lanes-onboarding.json").read_text(encoding="utf-8"))
+    )
+    drawing = graph_drawing(document, THEME, MEASURER)
+    fan = [route for route in drawing.routes if route.source == "signed"]
+    assert len(fan) == 3
+    assert _crossing_count(fan) == 0
 
 
 def test_no_route_runs_along_a_lane_boundary() -> None:

@@ -10,6 +10,13 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Arrows that cross for no reason.** Where two routes cross and swapping the lanes
+  they run in removes the crossing, they swap — kept only when nothing gets crowded,
+  no box is hit and no arrow loses its shaft. `lanes-onboarding`'s fan out of
+  *Contract signed* no longer crosses itself.
+
 ## [0.5.0] — 2026-12-06
 
 ### Added
