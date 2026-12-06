@@ -317,3 +317,71 @@ def test_the_irregular_outlines_are_deterministic() -> None:
     assert [p.outline for p in drawing(source).balloons] == [
         p.outline for p in drawing(source).balloons
     ]
+
+
+def test_a_tail_is_thin_where_it_meets_the_balloon() -> None:
+    from drawspec.kinds.balloons import _tail_path
+
+    for style in ("curved", "snake"):
+        path = _tail_path(style, (-5.0, 0.0), (5.0, 0.0), (0.0, 40.0), 5.0, 8.0)
+        assert path[0] == (-5.0, 0.0) and path[-1] == (5.0, 0.0)
+        # Past the base the tail only narrows toward its point.
+        widths = [abs(path[k][0] - path[-1 - k][0]) for k in range(1, len(path) // 2)]
+        assert max(widths) <= 10.5, style
+
+
+def test_a_snake_tail_kinks_like_a_bolt() -> None:
+    from drawspec.kinds.balloons import _tail_path
+
+    path = _tail_path("snake", (-5.0, 0.0), (5.0, 0.0), (0.0, 40.0), 5.0, 8.0)
+    centre = [(path[k][0] + path[-1 - k][0]) / 2 for k in range(1, len(path) // 2)]
+    assert max(centre) > 4 and min(centre) < -4  # out one way, then the other
+
+
+def test_the_tintin_style_notches_the_corners_and_snakes_the_tails() -> None:
+    source = document(style="tintin")
+    parsed = parse_document(source)
+    assert parsed.balloon_corners == "notched" and parsed.balloon_case == "upper"
+    assert {item.tail for item in parsed.balloon_items} == {"snake"}
+    round_ = drawing(document(style="tintin", corners="round")).balloons[0].outline
+    notched = drawing(source).balloons[0].outline
+    assert len(notched) > len(round_) // 2 and notched != round_
+    # A notch is concave: some vertex lies inside the box's corner region it cuts out.
+    left, top, right, bottom = drawing(source).balloons[0].box
+    near = [p for p in notched if abs(p[0] - right) < 1 or abs(p[0] - left) < 1]
+    assert near and all(top <= p[1] <= bottom for p in near)
+
+
+def test_a_cloud_is_overlapping_arcs_with_smooth_radii() -> None:
+    from drawspec.kinds.balloons import _cloud, _shape, _Stream
+
+    parsed = parse_document(
+        document(balloons=[{"by": "a", "type": "thought", "text": "A long thought in a cloud."}])
+    )
+    shape = _shape(0, parsed.balloon_items[0], parsed, 600.0, THEME, MEASURER)
+    points = _cloud(shape, _Stream(0))
+    # Many arcs, and no long straight run between points.
+    assert len(points) >= 40
+    steps = [math.dist(points[k], points[k - 1]) for k in range(len(points))]
+    assert max(steps) < 0.5 * shape.size * 2.6 * 2  # no long flat run
+
+
+def test_the_trail_of_a_thought_bends_toward_its_speaker() -> None:
+    from drawspec.kinds.balloons import _trail
+
+    (x1, y1, r1), (x2, y2, r2), (x3, y3, r3) = _trail((0.0, 0.0), (60.0, 80.0), 16.0, 12.0)
+    assert r1 > r2 > r3
+    chord = (x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)
+    assert abs(chord) > 1.0  # not on a straight line
+
+
+def test_corners_and_snake_are_refused_where_they_make_no_sense() -> None:
+    assert problems(document(corners="pointy"))
+    source = document(balloons=[{"by": "a", "type": "thought", "tail": "snake", "text": "Hm."}])
+    assert any(pointer.endswith("/tail") for pointer, _ in problems(source))
+    assert any(
+        "corners" in message
+        for _, message in problems(
+            document(balloons=[{"by": "a", "corners": "notched", "text": "Hi."}])
+        )
+    )

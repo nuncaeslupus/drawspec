@@ -15,6 +15,7 @@ from drawspec.schema._constants import (
     BALLOON_ASPECTS,
     BALLOON_BUTTS,
     BALLOON_CASES,
+    BALLOON_CORNERS,
     BALLOON_FROMS,
     BALLOON_MAX,
     BALLOON_PADDINGS,
@@ -1183,9 +1184,11 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             "string",
             enum=BALLOON_TAILS,
             description=(
-                "`curved` (the default, a comma: a tapering wedge that bends gently toward its "
-                "speaker), `straight` (a plain wedge) or `none`. A `thought` always gets its "
-                "circles (`none` leaves them out), and a "
+                "`curved` (a thin comma that bends toward its speaker; the default), "
+                "`straight` (a thin wedge), `snake` (Hergé's thin tail that kinks once or "
+                "twice, like lightning; the default under `style: tintin`) or `none`. A tail "
+                "is thin where it meets the balloon and tapers to a point. A `thought` always "
+                "gets its curving trail of circles (`none` leaves them out), and a "
                 "`caption` never has a tail. A balloon with no `by` and no `from` needs "
                 "`none`."
             ),
@@ -4289,8 +4292,9 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
             enum=BALLOON_STYLES,
             description=(
                 "`oval` (the default: American, ellipse-like) or `tintin` (Hergé's ligne "
-                "claire: rounded rectangles, a thin straight tail, captions butted into the "
-                "top corner). A preset for `roundness`, the tail width and caption placement."
+                "claire: near-rectangles with notched corners, thin `snake` tails, capitals, "
+                "captions butted into the top corner). A preset for `roundness`, `corners`, "
+                "`case` and the tail; each can still be set on the document."
             ),
         ),
         FieldSpec(
@@ -4298,8 +4302,21 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
             "number",
             description=(
                 "0 to 1: 1 is an ellipse, 0 a rectangle with small corners, between is a "
-                "superellipse (the TV-shaped balloon). One per document, as lettering stays "
+                "rounded square or superellipse (the TV-shaped balloon). Not with `corners: "
+                "notched`. One per document, as lettering stays "
                 "consistent through a book. Overrides the `style`'s."
+            ),
+        ),
+        FieldSpec(
+            "corners",
+            "string",
+            enum=BALLOON_CORNERS,
+            description=(
+                "`round` (the default: an oval, or a rounded square by `roundness`) or "
+                "`notched`: Hergé's near-rectangle with a small concave notch cut from each "
+                "corner (`roundness` then does not apply). For speech, whisper and caption "
+                "balloons; the other types keep their outlines. Default `notched` under "
+                "`style: tintin`."
             ),
         ),
         FieldSpec(
@@ -4307,7 +4324,8 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
             "string",
             enum=BALLOON_CASES,
             description=(
-                "`as-written` (the default) or `upper`: all capitals, the comic convention. "
+                "`as-written` (the default; `upper` under `style: tintin`) or `upper`: all "
+                "capitals, the comic convention. "
                 "Code spans keep their case."
             ),
         ),

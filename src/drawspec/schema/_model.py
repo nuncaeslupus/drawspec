@@ -356,7 +356,7 @@ class Balloon:
     size: str = "normal"
     aspect: str = "wide"
     tail: str = "curved"
-    """`straight`, `curved` or `none`."""
+    """`straight`, `curved`, `snake` or `none`."""
 
     joined: bool = False
     butted: str = ""
@@ -1184,6 +1184,9 @@ class Document:
 
     balloon_roundness: float | None = None
     """0 (a rectangle) to 1 (an ellipse), or None for the style's own."""
+
+    balloon_corners: str = "round"
+    """`round` or `notched`."""
 
     balloon_case: str = "as-written"
     """`as-written` or `upper`."""

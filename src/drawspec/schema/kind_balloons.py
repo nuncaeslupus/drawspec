@@ -36,12 +36,17 @@ BALLOON_ENTRY_REFUSED: Final = {
     "y": "placement follows from the order written and the speaker's column",
     "width": "the text decides the size: `aspect` sets the proportions, `size` the type",
     "height": "the text decides the size: `aspect` sets the proportions, `size` the type",
-    "angle": "tails follow from the speaker; `tail` chooses `straight`, `curved` or `none`",
-    "tail_angle": "tails follow from the speaker; `tail` chooses `straight`, `curved` or `none`",
+    "angle": (
+        "tails follow from the speaker; `tail` chooses `straight`, `curved`, `snake` or `none`"
+    ),
+    "tail_angle": (
+        "tails follow from the speaker; `tail` chooses `straight`, `curved`, `snake` or `none`"
+    ),
     "roundness": (
         "one balloon shape per document, as lettering stays consistent through a book: "
         "put `roundness` (or a `style`) on the document"
     ),
+    "corners": "one corner style per document: put `corners` on the document",
     "style": "one balloon shape per document: put `style` on the document",
     "padding": "one padding per document: put `padding` on the document",
     "case": "one case per document: put `case` on the document",
@@ -145,7 +150,7 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
             )
         tail = entry.get("tail")
         if kind == "caption":
-            if tail in ("straight", "curved"):
+            if tail in ("straight", "curved", "snake"):
                 found.append(
                     Violation(
                         f"{here}/tail",
@@ -162,11 +167,11 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
                             "aimed: leave it out, or make this balloon a `speech`.",
                         )
                     )
-        elif kind == "thought" and tail == "curved":
+        elif kind == "thought" and tail in ("curved", "snake"):
             found.append(
                 Violation(
                     f"{here}/tail",
-                    "a thought's trail is circles: it cannot be `curved`. Use `none` to "
+                    "a thought's trail is circles: it cannot be `curved` or `snake`. Use `none` to "
                     "leave the circles out.",
                 )
             )
@@ -240,6 +245,10 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
 
 def _balloons_document(document: Mapping[str, Any]) -> Document:
     """A balloons drawing: its speakers, its balloons in reading order, and the one look."""
+
+    def tintin_default(tintin: str, otherwise: str) -> str:
+        return tintin if document.get("style") == "tintin" else otherwise
+
     return Document(
         kind=str(document["kind"]),
         title=str(document.get("title", "")),
@@ -253,7 +262,8 @@ def _balloons_document(document: Mapping[str, Any]) -> Document:
         balloon_frame=bool(document.get("frame", False)),
         balloon_style=str(document.get("style", "oval")),
         balloon_roundness=_optional_number(document.get("roundness")),
-        balloon_case=str(document.get("case", "as-written")),
+        balloon_corners=str(document.get("corners") or tintin_default("notched", "round")),
+        balloon_case=str(document.get("case") or tintin_default("upper", "as-written")),
         balloon_padding=str(document.get("padding", "normal")),
         balloon_speakers=tuple(
             BalloonSpeaker(id=speaker["id"], name=speaker["name"])
@@ -267,7 +277,7 @@ def _balloons_document(document: Mapping[str, Any]) -> Document:
                 source=str(entry.get("from", "")),
                 size=str(entry.get("size", "normal")),
                 aspect=str(entry.get("aspect", "wide")),
-                tail=str(entry.get("tail", "curved")),
+                tail=str(entry.get("tail") or tintin_default("snake", "curved")),
                 joined=bool(entry.get("joined", False)),
                 butted=str(entry.get("butted", "")),
                 label=str(entry.get("label", "")),

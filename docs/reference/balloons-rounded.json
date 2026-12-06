@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "kind": "balloons",
+  "title": "Rounded squares",
+  "roundness": 0.35,
+  "speakers": [{"id": "a", "name": "A"}, {"id": "b", "name": "B"}],
+  "balloons": [
+    {"by": "a", "text": "A rounded square is a roundness between an oval and a box."},
+    {"by": "b", "tail": "straight", "text": "The tail stays thin where it meets it."}
+  ]
+}
