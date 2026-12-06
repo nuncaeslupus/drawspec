@@ -187,8 +187,8 @@ proposal left open, and what was settled while building:
   to so that it leaves steeply and hooks toward the speaker; `straight` is a thin wedge;
   `snake` is Hergé's bolt, a thin tail that leaves already heading toward the speaker, runs
   about half its length, jogs sideways and resumes toward them, narrowing to a point. `bolt` is the same three strokes with angular joints, each stroke slightly curved; `tintin` defaults to `bolt` (`snake` stays available). A `radio` or `weak`
-  balloon's own tail (a plain bolt, a gently waved wedge) is what `curved`, `snake` and `bolt`
-  mean for it; `straight` there gives a plain wedge; a `shout` always has a plain wedge, part of its one heavy outline.
+  balloon draws its own tail (a plain bolt, a gently waved wedge) when `tail` is left out;
+  `curved`, `snake` and `bolt` are refused there, and `straight` gives a plain wedge; a `shout` always has a plain wedge, part of its one heavy outline.
 * **Corners.** `round` is the superellipse (or, under `tintin` with `corners: round`, a
   rounded rectangle); `square` is a plain rectangle fitted to the text (`roundness` plays
   no part); `notched` is a rectangle fitted to the text with a quarter-circle
