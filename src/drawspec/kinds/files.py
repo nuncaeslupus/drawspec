@@ -181,19 +181,18 @@ def _metrics(theme: Theme, measurer: TextMeasurer, font: str, pitch: float) -> _
 
 
 def _items(tree: tuple[Row, ...]) -> list[Item]:
-    """Each row as `entry:<path>`, naming the folders above it, nearest first."""
-    paths: list[str] = []
-    for row in tree:
-        above = paths[row.parent] + "/" if row.parent is not None else ""
-        paths.append(above + row.name.rstrip("/"))
+    """Each row as `entry:<path>`, naming the folders above it, nearest first.
+
+    The root's own row, which no entry writes, is `entry:` with no path.
+    """
     items: list[Item] = []
     for row in tree:
         folders: list[str] = []
         parent = row.parent
         while parent is not None:
-            folders.append(f"entry:{paths[parent]}")
+            folders.append(f"entry:{tree[parent].path}")
             parent = tree[parent].parent
-        items.append(Item.entry("entry", paths[len(items)], tuple(folders)))
+        items.append(Item(f"entry:{row.path}", touches=tuple(folders)))
     return items
 
 

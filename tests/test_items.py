@@ -370,3 +370,131 @@ def test_timeline_span_lights_the_entries_it_covers() -> None:
     named = "[&quot;item:a&quot;, &quot;item:1&quot;, &quot;item:c&quot;]"
     assert f'data-ds-item="span:0" data-ds-with="{named}"' in svg
     assert "data-ds-with" not in render(document)
+
+
+def _sunburst_paths(nodes: list[Any], prefix: str = "") -> list[str]:
+    found: list[str] = []
+    for index, node in enumerate(nodes):
+        found.append(f"node:{prefix}{index}")
+        found += _sunburst_paths(node.get("children", []), f"{prefix}{index}.")
+    return found
+
+
+def _structured(document: Any) -> set[str]:
+    """Every item key the spec's § 3 table asks a structured kind to tag."""
+    kind = document["kind"]
+    get = document.get
+    keys: list[str]
+    if kind == "board":
+        keys = [f"card:{i}" for i, _ in enumerate(get("cards", []))]
+        keys += [f"column:{c['id']}" for c in get("columns", [])]
+    elif kind == "venn":
+        keys = [f"set:{s['id']}" for s in get("sets", [])]
+        keys += [f"region:{i}" for i, _ in enumerate(get("regions", []))]
+    elif kind == "treemap":
+        keys = [f"part:{i}" for i, _ in enumerate(get("parts", []))]
+        keys += [f"group:{g['id']}" for g in get("groups", [])]
+    elif kind == "fishbone":
+        keys = []
+        for i, category in enumerate(get("categories", [])):
+            keys.append(f"category:{i}")
+            keys += [f"cause:{i}.{j}" for j, _ in enumerate(category.get("causes", []))]
+    elif kind == "sunburst":
+        keys = _sunburst_paths(get("nodes", []))
+    elif kind == "barmodel":
+        keys = [f"brace:{i}" for i, _ in enumerate(get("braces", []))]
+        for r, bar in enumerate(get("bars", [])):
+            if bar.get("text"):
+                keys.append(f"bar:{bar.get('id') or r}")
+            keys += [f"part:{part.get('id') or f'{r}.{c}'}" for c, part in enumerate(bar["parts"])]
+    elif kind == "matrix":
+        keys = [f"cell:{c.get('id') or i}" for i, c in enumerate(get("cells", []))]
+        keys += [f"edge:{i}" for i, _ in enumerate(get("edges", []))]
+    elif kind == "gantt":
+        keys = [f"task:{t['id']}" for t in get("tasks", [])]
+        keys += [f"group:{g['id']}" for g in get("groups", [])]
+        keys += [f"edge:{i}" for i, _ in enumerate(get("edges", []))]
+        keys += [f"mark:{i}" for i, _ in enumerate(get("marks", []))]
+    elif kind == "timing":
+        keys = [f"signal:{i}" for i, _ in enumerate(get("signals", []))]
+        keys += [f"interval:{i}" for i, _ in enumerate(get("intervals", []))]
+        keys += [f"marker:{i}" for i, _ in enumerate(get("markers", []))]
+    elif kind == "railroad":
+        keys = [f"rule:{rule['name']}" for rule in get("rules", [])]
+    elif kind == "files":
+        keys = [f"entry:{entry['path'].rstrip('/')}" for entry in get("entries", [])]
+    elif kind == "chart":
+        keys = []
+        for i, series in enumerate(get("series", [])):
+            if series.get("mark", "line") in ("line", "area"):
+                keys.append(f"series:{i}")
+            if series.get("mark", "line") != "area":
+                keys += [f"point:{i}.{j}" for j, _ in enumerate(series["data"])]
+    elif kind in ("quadrant", "scatter"):
+        keys = [f"position:{i}" for i, _ in enumerate(get("positions", []))]
+    else:
+        assert kind == "curve"
+        keys = [f"curve:{i}" for i, _ in enumerate(get("curves", []))]
+        keys += [f"span:{i}" for i, _ in enumerate(get("spans", []))]
+    return set(keys)
+
+
+STRUCTURED = [
+    "board",
+    "venn",
+    "treemap",
+    "fishbone",
+    "sunburst",
+    "barmodel",
+    "matrix",
+    "gantt",
+    "timing",
+    "railroad",
+    "files",
+    "chart",
+    "quadrant",
+    "scatter",
+    "curve",
+]
+
+
+@pytest.mark.parametrize("kind", STRUCTURED)
+def test_structured_kinds_tag_every_item(kind: str) -> None:
+    paths = _references(kind)
+    assert paths
+    for path in paths:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        found = set(re.findall(r'data-ds-item="([^"]*)"', render(document, items=True)))
+        wanted = _structured(document)
+        assert wanted - found == set(), path.stem
+        # Files also tags the folders a path passes through without naming them.
+        extra = {key for key in found - wanted if not key.startswith("entry:")}
+        assert extra == set(), path.stem
+
+
+def _with(svg: str, key: str) -> set[str]:
+    """What the elements tagged `key` name in data-ds-with."""
+    named: set[str] = set()
+    for found in re.findall(rf'data-ds-item="{re.escape(key)}" data-ds-with="([^"]*)"', svg):
+        named |= set(json.loads(found.replace("&quot;", '"')))
+    return named
+
+
+def test_neighbours_follow_what_the_document_says() -> None:
+    board = {
+        "version": 1,
+        "kind": "board",
+        "columns": [{"id": "todo", "text": "To do"}, {"id": "done", "text": "Done"}],
+        "cards": [
+            {"text": "A", "column": "todo"},
+            {"text": "B", "column": "done"},
+            {"text": "C", "column": "todo"},
+        ],
+    }
+    assert _with(render(board, items=True), "column:todo") == {"card:0", "card:2"}
+    gantt = json.loads((REFERENCE / "gantt-migration.json").read_text(encoding="utf-8"))
+    svg = render(gantt, items=True)
+    edge = gantt["edges"][0]
+    assert _with(svg, "edge:0") == {f"task:{edge['from']}", f"task:{edge['to']}"}
+    group = gantt["groups"][0]
+    assert _with(svg, f"group:{group['id']}") == {f"task:{m}" for m in group["members"]}

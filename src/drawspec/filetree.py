@@ -69,6 +69,8 @@ class Row:
     status: str = ""
     parent: int | None = None
     """The index of this row's parent row, or None at the top."""
+    path: str = ""
+    """Where the row is, below the root: `src/app.py`. The root's own row has none."""
 
 
 @dataclass
@@ -245,16 +247,33 @@ def _sort(node: _Node, order: str) -> None:
 
 
 def _flatten(
-    node: _Node, depth: int, lasts: tuple[bool, ...], parent: int | None, out: list[Row]
+    node: _Node,
+    depth: int,
+    lasts: tuple[bool, ...],
+    parent: int | None,
+    out: list[Row],
+    above: str = "",
 ) -> None:
     for position, child in enumerate(node.children):
         last = position == len(node.children) - 1
         chain = (*lasts, last) if depth else ()
         entry = child.entry or Entry(child.name)
+        # A "the rest of this folder" row is where its entry says, not its label.
+        path = entry.path.rstrip("/") if child.kind == "more" else above + child.name
         out.append(
-            Row(child.name, child.kind, depth, chain, entry.note, entry.link, entry.status, parent)
+            Row(
+                child.name,
+                child.kind,
+                depth,
+                chain,
+                entry.note,
+                entry.link,
+                entry.status,
+                parent,
+                path,
+            )
         )
-        _flatten(child, depth + 1, chain, len(out) - 1, out)
+        _flatten(child, depth + 1, chain, len(out) - 1, out, path + "/")
 
 
 def text(rows: Sequence[Row], charset: str = "unicode") -> str:

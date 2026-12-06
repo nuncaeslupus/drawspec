@@ -2145,9 +2145,9 @@ def _across_bars(document: Document, theme: Theme, measurer: TextMeasurer) -> Sc
     bars: list[Primitive] = []
     numbers: list[tuple[Series, float, tuple[float, float, float, float]]] = []
     reached: dict[tuple[str, float], float] = {}
-    for item in document.series:
+    for number, item in enumerate(document.series):
         slot = columns.index(item.stack or item.name)
-        for amount, position in item.data:
+        for at, (amount, position) in enumerate(item.data):
             upper = middle(position) - usable / 2 + slot * thickness
             lower = upper + thickness
             start = reached.get((item.stack, position), zero) if item.stack else zero
@@ -2161,6 +2161,7 @@ def _across_bars(document: Document, theme: Theme, measurer: TextMeasurer) -> Sc
                     points=((low, upper), (high, upper), (high, lower), (low, lower)),
                     fill=fills[id(item)],
                     fill_colour=inks[id(item)],
+                    item=_point_item(number, at),
                 )
             )
             numbers.append((item, amount, (low, upper, high, lower)))
