@@ -120,10 +120,25 @@ def outline(name: str, box: tuple[float, ...], x: float) -> float:
     left, top, right, bottom = box
     if name != "claim" or THEME.roles["terminal"].shape != "pill":
         return bottom
-    radius = (bottom - top) / 2
-    away = max(left + radius - x, x - (right - radius), 0.0)
-    assert away <= radius * math.sqrt(0.5) + 1e-6, "not where the cap turns steep"
-    return bottom - radius + math.sqrt(radius**2 - away**2)
+    # SVG clamps `rx` (half the height) to half the width: the caps may be elliptical.
+    rise = (bottom - top) / 2
+    across = min(rise, (right - left) / 2)
+    away = max(left + across - x, x - (right - across), 0.0)
+    assert away <= across * math.sqrt(0.5) + 1e-6, "not where the cap turns steep"
+    return bottom - rise + rise * math.sqrt(1 - (away / across) ** 2)
+
+
+def test_a_claim_narrower_than_tall_is_met_at_its_bottom() -> None:
+    document = contract()
+    document["claim"] = "\n".join("A" * 10)
+    document["points"] = [document["points"][0]]
+    document["points"][0].pop("with", None)
+    drawing = drawn(document)
+    left, top, right, bottom = drawing.claim
+    assert right - left < bottom - top
+    for connector in drawing.connectors:
+        x, y = connector.points[-1]
+        assert y == pytest.approx(outline("claim", drawing.claim, x))
 
 
 @pytest.mark.parametrize("path", REFERENCES, ids=lambda path: path.stem)

@@ -529,15 +529,19 @@ def _cap(box: _Box, theme: Theme) -> float:
     port inside its caps would leave the arrow head short of the outline.
     """
     role = CLAIM_ROLE if box.point is None else BOX_ROLES[box.point.role]
-    return box.height / 2 if theme.roles[role].shape == "pill" else 0.0
+    # SVG clamps the pill's `rx` (half its height) to half its width.
+    pill = theme.roles[role].shape == "pill"
+    return min(box.height, box.width) / 2 if pill else 0.0
 
 
 def _lift(box: _Box, cap: float, x: float) -> float:
     """How far above `box`'s bottom its outline is at `x`, under a rounded cap."""
     if not cap:
         return 0.0
+    # The cap is a quarter ellipse: `cap` across, half the box's height up.
     away = max(box.x + cap - x, x - (box.x + box.width - cap), 0.0)
-    return cap - sqrt(max(cap**2 - away**2, 0.0))
+    rise = box.height / 2
+    return rise * (1 - sqrt(max(1 - (away / cap) ** 2, 0.0)))
 
 
 def _plan(box: _Box, unit: float, cap: float = 0.0) -> _Plan:
