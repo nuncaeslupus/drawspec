@@ -22,12 +22,15 @@ a laid-out SVG leaves a hole, so it needs a re-render.
 - An item is a thing the reader points at and the document names: one array entry.
   Axes, headers, legends, ticks and gridlines are never items.
 - Key: `<what>:<id>` when the entry has an `id` (or a `name`/`path`), else
-  `<what>:<index>`. Nested entries join indexes with dots (`cause:2.1`).
+  `<what>:<index>`. Nested entries join indexes with dots (`cause:2.1`). An id that
+  spells another entry's index (`"id": "2"`) shares its key; keys only steer
+  highlighting, so the two light together, and validation does not refuse it.
 - Neighbours (lit with the item on hover, everything else faded) are only relations
   the document states: a group and its members, an edge and its ends, a brace and what
   it spans, a reference and its target. A kind with none lights the item alone.
 - `link` (https, http, relative, `#fragment`; same tab) goes on the entries marked ★,
-  where a reader would want to go somewhere; `files` already has it.
+  where a reader would want to go somewhere. `files` has a `link` field already, but it
+  is a symlink's target, not an address, so it gets no ★.
 - No new kind-specific behaviour in `interact.js`: everything above is data on the SVG.
 
 ## 3. Per kind
@@ -47,7 +50,7 @@ a laid-out SVG leaves a hole, so it needs a re-render.
 | chart | `series`, `point` (`point:<series>.<i>`) | a point lights its series | |
 | quadrant, scatter | `position` | none | ★ |
 | curve | `curve`, `span` | none | |
-| files | `entry` (`entry:<path>`) | its parent folders | (has it) |
+| files | `entry` (`entry:<path>`) | its parent folders | |
 | gantt | `task`, `group`, `edge`, `mark` | a group lights its members; an edge its two tasks; a task its edges | ★ task |
 | board | `card`, `column` | a column lights its cards | ★ card |
 | fishbone | `category`, `cause` (`cause:2.1`) | a category lights its causes; a cause its category | ★ cause |
@@ -69,7 +72,8 @@ graph kinds already do.
 ### Stepping
 
 The playground already steps `sequence`, `gitgraph` and `cycle`. Add `timeline` (entry
-by entry, in `at` order) and `journey` (stage by stage): both read in order. Nothing
+by entry, in `at` order, entries without `at` in document order) and `journey` (stage by
+stage, in document order): both read in order. Nothing
 else steps.
 
 ## 4. Collapsing a `decision`'s branches
@@ -81,7 +85,8 @@ MkDocs or GitHub page stays a complete drawing.
   each outgoing branch. Collapsing a branch removes the nodes reachable only through it
   and draws one `…` stub with the branch's label in their place; the document is
   re-rendered (about 34 ms), not hidden in place.
-- Nodes still reachable another way stay. Expanding restores the original document.
+- Nodes still reachable another way stay. Expanding a branch restores that branch
+  only; any other collapsed branch stays collapsed.
 - The share link records the collapsed branches.
 - Library: `collapse(document, branches) -> document`, a pure function, tested on the
   reference documents (every result validates).
