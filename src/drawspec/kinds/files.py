@@ -361,7 +361,7 @@ def _pill(
     x: float,
     y: float,
     primitives: list[Primitive],
-    names: list[TextRun],
+    names: list[Primitive],
     metrics: _Metrics,
     measurer: TextMeasurer,
 ) -> float:
