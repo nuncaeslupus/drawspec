@@ -93,3 +93,29 @@ def test_handle_standalone_profile_draws_the_sheet() -> None:
 
 def test_handle_bad_profile_returns_request_error() -> None:
     assert call(document=FLOW, profile="poster")["error"]["type"] == "RequestError"
+
+
+DECISION: dict[str, Any] = {
+    "version": 1,
+    "kind": "flow",
+    "nodes": [
+        {"id": "a", "text": "OK?", "role": "decision"},
+        {"id": "b", "text": "Ship"},
+        {"id": "c", "text": "Fix"},
+    ],
+    "edges": [{"from": "a", "to": "b", "label": "yes"}, {"from": "a", "to": "c"}],
+}
+
+
+def test_handle_lists_branches_and_folds_the_ones_asked() -> None:
+    whole = call(document=DECISION)
+    assert whole["branches"] == [{"index": 0, "label": "yes"}, {"index": 1, "label": "Fix"}]
+    folded = call(document=DECISION, collapse=[1])
+    assert "Fix" not in folded["svg"] and "…" in folded["svg"]
+    assert folded["branches"] == whole["branches"]
+
+
+def test_handle_refuses_a_bad_collapse() -> None:
+    assert "error" in call(document=DECISION, collapse="1")
+    assert "error" in call(document=DECISION, collapse=[True])
+    assert "error" in call(document=FLOW, collapse=[0])

@@ -459,6 +459,14 @@ the document's own, so a `sequence` steps message by message, a `cycle` arrow by
 in the order its edges are written, and a `gitgraph` commit
 line by commit line (its commits keyed by `id`, or `/steps/<n>` when they have none).
 
+In the playground, a `flow` or `lanes` with a `decision` step shows a toggle for each
+branch out of it. Folding a branch redraws the document without the steps only that
+branch reaches, with one `… <label>` note in their place; a step also reached another
+way stays. The share link keeps what is folded, and editing the document unfolds
+everything. The same fold is a library call, `drawspec.collapse.collapse(document,
+[edge index, ...])`, which returns a new document; a static SVG is always the whole
+drawing.
+
 ## Embedding the output
 
 `render --profile` picks how the SVG is written, and the choice is about where

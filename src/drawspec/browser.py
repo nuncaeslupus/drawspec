@@ -18,6 +18,7 @@ import tomllib
 import warnings
 from typing import Any
 
+from drawspec.collapse import branches, collapse
 from drawspec.emit import PROFILES
 from drawspec.errors import DrawspecError
 from drawspec.render import render, render_text
@@ -36,7 +37,10 @@ def handle(request_json: str) -> str:
 
     The request is `{"document": <JSON text or object>, "output": "svg" | "text",
     "theme": <bundled name>, "theme_toml": <TOML text>, "items": <bool>,
-    "profile": "inline" | "standalone"}`; only `document` is required. `items` asks
+    "profile": "inline" | "standalone", "collapse": [<edge index>, ...]}`; only
+    `document` is required. `collapse` folds those decision branches first (see
+    `drawspec.collapse`), and an SVG response then lists every branch that can be
+    folded under `branches`, as `{"index", "label"}`. `items` asks
     for the `data-ds-*` attributes, and `profile` picks the SVG profile, `inline` by
     default (see `drawspec.render`). The response holds exactly one of `svg`, `text` or `error`, and
     always `warnings`.
@@ -73,6 +77,11 @@ def _parse_request(request_json: str) -> dict[str, Any]:
             raise RequestError(f"the document is not JSON: {error}") from None
     if not isinstance(request.get("items", False), bool):
         raise RequestError("`items` must be true or false")
+    collapsed = request.get("collapse", [])
+    if not isinstance(collapsed, list) or not all(
+        isinstance(index, int) and not isinstance(index, bool) for index in collapsed
+    ):
+        raise RequestError("`collapse` must be a list of edge indexes")
     if request.get("profile", "inline") not in PROFILES:
         raise RequestError(f"`profile` must be one of {', '.join(PROFILES)}")
     request["document"] = document
@@ -99,13 +108,27 @@ def _render(request: dict[str, Any]) -> dict[str, Any]:
         raise RequestError("the document must be a JSON object")
     if request["output"] == "text":
         return {"text": render_text(parse_document(document))}
+    folded = document
+    if request.get("collapse"):
+        parse_document(document)  # folding assumes a valid document; this raises if not
+        folded = collapse(document, request["collapse"])
     svg = render(
-        document,
+        folded,
         _theme(request),
         request.get("profile", "inline"),
         items=request.get("items", False),
     )
-    return {"svg": svg}
+    return {"svg": svg, "branches": _branches(document)}
+
+
+def _branches(document: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every foldable branch, named by its label or else the step it leads to."""
+    edges = document.get("edges", [])
+    texts = {node.get("id"): node.get("text", node.get("id")) for node in document.get("nodes", [])}
+    return [
+        {"index": index, "label": edges[index].get("label") or texts.get(edges[index]["to"], "")}
+        for index in branches(document)
+    ]
 
 
 def _error(error: DrawspecError) -> dict[str, Any]:

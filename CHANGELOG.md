@@ -12,6 +12,10 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- **Folding a decision's branches in the playground.** A `flow` or `lanes` with a
+  `decision` step gets a toggle per branch; a folded branch is redrawn as one `…` note,
+  and the share link keeps it. `drawspec.collapse.collapse(document, branches)` does
+  the same fold as a pure function.
 - **Stepping through a `timeline` or a `journey`.** The playground's Step and Previous
   (and `interact.js`'s `step: true`) now walk a timeline entry by entry and a journey
   stage by stage, as they walk a sequence's messages.
