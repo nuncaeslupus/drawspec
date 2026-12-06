@@ -1,5 +1,12 @@
 # Session Handover
 
+## 2026-12-05/06: browser phase 4 (embedding) built
+- Spec/plan `arsenal/project/EMBED/` (#278). Merged: MkDocs plugin + Python-Markdown extension `drawspec.markdown` (#282; superfences custom fence for nested fences, `[mkdocs]` extra), `drawspec build [--dark] [--check]` + composite `action.yml` + `.pre-commit-hooks.yaml` + CI `action` job (#283).
+- Then, on the owner's ask: `docs/playground/fences.js` (`renderFences()`, fences drawn in the reader's browser) and MCP `render_document` `profile`. Sphinx/pandoc still not built.
+- Reviews: CodeRabbit found real bugs on both PRs (nested-fence errors swallowed by superfences, front-matter line offset, `flow.v1`/`flow.v2` writing one `flow.svg`); all fixed before merge. Its ~1 review/hour limit and a base change cancel a review: re-trigger after merging a stacked base.
+- Merging: the auto-mode classifier refuses `pulls/<n>/merge` unless the owner's own words in the thread name the merge; the required "CodeRabbit" check only appears after a CodeRabbit review.
+- Next: the Action is usable once a release is tagged (`make tag`), as `nuncaeslupus/drawspec@<tag>`.
+
 ## 2026-12-05 (later): browser phase 3 (links + stepping) built
 - Merged: R4 stepping in `interact.js` (#271), R3 gitgraph items (#272; key = commit id or `/steps/<n>`), R1 `link` field (#273; http(s)/relative/#fragment only), R2 links drawn as `<a href>` in SVG and `<url>` in text (#274), R5 playground Step/Previous + arrow keys for sequence and gitgraph (#275), R6 docs + MCP `items` option (#276).
 - All reviewed by Claude (CodeRabbit rate-limited). Collapse stays deferred. Next spec phase (embedding plugins) not started.

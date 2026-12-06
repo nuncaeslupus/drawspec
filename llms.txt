@@ -50,3 +50,6 @@ by name with a JSON pointer, so those mistakes cannot be expressed.
 - GitHub: `drawspec build [--dark] [--check]` draws each `*.drawspec.json` to the
   standalone `.svg` beside it; the repo is also a GitHub Action
   (`uses: nuncaeslupus/drawspec@<tag>`, `mode: check | write`) and a pre-commit hook.
+- Any other page: `renderFences()` from the playground's `fences.js` draws
+  `language-drawspec` code blocks in the reader's browser (Pyodide, ~7 MB once).
+  MCP `render_document` takes `profile: standalone` for an SVG meant for `<img>`.

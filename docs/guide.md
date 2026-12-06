@@ -594,6 +594,25 @@ hook:
     - id: drawspec-build   # add args: [--dark] if you commit dark drawings
 ```
 
+### Any other page: fences drawn in the reader's browser
+
+Where nothing can run at build time — a static host, a CMS, a hand-written page —
+the page can draw its own fences when it loads, Mermaid-style:
+
+```html
+<script type="module">
+  import { renderFences } from "https://nuncaeslupus.github.io/drawspec/docs/playground/fences.js";
+  renderFences({ interact: true });  // options: theme, items, interact, root
+</script>
+```
+
+Every `<pre><code class="language-drawspec">` (what most Markdown renderers write
+for a ` ```drawspec ` fence) and every `<pre class="drawspec">` becomes
+`<div class="drawspec">` with the inline SVG, the same bytes the command line
+writes. A refused fence stays as code, with the message and pointer after it.
+The reader downloads the runtime (Pyodide, about 7 MB, cached after the first
+visit), and only on a page that has a fence, so pre-render wherever you can.
+
 ## Exporting an image
 
 An SVG is the best form for a page you control. For everywhere else — a chat
@@ -1045,7 +1064,7 @@ tools over stdio, one per step of writing a document:
 | `get_example` | the smallest valid document of one kind — what `drawspec example <kind>` prints |
 | `get_schema` | one kind's fields, cut from the published schema with only the definitions it uses |
 | `validate_document` | would `render_document` refuse this, and **where** — every violation as `{"pointer", "message"}` |
-| `render_document` | the SVG, with the same optional `theme`, `width` and `height` — or, with `"format": "png"` (and optional `scale`, `background`), a base64 PNG image block, when the server has `drawspec[png]`; or with `"format": "text"`, the plain-text form. `"items": true` (svg only) adds the `data-ds-*` attributes of [Highlighting items](#highlighting-items) |
+| `render_document` | the SVG, with the same optional `theme`, `width` and `height` — or, with `"format": "png"` (and optional `scale`, `background`), a base64 PNG image block, when the server has `drawspec[png]`; or with `"format": "text"`, the plain-text form. `"items": true` (svg only) adds the `data-ds-*` attributes of [Highlighting items](#highlighting-items); `"profile": "standalone"` (svg only) fixes the ink for a linked `.svg` |
 
 All five are read-only; the JSON answers also come back as structured content
 matching each tool's output schema.

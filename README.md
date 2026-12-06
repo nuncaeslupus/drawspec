@@ -241,6 +241,7 @@ A typical loop: the model picks a kind, writes the JSON, calls
   (`pip install 'drawspec[mkdocs]'`, `plugins: [drawspec]`).
 - **GitHub**: `drawspec build` draws each `*.drawspec.json` to the `.svg` beside it
   (`--dark` for a dark twin, `--check` in CI); also a GitHub Action and a pre-commit hook.
+- **Any other page**: `fences.js` draws ` ```drawspec ` fences in the reader's browser.
 - **PNG** on a light, dark or transparent background (`pip install 'drawspec[png]'`).
 - **Plain text** (box-drawing or ASCII) for many kinds, including flows, state
   machines, sequences, Gantt charts, syntax diagrams, file trees and packet headers

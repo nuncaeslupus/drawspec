@@ -52,6 +52,36 @@ async function scenarios({ flow }) {
     () => "resolved",
     (error) => String(error.message),
   );
+  // The client-side fallback: two fences drawn, one refused, other code left alone.
+  const page = document.createElement("main");
+  const fence = (cls, text) => {
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.className = cls;
+    code.textContent = text;
+    pre.append(code);
+    page.append(pre);
+  };
+  fence("language-drawspec", JSON.stringify(flow));
+  fence("language-drawspec", JSON.stringify({ ...flow, edges: [{ from: "a", to: "nowhere" }] }));
+  fence("language-python", "print(1)");
+  const plain = document.createElement("pre");
+  plain.className = "drawspec";
+  plain.textContent = JSON.stringify(flow);
+  page.append(plain);
+  document.body.append(page);
+  const { renderFences } = await import("./fences.js");
+  const counts = await renderFences({ root: page, ds, items: true });
+  const expected = document.createElement("div");
+  expected.innerHTML = (await ds.render(flow, { items: true })).svg;
+  out.fences = {
+    counts,
+    drawings: [...page.querySelectorAll("div.drawspec > svg")].length,
+    tagged: page.querySelectorAll("div.drawspec [data-ds-item]").length > 0,
+    sameAsRender: page.querySelector("div.drawspec").innerHTML === expected.innerHTML,
+    refusedNote: page.querySelector("p.drawspec-error")?.textContent ?? null,
+    python: page.querySelector("code.language-python")?.textContent ?? null,
+  };
   // A runtime failure (here, a wheel that is not there) is the one thing that rejects.
   const { load } = await import("./drawspec.js");
   out.missingWheel = await load({ ...window.dsConfig, wheelURL: "./missing.whl" }).then(
