@@ -1,5 +1,5 @@
 {
-  "version": 1, "kind": "balloons", "title": "Says and thinks",
+  "version": 1, "kind": "balloons", "title": "Says and thinks", "trail": "touching",
   "speakers": [{"id": "u", "name": "Participant"}],
   "figures": true,
   "balloons": [

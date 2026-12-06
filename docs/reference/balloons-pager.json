@@ -1,5 +1,5 @@
 {
-  "version": 1, "kind": "balloons", "title": "Who paged whom",
+  "version": 1, "kind": "balloons", "title": "Who paged whom", "corners": "square",
   "speakers": [{"id": "pager", "name": "Pager"}, {"id": "lead", "name": "On-call lead"}, {"id": "eng", "name": "Engineer"}],
   "balloons": [
     {"type": "caption", "text": "03:12, Saturday"},

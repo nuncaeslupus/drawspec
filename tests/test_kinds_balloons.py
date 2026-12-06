@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import math
-from itertools import combinations
+from itertools import combinations, pairwise
 from pathlib import Path
 from typing import Any
 
@@ -462,3 +462,73 @@ def test_a_tailless_balloon_wider_than_the_drawing_is_refused() -> None:
     with pytest.raises(FitError) as caught:
         drawing(source)
     assert caught.value.pointer == "/balloons/0/text"
+
+
+def test_square_corners_draw_a_plain_rectangle() -> None:
+    source = document(corners="square", balloons=[{"by": "a", "tail": "none", "text": "Hello."}])
+    placed = drawing(source).balloons[0]
+    left, top, right, bottom = placed.box
+    for corner in ((left, top), (right, top), (right, bottom), (left, bottom)):
+        assert any(math.dist(corner, p) < 1e-6 for p in placed.outline), corner
+    assert all(
+        min(abs(p[0] - left), abs(p[0] - right)) < 1e-6
+        or min(abs(p[1] - top), abs(p[1] - bottom)) < 1e-6
+        for p in placed.outline
+    )
+    assert "/roundness" in [p for p, _ in problems(document(roundness=0.5, corners="square"))]
+
+
+def test_a_touching_trail_touches_and_an_apart_trail_has_small_gaps() -> None:
+    thought = {"by": "a", "type": "thought", "text": "Hmm, let me think about it."}
+    for trail, touching in (("touching", True), ("apart", False)):
+        circles = drawing(document(trail=trail, balloons=[thought])).balloons[0].circles
+        assert len(circles) == 3
+        for (x0, y0, r0), (x1, y1, r1) in pairwise(circles):
+            gap = math.dist((x0, y0), (x1, y1)) - r0 - r1
+            if touching:
+                assert abs(gap) < 1e-6, gap
+            else:
+                assert 0 < gap < 0.6 * r1, gap
+    assert "/trail" in [p for p, _ in problems(document(trail="near"))]
+
+
+def test_a_snake_tail_ends_in_its_shortest_stroke() -> None:
+    from drawspec.kinds.balloons import JAGGED_STOPS, snake_spine
+
+    for stops in (None, JAGGED_STOPS):
+        for bow in (4.0, -4.0, 9.0):
+            args = (stops,) if stops else ()
+            spine = snake_spine((0.0, 0.0), (-30.0, 50.0), bow, *args)
+            strokes = [math.dist(p, q) for p, q in pairwise(spine)]
+            assert len(strokes) >= 3 and strokes[-1] < min(strokes[:-1]), strokes
+
+
+def test_a_tail_leaves_the_side_away_from_its_speaker_and_crosses_diagonally() -> None:
+    for kind in ("curved", "straight", "snake"):
+        source = document(
+            balloons=[
+                {"by": "a", "tail": kind, "text": "Over here, to the left of me."},
+                {"by": "b", "tail": kind, "text": "And over here, on the right."},
+            ]
+        )
+        found = drawing(source)
+        for placed, speaker in zip(found.balloons, ("a", "b"), strict=True):
+            assert placed.tail is not None and placed.target is not None
+            (sx, sy), (ex, ey) = placed.tail
+            toward = 1.0 if placed.target[0] > placed.centre[0] else -1.0
+            assert (sx - placed.centre[0]) * toward < 0, (kind, speaker)  # far side
+            assert (ex - sx) * toward > 0 and ey > sy  # crosses toward the speaker
+            degrees = math.degrees(math.atan2(abs(ex - sx), ey - sy))
+            assert 30 <= degrees <= 61, (kind, speaker, degrees)
+
+
+def test_a_shout_has_a_jagged_tail_unless_it_is_straight() -> None:
+    def tail_points(tail: str | None) -> int:
+        shout: dict[str, Any] = {"by": "a", "type": "shout", "text": "Stop!"}
+        if tail:
+            shout["tail"] = tail
+        found = drawing(document(balloons=[shout]))
+        return len(found.balloons[0].outline)
+
+    assert tail_points(None) > tail_points("straight") + 4
+    assert tail_points("curved") == tail_points(None) == tail_points("snake")

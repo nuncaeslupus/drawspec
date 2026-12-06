@@ -75,8 +75,8 @@ TAIL_SHARE: Final = 0.55
 #: here when that is shorter, and a short gap does not shrink it to a stub. A tail is thin
 #: where it meets the balloon, never wide: its base is a tenth of the balloon's width,
 #: kept between 0.4 and 0.9 type sizes (6 to 14 px at the normal size).
-TAIL_LONGEST: Final = 0.7
-TAIL_LONGEST_TINTIN: Final = 0.6
+TAIL_LONGEST: Final = 0.85
+TAIL_LONGEST_TINTIN: Final = 0.95
 TAIL_SHORTEST: Final = 0.4
 TAIL_BASE: Final = 0.10
 """A tail's base width, as a share of the balloon's width."""
@@ -84,15 +84,32 @@ TAIL_BASE_LEAST: Final = 0.4
 TAIL_BASE_MOST: Final = 0.9
 """A tail's base width, least and most, in type sizes."""
 
+#: Where a tail leaves a balloon with a speaker below it, after Hergé: from the side of
+#: the bottom edge away from the speaker, this share of the half width off the centre, and
+#: crossing diagonally toward the speaker, between the least and the most degrees from
+#: the vertical. Balloons are set aside from their speakers by `TAIL_AIM` (the tangent of
+#: the angle wanted) times the drop, up to `LEAN_MOST` of the drawing's width.
+TAIL_OFFSET: Final = 0.5
+TAIL_LEAST_ANGLE: Final = 38.0
+TAIL_MOST_ANGLE: Final = 60.0
+TAIL_AIM: Final = 1.0
+LEAN_MOST: Final = 0.17
+
 #: How far a curved tail bows off its chord, as a share of its length, and how far a
-#: `snake` tail's kinks stand off it.
-TAIL_BOW: Final = 0.28
-SNAKE_KINK: Final = 0.2
+#: `snake` or a shout's jagged tail's kinks stand off it. The kinks fall at these shares
+#: of the way out; the last stroke, from the last kink to the point, is the shortest.
+TAIL_BOW: Final = 0.18
+SNAKE_KINK: Final = 0.13
+JAGGED_KINK: Final = 0.12
+SNAKE_STOPS: Final = (0.40, 0.74)
+JAGGED_STOPS: Final = (0.30, 0.56, 0.80)
 #: A thought's trail: the radii of its three circles, in type sizes, how far the first
-#: sits inside the cloud's edge as a share of its radius, and how far the trail bows.
-TRAIL_RADII: Final = (0.68, 0.42, 0.26)
+#: sits inside the cloud's edge as a share of its radius, how far the trail bows, and the
+#: gap `apart` leaves between circles as a share of the smaller one's radius.
+TRAIL_RADII: Final = (0.95, 0.6, 0.36)
 TRAIL_INSET: Final = 0.5
-TRAIL_BOW: Final = 0.24
+TRAIL_BOW: Final = 0.1
+TRAIL_GAP: Final = 0.45
 
 #: A thought cloud's bumps: the mean radius is chosen for about `CLOUD_BUMPS` bumps round
 #: the text's shape, between the least and the most type sizes; the radii vary by up to
@@ -439,24 +456,55 @@ def _resample(points: list[Point], spacing: float, even: bool = False) -> list[t
 
 
 def _hit(outline: list[Vertex], theta: float) -> Point:
-    """Where the ray from the centre at `theta` leaves `outline`."""
+    """Where the ray from the centre at `theta` leaves `outline`.
+
+    The outline's stored angles are only a way to find the place (a spike can turn its own
+    back on itself), so the segments about that place are searched for the farthest the
+    ray crosses.
+    """
     angles = [angle for angle, _ in outline]
     theta %= TAU
-    after = bisect_right(angles, theta) % len(outline)
-    p, q = outline[after - 1][1], outline[after][1]
+    count = len(outline)
+    after = bisect_right(angles, theta) % count
     dx, dy = _cos(theta), _sin(theta)
+    best: tuple[float, Point] | None = None
+    for k in range(after - 7, after + 7):
+        p, q = outline[k % count][1], outline[(k + 1) % count][1]
+        ex, ey = q[0] - p[0], q[1] - p[1]
+        denominator = ex * dy - ey * dx
+        if abs(denominator) < 1e-9:
+            continue
+        s = -(p[0] * dy - p[1] * dx) / denominator
+        along = (p[0] + s * ex) * dx + (p[1] + s * ey) * dy
+        if -1e-9 <= s <= 1 + 1e-9 and along > 0 and (best is None or along > best[0]):
+            best = (along, (p[0] + s * ex, p[1] + s * ey))
+    if best is not None:
+        return best[1]
+    p, q = outline[after - 1][1], outline[after][1]
     ex, ey = q[0] - p[0], q[1] - p[1]
     denominator = ex * dy - ey * dx
     if abs(denominator) < 1e-9:
         return p
-    s = -(p[0] * dy - p[1] * dx) / denominator
-    s = max(0.0, min(1.0, s))
+    s = max(0.0, min(1.0, -(p[0] * dy - p[1] * dx) / denominator))
     return (p[0] + s * ex, p[1] + s * ey)
 
 
 def _radius(outline: list[Vertex], theta: float) -> float:
     x, y = _hit(outline, theta)
     return math.hypot(x, y)
+
+
+def _bottom(outline: list[Vertex], x: float) -> Point:
+    """The point of `outline` on its lower side at abscissa `x`: the lowest it has there."""
+    best: Point | None = None
+    for k, (_, p) in enumerate(outline):
+        q = outline[(k + 1) % len(outline)][1]
+        if (p[0] - x) * (q[0] - x) > 0 or p[0] == q[0] or max(p[1], q[1]) <= 0:
+            continue
+        y = p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0])
+        if y > 0 and (best is None or y > best[1]):
+            best = (x, y)
+    return best if best is not None else _hit(outline, _atan2(1.0, x))
 
 
 def _cut(
@@ -581,6 +629,8 @@ class _Shape:
     """A rounded rectangle (the `tintin` style's speech) rather than a superellipse."""
     notched: bool = False
     """A rectangle with a notch cut from each corner (Hergé's) rather than a smooth shape."""
+    square: bool = False
+    """A plain rectangle."""
 
     @property
     def half_w(self) -> float:
@@ -600,7 +650,7 @@ def _cloud_mean(a: float, b: float, n: float, size: float) -> float:
 
 def _reach(kind: str, size: float) -> float:
     return {
-        "shout": size * 1.9,
+        "shout": size * 2.9,
         "radio": size * 0.55,
         "weak": size * 0.22,
         "thought": size * 0.6 * 1.8,
@@ -628,7 +678,12 @@ def _shape(
         "whisper",
         "caption",
     )
-    n = 2.0 + (1.0 - (0.0 if notched else roundness)) * 8.0
+    square = document.balloon_corners == "square" and balloon.type in (
+        "speech",
+        "whisper",
+        "caption",
+    )
+    n = 2.0 + (1.0 - (0.0 if notched or square else roundness)) * 8.0
     text = _said(balloon, document.balloon_case)
     reach = _reach(balloon.type, size)
     cap = max(size * 4, WIDEST * width - 2 * pad - 2 * reach)
@@ -671,13 +726,20 @@ def _shape(
         reach,
         label,
         0.35 * theme.scale["label"],
-        document.balloon_style == "tintin" and document.balloon_roundness is None and not notched,
+        document.balloon_style == "tintin"
+        and document.balloon_roundness is None
+        and not notched
+        and not square,
         notched,
+        square,
     )
 
 
 def _body(shape: _Shape, count: int = 192) -> list[Point]:
     """The smooth shape a balloon is drawn from, before spikes, waves or a tail."""
+    if shape.square:
+        a, b = shape.a, shape.b
+        return [(a, 0.0), (a, b), (0.0, b), (-a, b), (-a, 0.0), (-a, -b), (0.0, -b), (a, -b)]
     if shape.notched:
         return _notched(shape.a, shape.b, min(NOTCH * shape.size, 0.3 * min(shape.a, shape.b)))
     if shape.boxy:
@@ -685,8 +747,9 @@ def _body(shape: _Shape, count: int = 192) -> list[Point]:
     return _superellipse(shape.a, shape.b, shape.n, count)
 
 
-def _outline(shape: _Shape, seed: int) -> list[Vertex]:
-    """The balloon's outline about its centre, before any tail is spliced in."""
+def _outline(shape: _Shape, seed: int, bare: tuple[float, float] | None = None) -> list[Vertex]:
+    """The balloon's outline about its centre, before any tail is spliced in. A burst
+    leaves no spike in the angles `bare`, where its tail will cross."""
     kind, a, b, n, size = shape.balloon.type, shape.a, shape.b, shape.n, shape.size
     if kind == "caption":
         if shape.notched:
@@ -721,7 +784,7 @@ def _outline(shape: _Shape, seed: int) -> list[Vertex]:
             lift = shape.reach * _sin(TAU * waves * i / len(samples))
             points.append((p[0] + nx * lift, p[1] + ny * lift))
         return _vertices(points)
-    return _vertices(_burst(a, b, n, size, rnd))
+    return _vertices(_burst(a, b, n, size, rnd, bare))
 
 
 def _cloud(shape: _Shape, rnd: _Stream) -> list[Point]:
@@ -780,7 +843,14 @@ def _cloud(shape: _Shape, rnd: _Stream) -> list[Point]:
     return points[origin:] + points[:origin]
 
 
-def _burst(a: float, b: float, n: float, size: float, rnd: _Stream) -> list[Point]:
+def _burst(
+    a: float,
+    b: float,
+    n: float,
+    size: float,
+    rnd: _Stream,
+    bare: tuple[float, float] | None = None,
+) -> list[Point]:
     """A burst: valleys a little outside the text's shape, spikes of uneven length between.
 
     Each spike's tip lies on a ray from the burst's centre through the middle of its
@@ -801,8 +871,10 @@ def _burst(a: float, b: float, n: float, size: float, rnd: _Stream) -> list[Poin
         cx = math.copysign(focus, foot[0]) if foot[0] else 0.0
         dx, dy = foot[0] - cx, foot[1]
         norm = math.hypot(dx, dy) or 1.0
-        height = size * (0.6 + 1.1 * rnd())
+        height = size * (1.0 + 1.8 * rnd())
         points.append(valleys[i])
+        if bare is not None and (_atan2(foot[1], foot[0]) - bare[0]) % TAU <= bare[1] - bare[0]:
+            continue
         points.append((foot[0] + dx / norm * height, foot[1] + dy / norm * height))
     return points
 
@@ -812,6 +884,20 @@ def _burst(a: float, b: float, n: float, size: float, rnd: _Stream) -> list[Poin
 # --------------------------------------------------------------------------
 
 
+def snake_spine(
+    foot: Point, tip: Point, bow: float, stops: tuple[float, ...] = SNAKE_STOPS
+) -> list[Point]:
+    """The centre line of a `snake` tail, from its foot through its kinks to its point."""
+    length = _dist(foot, tip) or 1.0
+    nx, ny = -(tip[1] - foot[1]) / length, (tip[0] - foot[0]) / length
+    points = [foot]
+    for k, t in enumerate(stops):
+        p = _lerp(foot, tip, t)
+        off = bow if k % 2 == 0 else -bow
+        points.append((p[0] + nx * off, p[1] + ny * off))
+    return [*points, tip]
+
+
 def _tail_path(
     kind: str, base_a: Point, base_b: Point, tip: Point, half_width: float, bow: float = 0.0
 ) -> list[Point]:
@@ -819,7 +905,8 @@ def _tail_path(
 
     `straight` is a wedge. `curved` is a comma: both edges bend the same way, `bow` off
     the chord at the middle, and meet at the tip, so the tail tapers as it hooks. `snake`
-    is Hergé's: a wedge with two kinks of `bow`, a lightning bolt toward the speaker.
+    is Hergé's: a wedge with two kinks of `bow`, a lightning bolt toward the speaker; a
+    shout's `jagged` one has three, sharper.
     """
     foot = ((base_a[0] + base_b[0]) / 2, (base_a[1] + base_b[1]) / 2)
     axis = (tip[0] - foot[0], tip[1] - foot[1])
@@ -846,15 +933,18 @@ def _tail_path(
         left = [edge(base_a, k / steps) for k in range(1, steps)]
         right = [edge(base_b, k / steps) for k in range(steps - 1, 0, -1)]
         return [base_a, *left, tip, *right, base_b]
-    if kind == "snake":
-        # Two kinks: out to one side a third of the way, across to the other at two
-        # thirds, then home to the point; `bow` is how far they stand off the axis.
-        marks = ((0.34, bow), (0.66, -bow))
+    if kind in ("snake", "jagged"):
+        # A bolt: kinks out to one side and the other along the way, the last stroke to
+        # the point the shortest; `bow` is how far the kinks stand off the axis.
+        stops = SNAKE_STOPS if kind == "snake" else JAGGED_STOPS
+        taper = 0.6 if kind == "snake" else 0.9
+        half_width *= 1.0 if kind == "snake" else 0.7
+        marks = [(t, bow if k % 2 == 0 else -bow) for k, t in enumerate(stops)]
 
         def kinked(sign: float, t: float, off: float) -> Point:
             # The bolt keeps most of its width through the kinks and narrows to the point.
             p = _lerp(foot, tip, t)
-            reach = off + sign * half_width * _pow(1 - t, 0.6)
+            reach = off + sign * half_width * _pow(1 - t, taper)
             return (p[0] + nx * reach, p[1] + ny * reach)
 
         left = [kinked(-1.0, t, off) for t, off in marks]
@@ -1000,42 +1090,66 @@ def _clip(points: list[Point], side: str, limit: float) -> list[Point]:
     return out
 
 
-def _trail(edge: Point, end: Point, size: float, bow: float) -> list[tuple[float, float, float]]:
+def _trail_circles(size: float, touching: bool) -> tuple[list[float], list[float]]:
+    """A thought's trail before it is laid on a path: the circles' radii and how far each
+    centre is from the first's. `touching` makes each circle tangent to the next; `apart`
+    leaves a small gap of `TRAIL_GAP` of the smaller one's radius."""
+    radii = [r * size for r in TRAIL_RADII]
+    gap = 0.0 if touching else TRAIL_GAP
+    centres = [0.0]
+    for k in range(1, len(radii)):
+        centres.append(centres[-1] + radii[k - 1] + radii[k] * (1 + gap))
+    return centres, radii
+
+
+def _trail_length(size: float, touching: bool) -> float:
+    """How far a trail runs from the cloud's edge to its last circle's far side."""
+    centres, radii = _trail_circles(size, touching)
+    return radii[0] * (1 - TRAIL_INSET) + centres[-1] + radii[-1]
+
+
+def _trail(
+    edge: Point, end: Point, size: float, bow: float, touching: bool = False
+) -> list[tuple[float, float, float]]:
     """A thought's trail: three circles shrinking along a gentle arc from the cloud's edge
     at `edge` toward `end`, `bow` off the chord.
 
     The first circle is the widest and sits partly inside the cloud's edge, so that it
-    grows out of it; the others follow, a gap apart, the last one's far side at `end`.
+    grows out of it; the others follow, close together or touching.
     """
-    radii = [r * size for r in TRAIL_RADII]
+    centres, radii = _trail_circles(size, touching)
     length = _dist(edge, end)
     ux, uy = (end[0] - edge[0]) / (length or 1.0), (end[1] - edge[1]) / (length or 1.0)
     first = (
         edge[0] + ux * radii[0] * (1 - TRAIL_INSET),
         edge[1] + uy * radii[0] * (1 - TRAIL_INSET),
     )
-    run = _dist(first, end)
-    centres = [0.0, radii[0] + 1.4 * radii[1]]
-    centres.append(centres[1] + radii[1] + 1.4 * radii[2])
-    wanted = centres[-1] + radii[2]
-    if run < wanted:
-        radii = [r * run / (wanted + 1e-9) for r in radii]
-        centres = [c * run / (wanted + 1e-9) for c in centres]
-        wanted = run
-    stretch = min(1.5, run / (wanted or 1.0))
-    ax, ay = (end[0] - first[0]) / (run or 1.0), (end[1] - first[1]) / (run or 1.0)
-    pull = ((first[0] + end[0]) / 2 - ay * bow, (first[1] + end[1]) / 2 + ax * bow)
-    out = []
-    for c, r in zip(centres, radii, strict=True):
-        t = min(1.0, c * stretch / (run or 1.0))
+    span = centres[-1] or 1.0
+    last = (first[0] + ux * span, first[1] + uy * span)
+    pull = ((first[0] + last[0]) / 2 - uy * bow, (first[1] + last[1]) / 2 + ux * bow)
+
+    def at(t: float) -> Point:
         u = 1 - t
-        out.append(
-            (
-                u * u * first[0] + 2 * u * t * pull[0] + t * t * end[0],
-                u * u * first[1] + 2 * u * t * pull[1] + t * t * end[1],
-                r,
-            )
+        return (
+            u * u * first[0] + 2 * u * t * pull[0] + t * t * last[0],
+            u * u * first[1] + 2 * u * t * pull[1] + t * t * last[1],
         )
+
+    out = [(first[0], first[1], radii[0])]
+    t = 0.0
+    for k in range(1, len(radii)):
+        # The next circle sits on the arc exactly as far from the last as their gap says,
+        # so that touching circles touch however the arc bends.
+        wanted = centres[k] - centres[k - 1]
+        low, high = t, 1.5
+        for _ in range(30):
+            mid = (low + high) / 2
+            low, high = (
+                (mid, high) if _dist(at(mid), (out[-1][0], out[-1][1])) < wanted else (low, mid)
+            )
+        t = high
+        x, y = at(t)
+        out.append((x, y, radii[k]))
     return out
 
 
@@ -1077,12 +1191,12 @@ def _attach(
     return _cut(outline, theta + (after - before) / 2, (before + after) / 2, arc)
 
 
-_BASES: dict[tuple[float, float, float, float, bool, bool], list[Vertex]] = {}
+_BASES: dict[tuple[float, float, float, float, bool, bool, bool], list[Vertex]] = {}
 
 
 def _base(shape: _Shape) -> list[Vertex]:
     """The smooth outline a balloon's tail is first reckoned from, kept for reuse."""
-    key = (shape.a, shape.b, shape.size, shape.n, shape.boxy, shape.notched)
+    key = (shape.a, shape.b, shape.size, shape.n, shape.boxy, shape.notched, shape.square)
     if key not in _BASES:
         _BASES[key] = _vertices(_body(shape, 160))
     return _BASES[key]
@@ -1123,19 +1237,45 @@ class _Page:
     def ends(self, shape: _Shape, target: Point, outline: list[Vertex]) -> tuple[Point, Point]:
         """Where a tail leaves a balloon and where it stops, both relative to its centre.
 
-        A tail is at most so long (`TAIL_LONGEST` balloon heights, a voice from off the
-        panel's too) and stops short of a speaker.
+        With a speaker below, after Hergé, it leaves the bottom edge on the side away from
+        the speaker and crosses diagonally toward them, at least `TAIL_LEAST_ANGLE` and at
+        most `TAIL_MOST_ANGLE` degrees off the vertical; a voice from a side or the top
+        leaves straight toward it. A tail is at most so long (`TAIL_LONGEST` balloon
+        heights) and stops short of a speaker; a thought's trail is the length of its
+        circles.
         """
-        theta = _atan2(target[1], target[0])
-        start = _hit(outline, theta)
-        gap = _dist(start, target)
+        balloon = shape.balloon
         share = TAIL_LONGEST_TINTIN if self.document.balloon_style == "tintin" else TAIL_LONGEST
         shortest = TAIL_SHORTEST
-        if shape.balloon.type == "thought":
+        if balloon.type == "thought":
             share, shortest = max(share, 0.9), 0.65
-        longest = 2 * shape.b * share
-        reach = min(TAIL_SHARE * gap, longest) if shape.balloon.by else min(gap, longest)
-        reach = max(reach, min(2 * shape.b * shortest, 0.8 * gap))
+        if not balloon.by:
+            share = min(share, 0.7)
+        tall = shape.b + (0.8 if balloon.type == "shout" else 0.4) * shape.reach
+        longest = 2 * tall * share
+        below = bool(balloon.by) and target[1] > 0.5 * shape.b
+        if below:
+            toward = (
+                1.0
+                if target[0] > 1.0
+                else -1.0
+                if target[0] < -1.0
+                else (1.0 if shape.index % 2 else -1.0)
+            )
+            start = _bottom(outline, -toward * TAIL_OFFSET * shape.a)
+        else:
+            start = _hit(outline, _atan2(target[1], target[0]))
+        gap = _dist(start, target)
+        reach = min(TAIL_SHARE * gap, longest) if balloon.by else min(gap, longest)
+        reach = max(reach, min(2 * tall * shortest, 0.8 * gap))
+        if balloon.type == "thought":
+            reach = _trail_length(shape.size, self.document.balloon_trail == "touching")
+        if below:
+            dx, dy = target[0] - start[0], max(target[1] - start[1], 1.0)
+            degrees = math.degrees(_atan2(abs(dx), dy))
+            angle = math.radians(max(TAIL_LEAST_ANGLE, min(TAIL_MOST_ANGLE, degrees)))
+            tip = (start[0] + toward * _sin(angle) * reach, start[1] + _cos(angle) * reach)
+            return start, tip
         return start, _lerp(start, target, reach / gap if gap else 0.0)
 
     def half_tail(self, shape: _Shape) -> float:
@@ -1154,6 +1294,8 @@ class _Page:
             return "trail"
         if chosen == "straight":
             return "straight"
+        if kind == "shout":
+            return "jagged"
         if kind in ("weak", "radio"):
             return kind
         return "snake" if chosen == "snake" else "curved"
@@ -1162,9 +1304,12 @@ class _Page:
         """How far a curved tail bows off its chord, signed: away from the side it travels to,
         so it leaves the balloon steeply and hooks toward its speaker. For a `snake`, how far
         its kinks stand off the axis; for a thought, how far its trail bows."""
-        share = {"curved": TAIL_BOW, "snake": SNAKE_KINK, "trail": TRAIL_BOW}.get(
-            self.tail_style(shape)
-        )
+        share = {
+            "curved": TAIL_BOW,
+            "snake": SNAKE_KINK,
+            "jagged": JAGGED_KINK,
+            "trail": TRAIL_BOW,
+        }.get(self.tail_style(shape))
         if share is None:
             return 0.0
         length = _dist(start, tip)
@@ -1178,7 +1323,7 @@ class _Page:
         half = self.half_tail(shape)
         if style in ("curved", "trail"):
             return abs(self.bow(shape, start, tip, target)) / 2
-        if style == "snake":
+        if style in ("snake", "jagged"):
             return abs(self.bow(shape, start, tip, target))
         if style == "radio":
             return min(1.1 * half, 0.26 * _dist(start, tip))
@@ -1257,7 +1402,9 @@ class _Page:
             lean = 1.0 if preferred < middle - 1 else -1.0 if preferred > middle + 1 else None
             if lean is None:
                 lean = 1.0 if last.index % 2 else -1.0
-            preferred += lean * min(0.4 * group.wide / 2, 0.08 * width)
+            drop = anchors[balloon.by][1] - (group.tops[-1] + 2 * last.half_h)
+            aside = TAIL_AIM * drop - TAIL_OFFSET * last.a
+            preferred += lean * max(0.0, min(aside, LEAN_MOST * width))
         preferred = max(low, min(high, preferred))
         step = 4.0
         offsets = [0.0]
@@ -1336,7 +1483,16 @@ class _Page:
         half_tail = self.half_tail(last)
         count = len(members)
         start = len(self.primitives)
-        outlines = [_outline(member, member.index) for member in members]
+        bare: tuple[float, float] | None = None
+        if target is not None and kind == "shout":
+            local = (target[0] - centres[-1][0], target[1] - centres[-1][1])
+            seat, reached = self.ends(last, local, _base(last))
+            angle = _atan2(seat[1], seat[0])
+            far = _atan2(seat[1], reached[0]) + math.copysign(0.25, local[0])
+            bare = (angle - 0.15, far) if local[0] < 0 else (far, angle + 0.15)
+        outlines = [
+            _outline(member, member.index, bare if member is last else None) for member in members
+        ]
         neck = 0.85 * last.size
         windows = [
             (
@@ -1361,16 +1517,26 @@ class _Page:
         if target is not None:
             cx, cy = centres[-1]
             local = (target[0] - cx, target[1] - cy)
-            theta = _atan2(local[1], local[0])
+            first, tip = self.ends(last, local, outlines[-1])
+            theta = _atan2(first[1], first[0])
             half = _atan2(half_tail, _radius(outlines[-1], theta))
+            for _ in range(4):
+                # Where the outline slants, a fixed angle spans more than the base asked.
+                span = _dist(_hit(outlines[-1], theta - half), _hit(outlines[-1], theta + half))
+                half *= min(2 * half_tail / span, 1.0) if span > 1e-6 else 1.0
             base_a = _hit(outlines[-1], theta - half)
             base_b = _hit(outlines[-1], theta + half)
-            first, tip = self.ends(last, local, outlines[-1])
             segment = ((first[0] + cx, first[1] + cy), (tip[0] + cx, tip[1] + cy))
             end_point = segment[1]
             bow = self.bow(last, first, tip, local)
             if kind == "thought":
-                circles = _trail(segment[0], segment[1], last.size, bow)
+                circles = _trail(
+                    segment[0],
+                    segment[1],
+                    last.size,
+                    bow,
+                    self.document.balloon_trail == "touching",
+                )
                 end_point = (circles[-1][0], circles[-1][1])
                 grown = _attach(
                     pieces[-1], (circles[0][0] - cx, circles[0][1] - cy, circles[0][2]), theta

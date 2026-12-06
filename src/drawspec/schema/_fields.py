@@ -23,6 +23,7 @@ from drawspec.schema._constants import (
     BALLOON_SPEAKER_MAX,
     BALLOON_STYLES,
     BALLOON_TAILS,
+    BALLOON_TRAILS,
     BALLOON_TYPES,
     BALLOON_WORDS_MAX,
     BALLOONS_KINDS,
@@ -1187,10 +1188,13 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             description=(
                 "`curved` (a thin comma that bends toward its speaker; the default), "
                 "`straight` (a thin wedge), `snake` (Hergé's thin tail that kinks once or "
-                "twice, like lightning; the default under `style: tintin`) or `none`. A tail "
-                "is thin where it meets the balloon and tapers to a point. A `thought` always "
-                "gets its curving trail of circles: leave `tail` out to draw them, say `none` "
-                "to leave them out; `curved` and `snake` are refused. A "
+                "twice, like lightning, its last stroke the shortest; the default under "
+                "`style: tintin`) or `none`. A tail leaves the side of the balloon away from "
+                "its speaker and crosses diagonally toward them, thin where it meets the "
+                "balloon and tapering to a point. A `shout`'s tail is a jagged zigzag "
+                "(`curved` and `snake` both give it); `straight` keeps it a wedge. A "
+                "`thought` always gets its curving trail of circles: leave `tail` out to draw "
+                "them, say `none` to leave them out; `curved` and `snake` are refused. A "
                 "`caption` never has a tail. A balloon with no `by` and no `from` needs "
                 "`none`."
             ),
@@ -4306,7 +4310,7 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
             description=(
                 "0 to 1: 1 is an ellipse, 0 a rectangle with small corners, between is a "
                 "rounded square or superellipse (the TV-shaped balloon). Not with `corners: "
-                "notched`. One per document, as lettering stays "
+                "notched` or `square`. One per document, as lettering stays "
                 "consistent through a book. Overrides the `style`'s."
             ),
         ),
@@ -4315,11 +4319,21 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
             "string",
             enum=BALLOON_CORNERS,
             description=(
-                "`round` (the default: an oval, or a rounded square by `roundness`) or "
-                "`notched`: Hergé's near-rectangle with a small concave notch cut from each "
-                "corner (`roundness` then does not apply). For speech, whisper and caption "
-                "balloons; the other types keep their outlines. Default `notched` under "
-                "`style: tintin`."
+                "`round` (the default: an oval, or a rounded square by `roundness`), "
+                "`notched` (Hergé's near-rectangle with a small concave notch cut from each "
+                "corner) or `square` (a plain rectangle); `roundness` does not apply to the "
+                "last two. For speech, whisper and caption balloons; the other types keep "
+                "their outlines. Default `notched` under `style: tintin`."
+            ),
+        ),
+        FieldSpec(
+            "trail",
+            "string",
+            enum=BALLOON_TRAILS,
+            description=(
+                "How a `thought`'s trail of three circles sits: `apart` (the default: a small "
+                "gap between circles) or `touching` (each circle touches the next). One per "
+                "document."
             ),
         ),
         FieldSpec(

@@ -114,11 +114,16 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
             )
         )
 
-    if _is_number(roundness) and 0 <= roundness <= 1 and document.get("corners") == "notched":
+    if (
+        _is_number(roundness)
+        and 0 <= roundness <= 1
+        and document.get("corners") in ("notched", "square")
+    ):
         found.append(
             Violation(
                 "/roundness",
-                "`roundness` shapes round corners: with `corners` `notched` it has no effect. "
+                "`roundness` shapes round corners: with `corners` `notched` or `square` it has no "
+                "effect. "
                 "Leave one of them out.",
             )
         )
@@ -302,6 +307,7 @@ def _balloons_document(document: Mapping[str, Any]) -> Document:
             or ("round" if document.get("roundness") is not None else None)
             or tintin_default("notched", "round")
         ),
+        balloon_trail=str(document.get("trail", "apart")),
         balloon_case=str(document.get("case") or tintin_default("upper", "as-written")),
         balloon_padding=str(document.get("padding", "normal")),
         balloon_speakers=tuple(

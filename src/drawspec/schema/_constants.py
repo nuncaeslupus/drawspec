@@ -1170,9 +1170,13 @@ BALLOON_STYLES: Final = ("oval", "tintin")
 
 
 #: The corners of a speech, whisper or caption: smooth (`round`, an oval or a rounded
-#: square by `roundness`) or Hergé's `notched`, a near-rectangle with a small concave
-#: notch cut from each corner.
-BALLOON_CORNERS: Final = ("round", "notched")
+#: square by `roundness`), Hergé's `notched` (a near-rectangle with a small concave
+#: notch cut from each corner) or a plain `square` rectangle.
+BALLOON_CORNERS: Final = ("round", "notched", "square")
+
+
+#: How a thought's trail of circles sits: `apart` with small gaps, or `touching`.
+BALLOON_TRAILS: Final = ("apart", "touching")
 
 
 #: Capitals are the comic convention and Tintin's; `as-written` leaves the text alone.
@@ -1192,7 +1196,8 @@ BALLOON_ASPECTS: Final = ("wide", "round", "tall")
 
 
 #: How the tail runs: a thin comma (the default), a thin straight wedge, Hergé's `snake`
-#: (a thin tail that kinks like a lightning bolt), or none.
+#: (a thin tail that kinks like a lightning bolt), or none. A shout's tail is a jagged
+#: zigzag unless it is `straight`.
 BALLOON_TAILS: Final = ("straight", "curved", "snake", "none")
 
 

@@ -1186,7 +1186,10 @@ class Document:
     """0 (a rectangle) to 1 (an ellipse), or None for the style's own."""
 
     balloon_corners: str = "round"
-    """`round` or `notched`."""
+    """`round`, `notched` or `square`."""
+
+    balloon_trail: str = "apart"
+    """`apart` or `touching`: a thought's trail of circles."""
 
     balloon_case: str = "as-written"
     """`as-written` or `upper`."""
