@@ -1184,7 +1184,8 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             enum=BALLOON_TAILS,
             description=(
                 "`curved` (the default, a comma: a tapering wedge that bends gently toward its "
-                "speaker), `straight` (a plain wedge) or `none`. A `thought` always gets its circles (`none` leaves them out), and a "
+                "speaker), `straight` (a plain wedge) or `none`. A `thought` always gets its "
+                "circles (`none` leaves them out), and a "
                 "`caption` never has a tail. A balloon with no `by` and no `from` needs "
                 "`none`."
             ),
