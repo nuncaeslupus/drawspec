@@ -12,6 +12,11 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- **Items on the list kinds.** `--items` now tags `stack`, `columns`, `timeline` (entries
+  and spans), `pyramid`, `rings`, `funnel`, `pie`, `waterfall`, `meter`, `rag`, `clock`,
+  `packet`, `coverage`, `journey` and `numberline` (points and ranges). A new
+  `data-ds-with` attribute names other items lit with this one (a span's entries), and
+  `interact.js` gives every item that is not an edge a tab stop.
 - **`--items` tags `cycle`, `automaton`, `argument`, `sankey`, `usecase`, `wardley`,
   `pert`, `network` and `familytree`** (a stroke that joins more than two nodes names the
   rest in a new `data-ds-also` JSON array, which `interact.js` follows), so the playground highlights an item with what it connects

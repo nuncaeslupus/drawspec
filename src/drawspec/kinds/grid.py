@@ -27,6 +27,7 @@ from drawspec.errors import DrawspecError, FitError
 from drawspec.geometry import Box, normalise, size_box
 from drawspec.kinds.common import box_primitives, level_tones, line_bounds, text_runs, toned
 from drawspec.legend import Entry, entries_for, height_of, primitives_for
+from drawspec.scene import Item as SceneItem
 from drawspec.scene import (
     Path,
     Polygon,
@@ -36,6 +37,7 @@ from drawspec.scene import (
     TextRun,
     TextSpan,
     centred_lines,
+    tagged,
 )
 from drawspec.schema import Cell, Document, Item
 from drawspec.text.measure import TextMeasurer
@@ -80,6 +82,11 @@ def grid_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
     if document.kind == "matrix":
         return _matrix(document, theme, measurer)
     raise DrawspecError(f"{document.kind!r} is not a grid kind")
+
+
+def _entry(document: Document, index: int) -> SceneItem:
+    """The item a stack, columns or timeline entry is: `item:<id>`, or its index."""
+    return SceneItem.entry("item", document.items[index].id or index)
 
 
 def _canvas_width(document: Document, theme: Theme) -> float:
@@ -136,10 +143,11 @@ def _stack(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
     primitives: list[Primitive] = []
     y = 0.0
     tones = level_tones([item.role for item in document.items], theme)
-    for box, tone in zip(boxes, tones, strict=True):
+    for index, (box, tone) in enumerate(zip(boxes, tones, strict=True)):
         # Full width, not the width its own text happened to need.
         placed = box.resized(width=width).moved_to(0.0, y)
-        primitives.extend(toned(part, tone) for part in box_primitives(placed, theme, measurer))
+        parts = (toned(part, tone) for part in box_primitives(placed, theme, measurer))
+        primitives.extend(tagged(parts, _entry(document, index)))
         y += placed.height + gap
 
     return _scene(document, primitives, width, max(y - gap, 0.0))
@@ -180,7 +188,7 @@ def _columns(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
         placed = box.resized(width=column, height=heights[index] if heights else None).moved_to(
             (column + gutter) * index, top
         )
-        primitives.extend(box_primitives(placed, theme, measurer))
+        primitives.extend(tagged(box_primitives(placed, theme, measurer), _entry(document, index)))
 
     return _scene(document, primitives, width, tallest)
 
@@ -273,16 +281,21 @@ def _timeline(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene
         # axis: a tick that starts in the gap says a moment happened *somewhere*
         # along here, and the reader is left to pair each label with the nearest
         # mark by eye. Touching both, it says which moment is which.
-        primitives.append(Path(AXIS_ROLE, points=((centre, band), (centre, axis_y + tick / 2))))
+        item = _entry(document, index)
+        primitives.append(
+            Path(AXIS_ROLE, points=((centre, band), (centre, axis_y + tick / 2)), item=item)
+        )
         alto = heights[index] if heights else None
         placed = box.resized(width=label_width, height=alto).moved_to(
             centre - label_width / 2, band - (alto if alto else natural)
         )
-        primitives.extend(box_primitives(placed, theme, measurer))
+        primitives.extend(tagged(box_primitives(placed, theme, measurer), item))
 
     below = axis_y + tick / 2
     if notes:
-        primitives.extend(_note_runs(notes, centres, below + theme.box.padding.top))
+        runs = _note_runs(notes, centres, below + theme.box.padding.top)
+        for index, run in runs:
+            primitives.extend(tagged(run, _entry(document, index)))
         below += theme.box.padding.top + _note_band(notes)
 
     if document.spans:
@@ -330,6 +343,15 @@ def _span_bars(
 
     lanes: list[list[tuple[float, float]]] = []
     placed: list[tuple[int, float, float, str]] = []
+    # A span lights the entries whose marks it runs between, both ends included.
+    inside = [
+        tuple(
+            _entry(document, index).key
+            for index, centre in enumerate(centres)
+            if centres[order[span.start]] <= centre <= centres[order[span.end]]
+        )
+        for span in document.spans
+    ]
     for span in document.spans:
         left, right = centres[order[span.start]], centres[order[span.end]]
         for index, lane in enumerate(lanes):
@@ -350,13 +372,14 @@ def _span_bars(
 
     depth = gap + band + gap
     primitives: list[Primitive] = []
-    for (row, left, right, _), block in zip(placed, blocks, strict=True):
+    for number, ((row, left, right, _), block) in enumerate(zip(placed, blocks, strict=True)):
         base = top + gap + row * depth
         bar = base + band + gap / 2
-        primitives.append(Path(AXIS_ROLE, points=((left, bar), (right, bar))))
+        drawn: list[Primitive] = [Path(AXIS_ROLE, points=((left, bar), (right, bar)))]
         for end in (left, right):
-            primitives.append(Path(AXIS_ROLE, points=((end, bar - cap / 2), (end, bar + cap / 2))))
-        primitives.extend(centred_lines(block, (left + right) / 2, base, AXIS_ROLE, "label"))
+            drawn.append(Path(AXIS_ROLE, points=((end, bar - cap / 2), (end, bar + cap / 2))))
+        drawn.extend(centred_lines(block, (left + right) / 2, base, AXIS_ROLE, "label"))
+        primitives.extend(tagged(drawn, SceneItem.entry("span", number, inside[number])))
     return primitives, top + gap + len(lanes) * depth
 
 
@@ -383,32 +406,39 @@ def _note_band(notes: list[TextBlock | None]) -> float:
     return max((block.height for block in notes if block), default=0.0)
 
 
-def _note_runs(notes: list[TextBlock | None], centres: list[float], top: float) -> list[Primitive]:
+def _note_runs(
+    notes: list[TextBlock | None], centres: list[float], top: float
+) -> list[tuple[int, tuple[Primitive, ...]]]:
     """One centred line per line of each note, under its own tick.
 
     Anchored at the centre rather than placed by a measured left edge, for the
     reason `text_runs` is: a reader whose page substitutes the font gets
     different widths, and the arithmetic belongs to whoever has the font.
     """
-    runs: list[Primitive] = []
-    for block, centre in zip(notes, centres, strict=True):
+    runs: list[tuple[int, tuple[Primitive, ...]]] = []
+    for entry, (block, centre) in enumerate(zip(notes, centres, strict=True)):
         if block is None:
             continue
         for index, line in enumerate(block.lines):
             if not line.spans:
                 continue
             runs.append(
-                TextLine(
-                    "step",
-                    x=centre,
-                    y=top + index * block.advance + block.ascent,
-                    spans=tuple(
-                        TextSpan(text=span.text, font=span.font, weight=span.weight)
-                        for span in line.spans
-                        if span.text
+                (
+                    entry,
+                    (
+                        TextLine(
+                            "step",
+                            x=centre,
+                            y=top + index * block.advance + block.ascent,
+                            spans=tuple(
+                                TextSpan(text=span.text, font=span.font, weight=span.weight)
+                                for span in line.spans
+                                if span.text
+                            ),
+                            level="label",
+                            anchor="middle",
+                        ),
                     ),
-                    level="label",
-                    anchor="middle",
                 )
             )
     return runs

@@ -31,7 +31,17 @@ from typing import Final
 from drawspec.charts import AXIS_ROLE, FURNITURE_ROLE
 from drawspec.errors import FitError
 from drawspec.kinds.treemap import bold
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextLine, TextSpan
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextLine,
+    TextSpan,
+    tag_since,
+)
 from drawspec.schema import ClockFace, Document, clock_minutes
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -359,6 +369,7 @@ def clock_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> C
         row_bottom = cy + radius
         for slot, index in enumerate(members):
             face = faces[index]
+            drawn, lines = len(primitives), len(texts)
             cx = offset + column * (slot + 0.5)
             centres.append((cx, cy, radius))
 
@@ -469,6 +480,8 @@ def clock_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> C
                     (cx - written.width / 2, top, cx + written.width / 2, top + written.height)
                 )
                 top += written.height
+            tag_since(primitives, drawn, Item.entry("clock", index))
+            tag_since(texts, lines, Item.entry("clock", index))
             row_bottom = max(row_bottom, top if top > cy + radius + gap else cy + radius + 1.0)
         row_top = row_bottom + 2 * gap
 

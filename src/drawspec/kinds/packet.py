@@ -41,7 +41,17 @@ from typing import Final
 
 from drawspec.charts import FURNITURE_ROLE
 from drawspec.errors import FitError
-from drawspec.scene import Path, Polygon, Primitive, Scene, TextLine, TextRun, TextSpan
+from drawspec.scene import (
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextLine,
+    TextRun,
+    TextSpan,
+    tag_since,
+)
 from drawspec.schema import Document, PacketField
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, bold_lines, wrap
@@ -395,6 +405,7 @@ def packet_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> 
     cell_boxes: list[Box] = []
     reserved_fill = theme.packet.reserved_fill
     for index, piece in enumerate(pieces):
+        _at_primitives, _at_texts = len(primitives), len(texts)
         written = fields[piece.field]
         left, right = piece.start * bit, piece.end * bit
         top, low = tops[piece.row], tops[piece.row] + heights[piece.row]
@@ -503,6 +514,9 @@ def packet_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> 
                         block_top + repeat.height,
                     )
                 )
+        _item = Item.entry("field", piece.field)
+        tag_since(primitives, _at_primitives, _item)
+        tag_since(texts, _at_texts, _item)
 
     for (x1, y1, x2, y2), role in segments.items():
         primitives.append(Path(role, points=((x1, y1), (x2, y2))))

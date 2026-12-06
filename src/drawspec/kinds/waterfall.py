@@ -32,7 +32,18 @@ from typing import Final
 
 from drawspec.charts import AXIS_ROLE, CHART_ASPECT, FURNITURE_ROLE, TARGET_TICKS, _nice_step
 from drawspec.errors import FitError
-from drawspec.scene import Path, Polygon, Primitive, Scene, TextLine, TextRun, TextSpan
+from drawspec.scene import (
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextLine,
+    TextRun,
+    TextSpan,
+    tag_since,
+    tagged,
+)
 from drawspec.schema import Document, WaterfallBar
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -173,6 +184,7 @@ def waterfall_drawing(document: Document, theme: Theme, measurer: TextMeasurer) 
     fills = {"total": 0, "rise": 1, "fall": 2}
     for index, (bar, (start, end), sort) in enumerate(zip(bars, spans, sorts, strict=True)):
         middle = plot_left + band * (index + 0.5)
+        drawn, written = len(primitives), len(texts)
         left, right = middle - bar_width / 2, middle + bar_width / 2
         top, bottom = y_of(max(start, end)), y_of(min(start, end))
         boxes.append((left, top, right, bottom))
@@ -204,6 +216,8 @@ def waterfall_drawing(document: Document, theme: Theme, measurer: TextMeasurer) 
                 weight="bold" if bar.role == "emphasis" else "normal",
             )
         )
+        tag_since(primitives, drawn, Item.entry("bar", index))
+        tag_since(texts, written, Item.entry("bar", index))
 
     connectors: list[tuple[float, float, float]] = []
     for index in range(len(bars) - 1):
@@ -253,7 +267,7 @@ def waterfall_drawing(document: Document, theme: Theme, measurer: TextMeasurer) 
         placed.append(
             (middle - block.width / 2, name_top, middle + block.width / 2, name_top + block.height)
         )
-        texts.extend(_centred(block, middle, name_top))
+        texts.extend(tagged(_centred(block, middle, name_top), Item.entry("bar", index)))
 
     scene = Scene(
         width=width,

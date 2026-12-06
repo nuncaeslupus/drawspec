@@ -368,6 +368,8 @@ def _item_attributes(item: Item) -> list[tuple[str, str]]:
         pairs += [("data-ds-from", item.ends[0]), ("data-ds-to", item.ends[1])]
         if item.more:
             pairs.append(("data-ds-also", json.dumps(list(item.more), ensure_ascii=False)))
+    if item.touches:
+        pairs.append(("data-ds-with", json.dumps(list(item.touches), ensure_ascii=False)))
     return pairs
 
 

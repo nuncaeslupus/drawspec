@@ -16,7 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
-from drawspec.scene import Ellipse, Primitive, Scene, TextLine, TextSpan, moved
+from drawspec.scene import Ellipse, Item, Primitive, Scene, TextLine, TextSpan, moved, tag_since
 from drawspec.schema import Document
 from drawspec.schema.kind_coverage import coverage_lattice
 from drawspec.text.measure import TextMeasurer
@@ -64,7 +64,8 @@ def coverage_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
     words = max(1.6 * radius * (1 - 2 * overlap), 0.6 * radius)
     primitives: list[Primitive] = []
     texts: list[Primitive] = []
-    for cell, (cx, cy) in zip(cells, centres, strict=True):
+    for index, (cell, (cx, cy)) in enumerate(zip(cells, centres, strict=True)):
+        drawn, written = len(primitives), len(texts)
         primitives.append(Ellipse(cell.role, cx=cx, cy=cy, rx=radius, ry=radius))
         if document.coverage_centre_marks:
             primitives.append(
@@ -86,6 +87,9 @@ def coverage_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
                 else cy - block.height / 2
             )
             texts.extend(_lines(block, cx, top, cell.role))
+        item = Item.entry("cell", cell.id or index)
+        tag_since(primitives, drawn, item)
+        tag_since(texts, written, item)
 
     left = min(x for x, _ in centres) - radius
     right = max(x for x, _ in centres) + radius

@@ -59,8 +59,14 @@ function state(id) {
       window.disposeTagged = enhance(document.getElementById("tagged"));
       window.disposePlain = enhance(document.getElementById("plain"));
       enhance(document.getElementById("family"));
+      enhance(document.getElementById("timeline"));
     });
     const out = {};
+    // `data-ds-with`: a span lights the entries it covers, and an entry its spans.
+    await page.focus('#timeline [data-ds-item="span:0"]');
+    out.timelineSpan = await page.evaluate(state, "timeline");
+    await page.focus('#timeline [data-ds-item="item:a"]');
+    out.timelineEntry = await page.evaluate(state, "timeline");
     // A stroke with `data-ds-also` lights for every node it names.
     await page.focus('#family [data-ds-item="node:kid"]');
     out.familyKid = await page.evaluate(state, "family");

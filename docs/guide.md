@@ -383,6 +383,7 @@ it. It is off by default, and without it the SVG is byte for byte the same.
 data-ds-item="node:T1"                                  # a node, by its id
 data-ds-item="edge:3" data-ds-from="T1" data-ds-to="T2" # an edge, by its index in `edges`
 data-ds-also='["kid"]'                                  # more nodes the same stroke joins
+data-ds-item="span:0" data-ds-with='["item:a","item:b"]' # other items lit with this one
 ```
 
 Tagged kinds: `flow`, `states`, `lanes`, `tree`, `sequence` (a message is an edge,
@@ -408,6 +409,15 @@ and, in `data-ds-also`, every child, and a child's drop is `edge:<n>/<child>` jo
 partners and that child, so hovering a parent lights the couple's lines and their
 children's drops, and hovering a child lights its own drop and its parents' lines.
 Frames, legends, titles and branch names carry nothing.
+
+The list kinds tag each entry as `<what>:<id>`, or `<what>:<index>` when it has no
+id: `stack`, `columns` and `timeline` an `item`, `pyramid` a `level`, `rings` a `ring`,
+`funnel` and `journey` a `stage` (a funnel's gate line goes with the stage above it),
+`pie` a `part`, `waterfall` a `bar`, `meter` a `meter`, `rag` a `row`, `clock` a `clock`,
+`packet` a `field` (every row's piece of it), `coverage` a `cell` and `numberline` a
+`point` and a `range`. A timeline `span:<n>` names, in `data-ds-with`, the entries it
+runs between, so hovering it lights them and hovering one of them lights its spans.
+Axes, ticks, headers and captions carry nothing.
 
 `docs/playground/interact.js` turns those attributes into hover and focus
 highlighting, with no build step:

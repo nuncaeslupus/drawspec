@@ -5,7 +5,8 @@
 //   dispose();  // back to the static drawing
 //
 // Hovering or focusing an item highlights it with what it touches (a node with
-// its edges, an edge with its two nodes) and fades everything else. Only opacity
+// its edges, an edge with its two nodes, a group with its members) and fades
+// everything else. Only opacity
 // changes, never a colour, so any theme reads the same. An SVG without
 // `data-ds-item` attributes is left alone. `onChange(key)` hears each change of
 // highlight: the item's key (`node:T1`, `edge:3`), or null when it clears.
@@ -55,13 +56,25 @@ export function enhance(
       link(`node:${end}`, key);
       link(key, `node:${end}`);
     }
+    // `data-ds-with`: a JSON array of other items, by key, lit with this one
+    // (a group's members, a span's entries); the relation goes both ways.
+    let together = [];
+    try {
+      together = JSON.parse(element.getAttribute("data-ds-with") ?? "[]");
+    } catch {}
+    for (const other of together) {
+      link(other, key);
+      link(key, other);
+    }
   }
   // Everything drawn, patterns' insides excepted: what fades.
   const drawn = [...svg.querySelectorAll(SHAPES)].filter((e) => !e.closest("defs"));
   const opacity = new Map(drawn.map((e) => [e, e.style.opacity]));
   // A box drawn as an outline only takes the pointer on its line; make its
   // inside count too, so hovering anywhere on a node finds it.
-  const boxes = tagged.filter((e) => e.getAttribute("data-ds-item").startsWith("node:"));
+  const boxes = tagged.filter(
+    (e) => !e.hasAttribute("data-ds-from") && !e.getAttribute("data-ds-item").startsWith("edge:"),
+  );
   const pointer = new Map(boxes.map((e) => [e, e.style.pointerEvents]));
   if (hover) for (const box of boxes) box.style.pointerEvents = "all";
 
@@ -148,11 +161,11 @@ export function enhance(
     });
   }
 
-  // One tab stop per node: its first drawn element.
+  // One tab stop per item that is not an edge: its first drawn element.
   const stops = [];
   if (focus) {
     for (const [key, elements] of byItem) {
-      if (!key.startsWith("node:")) continue;
+      if (key.startsWith("edge:")) continue;
       const stop = elements[0];
       stops.push([stop, stop.getAttribute("tabindex")]);
       stop.setAttribute("tabindex", "0");
