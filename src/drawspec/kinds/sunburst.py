@@ -34,7 +34,7 @@ from typing import Final
 
 from drawspec.charts import FURNITURE_ROLE
 from drawspec.errors import FitError
-from drawspec.scene import Polygon, Primitive, Scene, TextRun
+from drawspec.scene import Item, Polygon, Primitive, Scene, TextRun
 from drawspec.schema import Document, SunburstNode
 from drawspec.text.measure import TextMeasurer
 from drawspec.theme import Theme
@@ -77,6 +77,12 @@ HUB_SHARE: Final = 0.13
 ARC_STEP: Final = 2.0
 
 
+def _item(segment: _Segment) -> Item:
+    """`node:<path>`, naming its parent: hovering lights the parent and the children."""
+    parent = segment.path.rpartition(".")[0]
+    return Item.entry("node", segment.path, (f"node:{parent}",) if parent else ())
+
+
 @dataclass
 class _Segment:
     """One sector, as it is laid out: tree facts first, geometry filled in."""
@@ -95,6 +101,8 @@ class _Segment:
     rotate: float = 0.0
     anchor: str = "start"
     pivot: tuple[float, float] = (0.0, 0.0)
+    path: str = ""
+    """Its place in the tree, indexes joined by dots: `0.2.1`."""
 
 
 @dataclass(frozen=True)
@@ -135,7 +143,9 @@ def sunburst_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
     leaves = sum(_leaves(node) for node in document.sunburst_nodes)
     slice_angle = 360.0 / leaves
 
-    def assign(nodes: tuple[SunburstNode, ...], depth: int, start: float, ancestor: int) -> None:
+    def assign(
+        nodes: tuple[SunburstNode, ...], depth: int, start: float, ancestor: int, prefix: str = ""
+    ) -> None:
         """Lay `nodes` out from `start`, each spanning its leaves, children within."""
         angle = start
         for index, node in enumerate(nodes):
@@ -143,10 +153,19 @@ def sunburst_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
             weight = _leaves(node)
             span = weight * slice_angle
             segments.append(
-                _Segment(node.text, depth, top, angle, angle + span, weight, not node.children)
+                _Segment(
+                    node.text,
+                    depth,
+                    top,
+                    angle,
+                    angle + span,
+                    weight,
+                    not node.children,
+                    path=f"{prefix}{index}",
+                )
             )
             if node.children:
-                assign(node.children, depth + 1, angle, top)
+                assign(node.children, depth + 1, angle, top, f"{prefix}{index}.")
             angle += span
 
     assign(document.sunburst_nodes, 1, 0.0, 0)
@@ -252,6 +271,7 @@ def sunburst_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
                 fill_colour=theme.mark.colour_for(segment.ancestor % len(fills)),
                 fill_opacity=0.5,
                 region=True,
+                item=_item(segment),
             )
         )
 
@@ -311,6 +331,7 @@ def sunburst_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
                 anchor=segment.anchor,
                 rotate=segment.rotate,
                 size=segment.font,
+                item=_item(segment),
             )
         )
 

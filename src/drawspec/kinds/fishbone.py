@@ -40,7 +40,7 @@ from typing import Final
 from drawspec.errors import FitError
 from drawspec.geometry import Box, size_box
 from drawspec.kinds.common import outline, text_runs
-from drawspec.scene import Path, Primitive, Scene, TextLine, TextSpan, moved
+from drawspec.scene import Item, Path, Primitive, Scene, TextLine, TextSpan, moved, tagged
 from drawspec.schema import Cause, Document
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, bold_lines, wrap
@@ -302,7 +302,10 @@ def _attempt(
         far = (junction - bone.run, sign * bone.length)
         heavy: tuple[float, float] | None = None
         causes_drawn: list[CauseDrawn] = []
-        for cause, block, left, top, tick, bone_x in bone.causes:
+        # A cause lights its category, and so the category all its causes.
+        category = Item.entry("category", number)
+        for place, (cause, block, left, top, tick, bone_x) in enumerate(bone.causes):
+            item = Item.entry("cause", f"{number}.{place}", (category.key,))
             open_end = (junction + left, tick)
             on_bone = (junction + bone_x, tick)
             role = (
@@ -312,9 +315,9 @@ def _attempt(
                 if cause.role == "note"
                 else theme.fishbone.cause
             )
-            primitives.append(Path(role, points=(open_end, on_bone)))
+            primitives.append(Path(role, points=(open_end, on_bone), item=item))
             text_left = junction + left + overhang
-            texts.extend(_lines(block, text_left + block.width, top, cause.role))
+            texts.extend(tagged(_lines(block, text_left + block.width, top, cause.role), item))
             causes_drawn.append(
                 CauseDrawn(
                     text=(text_left, top, text_left + block.width, top + block.height),
@@ -326,12 +329,12 @@ def _attempt(
                 heavy = on_bone
         point = (junction, 0.0)
         if heavy is None:
-            primitives.append(Path(theme.fishbone.bone, points=(far, point)))
+            primitives.append(Path(theme.fishbone.bone, points=(far, point), item=category))
         else:
-            primitives.append(Path(theme.fishbone.bone, points=(far, heavy)))
-            primitives.append(Path(theme.fishbone.spine, points=(heavy, point)))
+            primitives.append(Path(theme.fishbone.bone, points=(far, heavy), item=category))
+            primitives.append(Path(theme.fishbone.spine, points=(heavy, point), item=category))
         label_top = far[1] - label_gap - bone.label.height if bone.above else far[1] + label_gap
-        texts.extend(_centred(bone.label, far[0], label_top))
+        texts.extend(tagged(_centred(bone.label, far[0], label_top), category))
         drawn.append(
             BoneDrawn(
                 far=far,
