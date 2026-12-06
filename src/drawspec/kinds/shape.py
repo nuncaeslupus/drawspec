@@ -41,7 +41,8 @@ from typing import Final
 from drawspec.errors import DrawspecError, FitError
 from drawspec.geometry import Box, size_box
 from drawspec.kinds.common import level_tones, text_runs, toned
-from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextRun
+from drawspec.scene import Ellipse, Path, Polygon, Primitive, Scene, TextRun, tagged
+from drawspec.scene import Item as SceneItem
 from drawspec.schema import Document, Item, sankey_amount
 from drawspec.text.measure import TextMeasurer
 from drawspec.theme import Theme
@@ -309,10 +310,13 @@ def _pyramid(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
                 tones[index],
             )
         )
+        primitives[-1] = replace(primitives[-1], item=SceneItem.entry("level", index))
         placed = box.resized(width=top_width, height=level_height).moved_to(
             middle - max(top_width, box.width) / 2, top
         )
-        primitives.extend(text_runs(placed, theme, measurer))
+        primitives.extend(
+            tagged(text_runs(placed, theme, measurer), SceneItem.entry("level", index))
+        )
 
     return Scene(
         width=width,
@@ -492,6 +496,7 @@ def _funnel_down(document: Document, theme: Theme, measurer: TextMeasurer) -> Sc
                 (middle - span(index + 1) / 2, (index + 1) * stage_height),
             ),
             tone,
+            SceneItem.entry("stage", index),
         )
         for index, (stage, tone) in enumerate(
             zip(stages, level_tones([stage.role for stage in stages], theme), strict=True)
@@ -512,12 +517,15 @@ def _funnel_down(document: Document, theme: Theme, measurer: TextMeasurer) -> Sc
     for index in range(1, count):
         gate = index * stage_height
         primitives.extend(
-            _gate_divider(
-                stages[index - 1].gate,
-                (middle - span(index) / 2, gate),
-                (middle + span(index) / 2, gate),
-                theme,
-                measurer,
+            tagged(
+                _gate_divider(
+                    stages[index - 1].gate,
+                    (middle - span(index) / 2, gate),
+                    (middle + span(index) / 2, gate),
+                    theme,
+                    measurer,
+                ),
+                SceneItem.entry("stage", index - 1),
             )
         )
     for index, box in enumerate(boxes):
@@ -526,7 +534,9 @@ def _funnel_down(document: Document, theme: Theme, measurer: TextMeasurer) -> Sc
         placed = box.resized(width=narrow, height=stage_height).moved_to(
             middle - max(narrow, box.width) / 2, top
         )
-        primitives.extend(text_runs(placed, theme, measurer))
+        primitives.extend(
+            tagged(text_runs(placed, theme, measurer), SceneItem.entry("stage", index))
+        )
 
     return Scene(
         width=width,
@@ -591,6 +601,7 @@ def _funnel_right(document: Document, theme: Theme, measurer: TextMeasurer) -> S
                     (near, middle + edge(near)),
                 ),
                 tone,
+                SceneItem.entry("stage", index),
             )
         )
     primitives.append(
@@ -607,12 +618,15 @@ def _funnel_right(document: Document, theme: Theme, measurer: TextMeasurer) -> S
     for index in range(1, count):
         gate = index * slice_width
         primitives.extend(
-            _gate_divider(
-                stages[index - 1].gate,
-                (gate, middle - edge(gate)),
-                (gate, middle + edge(gate)),
-                theme,
-                measurer,
+            tagged(
+                _gate_divider(
+                    stages[index - 1].gate,
+                    (gate, middle - edge(gate)),
+                    (gate, middle + edge(gate)),
+                    theme,
+                    measurer,
+                ),
+                SceneItem.entry("stage", index - 1),
             )
         )
     for index, box in enumerate(boxes):
@@ -628,7 +642,9 @@ def _funnel_right(document: Document, theme: Theme, measurer: TextMeasurer) -> S
         placed = box.resized(width=slice_width).moved_to(
             index * slice_width, middle - box.height / 2
         )
-        primitives.extend(text_runs(placed, theme, measurer))
+        primitives.extend(
+            tagged(text_runs(placed, theme, measurer), SceneItem.entry("stage", index))
+        )
 
     return Scene(
         width=width,
@@ -640,7 +656,9 @@ def _funnel_right(document: Document, theme: Theme, measurer: TextMeasurer) -> S
     )
 
 
-def _stage_region(role: str, points: tuple[tuple[float, float], ...], tone: float) -> Polygon:
+def _stage_region(
+    role: str, points: tuple[tuple[float, float], ...], tone: float, item: SceneItem | None = None
+) -> Polygon:
     """One funnel stage's grade: an unoutlined region, the ink at part opacity."""
     return Polygon(
         role,
@@ -649,6 +667,7 @@ def _stage_region(role: str, points: tuple[tuple[float, float], ...], tone: floa
         fill_colour="currentColor",
         fill_opacity=tone,
         region=True,
+        item=item,
     )
 
 
@@ -684,8 +703,20 @@ def _rings(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
     radii = _ring_radii(extent, count)
 
     primitives: list[Primitive] = [
-        toned(Ellipse(item.role, cx=centre, cy=centre, rx=ring, ry=ring), alpha)
-        for item, ring, alpha in zip(rings, radii, _ring_alphas(rings, theme), strict=True)
+        toned(
+            Ellipse(
+                item.role,
+                cx=centre,
+                cy=centre,
+                rx=ring,
+                ry=ring,
+                item=SceneItem.entry("ring", index),
+            ),
+            alpha,
+        )
+        for index, (item, ring, alpha) in enumerate(
+            zip(rings, radii, _ring_alphas(rings, theme), strict=True)
+        )
     ]
 
     for index, (item, ring) in enumerate(zip(rings, radii, strict=True)):
@@ -703,7 +734,9 @@ def _rings(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
                 lead=_peers_lead(rings),
             )
             placed = box.resized(width=span).moved_to(centre - span / 2, centre - box.height / 2)
-            primitives.extend(text_runs(placed, theme, measurer))
+            primitives.extend(
+                tagged(text_runs(placed, theme, measurer), SceneItem.entry("ring", index))
+            )
             continue
 
         inner = radii[index + 1]
@@ -730,7 +763,9 @@ def _rings(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
                 f"diagram more width."
             )
         placed = box.resized(width=span).moved_to(centre - span / 2, label_centre - box.height / 2)
-        primitives.extend(text_runs(placed, theme, measurer))
+        primitives.extend(
+            tagged(text_runs(placed, theme, measurer), SceneItem.entry("ring", index))
+        )
 
     return Scene(
         width=extent,
