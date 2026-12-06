@@ -35,7 +35,7 @@ from typing import Final
 
 from drawspec.charts import AXIS_ROLE, FURNITURE_ROLE
 from drawspec.errors import FitError
-from drawspec.scene import Path, Polygon, Primitive, Scene, TextLine, TextSpan
+from drawspec.scene import Item, Path, Polygon, Primitive, Scene, TextLine, TextSpan, tag_since
 from drawspec.schema import TIMING_HOLD, Document, TimingSignal
 from drawspec.text.measure import TextMeasurer
 from drawspec.textgrid import (
@@ -298,6 +298,8 @@ def timing_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> 
             y += line.height * 1.15
             group_tops[signal.group] = (y, y)
         top = y
+        signal_item = Item.entry("signal", index)
+        drawn, written = len(primitives), len(texts)
         height = (len(signal.states) - 1) * pitch if signal.lane == "state" else lane_height
         bottom = top + height
         lanes.append((top, bottom))
@@ -345,7 +347,12 @@ def timing_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> 
             group_tops[signal.group] = (group_tops[signal.group][0], bottom)
         y = bottom
 
-        # The intervals measured on this signal, in rows under its lane.
+        tag_since(primitives, drawn, signal_item)
+        tag_since(texts, written, signal_item)
+
+        # The intervals measured on this signal, in rows under its lane; each
+        # lights the signal it measures.
+        numbers = by_signal.get(signal.text, [])
         mine = [document.timing_intervals[position] for position in by_signal.get(signal.text, [])]
         if mine:
             extents = []
@@ -357,7 +364,8 @@ def timing_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> 
             rows = _pack(extents, unit * 1.5)
             span_height = small.height + unit * 7
             base = y + unit * 5
-            for interval, row in zip(mine, rows, strict=True):
+            for number, interval, row in zip(numbers, mine, rows, strict=True):
+                drawn, written = len(primitives), len(texts)
                 a, b = at(interval.start), at(interval.end)
                 row_top = base + row * span_height
                 arrow_y = row_top + small.height + unit * 3
@@ -372,6 +380,9 @@ def timing_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> 
                 _arrow(a, b, arrow_y, theme, unit, primitives)
                 for x in (a, b):
                     primitives.append(Path(GUIDE_ROLE, points=((x, top), (x, arrow_y + unit * 2))))
+                item = Item.entry("interval", number, (signal_item.key,))
+                tag_since(primitives, drawn, item)
+                tag_since(texts, written, item)
             y = base + (max(rows) + 1) * span_height
         y += lane_gap
     lanes_bottom = lanes[-1][1]
@@ -383,10 +394,11 @@ def timing_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> 
 
     # Markers, and the step grid when the theme asks for it.
     figure_bottom = y - lane_gap
-    for marker in markers:
+    for number, marker in enumerate(markers):
         primitives.append(
             Path(
                 MARKER_ROLE,
+                item=Item.entry("marker", number),
                 points=(
                     (at(marker.at), lanes_top - unit * 2),
                     (at(marker.at), lanes_bottom + unit * 2),
