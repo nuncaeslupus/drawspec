@@ -1153,6 +1153,71 @@ COVERAGE_ROLES: Final = ("step", "emphasis")
 COVERAGE_CELL_MAX: Final = 8
 
 
+#: Comic balloons: who says what, and how, told by the outline — speech, thought,
+#: whisper, shout, a voice from a device, a failing one, a narrator's caption —
+#: with a tail to a named speaker. A layout family of its own; the placement is
+#: arithmetic on the order written.
+BALLOONS_KINDS: Final = ("balloons",)
+
+
+#: What a balloon is: the outline says it (Piekos, *Comic Book Grammar & Tradition*).
+BALLOON_TYPES: Final = ("speech", "thought", "whisper", "shout", "radio", "weak", "caption")
+
+
+#: The look of the whole page: an oval American balloon, or Hergé's `tintin` (rounded
+#: rectangles, a thin straight tail, captions butted into the top corner).
+BALLOON_STYLES: Final = ("oval", "tintin")
+
+
+#: The corners of a speech, whisper or caption: smooth (`round`, an oval or a rounded
+#: square by `roundness`) or Hergé's `notched`, a near-rectangle with a small concave
+#: notch cut from each corner.
+BALLOON_CORNERS: Final = ("round", "notched")
+
+
+#: Capitals are the comic convention and Tintin's; `as-written` leaves the text alone.
+BALLOON_CASES: Final = ("as-written", "upper")
+
+
+#: The room between a balloon's text and its outline, the same on every side.
+BALLOON_PADDINGS: Final = ("tight", "normal", "loose")
+
+
+#: A balloon's text size for the whole balloon: three, as the theme's type scale has.
+BALLOON_SIZES: Final = ("small", "normal", "large")
+
+
+#: The proportions the text is wrapped to: balloons are wider than tall.
+BALLOON_ASPECTS: Final = ("wide", "round", "tall")
+
+
+#: How the tail runs: a thin comma (the default), a thin straight wedge, Hergé's `snake`
+#: (a thin tail that kinks like a lightning bolt), or none.
+BALLOON_TAILS: Final = ("straight", "curved", "snake", "none")
+
+
+#: The edges an off-panel voice may come from.
+BALLOON_FROMS: Final = ("left", "right", "top")
+
+
+#: The sides a balloon may be butted against the frame on.
+BALLOON_BUTTS: Final = ("top", "left", "right", "bottom")
+
+
+#: The most balloons in one drawing: past twelve a dialogue is a page, not a figure.
+#: Set by the proposal's use cases (the longest, a language lesson, is four) with
+#: room for a strip; the references use up to eight.
+BALLOON_MAX: Final = 12
+
+
+#: The most speakers: six names across the base line is as many as a column each holds.
+BALLOON_SPEAKER_MAX: Final = 6
+
+
+#: The most words in one balloon: past forty it is a paragraph, which is a caption's job.
+BALLOON_WORDS_MAX: Final = 40
+
+
 #: How a network is drawn. `neurons` is the default: the figure every textbook
 #: opens with.
 NEURALNET_STYLES: Final = ("neurons", "blocks")
@@ -1338,6 +1403,8 @@ AXIS_ORDER: Final = ("horizontal", "vertical")
 #: `coverage` is the thirty-fifth: equal circles on a lattice with a declared
 #: overlap, so the drawing cannot contradict its label — a `venn` says what
 #: overlaps and refuses to say how much.
+#: `balloons` is the thirty-sixth: comic balloons with tails to named speakers — a
+#: `sequence` has lifelines and messages, and nothing else says *how* a line is said.
 KINDS: Final = (
     GRAPH_KINDS
     + GRID_KINDS
@@ -1377,6 +1444,7 @@ KINDS: Final = (
     + AUTOMATON_KINDS
     + NEURALNET_KINDS
     + COVERAGE_KINDS
+    + BALLOONS_KINDS
 )
 
 
@@ -1601,6 +1669,10 @@ READABILITY_BUDGET: Final[Mapping[str, tuple[tuple[str, int], ...]]] = {
     # Set by the corpus: the opos Wi-Fi figure is four cells; a cell and its six
     # neighbours is seven, and eight is the largest cluster read as one picture.
     "coverage": (("cells", COVERAGE_CELL_MAX),),  # [4 cells]
+    # Set by the proposal's use cases: a lesson dialogue is four balloons, a lettering
+    # sheet eight, and twelve is a strip; six names are as many as the base line holds.
+    # [8 balloons, 3 speakers]
+    "balloons": (("balloons", BALLOON_MAX), ("speakers", BALLOON_SPEAKER_MAX)),
     "neuralnet": (
         ("layers", NEURALNET_LAYER_MAX),
         ("skips", NEURALNET_SKIP_MAX),

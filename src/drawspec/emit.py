@@ -68,7 +68,7 @@ _PAINT_PATTERN: Final = re.compile(r'\b(fill|stroke)="([^"]*)"')
 _TEXT_CONTENT: Final = re.compile(r"(</?(?:text|tspan|title|desc)\b[^>]*>)[^<]+")
 _ITEM_ATTRIBUTE: Final = re.compile(r' data-ds-(?:item|from|to)="[^"]*"')
 _STYLE_ELEMENT: Final = re.compile(r"<style>(.*?)</style>", re.DOTALL)
-_STYLE_ATTRIBUTE: Final = re.compile(r'\bstyle="([^"]*)"')
+_STYLE_ATTRIBUTE: Final = re.compile(r'(?<![\w-])style="([^"]*)"')
 _FONT_REFERENCE_PATTERN: Final = re.compile(
     r"@font-face|<font-face|\.woff2?\b|\.ttf\b|\.otf\b|data:font", re.IGNORECASE
 )
@@ -505,6 +505,8 @@ def _text_line_element(line: TextLine, theme: Theme, profile: str) -> str:
             span_attributes.append(("font-family", _font_family(theme.font.stacks()[span.font])))
         if span.weight != "normal":
             span_attributes.append(("font-weight", span.weight))
+        if span.style != "normal":
+            span_attributes.append(("font-style", span.style))
         spans.append(f"<tspan{_attributes(span_attributes)}>{escape(span.text)}</tspan>")
     return f"<text{_attributes(attributes)}>{''.join(spans)}</text>"
 

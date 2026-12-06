@@ -299,6 +299,14 @@ colours = ["#2A6FC0", "#3E7A4A", "#B07A0C", "#8A4FB0", "#C0452A", "#7C8794"]
 # its name reads over it: the datasheet's greyed-out bits, said without colour.
 reserved_fill = "hatch"
 
+[balloons]
+# The roles a balloon's outline is stroked in: the ink round the paper. A shout's
+# burst is the heavier one and a whisper the dashed one, so the two are told from
+# a speech balloon by their line and not by a colour.
+stroke = "step"
+shout_stroke = "emphasis"
+whisper_stroke = "note"
+
 [pert]
 # Whether a project network carries a key under it: one box with each cell named
 # (ES, Dur, EF over the activity; LS, Float, LF under it), the unit the durations

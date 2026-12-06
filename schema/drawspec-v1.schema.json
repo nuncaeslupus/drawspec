@@ -4292,6 +4292,138 @@
         "cells"
       ],
       "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "balloons",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Optional, and only for editors: the URL of this schema.",
+          "maxLength": 2000
+        },
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "balloons"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "The diagram's accessible name.",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "description": "The diagram's accessible description.",
+          "maxLength": 2000
+        },
+        "caption": {
+          "type": "string",
+          "description": "A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element.",
+          "maxLength": 2000
+        },
+        "width": {
+          "type": "number",
+          "description": "Overrides the theme's canvas width. Binding.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height": {
+          "type": "number",
+          "description": "Advisory unless height_binding is true.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height_binding": {
+          "type": "boolean",
+          "description": "Makes height a constraint rather than a hint."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
+          "maxLength": 2000
+        },
+        "speakers": {
+          "type": "array",
+          "description": "0 to 6 speakers: `id` and `name`, drawn as the name alone on the base line, left to right in the order given. A balloon's `by` names one. Leave them out for a sheet of balloons with no tails.",
+          "items": {
+            "$ref": "#/$defs/balloon-speaker"
+          },
+          "maxItems": 6
+        },
+        "figures": {
+          "type": "boolean",
+          "description": "`true`: each speaker is drawn as the stick figure `sequence` and `usecase` draw, its name under it. Defaults to false."
+        },
+        "frame": {
+          "type": "boolean",
+          "description": "`true`: a panel border round the drawing. On by itself when a balloon is `butted`."
+        },
+        "balloons": {
+          "type": "array",
+          "description": "1 to 12 balloons in reading order. Each sits in its speaker's column, one row lower than the one before, so tails never cross.",
+          "items": {
+            "$ref": "#/$defs/balloon"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "style": {
+          "type": "string",
+          "description": "`oval` (the default: American, ellipse-like) or `tintin` (Hergé's ligne claire: near-rectangles with notched corners, thin `snake` tails, capitals, captions butted into the top corner). A preset for `roundness`, `corners`, `case` and the tail; each can still be set on the document.",
+          "enum": [
+            "oval",
+            "tintin"
+          ],
+          "maxLength": 2000
+        },
+        "roundness": {
+          "type": "number",
+          "description": "0 to 1: 1 is an ellipse, 0 a rectangle with small corners, between is a rounded square or superellipse (the TV-shaped balloon). Not with `corners: notched`. One per document, as lettering stays consistent through a book. Overrides the `style`'s.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "corners": {
+          "type": "string",
+          "description": "`round` (the default: an oval, or a rounded square by `roundness`) or `notched`: Hergé's near-rectangle with a small concave notch cut from each corner (`roundness` then does not apply). For speech, whisper and caption balloons; the other types keep their outlines. Default `notched` under `style: tintin`.",
+          "enum": [
+            "round",
+            "notched"
+          ],
+          "maxLength": 2000
+        },
+        "case": {
+          "type": "string",
+          "description": "`as-written` (the default; `upper` under `style: tintin`) or `upper`: all capitals, the comic convention. Code spans keep their case.",
+          "enum": [
+            "as-written",
+            "upper"
+          ],
+          "maxLength": 2000
+        },
+        "padding": {
+          "type": "string",
+          "description": "`tight`, `normal` (the default) or `loose`: the room between the text and the outline, the same on every side.",
+          "enum": [
+            "tight",
+            "normal",
+            "loose"
+          ],
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "balloons"
+      ],
+      "additionalProperties": false
     }
   ],
   "$defs": {
@@ -4667,6 +4799,120 @@
       },
       "required": [
         "label"
+      ],
+      "additionalProperties": false
+    },
+    "balloon": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "What is said, up to 40 words, wrapped to fill the shape. Inline spans: **bold** for stress on a word, `code`, and `*italic*`, new in this kind. A newline breaks the line. Sound effects do not go in a balloon.",
+          "maxLength": 2000
+        },
+        "by": {
+          "type": "string",
+          "description": "A speaker `id`: the tail points at that speaker. Not with `from`.",
+          "maxLength": 2000
+        },
+        "from": {
+          "type": "string",
+          "description": "An off-panel voice: `left`, `right` or `top`. The tail runs to that edge of the frame and stops there. Not with `by`.",
+          "enum": [
+            "left",
+            "right",
+            "top"
+          ],
+          "maxLength": 2000
+        },
+        "type": {
+          "type": "string",
+          "description": "`speech` (the default: a smooth outline, a wedge tail), `thought` (a cloud, a trail of circles to the head), `whisper` (dashed), `shout` (a burst), `radio` (a zigzag and a lightning tail: a phone, a broadcast), `weak` (wavy: distress, fading) or `caption` (a rectangle in the top-left corner, no tail).",
+          "enum": [
+            "speech",
+            "thought",
+            "whisper",
+            "shout",
+            "radio",
+            "weak",
+            "caption"
+          ],
+          "maxLength": 2000
+        },
+        "size": {
+          "type": "string",
+          "description": "The text size of the whole balloon: `small`, `normal` (the default) or `large`. A small whisper, a large shout.",
+          "enum": [
+            "small",
+            "normal",
+            "large"
+          ],
+          "maxLength": 2000
+        },
+        "aspect": {
+          "type": "string",
+          "description": "The proportions the text is wrapped to: `wide` (the default: balloons are wider than tall), `round` or `tall`. The outline follows.",
+          "enum": [
+            "wide",
+            "round",
+            "tall"
+          ],
+          "maxLength": 2000
+        },
+        "tail": {
+          "type": "string",
+          "description": "`curved` (a thin comma that bends toward its speaker; the default), `straight` (a thin wedge), `snake` (Hergé's thin tail that kinks once or twice, like lightning; the default under `style: tintin`) or `none`. A tail is thin where it meets the balloon and tapers to a point. A `thought` always gets its curving trail of circles (`none` leaves them out), and a `caption` never has a tail. A balloon with no `by` and no `from` needs `none`.",
+          "enum": [
+            "straight",
+            "curved",
+            "snake",
+            "none"
+          ],
+          "maxLength": 2000
+        },
+        "joined": {
+          "type": "boolean",
+          "description": "`true`: joined to the previous balloon by a short neck, one beat later. It must have the same `by`; the tail is the last of the beats'."
+        },
+        "butted": {
+          "type": "string",
+          "description": "`top`, `left`, `right` or `bottom`: cut flat on that side and set against the frame, to save room (the frame is drawn). `top` is for the first balloon, `bottom` for the last of a drawing with no speakers. Not on the side an off-panel voice comes from.",
+          "enum": [
+            "top",
+            "left",
+            "right",
+            "bottom"
+          ],
+          "maxLength": 2000
+        },
+        "label": {
+          "type": "string",
+          "description": "A note by the balloon, outside it, set small: the type's name in a lettering sheet.",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "balloon-speaker": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique among the speakers: what a balloon's `by` names.",
+          "maxLength": 2000
+        },
+        "name": {
+          "type": "string",
+          "description": "The name, drawn alone on the base line (under the stick figure when the document says `figures`): the point a tail aims just above.",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "id",
+        "name"
       ],
       "additionalProperties": false
     },

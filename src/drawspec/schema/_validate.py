@@ -481,6 +481,14 @@ BUDGET_ADVICE: Final[Mapping[tuple[str, str], str]] = {
         "Past eight cells the lattice is a map, not a figure. Draw the cluster that repeats "
         "(a cell and its neighbours) and say in the caption how it tiles."
     ),
+    ("balloons", "balloons"): (
+        "Past twelve balloons a dialogue is a page: split it into scenes, one drawing each, "
+        "and say in the `caption` how they follow."
+    ),
+    ("balloons", "speakers"): (
+        "Past six names the base line is a crowd, and no tail reaches the right one: draw "
+        "the speakers of one exchange together, and the others in another drawing."
+    ),
     ("neuralnet", "layers"): (
         "Past sixteen layers a network is searched, not read. Draw its stages as one box "
         "each — `Stage 2: 4 residual blocks` — and a figure per stage carrying its layers."

@@ -1,0 +1,9 @@
+{
+  "version": 1, "kind": "balloons", "title": "Says and thinks",
+  "speakers": [{"id": "u", "name": "Participant"}],
+  "figures": true,
+  "balloons": [
+    {"by": "u", "text": "I would use it every day."},
+    {"by": "u", "type": "thought", "text": "...if it didn't crash when I open two tabs."}
+  ]
+}

@@ -146,7 +146,7 @@ are typing it*, rather than after a render.
 ## Choosing a kind
 
 The `kind` is the first thing to get right, because it decides which other
-fields are legal. Forty-eight exist, and they fall into thirty-seven families:
+fields are legal. Forty-nine exist, and they fall into thirty-eight families:
 
 | Family | Kinds | What they are for |
 |---|---|---|
@@ -158,6 +158,7 @@ fields are legal. Forty-eight exist, and they fall into thirty-seven families:
 | Automaton | `automaton` | A finite automaton as the theory textbooks draw it: states as circles, accepting ones doubled, an arrow from nowhere into the start, symbols on the arcs (DFA, NFA, ε-NFA, Mealy, Moore). |
 | Neural network | `neuralnet` | A neural network's layers in order: columns of neurons, every one joined to every one of the next layer (the textbook figure), or boxes in sequence with tensor shapes, skip connections and repeated blocks (a paper's architecture figure). |
 | Coverage | `coverage` | Equal circles on a lattice with a declared overlap: Wi-Fi cells, tower ranges. The centres are `2r(1 - overlap)` apart, so the drawing cannot contradict its label. |
+| Balloons | `balloons` | Who says what, and how: comic balloons in reading order with tails to named speakers (stick figures optional). Speech, thought, whisper, shout, radio, weak and caption are told by the outline alone; a script as text. |
 | Machine | `states` | Things that change state: the conditions something can be in, and the events that move it between them. |
 | Exchange | `sequence` | Things said in order: messages between a fixed set of participants, read down the page. |
 | Model | `entities` | Things with fields, and how they relate: an ER model, a database schema, a class diagram. |
@@ -754,13 +755,14 @@ drawspec render plan.json --format text --width 100 --charset ascii
 ```
 
 It is a second emitter, not a picture of the SVG: each kind lays itself out on a
-character grid from its own rows and columns. Twenty kinds have a text form —
+character grid from its own rows and columns. Twenty-one kinds have a text form —
 `files`, `tree` (a bracket too), `sequence`, `gantt`, `timeline`, `board`, `stack`, `rag`,
 `meter` in every style, `timing`, `gitgraph` (as `git log --graph` draws it),
 `network`, `railroad`, `packet`, the graph kinds `flow`, `states` and `lanes`,
 `pert`, drawn as a flow of boxes that each carry the activity's times,
 `automaton`, drawn as its transition table (100 columns by default), and
-`neuralnet`, drawn as a model summary with its parameters counted — and
+`neuralnet`, drawn as a model summary with its parameters counted,
+`balloons`, drawn as its script (`2. ANA (whisper): …`) — and
 every other kind refuses, naming them. The kinds whose message is an area, an
 angle or a curve never get one. A `meter` `dial` is a half-circle of cells with
 its needle in the stroke nearest the amount's angle and its bands in shades
@@ -1747,6 +1749,47 @@ is not supported yet. Examples:
 [`reference/coverage-corridor-row.json`](reference/coverage-corridor-row.json),
 [`reference/coverage-campus-hex.json`](reference/coverage-campus-hex.json),
 [`reference/coverage-sensor-square.json`](reference/coverage-sensor-square.json).
+
+## Comic balloons
+
+A `balloons` drawing says **who says what, and how**. Speakers are names on a base line
+(or, with `figures`, the stick figure `sequence` and `usecase` draw); each balloon is
+one row lower than the one before, in its speaker's column, with a tail aimed at the
+speaker that stops short of them. The outline tells the type: `speech` (default), a
+`thought` cloud with a trail of circles, a dashed `whisper`, a `shout` burst, a zigzag
+`radio` with a lightning tail, a wavy `weak`, and a `caption` rectangle in the top-left
+corner. The text is wrapped to the shape; a `*word*` is italic, `**word**` bold:
+
+```json
+{
+  "version": 1,
+  "kind": "balloons",
+  "speakers": [{"id": "ana", "name": "Ana"}, {"id": "cam", "name": "Camarero"}],
+  "balloons": [
+    {"by": "cam", "text": "¡Buenos días! ¿Qué le pongo?"},
+    {"by": "ana", "text": "Un café con leche, por favor."},
+    {"by": "ana", "text": "Y una tostada.", "joined": true},
+    {"by": "cam", "type": "whisper", "text": "Se acabó el pan…"}
+  ]
+}
+```
+
+`from` (`left`, `right`, `top`) makes an off-panel voice whose tail runs to that edge;
+`joined` links a speaker's next beat by a short neck; `butted` cuts a balloon flat on the
+`frame`; `style: "tintin"` (notched corners, snake tails, capitals), `roundness`,
+`corners` (`round` or Hergé's `notched`), `case`, `padding` and per-balloon `size`, `aspect`
+and `tail` (`curved`, `straight`, `snake`) set the look. A tail is always thin at the
+balloon and tapers; a `thought`'s circles curve toward the speaker. Without `speakers`, balloons with `"tail": "none"` and a
+`label` make a lettering sheet. Lettering craft (fonts, point sizes, letter spacing,
+colour), placement (`x`, `y`, an angle) and sound effects are refused. The text form is
+the script. Examples:
+[`reference/balloons-cafe.json`](reference/balloons-cafe.json),
+[`reference/balloons-says-thinks.json`](reference/balloons-says-thinks.json),
+[`reference/balloons-pager.json`](reference/balloons-pager.json),
+[`reference/balloons-offpanel.json`](reference/balloons-offpanel.json),
+[`reference/balloons-lettering.json`](reference/balloons-lettering.json),
+[`reference/balloons-rounded.json`](reference/balloons-rounded.json),
+[`reference/balloons-tintin.json`](reference/balloons-tintin.json).
 
 ## A sequence diagram
 

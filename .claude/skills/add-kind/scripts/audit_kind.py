@@ -127,21 +127,24 @@ def audit(root: Path, kind: str) -> tuple[list[str], list[str]]:
             (rf"^    {const}: \(", f"KIND_PAYLOADS entry `{const}: (...)`"),
             (rf'\("{kind}", {const}\)', f'Document.family entry `("{kind}", {const})`'),
             (
-                rf"if kind in {const}:\n\s+return _\w+_violations\(document\)",
+                rf"if kind in {const}:\n\s+return _\w+_violations\(document\)|\({const}, _\w+_violations\)",
                 f"a validation dispatch on {const} (`_referential_violations`)",
             ),
             (
-                rf"if kind in {const}:\n\s+found = \[_\w+_refusal\(",
+                rf"if kind in {const}:\n\s+found = \[_\w+_refusal\(|\({const}, (_no_document\()?_\w+_refusal\)?\)",
                 f"a refusal hook on {const} (`validate_document`)",
             ),
             (
-                rf"if kind in {const}:\n\s+return _{kind}_document\(document\)",
+                rf"if kind in {const}:\n\s+return _{kind}_document\(document\)|\({const}, _{kind}_document\)",
                 f"the parse dispatch `return _{kind}_document(document)`",
             ),
         ],
         "src/drawspec/kinds/__init__.py": [
             (rf"\*{const},", f"`*{const}` in IMPLEMENTED"),
-            (rf"if document\.kind in {const}:", f"the `_drawn` dispatch on {const}"),
+            (
+                rf"if document\.kind in {const}:|\({const}, \w+_scene\)",
+                f"the `_drawn` dispatch on {const}",
+            ),
         ],
         "src/drawspec/examples.py": [
             (rf'^    "{kind}": "', "a PURPOSE line"),

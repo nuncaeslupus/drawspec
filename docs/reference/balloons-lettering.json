@@ -1,0 +1,16 @@
+{
+  "version": 1, "kind": "balloons", "title": "Balloon types and tails",
+  "speakers": [{"id": "a", "name": "A"}, {"id": "b", "name": "B"}, {"id": "c", "name": "C"}],
+  "balloons": [
+    {"by": "a", "text": "Curved tail", "label": "speech, curved"},
+    {"by": "b", "tail": "straight", "text": "Straight tail", "label": "speech, straight"},
+    {"by": "c", "tail": "snake", "text": "Snake tail", "label": "speech, snake"},
+    {"by": "a", "type": "thought", "text": "Thought", "label": "thought"},
+    {"by": "b", "type": "whisper", "text": "Whisper", "label": "whisper"},
+    {"by": "c", "type": "shout", "text": "Shout!", "label": "shout"},
+    {"by": "a", "type": "radio", "text": "Radio", "label": "radio"},
+    {"by": "b", "type": "weak", "text": "Weak", "label": "weak"},
+    {"type": "caption", "text": "Caption"},
+    {"by": "c", "aspect": "round", "text": "Round", "label": "speech, round"}
+  ]
+}

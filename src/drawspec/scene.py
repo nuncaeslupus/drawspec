@@ -248,6 +248,8 @@ class TextSpan:
     text: str = ""
     font: str = "sans"
     weight: str = "normal"
+    style: str = "normal"
+    """`italic` for a `*word*` span; the measuring is upright either way."""
 
 
 @dataclass(frozen=True)

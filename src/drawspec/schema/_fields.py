@@ -12,6 +12,20 @@ from drawspec.schema._constants import (
     ARGUMENT_ROLES,
     ARGUMENT_STANCES,
     AUTOMATON_KINDS,
+    BALLOON_ASPECTS,
+    BALLOON_BUTTS,
+    BALLOON_CASES,
+    BALLOON_CORNERS,
+    BALLOON_FROMS,
+    BALLOON_MAX,
+    BALLOON_PADDINGS,
+    BALLOON_SIZES,
+    BALLOON_SPEAKER_MAX,
+    BALLOON_STYLES,
+    BALLOON_TAILS,
+    BALLOON_TYPES,
+    BALLOON_WORDS_MAX,
+    BALLOONS_KINDS,
     BARMODEL_KINDS,
     BARMODEL_PART_ROLES,
     BOARD_COLUMN_ROLES,
@@ -1093,6 +1107,119 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             description=("A short aside hung under the card, smaller: `blocked on a decision`."),
         ),
         _LINK,
+    ),
+    "balloon-speaker": (
+        FieldSpec(
+            "id",
+            "string",
+            required=True,
+            description="Unique among the speakers: what a balloon's `by` names.",
+        ),
+        FieldSpec(
+            "name",
+            "string",
+            required=True,
+            description=(
+                "The name, drawn alone on the base line (under the stick figure when the "
+                "document says `figures`): the point a tail aims just above."
+            ),
+        ),
+    ),
+    "balloon": (
+        FieldSpec(
+            "text",
+            "string",
+            required=True,
+            description=(
+                f"What is said, up to {BALLOON_WORDS_MAX} words, wrapped to fill the shape. "
+                "Inline spans: **bold** for stress on a word, `code`, and `*italic*`, new in "
+                "this kind. A newline breaks the line. Sound effects do not go in a balloon."
+            ),
+        ),
+        FieldSpec(
+            "by",
+            "string",
+            description="A speaker `id`: the tail points at that speaker. Not with `from`.",
+        ),
+        FieldSpec(
+            "from",
+            "string",
+            enum=BALLOON_FROMS,
+            description=(
+                "An off-panel voice: `left`, `right` or `top`. The tail runs to that edge of "
+                "the frame and stops there. Not with `by`."
+            ),
+        ),
+        FieldSpec(
+            "type",
+            "string",
+            enum=BALLOON_TYPES,
+            description=(
+                "`speech` (the default: a smooth outline, a wedge tail), `thought` (a cloud, "
+                "a trail of circles to the head), `whisper` (dashed), `shout` (a burst), "
+                "`radio` (a zigzag and a lightning tail: a phone, a broadcast), `weak` (wavy: "
+                "distress, fading) or `caption` (a rectangle in the top-left corner, no tail)."
+            ),
+        ),
+        FieldSpec(
+            "size",
+            "string",
+            enum=BALLOON_SIZES,
+            description=(
+                "The text size of the whole balloon: `small`, `normal` (the default) or "
+                "`large`. A small whisper, a large shout."
+            ),
+        ),
+        FieldSpec(
+            "aspect",
+            "string",
+            enum=BALLOON_ASPECTS,
+            description=(
+                "The proportions the text is wrapped to: `wide` (the default: balloons are "
+                "wider than tall), `round` or `tall`. The outline follows."
+            ),
+        ),
+        FieldSpec(
+            "tail",
+            "string",
+            enum=BALLOON_TAILS,
+            description=(
+                "`curved` (a thin comma that bends toward its speaker; the default), "
+                "`straight` (a thin wedge), `snake` (Hergé's thin tail that kinks once or "
+                "twice, like lightning; the default under `style: tintin`) or `none`. A tail "
+                "is thin where it meets the balloon and tapers to a point. A `thought` always "
+                "gets its curving trail of circles (`none` leaves them out), and a "
+                "`caption` never has a tail. A balloon with no `by` and no `from` needs "
+                "`none`."
+            ),
+        ),
+        FieldSpec(
+            "joined",
+            "boolean",
+            description=(
+                "`true`: joined to the previous balloon by a short neck, one beat later. It "
+                "must have the same `by`; the tail is the last of the beats'."
+            ),
+        ),
+        FieldSpec(
+            "butted",
+            "string",
+            enum=BALLOON_BUTTS,
+            description=(
+                "`top`, `left`, `right` or `bottom`: cut flat on that side and set against "
+                "the frame, to save room (the frame is drawn). `top` is for the first "
+                "balloon, `bottom` for the last of a drawing with no speakers. Not on the "
+                "side an off-panel voice comes from."
+            ),
+        ),
+        FieldSpec(
+            "label",
+            "string",
+            description=(
+                "A note by the balloon, outside it, set small: the type's name in a "
+                "lettering sheet."
+            ),
+        ),
     ),
     "coverage-cell": (
         FieldSpec(
@@ -3358,7 +3485,7 @@ COMMON_FIELDS: Final = (
         required=True,
         enum=KINDS,
         description=(
-            "Which of the forty-eight diagrams this is. It selects the fields that are "
+            "Which of the forty-nine diagrams this is. It selects the fields that are "
             "legal below, so it is the first thing to get right."
         ),
     ),
@@ -4120,6 +4247,96 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
             "note",
             "string",
             description="A caption under the drawing, such as the overlap in words.",
+        ),
+    ),
+    BALLOONS_KINDS: (
+        FieldSpec(
+            "speakers",
+            "array",
+            item_ref="balloon-speaker",
+            description=(
+                f"0 to {BALLOON_SPEAKER_MAX} speakers: `id` and `name`, drawn as the name "
+                "alone on the base line, left to right in the order given. A balloon's `by` "
+                "names one. Leave them out for a sheet of balloons with no tails."
+            ),
+        ),
+        FieldSpec(
+            "figures",
+            "boolean",
+            description=(
+                "`true`: each speaker is drawn as the stick figure `sequence` and `usecase` "
+                "draw, its name under it. Defaults to false."
+            ),
+        ),
+        FieldSpec(
+            "frame",
+            "boolean",
+            description=(
+                "`true`: a panel border round the drawing. On by itself when a balloon is `butted`."
+            ),
+        ),
+        FieldSpec(
+            "balloons",
+            "array",
+            required=True,
+            item_ref="balloon",
+            min_items=1,
+            description=(
+                f"1 to {BALLOON_MAX} balloons in reading order. Each sits in its speaker's "
+                "column, one row lower than the one before, so tails never cross."
+            ),
+        ),
+        FieldSpec(
+            "style",
+            "string",
+            enum=BALLOON_STYLES,
+            description=(
+                "`oval` (the default: American, ellipse-like) or `tintin` (Hergé's ligne "
+                "claire: near-rectangles with notched corners, thin `snake` tails, capitals, "
+                "captions butted into the top corner). A preset for `roundness`, `corners`, "
+                "`case` and the tail; each can still be set on the document."
+            ),
+        ),
+        FieldSpec(
+            "roundness",
+            "number",
+            description=(
+                "0 to 1: 1 is an ellipse, 0 a rectangle with small corners, between is a "
+                "rounded square or superellipse (the TV-shaped balloon). Not with `corners: "
+                "notched`. One per document, as lettering stays "
+                "consistent through a book. Overrides the `style`'s."
+            ),
+        ),
+        FieldSpec(
+            "corners",
+            "string",
+            enum=BALLOON_CORNERS,
+            description=(
+                "`round` (the default: an oval, or a rounded square by `roundness`) or "
+                "`notched`: Hergé's near-rectangle with a small concave notch cut from each "
+                "corner (`roundness` then does not apply). For speech, whisper and caption "
+                "balloons; the other types keep their outlines. Default `notched` under "
+                "`style: tintin`."
+            ),
+        ),
+        FieldSpec(
+            "case",
+            "string",
+            enum=BALLOON_CASES,
+            description=(
+                "`as-written` (the default; `upper` under `style: tintin`) or `upper`: all "
+                "capitals, the comic convention. "
+                "Code spans keep their case."
+            ),
+        ),
+        FieldSpec(
+            "padding",
+            "string",
+            enum=BALLOON_PADDINGS,
+            description=(
+                "`tight`, `normal` (the default) or `loose`: the room between the text and "
+                "the outline, the same on every side."
+            ),
         ),
     ),
     VENN_KINDS: (
