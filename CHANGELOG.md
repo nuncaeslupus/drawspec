@@ -10,6 +10,8 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-06
+
 ### Added
 
 - **Folding a decision's branches in the playground.** A `flow` or `lanes` with a
@@ -1365,7 +1367,8 @@ renderer, and a CLI.
      against. `main...HEAD` compares the default branch with itself, and a
      link to an unpushed tag is a 404: both show a reader nothing. -->
 
-[Unreleased]: https://github.com/nuncaeslupus/drawspec/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/nuncaeslupus/drawspec/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.4.3...v0.5.0
 [0.3.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/nuncaeslupus/drawspec/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.1.0...v0.2.0
