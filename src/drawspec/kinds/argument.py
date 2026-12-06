@@ -544,6 +544,11 @@ def _lift(box: _Box, cap: float, x: float) -> float:
     return rise * (1 - sqrt(max(1 - (away / cap) ** 2, 0.0)))
 
 
+def _steep(across: float, rise: float) -> float:
+    """How far from a quarter ellipse's centre its slope reaches 45 degrees."""
+    return across**2 / sqrt(across**2 + rise**2) if across else 0.0
+
+
 def _plan(box: _Box, unit: float, cap: float = 0.0) -> _Plan:
     """Ports along `box`'s bottom, one per unit, and a lane for each that must move.
 
@@ -561,7 +566,7 @@ def _plan(box: _Box, unit: float, cap: float = 0.0) -> _Plan:
     spans = [_reach(each, unit) for each in box.units]
     # A port may sit under a rounded cap (its arrow then reaches up to the curve),
     # but not where the curve turns steeper than 45 degrees.
-    inset = min(max(INSET * unit, cap * (1 - sqrt(0.5))), box.width / 2)
+    inset = min(max(INSET * unit, cap - _steep(cap, box.height / 2)), box.width / 2)
     low = box.x + inset
     high = box.x + box.width - inset
     gap = PORT * unit

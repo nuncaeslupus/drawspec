@@ -124,19 +124,21 @@ def outline(name: str, box: tuple[float, ...], x: float) -> float:
     rise = (bottom - top) / 2
     across = min(rise, (right - left) / 2)
     away = max(left + across - x, x - (right - across), 0.0)
-    assert away <= across * math.sqrt(0.5) + 1e-6, "not where the cap turns steep"
+    # Where the slope of x²/a² + y²/b² = 1 is 1: x = a² / sqrt(a² + b²).
+    steep = across**2 / math.sqrt(across**2 + rise**2)
+    assert away <= steep + 1e-6, "not where the cap turns steep"
     return bottom - rise + rise * math.sqrt(1 - (away / across) ** 2)
 
 
 def test_a_claim_narrower_than_tall_is_met_at_its_bottom() -> None:
     document = contract()
     document["claim"] = "\n".join("A" * 10)
-    document["points"] = [document["points"][0]]
-    document["points"][0].pop("with", None)
     drawing = drawn(document)
     left, top, right, bottom = drawing.claim
     assert right - left < bottom - top
-    for connector in drawing.connectors:
+    arriving = [c for c in drawing.connectors if c.to == "claim"]
+    assert any(c.points[-1][0] != pytest.approx((left + right) / 2) for c in arriving)
+    for connector in arriving:
         x, y = connector.points[-1]
         assert y == pytest.approx(outline("claim", drawing.claim, x))
 
