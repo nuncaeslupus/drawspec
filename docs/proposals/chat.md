@@ -1,6 +1,6 @@
 # Proposal: `chat`: a messaging-app conversation, bubbles, names, times and ticks
 
-Status: **proposed**, waiting on the owner's answers (2026-12-06). Owner request
+Status: **proposed**; owner answers folded in 2026-12-07, colour schemes to confirm. Owner request
 (2026-12-06). Size **M**: the layout is a column, the work is in the bubble outlines, the
 metadata placed inside them, and the handful of non-message rows.
 
@@ -104,12 +104,14 @@ security-awareness slide.
 |---|---|---|---|
 | `people` | root | **yes** | 1–8: `id`, `name`, optional `initials` (default from `name`), `bot` (a small "bot" badge after the name). |
 | `me` | root | no | The `id` whose messages go on the right. Default: the person with id `me`, else nobody (every message on the left, as in a channel). |
-| `style` | root | no | `bubbles` (default: the phone look) or `flat` (the team-chat look: no bubbles, avatar and name per group, all on the left; `me` only bolds my name). |
-| `tails` | root | no | `first` (default: a small hooked tail on the group's first bubble, at its top corner), `last` (a tail at the bottom corner of the group's last bubble) or `none` (all corners round, the group's inner corners small). `bubbles` only. |
+| `style` | root | no | `bubbles` (default: the phone look) or `flat` (the team-chat look: no bubbles, avatar and name per group, all on the left; `me` only bolds my name). Two looks only (owner, 2026-12-07). |
+| `colors` | root | no | `color` (default) or `mono`. See *Colour and B&W*. |
+| `scheme` | root | no | With `colors: color`: `theme` (default: the theme's accent), `green`, `blue`, `violet`, `grey`. Sets my bubble colour, the ticks' read colour and the background tint. |
+| `tails` | root | no | `none` (default: all corners round, the group's inner corners small), `first` (a small hooked tail on the group's first bubble, at its top corner, the WhatsApp classic) or `last` (a tail at the bottom corner of the group's last bubble, iMessage). `bubbles` only. |
 | `names` | root | no | `auto` (default: shown over incoming groups when there are three people or more), `always` or `never`. |
 | `avatars` | root | no | `auto` (default: on with three people or more, and always in `flat`), `always`, `never`. An avatar is a circle with the initials, filled with the person's colour. No pictures. |
 | `header` | root | no | `name`, optional `subtitle`: a bar across the top with an avatar circle. Off when missing. |
-| `composer` | root | no | A placeholder string ("Message"): an input bar across the bottom. Off when missing. |
+| `composer` | root | no | A placeholder string ("Message"): an input bar across the bottom, inset from the frame by its own height's half so its rounded ends sit concentric with the frame's corners (frame radius = bar radius + inset). Off when missing. |
 | `frame` | root | no | `phone` (default for `bubbles`: a rounded rectangle, narrow, about 360 px of content) or `none` (bubbles on the page). `flat` has no frame. |
 | `width` | root | no | `narrow` (default, a phone), `wide` (a desktop window). Sets the column width; bubbles are at most 75 % of it. |
 | `messages` | root | **yes** | 1–30 rows, in order. A row is a message or one of the rows below. |
@@ -141,11 +143,27 @@ security-awareness slide.
 * **A bubble hugs its text**: wrapped at 75 % of the column, then shrunk to the longest
   line. The time and ticks sit on the last line when they fit beside it (WhatsApp's
   trick), else on a line of their own, right-aligned.
-* **Colours from the theme**: my bubbles take the accent at a light tint, theirs the
-  paper colour with a hairline, the background a faint tint; names and avatars cycle the
-  theme's categorical palette in `people` order. No per-message colours.
+* **The frame's corners and what sits in them are concentric**: anything near a rounded
+  corner (the header, the composer) is inset so its own radius is the frame's radius
+  less the inset, never a tight pill against a wide curve.
 * **Reactions overlap the bubble's bottom edge** by half their height, on the side away
   from the sender, and push the next group down so they never touch it.
+
+## Colour and B&W
+
+* **`colors: color`** (default): my bubbles in the scheme colour at a light tint (dark
+  text), theirs the paper colour with a hairline, the background a faint tint of the
+  scheme; read ticks, links and quick-reply chips in the scheme's strong colour; names
+  and avatars cycle the theme's categorical palette in `people` order. No per-message
+  colours.
+* **`colors: mono`**: black on white for print and e-ink. Their bubbles outlined, mine
+  filled with a light grey (or outlined with a heavier stroke under the `blueprint`-like
+  line themes); read ticks told from delivered by shape alone (✓✓ filled vs ✓✓ hollow is
+  too subtle, so read adds a small "Read" under the last bubble); names in bold, avatars
+  as outlined circles with the initials. Emoji stay as they are (see *Output*).
+* **`scheme`** is a short named list, not free colours: `theme`, `green` (the classic
+  green chat), `blue`, `violet`, `grey`. A theme can add its own `[chat]` scheme keys.
+* **Dark** is the `.dark.svg` that `drawspec build` already writes, from the theme.
 
 ## Refused, and why
 
@@ -166,9 +184,12 @@ security-awareness slide.
 * **Text form**: the transcript, one line per message, `[10:03] Me: Return an item ✓✓`,
   dates as `--- Yesterday ---`, notes as `* Ana joined`, buttons as `[Track an order]`,
   reactions after the text in parentheses, a reply as `> Ana: first line…` above it.
-* **PNG**: emoji are the catch. The rasteriser uses only bundled fonts and refuses
-  characters they lack (`export._refuse_uncovered_text`), so an emoji renders in the SVG
-  (the browser's colour emoji) but not in the PNG. See question 4.
+* **PNG and emoji**: the rasteriser (resvg) reads only drawspec's bundled fonts, so the
+  same PNG comes out everywhere; they have no emoji, so today a PNG with one is refused
+  (`export._refuse_uncovered_text`) while the SVG shows it from the browser's emoji font.
+  Fix in this kind's PR: bundle an emoji font subset, a few hundred common emoji, OFL.
+  Colour (a COLR subset of Noto Color Emoji) if resvg-py draws it, else monochrome Noto
+  Emoji; measured and decided while building. Uncovered emoji keep today's refusal.
 
 ## Later, not in this proposal
 
@@ -179,16 +200,9 @@ security-awareness slide.
 
 ## Decisions for the owner
 
-1. **Two looks or three?** `bubbles` + `flat` as proposed, or also a `widget` look (a
-   floating bot window with a header and launcher), or just `bubbles` for a first cut?
-2. **Default tail**: `first` (WhatsApp's classic), `last` (iMessage, Telegram) or `none`
-   (the 2026 WhatsApp and Signal look)?
-3. **The phone frame**: on by default as proposed, or off (bubbles on the page) with
-   `frame: phone` to ask for it?
-4. **Emoji in PNG**: bundle a monochrome emoji font (Noto Emoji, OFL, a subset of the
-   common ~300) so PNGs carry them, or keep emoji SVG-only and refuse the PNG as today?
-5. **`me` by id**: is "the person with id `me`" a good default, or should `me` always be
-   said?
+Decided 2026-12-07: two looks (`bubbles`, `flat`); tails `none` by default, `first` and
+`last` allowed; the phone frame on by default; the person `me` on the right by default;
+emoji in PNG through a bundled font subset. Open: the `colors` / `scheme` names above, and whether my bubbles can also be solid (strong colour, white text, as the `violet` mockup) through a `fill: tint | solid` field.
 
 ## Sources
 
