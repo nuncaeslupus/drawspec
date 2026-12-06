@@ -355,9 +355,9 @@ of milliseconds.
 - **Text** shows the plain-text drawing for the kinds that have one.
 - **Interactive** (on by default) lights a node and its edges when you hover or
   focus it, fades the rest, and shows the item's whole text under the drawing.
-- **Step** and **Previous** appear for a `sequence`, a `gitgraph` or a `cycle`, whose order
-  means something: step k shows the first k messages, commit lines or arrows and what they touch, and
-  fades the rest. The Right and Left arrow keys do the same while the drawing has focus.
+- **Step** and **Previous** appear for a `sequence`, a `gitgraph`, a `cycle`, a `timeline`
+  or a `journey`, whose order means something: step k shows the first k messages, commit
+  lines, arrows, entries or stages and what they touch, and fades the rest. The Right and Left arrow keys do the same while the drawing has focus.
 
 To run the playground locally, `make playground` builds the wheel next to the page;
 serve `docs/playground/` with any static server.

@@ -101,7 +101,13 @@ function state(id) {
       const none = enhance(document.getElementById("plain"), { step: true });
       window.stepPlain = { steps: none.steps, next: none.next(), step: none.step };
       none();
+      // A timeline has no edges: it steps through its entries in drawn order.
+      const entries = enhance(document.getElementById("tsteps"), { step: true });
+      entries.next();
+      entries.next();
+      window.entrySteps = { steps: entries.steps, step: entries.step, ...window.state("tsteps") };
     }, state.toString());
+    out.entrySteps = await page.evaluate(() => window.entrySteps);
     const call = (method) =>
       page.evaluate((m) => {
         const returned = m === null ? undefined : window.stepper[m]();

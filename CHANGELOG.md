@@ -12,6 +12,9 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- **Stepping through a `timeline` or a `journey`.** The playground's Step and Previous
+  (and `interact.js`'s `step: true`) now walk a timeline entry by entry and a journey
+  stage by stage, as they walk a sequence's messages.
 - **`link` on the list and structured kinds.** Items of `stack`, `columns`, `timeline`,
   `matrix` (cells and edges), `coverage`, `pyramid`, `rings`, `funnel`, `journey`,
   `sunburst`, `quadrant`, `scatter`, `gantt` (tasks), `board` (cards), `fishbone` (causes),

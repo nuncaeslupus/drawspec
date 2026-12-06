@@ -38,7 +38,7 @@ const el = {
 };
 
 // Kinds whose order means something: the Step and Previous buttons appear for them.
-const STEPPED_KINDS = new Set(["sequence", "gitgraph", "cycle"]);
+const STEPPED_KINDS = new Set(["sequence", "gitgraph", "cycle", "timeline", "journey"]);
 
 const params = new URLSearchParams(location.search);
 const loadOptions = {};
