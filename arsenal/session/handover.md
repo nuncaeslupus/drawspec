@@ -1,5 +1,10 @@
 # Session Handover
 
+## 2026-12-06: interactivity for every kind but neuralnet (ITEMS)
+- Spec `arsenal/project/ITEMS/spec.md` (#286, approved as proposed). Merged: list kinds (#287; new `data-ds-with` = related item keys, both ways), structured kinds + charts (#288), `link` on their entries (#289; `files` gets none, its `link` is a symlink), stepping timeline/journey (#290; no edges → steps `item:`/`stage:` keys), decision collapse (#291; `drawspec.collapse`, playground toggles, share link keeps `collapsed`, `handle` takes `collapse` and returns `branches`).
+- All self-reviewed (CodeRabbit rate-limited); its check showed "skipped" and did not block. Stacked squash merges conflict: merge main into the next branch taking ours, then wait for CI.
+- Not done (owner's call): 0.5.0 release, remark/Docusaurus plugins.
+
 ## 2026-12-05/06: browser phase 4 (embedding) built
 - Spec/plan `arsenal/project/EMBED/` (#278). Merged: MkDocs plugin + Python-Markdown extension `drawspec.markdown` (#282; superfences custom fence for nested fences, `[mkdocs]` extra), `drawspec build [--dark] [--check]` + composite `action.yml` + `.pre-commit-hooks.yaml` + CI `action` job (#283).
 - Then, on the owner's ask: `docs/playground/fences.js` (`renderFences()`, fences drawn in the reader's browser) and MCP `render_document` `profile`. Then `drawspec.sphinx` (directive) and `drawspec.pandoc` (filter, `drawspec-pandoc` command), with shared fence core `drawspec.fence`. remark/Docusaurus not built.
