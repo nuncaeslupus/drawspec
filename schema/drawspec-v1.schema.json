@@ -4883,6 +4883,11 @@
           "type": "string",
           "description": "A short aside hung under the card, smaller: `blocked on a decision`.",
           "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -4930,6 +4935,11 @@
             "emphasis",
             "note"
           ],
+          "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
           "maxLength": 2000
         }
       },
@@ -4992,6 +5002,11 @@
             "note",
             "group"
           ],
+          "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
           "maxLength": 2000
         }
       },
@@ -5105,6 +5120,11 @@
             "step",
             "emphasis"
           ],
+          "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
           "maxLength": 2000
         }
       },
@@ -5787,6 +5807,11 @@
           "description": "For `timeline`: when this happened, so the gaps mean something. Give it to every entry or to none.",
           "minimum": -1000000000000.0,
           "maximum": 1000000000000.0
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -5864,6 +5889,11 @@
           "items": {
             "$ref": "#/$defs/detail"
           }
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -5980,6 +6010,11 @@
         "note": {
           "type": "string",
           "description": "A short aside attached to this element. **Only `timeline` draws one** — it goes under the axis, beside the entry's own mark. Every other kind accepts the field and has nowhere to put it, so it is not drawn; for text belonging to the whole diagram, use the top-level `caption` instead.",
+          "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
           "maxLength": 2000
         }
       },
@@ -6166,6 +6201,11 @@
             "step",
             "emphasis"
           ],
+          "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
           "maxLength": 2000
         }
       },
@@ -6661,6 +6701,11 @@
             "emphasis"
           ],
           "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -6850,6 +6895,11 @@
             "group"
           ],
           "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -6890,6 +6940,11 @@
         "note": {
           "type": "string",
           "description": "Why: a sentence or two of commentary, wrapped in the last column. `**bold**` for a decision asked for.",
+          "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
           "maxLength": 2000
         }
       },
@@ -6970,6 +7025,11 @@
         "expr": {
           "$ref": "#/$defs/railroad-item",
           "description": "What the rule matches, as one item: usually a `seq`. The track runs from an entry bar on the left to an exit bar on the right; a long top-level `seq` wraps onto further lines, a return track leading each line into the next."
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -7108,6 +7168,11 @@
             "note",
             "group"
           ],
+          "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
           "maxLength": 2000
         }
       },
@@ -7336,6 +7401,11 @@
           "exclusiveMinimum": 0,
           "minimum": -1000000000000.0,
           "maximum": 1000000000000.0
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -7417,6 +7487,11 @@
             "$ref": "#/$defs/sunburst-node"
           },
           "minItems": 1
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -7489,6 +7564,11 @@
             "emphasis",
             "note"
           ],
+          "maxLength": 2000
+        },
+        "link": {
+          "type": "string",
+          "description": "Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.**",
           "maxLength": 2000
         }
       },
