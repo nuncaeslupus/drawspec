@@ -198,8 +198,15 @@ def interact_results(tmp_path_factory: pytest.TempPathFactory) -> Iterator[dict[
         "couples": [{"between": ["mum", "dad"], "children": ["kid"]}],
     }
     family = render(family_document, items=True).replace("<svg ", '<svg id="family" ', 1)
+    timeline_document = {
+        "version": 1,
+        "kind": "timeline",
+        "items": [{"id": n, "text": n.upper()} for n in "abc"],
+        "spans": [{"text": "first two", "from": "a", "to": "b"}],
+    }
+    timeline = render(timeline_document, items=True).replace("<svg ", '<svg id="timeline" ', 1)
     (root / "enhance.html").write_text(
-        f"<!doctype html><body>{tagged}{plain}{steps}{family}</body>"
+        f"<!doctype html><body>{tagged}{plain}{steps}{family}{timeline}</body>"
     )
     server, url = _serve(root)
     try:
@@ -498,6 +505,13 @@ def test_page_themes_show_and_follow_system(page_results: dict[str, Any]) -> Non
     assert theme["sheetStatus"] == "ready"  # blueprint's ground drawn: shown standalone
     assert (theme["systemDark"], theme["systemLight"]) == ("dark", "light")
     assert theme["chosenDarkKept"] == "dark"  # a pressed Dark outlasts the system
+
+
+def test_enhance_lights_what_an_item_names_with(interact_results: dict[str, Any]) -> None:
+    span, entry = interact_results["timelineSpan"], interact_results["timelineEntry"]
+    assert span["item:a"]["lit"] > 0 and span["item:b"]["lit"] > 0
+    assert span["item:c"]["faded"] > 0 and span["item:c"]["lit"] == 0
+    assert entry["span:0"]["lit"] > 0 and entry["item:b"]["lit"] == 0
 
 
 def test_enhance_lights_every_end_of_a_shared_stroke(interact_results: dict[str, Any]) -> None:

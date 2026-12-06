@@ -375,7 +375,7 @@ def _span_bars(
     for number, ((row, left, right, _), block) in enumerate(zip(placed, blocks, strict=True)):
         base = top + gap + row * depth
         bar = base + band + gap / 2
-        drawn = [Path(AXIS_ROLE, points=((left, bar), (right, bar)))]
+        drawn: list[Primitive] = [Path(AXIS_ROLE, points=((left, bar), (right, bar)))]
         for end in (left, right):
             drawn.append(Path(AXIS_ROLE, points=((end, bar - cap / 2), (end, bar + cap / 2))))
         drawn.extend(centred_lines(block, (left + right) / 2, base, AXIS_ROLE, "label"))

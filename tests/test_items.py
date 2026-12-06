@@ -321,3 +321,52 @@ def test_graph_tags_every_box_word_and_label() -> None:
     assert 'data-ds-item="edge:0"' in owner["go"]
     assert 'data-ds-item="edge:1" data-ds-from="b" data-ds-to="b"' in owner["again"]
     assert all("data-ds-item=" in rect for rect in re.findall(r"<rect[^>]*>", svg))
+
+
+#: The list kinds (arsenal/project/ITEMS/spec.md § 3): each entry of the array is
+#: an item, `<what>:<id>` when it has an id and `<what>:<index>` when it has none.
+ENTRY_ITEMS: dict[str, tuple[tuple[str, str], ...]] = {
+    "stack": (("items", "item"),),
+    "columns": (("items", "item"),),
+    "timeline": (("items", "item"), ("spans", "span")),
+    "pyramid": (("levels", "level"),),
+    "rings": (("rings", "ring"),),
+    "funnel": (("stages", "stage"),),
+    "pie": (("parts", "part"),),
+    "waterfall": (("bars", "bar"),),
+    "meter": (("meters", "meter"),),
+    "rag": (("rows", "row"),),
+    "clock": (("clocks", "clock"),),
+    "packet": (("fields", "field"),),
+    "coverage": (("cells", "cell"),),
+    "journey": (("stages", "stage"),),
+    "numberline": (("points", "point"), ("ranges", "range")),
+}
+
+
+@pytest.mark.parametrize("kind", sorted(ENTRY_ITEMS))
+def test_list_kinds_tag_every_entry(kind: str) -> None:
+    paths = _references(kind)
+    assert paths
+    for path in paths:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        found = set(re.findall(r'data-ds-item="([^"]*)"', render(document, items=True)))
+        wanted = {
+            f"{what}:{entry.get('id') or index}"
+            for field, what in ENTRY_ITEMS[kind]
+            for index, entry in enumerate(document.get(field, ()))
+        }
+        assert wanted == found, path.stem
+
+
+def test_timeline_span_lights_the_entries_it_covers() -> None:
+    document = {
+        "version": 1,
+        "kind": "timeline",
+        "items": [{"id": "a", "text": "A"}, {"text": "B"}, {"id": "c", "text": "C"}, {"text": "D"}],
+        "spans": [{"text": "gap", "from": "a", "to": "c"}],
+    }
+    svg = render(document, items=True)
+    named = "[&quot;item:a&quot;, &quot;item:1&quot;, &quot;item:c&quot;]"
+    assert f'data-ds-item="span:0" data-ds-with="{named}"' in svg
+    assert "data-ds-with" not in render(document)
