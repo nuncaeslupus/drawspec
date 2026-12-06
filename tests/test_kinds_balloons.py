@@ -726,3 +726,33 @@ def test_a_weak_tail_is_a_thin_wedge_whose_edges_share_a_small_wobble() -> None:
     assert max(abs(o) for o in offsets) < 0.2 * 15.0  # low
     gaps = [r[0] - left_[0] for left_, r in zip(left, right, strict=True)]
     assert all(g1 >= g2 - 1e-6 for g1, g2 in pairwise(gaps))  # still a wedge
+
+
+def test_a_shout_from_the_top_points_its_spike_up() -> None:
+    source = document(balloons=[{"from": "top", "type": "shout", "text": "HEY THERE!"}])
+    start, tip = drawing(source).balloons[0].tail or ((0.0, 0.0), (0.0, 0.0))
+    assert tip[1] < start[1] and abs(tip[0] - start[0]) < abs(tip[1] - start[1])
+
+
+def test_tails_a_radio_or_weak_balloon_cannot_draw_are_refused() -> None:
+    for kind in ("radio", "weak"):
+        source = document(balloons=[{"by": "a", "type": kind, "tail": "snake", "text": "Hi"}])
+        assert "/balloons/0/tail" in [p for p, _ in problems(source)]
+
+
+def test_a_caption_label_is_refused() -> None:
+    source = document(balloons=[{"type": "caption", "label": "n", "text": "Later"}])
+    assert "/balloons/0/label" in [p for p, _ in problems(source)]
+
+
+def test_joined_balloons_on_opposite_butted_sides_are_refused() -> None:
+    first = {"by": "a", "text": "One", "butted": "left"}
+    second = {"by": "a", "text": "Two", "butted": "right", "joined": True}
+    source = document(balloons=[first, second])
+    assert "/balloons/1/butted" in [p for p, _ in problems(source)]
+
+
+def test_punctuation_after_emphasis_stays_in_its_word() -> None:
+    source = document(balloons=[{"by": "a", "text": " ".join(["*hello*,"] * 21)}])
+    words = [m for p, m in problems(source) if p == "/balloons/0/text"]
+    assert not any("42" in m for m in words)

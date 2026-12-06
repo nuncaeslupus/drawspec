@@ -74,8 +74,9 @@ def _balloons_refusal(violation: Violation) -> Violation:
 
 def _words(text: str) -> int:
     # Markers, not letters: an asterisk inside a word (`a*b*c`) stays literal, as the parser has it.
-    marked = text.replace("**", " ").replace("`", " ")
-    return len(re.sub(r"(?<!\w)\*|\*(?!\w)", " ", marked).split())
+    # Markers are dropped, not spaced, so `*hello*,` stays one word.
+    marked = text.replace("**", "").replace("`", "")
+    return len(re.sub(r"(?<!\w)\*|\*(?!\w)", "", marked).split())
 
 
 def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
@@ -187,13 +188,15 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
                         "`none`. A balloon with a tail is a `speech` or a `thought`.",
                     )
                 )
-            for name in ("by", "from"):
+            for name in ("by", "from", "label"):
                 if name in entry:
                     found.append(
                         Violation(
                             f"{here}/{name}",
-                            "a caption is a narrator, placed in the top-left corner and not "
-                            "aimed: leave it out, or make this balloon a `speech`.",
+                            "a caption has no label: put the words in its text."
+                            if name == "label"
+                            else "a caption is a narrator, placed in the top-left corner and "
+                            "not aimed: leave it out, or make this balloon a `speech`.",
                         )
                     )
         elif kind == "thought" and tail in ("curved", "snake", "bolt"):
@@ -210,6 +213,16 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
                     here,
                     "a balloon with no `by` and no `from` has no one to aim a tail at: name "
                     'a speaker, say where the voice comes from, or set `"tail": "none"`.',
+                )
+            )
+        elif kind in ("radio", "weak") and tail in ("curved", "snake", "bolt"):
+            found.append(
+                Violation(
+                    f"{here}/tail",
+                    f"a {kind} balloon draws its own tail "
+                    f"({'a plain bolt' if kind == 'radio' else 'a wavy wedge'}): "
+                    "`curved`, `snake` and `bolt` are refused. Leave `tail` out, or say "
+                    "`straight` or `none`.",
                 )
             )
         if entry.get("joined"):
@@ -238,6 +251,18 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
                         f"{here}/joined",
                         "a neck joins one speaker's beats: the previous balloon must have "
                         "the same `by` (or `from`). Leave `joined` out.",
+                    )
+                )
+            elif (
+                entry.get("butted") is not None
+                and previous.get("butted") is not None
+                and entry.get("butted") != previous.get("butted")
+            ):
+                found.append(
+                    Violation(
+                        f"{here}/butted",
+                        "joined balloons sit together, against one edge of the frame: give "
+                        "them the same `butted` side, or leave it out of one.",
                     )
                 )
         butted = entry.get("butted")

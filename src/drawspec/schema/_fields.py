@@ -1195,7 +1195,8 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "`style: tintin`) or `none`. A tail leaves the side of the balloon away from "
                 "its speaker and crosses diagonally toward them, thin where it meets the "
                 "balloon and tapering to a point. A `shout`'s tail is one plain "
-                "wedge whichever is said. A "
+                "wedge whichever is said; a `radio` or `weak` one draws its own and refuses "
+                "`curved`, `snake` and `bolt`. A "
                 "`thought` always gets its curving trail of circles: leave `tail` out to draw "
                 "them, say `none` to leave them out; `curved`, `snake` and `bolt` are refused. A "
                 "`caption` never has a tail. A balloon with no `by` and no `from` needs "
@@ -4301,7 +4302,7 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
             enum=BALLOON_STYLES,
             description=(
                 "`oval` (the default: American, ellipse-like) or `tintin` (Hergé's ligne "
-                "claire: near-rectangles with notched corners, thin `snake` tails, capitals, "
+                "claire: near-rectangles with notched corners, angular `bolt` tails, capitals, "
                 "captions butted into the top corner). A preset for `roundness`, `corners`, "
                 "`case` and the tail; `roundness`, `corners` and `case` can still be set on the "
                 "document, the tail on each balloon."

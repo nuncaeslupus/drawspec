@@ -81,7 +81,7 @@ No `speakers`; eight balloons with `"tail": "none"` and a `label` under each (*s
 | `speech` (default) | smooth, the document's `roundness` | a tapering wedge to the mouth | [CBG] |
 | `thought` | a cloud: many small arcs on the same shape, so it keeps its ellipse | three or more circles shrinking toward the head | [CBG] |
 | `whisper` | dashed stroke | dashed wedge | [CBG] |
-| `shout` | a burst: a regular ring of sharp spikes, heavier stroke, one gap | one long sharp wedge, in the ordinary stroke | [CBG] |
+| `shout` | a burst: a regular ring of sharp spikes, heavier stroke, one gap | one more, longer spike of the ring, in its heavy outline | [CBG] |
 | `radio` | uniform zigzag (a device, a phone, a broadcast) | a plain lightning bolt, one zigzag | [CBG] |
 | `weak` | wavy (distress, fading) | a thin wedge, its edges with one gentle wave | [CBG] |
 | `caption` | a rectangle, square corners | none; placed in a corner of the frame | [CBG] |
@@ -113,10 +113,10 @@ a balloon against a panel border (no panels). Each can come later on request.
 | `balloon.from` | balloon | no | `left`, `right` or `top`: an off-panel voice; the tail stops at that edge. Not with `by`. |
 | `balloon.type` | balloon | no | See the table above. |
 | `balloon.aspect` | balloon | no | `wide`, `round` or `tall`; default `wide` (balloons are wider than tall). Sets the wrap width, so the outline follows. |
-| `balloon.tail` | balloon | no | `curved` (default: a thin comma bent toward the speaker), `straight` (a thin wedge), `snake` (Hergé's thin tail: it leaves heading toward the speaker, jogs sideways once and resumes, ending in a shorter stroke, drawn as a smooth S), `bolt` (the same three fragments with angular joints, each fragment slightly curved the same way so the whole follows one gentle arc; the default under `tintin`) or `none`. A tail leaves the side of the balloon away from its speaker and crosses diagonally toward them. A `shout`'s is one plain wedge whichever of the three is said. A `thought` balloon always gets its circles, a `caption` never a tail. |
+| `balloon.tail` | balloon | no | `curved` (default: a thin comma bent toward the speaker), `straight` (a thin wedge), `snake` (Hergé's thin tail: it leaves heading toward the speaker, jogs sideways once and resumes, ending in a shorter stroke, drawn as a smooth S), `bolt` (the same three fragments with angular joints, each fragment slightly curved the same way so the whole follows one gentle arc; the default under `tintin`) or `none`. A tail leaves the side of the balloon away from its speaker and crosses diagonally toward them. A `shout`'s is one plain wedge whichever of the three is said. A `thought` balloon gets its circles unless `tail` is `none`; a `caption` never has a tail. A `radio` or `weak` balloon refuses `curved`, `snake` and `bolt`. |
 | `balloon.joined` | balloon | no | `true`: joined to the previous balloon, which must have the same `by`, by a short neck; only the first of the pair gets a tail. |
 | `balloon.butted` | balloon | no | `top`, `left`, `right` or `bottom`: the balloon is cut flat on that side and set against the frame, to save room [CBG]. A `caption` is butted `top` by default under `tintin`. Not with `from` on the same side (the tail would run along the border). |
-| `balloon.label` | balloon | no | A note under the balloon, outside it (use case 5). |
+| `balloon.label` | balloon | no | A note under the balloon, outside it (use case 5). Not on a caption. |
 
 ## Rules the layout follows
 
@@ -206,7 +206,7 @@ proposal left open, and what was settled while building:
   a free place starts from there. A voice from a side or the top leaves straight toward it.
 * **A `bolt` is the same bolt with angular joints** (`bolt_fragments`): the corners of
   `snake_spine` (bends pushed out 1.7 times, as for `snake`), but each of the three fragments
-  a quadratic curve bowed off its chord by 7 % (+/-1.5, seeded by the balloon) of its length,
+  a quadratic curve bowed off its chord by 2 % (+/-0.5, seeded by the balloon) of its length,
   all the same way round, so the two joints stay angles (35 to 150 degrees of turn) while no
   fragment turns more than 20 degrees; the outline is the plain mitred bolt, 0.85 of the base's
   half width tapering to the point. `tintin` defaults to it.
@@ -294,6 +294,6 @@ proposal left open, and what was settled while building:
 
 References: `balloons-cafe` (use case 1), `-says-thinks` (2, with figures), `-pager` (3,
 with a caption), `-offpanel` (4, in the `tintin` style with butted balloons and capitals)
-`-lettering` (5, each type and each tail: curved, straight, snake, bolt, in a column per speaker),
+`-lettering` (each type and each tail: curved, straight, snake, bolt, in a column per speaker),
 `-rounded` (a rounded square, `roundness` 0.35; `-pager` uses `corners: square`, `-says-thinks` `trail: touching`) and `-tintin` (an exchange in the `tintin` style:
 notched corners, bolt tails, a thought, a caption butted into the top corner, capitals, figures).

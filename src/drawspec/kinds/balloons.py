@@ -59,7 +59,7 @@ from drawspec.textgrid import (
     finished,
     label_lines,
     spelt,
-    words_fit,
+    too_wide,
     wrapped,
 )
 from drawspec.theme import Theme
@@ -1075,7 +1075,9 @@ def _spike_tail(outline: list[Vertex], first: Point, tip: Point) -> tuple[int, P
     best: tuple[float, int, float] | None = None
     for k in range(1, len(outline) - 1, 2):
         x, y = outline[k][1]
-        if y <= 0:
+        # Only spikes on the side the tail heads to: below for a speaker, above for a
+        # voice from the top.
+        if (want[1] > 0 and y <= 0) or (want[1] < 0 and y >= 0):
             continue
         outward = _atan2(y, x)
         turn = (ahead - outward + math.pi) % TAU - math.pi
@@ -1620,9 +1622,12 @@ class _Page:
             preferred += lean * max(0.0, min(aside, LEAN_MOST * width))
         preferred = max(low, min(high, preferred))
         step = 4.0
-        offsets = [0.0]
-        for k in range(1, int(width / step) + 1):
-            offsets.extend((k * step, -k * step))
+        # Lazily, nearest first: the first clear place ends the search.
+        offsets = (
+            offset
+            for k in range(int(width / step) + 1)
+            for offset in ((0.0,) if k == 0 else (k * step, -k * step))
+        )
         for offset in offsets:
             x = preferred + offset
             if x < low or x > high:
@@ -2040,7 +2045,9 @@ def _grid(page: _Page, cells: list[_Shape], top: float, pad: float) -> float:
     if not cells:
         return top + pad
     across = min(4, len(cells))
-    widest = max(2 * shape.half_w for shape in cells)
+    widest = max(
+        max(2 * shape.half_w, shape.label.width if shape.label else 0.0) for shape in cells
+    )
     # Fewer to a row when the outlines are wider than the columns would be.
     while across > 1 and (page.width - 2 * pad) / across < widest + 2.0:
         across -= 1
@@ -2115,14 +2122,16 @@ def balloons_text(document: Document, width: int, charset: str) -> str:
         if balloon.label:
             note = " ".join(label_lines(balloon.label, charset, f"/balloons/{position}/label"))
         entries.append((spelt(head, charset, pointer), text, note, pointer, ""))
-    # The longest word of any balloon, beside the widest head, decides the width asked for.
-    widest_head = max((cells(head) for head, *_ in entries), default=0) + 1
-    words_fit(
-        [(text, pointer) for _, text, _, pointer, _ in entries],
-        max(width - widest_head, 1),
-        width,
-        extra=widest_head,
-    )
+    # Each balloon's longest word beside its own head; the widest of those names the width.
+    needs = [
+        (cells(word) + cells(head) + 1, word, pointer)
+        for head, text, _, pointer, _ in entries
+        for word in text.split()
+    ]
+    if needs:
+        need, word, pointer = max(needs, key=lambda entry: entry[0])
+        if need > width:
+            raise too_wide(pointer, f"the word {word!r}", need, width)
     lines: list[str] = []
     for head, text, note, pointer, _ in entries:
         room = max(width - cells(head) - 1, 1)
