@@ -26,6 +26,7 @@ from typing import Any, ClassVar
 
 from docutils import nodes
 from docutils.parsers.rst import directives
+from sphinx import addnodes
 from sphinx.application import Sphinx
 from sphinx.util.docutils import SphinxDirective
 
@@ -50,27 +51,26 @@ class DrawspecDirective(SphinxDirective):
         items = "items" in self.options or bool(config.drawspec_items)
         where = f"{self.env.doc2path(self.env.docname)}:{self.lineno}"
         source = "\n".join(self.content)
-        html = self.env.app.builder.format == "html"
         try:
-            svg = draw_fence(
-                source,
-                theme=theme,
-                items=items,
-                where=where,
-                profile="inline" if html else "standalone",
+            inline, standalone = (
+                draw_fence(source, theme=theme, items=items, where=where, profile=profile)
+                for profile in ("inline", "standalone")
             )
         except FenceError as error:
             raise self.error(str(error)) from error
-        if html:
-            return [nodes.raw("", f'<div class="drawspec">{svg}</div>', format="html")]
-        # Written beside the doctree cache; the builder copies it like any image.
-        folder = Path(self.env.app.doctreedir) / "drawspec"
+        # Both forms go in the doctree; the builder's format picks one when it
+        # writes, so one read serves `html` and `latex` builds alike.
+        html = addnodes.only(expr="format_html")
+        html += nodes.raw("", f'<div class="drawspec">{inline}</div>', format="html")
+        other = addnodes.only(expr="not format_html")
+        folder = Path(self.env.doctreedir) / "drawspec"
         folder.mkdir(parents=True, exist_ok=True)
-        path = folder / f"{hashlib.sha256(svg.encode()).hexdigest()[:16]}.svg"
-        path.write_text(svg, encoding="utf-8")
+        path = folder / f"{hashlib.sha256(standalone.encode()).hexdigest()[:16]}.svg"
+        path.write_text(standalone, encoding="utf-8")
         # Image paths are read relative to the document's own folder.
         here = Path(self.env.doc2path(self.env.docname)).parent
-        return [nodes.image(uri=os.path.relpath(path, here))]
+        other += nodes.image(uri=os.path.relpath(path, here))
+        return [html, other]
 
 
 def setup(app: Sphinx) -> dict[str, Any]:
