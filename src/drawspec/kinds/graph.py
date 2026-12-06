@@ -869,6 +869,7 @@ def _spacing(theme: Theme) -> Spacing:
     return Spacing(
         node_gap=theme.box.padding.horizontal,
         rank_gap=max(minimum_rank_gap(theme), theme.box.padding.horizontal * 2),
+        lane_gap=theme.edge.lane_spacing,
     )
 
 
