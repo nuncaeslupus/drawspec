@@ -5,6 +5,7 @@
     {"by": "a", "text": "Curved tail", "label": "speech, curved"},
     {"by": "b", "tail": "straight", "text": "Straight tail", "label": "speech, straight"},
     {"by": "c", "tail": "snake", "text": "Snake tail", "label": "speech, snake"},
+    {"by": "a", "tail": "bolt", "text": "Bolt tail", "label": "speech, bolt"},
     {"by": "a", "type": "thought", "text": "Thought", "label": "thought"},
     {"by": "b", "type": "whisper", "text": "Whisper", "label": "whisper"},
     {"by": "c", "type": "shout", "text": "Shout!", "label": "shout"},

@@ -108,6 +108,9 @@ WEAK_BOW: Final = 0.1
 BOLT_RUN: Final = (0.49, 0.03)
 BOLT_JOG: Final = (0.185, 0.025)
 BOLT_TURN: Final = (80.0, 10.0)
+#: A `bolt` tail's three fragments are each bowed off their chord by `BOLT_CURVE` of their
+#: length (varying a little by balloon), all the same way round, and meet in angles.
+BOLT_CURVE: Final = (0.07, 0.015)
 #: A smooth `snake` tail pushes the bends of its bolt this much farther from the chord.
 SNAKE_BEND: Final = 1.7
 #: A thought's trail: the radii of its three circles, in type sizes, how far the first
@@ -925,6 +928,47 @@ def snake_spine(foot: Point, tip: Point, side: float, seed: int = 0) -> list[Poi
     return spine
 
 
+def bolt_fragments(foot: Point, tip: Point, side: float, seed: int = 0) -> list[list[Point]]:
+    """The three fragments of Hergé's bolt from `foot` to `tip`: the corners of
+    `snake_spine`, but each fragment a slight curve, all bowed the same way round, so the
+    joints stay angles while the whole follows one gentle arc toward the speaker."""
+    corners = _pushed(snake_spine(foot, tip, side, seed))
+    rnd = _Stream(seed + 31)
+    curve = BOLT_CURVE[0] + (0.0 if seed < 0 else BOLT_CURVE[1] * (2 * rnd() - 1))
+    flip = 1.0 if side >= 0 else -1.0
+    out: list[list[Point]] = []
+    for p, q in pairwise(corners):
+        length = _dist(p, q) or 1.0
+        nx, ny = -(q[1] - p[1]) / length, (q[0] - p[0]) / length
+        lift = 2 * flip * curve * length
+        control = ((p[0] + q[0]) / 2 + nx * lift, (p[1] + q[1]) / 2 + ny * lift)
+        steps = 8
+        out.append(
+            [
+                (
+                    (1 - t) ** 2 * p[0] + 2 * (1 - t) * t * control[0] + t * t * q[0],
+                    (1 - t) ** 2 * p[1] + 2 * (1 - t) * t * control[1] + t * t * q[1],
+                )
+                for t in (k / steps for k in range(steps + 1))
+            ]
+        )
+    return out
+
+
+def _pushed(spine: list[Point]) -> list[Point]:
+    """`spine` with its inner corners pushed `SNAKE_BEND` times farther from the chord."""
+    ends = spine[0], spine[-1]
+    return [
+        ends[0],
+        *(
+            (c[0] + SNAKE_BEND * (p[0] - c[0]), c[1] + SNAKE_BEND * (p[1] - c[1]))
+            for p in spine[1:-1]
+            for c in (_lerp(ends[0], ends[1], _chord(spine, p)),)
+        ),
+        ends[1],
+    ]
+
+
 def _smooth(spine: list[Point], steps: int = 10) -> list[Point]:
     """`spine` with its corners rounded: straight to the middle of each stroke, a
     quadratic curve about each corner between the middles, so the line is one smooth S."""
@@ -1033,7 +1077,8 @@ def _tail_path(
 
     `straight` is a wedge. `curved` is a comma: both edges bend the same way, `bow` off
     the chord at the middle, and meet at the tip, so the tail tapers as it hooks. `snake`
-    is Hergé's bolt (see `snake_spine`), `radio`'s the same bolt without the variation;
+    is Hergé's bolt smoothed (see `snake_spine`), `bolt` the same with angular joints and
+    slightly curved fragments (`bolt_fragments`), `radio`'s the same bolt without the variation;
     `weak` a wedge whose edges carry one gentle wave.
     """
     foot = ((base_a[0] + base_b[0]) / 2, (base_a[1] + base_b[1]) / 2)
@@ -1066,24 +1111,18 @@ def _tail_path(
         if kind == "snake":
             # Drawn smooth, the S is flatter than the bolt it is made from, so its bends
             # are pushed out a little from the chord before they are rounded.
-            spine = _smooth(
-                [
-                    spine[0],
-                    *(
-                        (
-                            c[0] + SNAKE_BEND * (p[0] - c[0]),
-                            c[1] + SNAKE_BEND * (p[1] - c[1]),
-                        )
-                        for p in spine[1:-1]
-                        for c in (_lerp(spine[0], spine[-1], _chord(spine, p)),)
-                    ),
-                    spine[-1],
-                ]
-            )
+            spine = _smooth(_pushed(spine))
         width = half_width * 0.85
         if (base_a[0] - foot[0]) * nx + (base_a[1] - foot[1]) * ny > 0:
             return _bolt(spine, base_b, base_a, width, kind == "snake")[::-1]
         return _bolt(spine, base_a, base_b, width, kind == "snake")
+    if kind == "bolt":
+        fragments = bolt_fragments(foot, tip, bow, seed)
+        spine = [fragments[0][0]] + [p for part in fragments for p in part[1:]]
+        width = half_width * 0.85
+        if (base_a[0] - foot[0]) * nx + (base_a[1] - foot[1]) * ny > 0:
+            return _bolt(spine, base_b, base_a, width)[::-1]
+        return _bolt(spine, base_a, base_b, width)
     if kind == "weak":
         # A thin wedge bowed a little, both edges carrying the same low wobble as the weak
         # outline (several small waves, in step, so the wedge stays a wedge).
@@ -1438,7 +1477,7 @@ class _Page:
             return "straight"
         if kind in ("weak", "radio"):
             return kind
-        return "snake" if chosen == "snake" else "curved"
+        return chosen if chosen in ("snake", "bolt") else "curved"
 
     def bow(self, shape: _Shape, start: Point, tip: Point, target: Point) -> float:
         """How far a curved tail bows off its chord, signed: away from the side it travels to,
@@ -1447,6 +1486,7 @@ class _Page:
         share = {
             "curved": TAIL_BOW,
             "snake": 1.0,
+            "bolt": 1.0,
             "radio": 1.0,
             "weak": WEAK_BOW,
             "trail": TRAIL_BOW,
@@ -1463,7 +1503,7 @@ class _Page:
         style = self.tail_style(shape)
         if style in ("curved", "trail"):
             return abs(self.bow(shape, start, tip, target)) / 2
-        if style in ("snake", "radio"):
+        if style in ("snake", "bolt", "radio"):
             return 0.12 * _dist(start, tip)
         if style == "weak":
             return abs(self.bow(shape, start, tip, target)) / 2 + WEAK_WOBBLE * shape.size

@@ -101,7 +101,7 @@ a balloon against a panel border (no panels). Each can come later on request.
 | `figures` | root | no | `true`: each speaker is drawn as the stick figure of `sequence`/`usecase`, its name under it, for a simple comic. Default `false`. |
 | `frame` | root | no | `true`: a panel border round the drawing. On by itself when a balloon is `butted`. |
 | `balloons` | root | **yes** | 1–12, in reading order. |
-| `style` | root | no | `oval` (default: American, ellipse-like) or `tintin` (Hergé's *ligne claire*: near-rectangles with notched corners, thin `snake` tails, capitals, captions butted into the top corner). A preset for `roundness`, `corners`, `case`, the tail and caption placement. |
+| `style` | root | no | `oval` (default: American, ellipse-like) or `tintin` (Hergé's *ligne claire*: near-rectangles with notched corners, thin `bolt` tails, capitals, captions butted into the top corner). A preset for `roundness`, `corners`, `case`, the tail and caption placement. |
 | `corners` | root | no | `round` (default: an oval, or a rounded square by `roundness`) `notched` (Hergé's near-rectangle with a small concave notch cut from each corner) or `square` (a plain rectangle); `roundness` does not apply to the last two. For speech, whisper and caption; other types keep their outlines. Default `notched` under `tintin`. |
 | `trail` | root | no | `apart` (default: a small gap between a thought's three circles) or `touching` (each touches the next). One per document. |
 | `roundness` | root | no | 0–1. 1 is an ellipse, 0 a rectangle with small corners; between is a rounded square or superellipse (the "TV-shaped" balloon). One per document, as lettering stays consistent through a book [CBG]. |
@@ -113,7 +113,7 @@ a balloon against a panel border (no panels). Each can come later on request.
 | `balloon.from` | balloon | no | `left`, `right` or `top`: an off-panel voice; the tail stops at that edge. Not with `by`. |
 | `balloon.type` | balloon | no | See the table above. |
 | `balloon.aspect` | balloon | no | `wide`, `round` or `tall`; default `wide` (balloons are wider than tall). Sets the wrap width, so the outline follows. |
-| `balloon.tail` | balloon | no | `curved` (default: a thin comma bent toward the speaker), `straight` (a thin wedge), `snake` (Hergé's thin tail: it leaves heading toward the speaker, jogs sideways once and resumes, ending in a shorter stroke; the default under `tintin`) or `none`. A tail leaves the side of the balloon away from its speaker and crosses diagonally toward them. A `shout`'s is one plain wedge whichever of the three is said. A `thought` balloon always gets its circles, a `caption` never a tail. |
+| `balloon.tail` | balloon | no | `curved` (default: a thin comma bent toward the speaker), `straight` (a thin wedge), `snake` (Hergé's thin tail: it leaves heading toward the speaker, jogs sideways once and resumes, ending in a shorter stroke, drawn as a smooth S), `bolt` (the same three fragments with angular joints, each fragment slightly curved the same way so the whole follows one gentle arc; the default under `tintin`) or `none`. A tail leaves the side of the balloon away from its speaker and crosses diagonally toward them. A `shout`'s is one plain wedge whichever of the three is said. A `thought` balloon always gets its circles, a `caption` never a tail. |
 | `balloon.joined` | balloon | no | `true`: joined to the previous balloon, which must have the same `by`, by a short neck; only the first of the pair gets a tail. |
 | `balloon.butted` | balloon | no | `top`, `left`, `right` or `bottom`: the balloon is cut flat on that side and set against the frame, to save room [CBG]. A `caption` is butted `top` by default under `tintin`. Not with `from` on the same side (the tail would run along the border). |
 | `balloon.label` | balloon | no | A note under the balloon, outside it (use case 5). |
@@ -143,7 +143,7 @@ a balloon against a panel border (no panels). Each can come later on request.
 | `roundness` or `corners` on a balloon | One balloon shape per document [CBG]. |
 | `by` and `from` together; `by` naming no speaker | A tail has one end. |
 | `joined` on the first balloon or across speakers | A neck joins one speaker's beats. |
-| A tail on a `caption`; `curved` or `snake` on a `thought` | A caption is a narrator; a thought trail is circles. |
+| A tail on a `caption`; `curved`, `snake` or `bolt` on a `thought` | A caption is a narrator; a thought trail is circles. |
 | More than 40 words in a balloon, 12 balloons, 6 speakers | Readability budget: a balloon past that is a paragraph. |
 | Sound effects, `sfx` | They are never in balloons [CBG]. |
 | `edges` | A balloon is related to a speaker by its tail. |
@@ -186,8 +186,8 @@ proposal left open, and what was settled while building:
   default) is a comma, both edges bent the same way, bowed away from the side it travels
   to so that it leaves steeply and hooks toward the speaker; `straight` is a thin wedge;
   `snake` is Hergé's bolt, a thin tail that leaves already heading toward the speaker, runs
-  about half its length, jogs sideways and resumes toward them, narrowing to a point. `tintin` defaults to `snake`. A `radio` or `weak`
-  balloon's own tail (a plain bolt, a gently waved wedge) is what `curved` and `snake`
+  about half its length, jogs sideways and resumes toward them, narrowing to a point. `bolt` is the same three strokes with angular joints, each stroke slightly curved; `tintin` defaults to `bolt` (`snake` stays available). A `radio` or `weak`
+  balloon's own tail (a plain bolt, a gently waved wedge) is what `curved`, `snake` and `bolt`
   mean for it; `straight` there gives a plain wedge; a `shout` always has a plain wedge, part of its one heavy outline.
 * **Corners.** `round` is the superellipse (or, under `tintin` with `corners: round`, a
   rounded rectangle); `square` is a plain rectangle fitted to the text (`roundness` plays
@@ -204,6 +204,12 @@ proposal left open, and what was settled while building:
   of the page, a lone speaker's alternately, by the distance that makes the angle about 45
   degrees (up to 17 % of the page), so the tail is clearly diagonal; the sideways search for
   a free place starts from there. A voice from a side or the top leaves straight toward it.
+* **A `bolt` is the same bolt with angular joints** (`bolt_fragments`): the corners of
+  `snake_spine` (bends pushed out 1.7 times, as for `snake`), but each of the three fragments
+  a quadratic curve bowed off its chord by 7 % (+/-1.5, seeded by the balloon) of its length,
+  all the same way round, so the two joints stay angles (35 to 150 degrees of turn) while no
+  fragment turns more than 20 degrees; the outline is the plain mitred bolt, 0.85 of the base's
+  half width tapering to the point. `tintin` defaults to it.
 * **A `snake` is one purposeful bolt** (`snake_spine`): a straight run of 49 % (+/-3) of its
   length, a jog of 18.5 % (+/-2.5) at 80 (+/-10) degrees to the way it was going, then the
   rest toward the speaker; the first and last strokes lean equally to the side the jog
@@ -274,6 +280,6 @@ proposal left open, and what was settled while building:
 
 References: `balloons-cafe` (use case 1), `-says-thinks` (2, with figures), `-pager` (3,
 with a caption), `-offpanel` (4, in the `tintin` style with butted balloons and capitals)
-`-lettering` (5, each type and each tail: curved, straight, snake, in a column per speaker),
+`-lettering` (5, each type and each tail: curved, straight, snake, bolt, in a column per speaker),
 `-rounded` (a rounded square, `roundness` 0.35; `-pager` uses `corners: square`, `-says-thinks` `trail: touching`) and `-tintin` (an exchange in the `tintin` style:
-notched corners, snake tails, a thought, a caption butted into the top corner, capitals, figures).
+notched corners, bolt tails, a thought, a caption butted into the top corner, capitals, figures).

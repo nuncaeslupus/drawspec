@@ -322,7 +322,7 @@ def test_the_irregular_outlines_are_deterministic() -> None:
 def test_a_tail_is_thin_where_it_meets_the_balloon() -> None:
     from drawspec.kinds.balloons import _tail_path
 
-    for style in ("curved", "snake"):
+    for style in ("curved", "snake", "bolt"):
         path = _tail_path(style, (-5.0, 0.0), (5.0, 0.0), (0.0, 40.0), 5.0, 8.0)
         assert path[0] == (-5.0, 0.0) and path[-1] == (5.0, 0.0)
         # Past the base the tail only narrows toward its point.
@@ -360,6 +360,38 @@ def test_a_snake_tail_is_one_bolt_aimed_at_the_speaker() -> None:
         snake_spine((0.0, 0.0), (0.0, 50.0), 1.0, 2),
     )
     assert a != b and a == snake_spine((0.0, 0.0), (0.0, 50.0), 1.0, 1)
+
+
+def test_a_bolt_has_two_angular_joints_and_curved_fragments_bending_the_same_way() -> None:
+    from drawspec.kinds.balloons import bolt_fragments
+
+    for seed in range(12):
+        for side in (1.0, -1.0):
+            foot, tip = (0.0, 0.0), (-30.0, 50.0)
+            parts = bolt_fragments(foot, tip, side, seed)
+            assert len(parts) == 3 and parts[0][0] == foot and parts[-1][-1] == tip
+            assert parts[0][-1] == parts[1][0] and parts[1][-1] == parts[2][0]
+            bows = []
+            for part in parts:
+                (x0, y0), (x1, y1) = part[0], part[-1]
+                chord = math.dist(part[0], part[-1])
+                off = [((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / chord for x, y in part]
+                assert max(abs(o) for o in off) > 0.03 * chord, (seed, side)  # curved
+                assert max(abs(o) for o in off) < 0.2 * chord  # but only slightly
+                signs = {o > 0 for o in off[1:-1]}
+                assert len(signs) == 1  # one bend, never an S
+                bows.append(signs.pop())
+            assert len(set(bows)) == 1, (seed, side, bows)  # all bend the same way
+            # The joints are angles; inside a fragment the line turns gently.
+            joints = [_turns([parts[k][-2], parts[k][-1], parts[k + 1][1]])[0] for k in range(2)]
+            assert all(35 <= j <= 150 for j in joints), (seed, side, joints)
+            for part in parts:
+                assert max(_turns(part)) < 20
+            lengths = [math.dist(p[0], p[-1]) for p in parts]
+            assert lengths[2] < lengths[0]  # the point's fragment is the shortest of the run
+    assert bolt_fragments((0.0, 0.0), (0.0, 50.0), 1.0, 1) != bolt_fragments(
+        (0.0, 0.0), (0.0, 50.0), 1.0, 2
+    )
 
 
 def _turns(points: list[tuple[float, float]]) -> list[float]:
@@ -425,7 +457,7 @@ def test_the_tintin_style_notches_the_corners_and_snakes_the_tails() -> None:
     source = document(style="tintin")
     parsed = parse_document(source)
     assert parsed.balloon_corners == "notched" and parsed.balloon_case == "upper"
-    assert {item.tail for item in parsed.balloon_items} == {"snake"}
+    assert {item.tail for item in parsed.balloon_items} == {"bolt"}
     round_ = drawing(document(style="tintin", corners="round")).balloons[0].outline
     notched = drawing(source).balloons[0].outline
     assert len(notched) > len(round_) // 2 and notched != round_
@@ -593,7 +625,7 @@ def test_a_touching_trail_touches_and_an_apart_trail_has_small_gaps() -> None:
 
 
 def test_a_tail_leaves_the_side_away_from_its_speaker_and_crosses_diagonally() -> None:
-    for kind in ("curved", "straight", "snake"):
+    for kind in ("curved", "straight", "snake", "bolt"):
         source = document(
             balloons=[
                 {"by": "a", "tail": kind, "text": "Over here, to the left of me."},
@@ -618,7 +650,13 @@ def test_a_shout_has_one_plain_wedge_of_a_tail_whatever_its_tail() -> None:
             shout["tail"] = tail
         return tuple(drawing(document(balloons=[shout])).balloons[0].outline)
 
-    assert outline("curved") == outline(None) == outline("snake") == outline("straight")
+    assert (
+        outline("curved")
+        == outline(None)
+        == outline("snake")
+        == outline("bolt")
+        == outline("straight")
+    )
 
 
 def test_a_shout_ring_and_tail_are_one_heavy_outline_with_spikes_beside_the_tail() -> None:

@@ -38,10 +38,12 @@ BALLOON_ENTRY_REFUSED: Final = {
     "width": "the text decides the size: `aspect` sets the proportions, `size` the type",
     "height": "the text decides the size: `aspect` sets the proportions, `size` the type",
     "angle": (
-        "tails follow from the speaker; `tail` chooses `straight`, `curved`, `snake` or `none`"
+        "tails follow from the speaker; `tail` chooses `straight`, `curved`, `snake`, `bolt` or "
+        "`none`"
     ),
     "tail_angle": (
-        "tails follow from the speaker; `tail` chooses `straight`, `curved`, `snake` or `none`"
+        "tails follow from the speaker; `tail` chooses `straight`, `curved`, `snake`, `bolt` or "
+        "`none`"
     ),
     "roundness": (
         "one balloon shape per document, as lettering stays consistent through a book: "
@@ -177,7 +179,7 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
             )
         tail = entry.get("tail")
         if kind == "caption":
-            if tail in ("straight", "curved", "snake"):
+            if tail in ("straight", "curved", "snake", "bolt"):
                 found.append(
                     Violation(
                         f"{here}/tail",
@@ -194,12 +196,12 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
                             "aimed: leave it out, or make this balloon a `speech`.",
                         )
                     )
-        elif kind == "thought" and tail in ("curved", "snake"):
+        elif kind == "thought" and tail in ("curved", "snake", "bolt"):
             found.append(
                 Violation(
                     f"{here}/tail",
-                    "a thought's trail is circles: it cannot be `curved` or `snake`. Use `none` to "
-                    "leave the circles out.",
+                    "a thought's trail is circles: it cannot be `curved`, `snake` or `bolt`. Use "
+                    "`none` to leave the circles out.",
                 )
             )
         if kind != "caption" and tail != "none" and by is None and source is None:
@@ -322,7 +324,7 @@ def _balloons_document(document: Mapping[str, Any]) -> Document:
                 source=str(entry.get("from", "")),
                 size=str(entry.get("size", "normal")),
                 aspect=str(entry.get("aspect", "wide")),
-                tail=str(entry.get("tail") or tintin_default("snake", "curved")),
+                tail=str(entry.get("tail") or tintin_default("bolt", "curved")),
                 joined=bool(entry.get("joined", False)),
                 butted=str(entry.get("butted", "")),
                 label=str(entry.get("label", "")),
