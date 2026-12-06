@@ -226,7 +226,7 @@ proposal left open, and what was settled while building:
   the first balloon (and the first caption) and not when a caption holds the corner;
   `bottom` only for the last balloon of a drawing with no speakers. A `tintin` caption is
   butted into the top-left corner, which turns the frame on.
-* **Captions** (also `by`, `from` or `joined` on one) are refused with a pointer; they
+* **Captions** with a tail, or with `by`, `from` or `joined`, are refused with a pointer; they
   stack from the top-left corner, in the order written.
 * **Theme keys are roles**, as `[sequence] lifeline` is: `[balloons] stroke` (`step`),
   `shout_stroke` (`emphasis`) and `whisper_stroke` (`note`), because weight and dash live

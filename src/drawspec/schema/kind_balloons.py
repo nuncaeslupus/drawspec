@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from typing import Any, Final
 
@@ -70,7 +71,9 @@ def _balloons_refusal(violation: Violation) -> Violation:
 
 
 def _words(text: str) -> int:
-    return len(text.replace("**", " ").replace("`", " ").replace("*", " ").split())
+    # Markers, not letters: an asterisk inside a word (`a*b*c`) stays literal, as the parser has it.
+    marked = text.replace("**", " ").replace("`", " ")
+    return len(re.sub(r"(?<!\w)\*|\*(?!\w)", " ", marked).split())
 
 
 def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
@@ -81,6 +84,11 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
     for index, speaker in enumerate(speakers):
         identifier = speaker.get("id") if isinstance(speaker, dict) else None
         if not isinstance(identifier, str):
+            continue
+        if not identifier:
+            found.append(
+                Violation(_pointer("speakers", index, "id"), "a speaker id cannot be empty.")
+            )
             continue
         if identifier in known:
             found.append(
@@ -106,6 +114,15 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
             )
         )
 
+    if _is_number(roundness) and 0 <= roundness <= 1 and document.get("corners") == "notched":
+        found.append(
+            Violation(
+                "/roundness",
+                "`roundness` shapes round corners: with `corners` `notched` it has no effect. "
+                "Leave one of them out.",
+            )
+        )
+
     balloons = _listed(document, "balloons")
     entries = [entry if isinstance(entry, dict) else {} for entry in balloons]
     has_caption = any(entry.get("type") == "caption" for entry in entries)
@@ -115,6 +132,11 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
     last_voice = max(
         (index for index, entry in enumerate(entries) if entry.get("type") != "caption"),
         default=-1,
+    )
+    gridded = not speakers and all(
+        entry.get("tail") == "none" and entry.get("from") is None
+        for entry in entries
+        if entry.get("type") != "caption"
     )
     for index, entry in enumerate(entries):
         here = _pointer("balloons", index)
@@ -129,7 +151,7 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
                     Violation(
                         f"{here}/text",
                         f"{_words(text)} words in one balloon: past {BALLOON_WORDS_MAX} it is "
-                        "a paragraph. Split it into balloons, or make it a `caption`.",
+                        "a paragraph. Split it into balloons.",
                     )
                 )
         if by is not None and source is not None:
@@ -199,7 +221,11 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
                         "a caption is not joined to a balloon: leave `joined` out.",
                     )
                 )
-            elif previous.get("by") != by or previous.get("from") != source:
+            elif (
+                previous.get("by") != by
+                or previous.get("from") != source
+                or (by is None and source is None)
+            ):
                 found.append(
                     Violation(
                         f"{here}/joined",
@@ -209,7 +235,16 @@ def _balloons_violations(document: Mapping[str, Any]) -> list[Violation]:
                 )
         butted = entry.get("butted")
         if butted is not None:
-            if butted == source:
+            if gridded and kind != "caption":
+                found.append(
+                    Violation(
+                        f"{here}/butted",
+                        "balloons with no tails and no speakers are laid out in a grid, with "
+                        "no frame edge to butt against: leave `butted` out, or give a balloon "
+                        "a tail.",
+                    )
+                )
+            elif butted == source:
                 found.append(
                     Violation(
                         f"{here}/butted",
@@ -262,7 +297,11 @@ def _balloons_document(document: Mapping[str, Any]) -> Document:
         balloon_frame=bool(document.get("frame", False)),
         balloon_style=str(document.get("style", "oval")),
         balloon_roundness=_optional_number(document.get("roundness")),
-        balloon_corners=str(document.get("corners") or tintin_default("notched", "round")),
+        balloon_corners=str(
+            document.get("corners")
+            or ("round" if document.get("roundness") is not None else None)
+            or tintin_default("notched", "round")
+        ),
         balloon_case=str(document.get("case") or tintin_default("upper", "as-written")),
         balloon_padding=str(document.get("padding", "normal")),
         balloon_speakers=tuple(

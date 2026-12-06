@@ -385,3 +385,72 @@ def test_corners_and_snake_are_refused_where_they_make_no_sense() -> None:
             document(balloons=[{"by": "a", "corners": "notched", "text": "Hi."}])
         )
     )
+
+
+def _tailless(**entry: Any) -> dict[str, Any]:
+    return {
+        "version": 1,
+        "kind": "balloons",
+        "balloons": [{"text": "Hello", "tail": "none", **entry}],
+    }
+
+
+def test_a_tailless_grid_has_nothing_to_butt_against() -> None:
+    # Was a ValueError at render time (an empty outline clipped at a zero limit).
+    source = _tailless(butted="bottom")
+    assert "/balloons/0/butted" in [p for p, _ in problems(source)]
+
+
+def test_speakerless_tailless_balloons_cannot_be_joined() -> None:
+    source = _tailless()
+    source["balloons"].append({"text": "More", "tail": "none", "joined": True})
+    assert "/balloons/1/joined" in [p for p, _ in problems(source)]
+
+
+def test_the_tailless_grid_uses_fewer_columns_when_outlines_are_wide() -> None:
+    text = " ".join(["word"] * 38)
+    source = {
+        "version": 1,
+        "kind": "balloons",
+        "balloons": [{"text": text, "tail": "none", "aspect": "wide"}] * 4,
+    }
+    outlines = [
+        p for p in drawing(source).scene.primitives if hasattr(p, "points") and len(p.points) > 8
+    ]
+    spans = [(min(x for x, _ in p.points), max(x for x, _ in p.points)) for p in outlines]
+    tops = [min(y for _, y in p.points) for p in outlines]
+    for (i, (left, right)), (j, (other_left, other_right)) in combinations(enumerate(spans), 2):
+        if abs(tops[i] - tops[j]) < 1.0:
+            assert right <= other_left or other_right <= left
+
+
+def test_a_butted_balloon_whose_tail_cannot_clear_the_one_before_is_refused() -> None:
+    first = {"from": "top", "text": " ".join(["word"] * 38), "butted": "right", "tail": "straight"}
+    source = {"version": 1, "kind": "balloons", "balloons": [first, dict(first)]}
+    with pytest.raises(FitError) as caught:
+        drawing(source)
+    assert caught.value.pointer == "/balloons/1/butted"
+
+
+def test_intra_word_asterisks_count_as_one_word() -> None:
+    text = " ".join(["a*b*c"] * 14)
+    source = document(balloons=[{"by": "a", "text": text}])
+    assert "/balloons/0/text" not in [p for p, _ in problems(source)]
+
+
+def test_an_empty_speaker_id_is_refused() -> None:
+    source = document(speakers=[{"id": "", "name": "Ana"}], balloons=[{"by": "", "text": "Hi"}])
+    assert "/speakers/0/id" in [p for p, _ in problems(source)]
+
+
+def test_roundness_with_notched_corners_is_refused_and_overrides_tintin_default() -> None:
+    assert "/roundness" in [p for p, _ in problems(document(roundness=0.5, corners="notched"))]
+    parsed = parse_document(document(style="tintin", roundness=1))
+    assert parsed.balloon_corners == "round"
+    assert parse_document(document(style="tintin")).balloon_corners == "notched"
+
+
+def test_seven_speakers_are_refused() -> None:
+    speakers = [{"id": f"s{i}", "name": f"S{i}"} for i in range(7)]
+    source = document(speakers=speakers, balloons=[{"by": "s0", "text": "x"}])
+    assert "/speakers/6" in [p for p, _ in problems(source)]

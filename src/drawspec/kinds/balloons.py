@@ -1077,12 +1077,12 @@ def _attach(
     return _cut(outline, theta + (after - before) / 2, (before + after) / 2, arc)
 
 
-_BASES: dict[tuple[float, float, float, bool, bool], list[Vertex]] = {}
+_BASES: dict[tuple[float, float, float, float, bool, bool], list[Vertex]] = {}
 
 
 def _base(shape: _Shape) -> list[Vertex]:
     """The smooth outline a balloon's tail is first reckoned from, kept for reuse."""
-    key = (round(shape.a, 2), round(shape.b, 2), shape.n, shape.boxy, shape.notched)
+    key = (shape.a, shape.b, shape.size, shape.n, shape.boxy, shape.notched)
     if key not in _BASES:
         _BASES[key] = _vertices(_body(shape, 160))
     return _BASES[key]
@@ -1230,11 +1230,17 @@ class _Page:
         width = self.width
         low, high = pad + group.wide / 2, width - pad - group.wide / 2
         butted = next((m.balloon.butted for m in group.members if m.balloon.butted), "")
-        if butted == "left":
-            group.x = group.wide / 2 * (1 - BUTT_CUT)
-            return
-        if butted == "right":
-            group.x = width - group.wide / 2 * (1 - BUTT_CUT)
+        if butted in ("left", "right"):
+            # A butted balloon has one place; if its tail cannot keep clear there, refuse.
+            fixed = group.wide / 2 * (1 - BUTT_CUT)
+            x = fixed if butted == "left" else width - fixed
+            if not self.clear(group, x, anchors):
+                raise FitError(
+                    f"balloon {last.index + 1} butted {butted} has its tail cross a balloon "
+                    "before it: butt it on the other side, or leave `butted` out.",
+                    pointer=f"/balloons/{last.index}/butted",
+                )
+            group.x = x
             return
         if balloon.by:
             preferred = columns[speaker_ids[balloon.by]]
@@ -1636,6 +1642,10 @@ def _grid(page: _Page, cells: list[_Shape], top: float, pad: float) -> float:
     if not cells:
         return top + pad
     across = min(4, len(cells))
+    widest = max(2 * shape.half_w for shape in cells)
+    # Fewer to a row when the outlines are wider than the columns would be.
+    while across > 1 and (page.width - 2 * pad) / across < widest + 2.0:
+        across -= 1
     column = (page.width - 2 * pad) / across
     row_top = top
     gap = ROW_GAP * page.body

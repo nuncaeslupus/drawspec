@@ -4376,7 +4376,7 @@
         },
         "style": {
           "type": "string",
-          "description": "`oval` (the default: American, ellipse-like) or `tintin` (Hergé's ligne claire: near-rectangles with notched corners, thin `snake` tails, capitals, captions butted into the top corner). A preset for `roundness`, `corners`, `case` and the tail; each can still be set on the document.",
+          "description": "`oval` (the default: American, ellipse-like) or `tintin` (Hergé's ligne claire: near-rectangles with notched corners, thin `snake` tails, capitals, captions butted into the top corner). A preset for `roundness`, `corners`, `case` and the tail; `roundness`, `corners` and `case` can still be set on the document, the tail on each balloon.",
           "enum": [
             "oval",
             "tintin"
@@ -4817,7 +4817,7 @@
         },
         "from": {
           "type": "string",
-          "description": "An off-panel voice: `left`, `right` or `top`. The tail runs to that edge of the frame and stops there. Not with `by`.",
+          "description": "An off-panel voice: `left`, `right` or `top`. The tail runs to that edge of the frame, and may stop short of it when the tail's length is capped. Not with `by`.",
           "enum": [
             "left",
             "right",
@@ -4861,7 +4861,7 @@
         },
         "tail": {
           "type": "string",
-          "description": "`curved` (a thin comma that bends toward its speaker; the default), `straight` (a thin wedge), `snake` (Hergé's thin tail that kinks once or twice, like lightning; the default under `style: tintin`) or `none`. A tail is thin where it meets the balloon and tapers to a point. A `thought` always gets its curving trail of circles (`none` leaves them out), and a `caption` never has a tail. A balloon with no `by` and no `from` needs `none`.",
+          "description": "`curved` (a thin comma that bends toward its speaker; the default), `straight` (a thin wedge), `snake` (Hergé's thin tail that kinks once or twice, like lightning; the default under `style: tintin`) or `none`. A tail is thin where it meets the balloon and tapers to a point. A `thought` always gets its curving trail of circles: leave `tail` out to draw them, say `none` to leave them out; `curved` and `snake` are refused. A `caption` never has a tail. A balloon with no `by` and no `from` needs `none`.",
           "enum": [
             "straight",
             "curved",

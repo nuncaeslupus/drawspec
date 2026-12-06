@@ -1147,7 +1147,8 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             enum=BALLOON_FROMS,
             description=(
                 "An off-panel voice: `left`, `right` or `top`. The tail runs to that edge of "
-                "the frame and stops there. Not with `by`."
+                "the frame, and may stop short of it when the tail's length is capped. Not "
+                "with `by`."
             ),
         ),
         FieldSpec(
@@ -1188,7 +1189,8 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "`straight` (a thin wedge), `snake` (Hergé's thin tail that kinks once or "
                 "twice, like lightning; the default under `style: tintin`) or `none`. A tail "
                 "is thin where it meets the balloon and tapers to a point. A `thought` always "
-                "gets its curving trail of circles (`none` leaves them out), and a "
+                "gets its curving trail of circles: leave `tail` out to draw them, say `none` "
+                "to leave them out; `curved` and `snake` are refused. A "
                 "`caption` never has a tail. A balloon with no `by` and no `from` needs "
                 "`none`."
             ),
@@ -4294,7 +4296,8 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
                 "`oval` (the default: American, ellipse-like) or `tintin` (Hergé's ligne "
                 "claire: near-rectangles with notched corners, thin `snake` tails, capitals, "
                 "captions butted into the top corner). A preset for `roundness`, `corners`, "
-                "`case` and the tail; each can still be set on the document."
+                "`case` and the tail; `roundness`, `corners` and `case` can still be set on the "
+                "document, the tail on each balloon."
             ),
         ),
         FieldSpec(
