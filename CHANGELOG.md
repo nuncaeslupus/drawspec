@@ -10,7 +10,7 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
-## [0.5.2] - 2026-12-07
+## [0.5.2] — 2026-12-07
 
 ### Added
 

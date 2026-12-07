@@ -350,3 +350,9 @@ def test_a_png_draws_emoji_from_the_bundled_emoji_font() -> None:
         ],
     }
     assert render_png(chat).startswith(SIGNATURE)
+
+
+def test_a_character_only_the_emoji_font_draws_is_measured_at_one_em() -> None:
+    sans = load_font(bundled_font_path("sans"))
+    assert sans.glyph_name("\N{INFORMATION SOURCE}") is None
+    assert sans.advance("\N{INFORMATION SOURCE}") == sans.units_per_em
