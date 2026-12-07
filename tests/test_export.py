@@ -349,7 +349,11 @@ def test_a_png_draws_emoji_from_the_bundled_emoji_font() -> None:
             {"from": "me", "text": "\N{PARTY POPPER}\N{BIRTHDAY CAKE}"},
         ],
     }
-    assert render_png(chat).startswith(SIGNATURE)
+    party = render_png(chat)
+    assert party.startswith(SIGNATURE)
+    # Ink, not a gap: a different emoji in the same place draws a different picture.
+    chat["messages"][1]["text"] = "\N{ROCKET}\N{BIRTHDAY CAKE}"
+    assert render_png(chat) != party
 
 
 def test_a_character_only_the_emoji_font_draws_is_measured_at_one_em() -> None:
