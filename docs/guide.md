@@ -1831,7 +1831,8 @@ look; the colours are the theme's `[chat]`. A `frame` of `phone` is drawn round 
 `bubbles` chat, with a `header`, a `composer` placeholder or a half-typed `draft`
 inside it. App names, pictures and per-message colours are refused, each with the
 alternative. One to three emoji alone are drawn large without a bubble. As text it is
-a transcript; in ASCII an emoji is spelled by name (`:party-popper:`).
+a transcript; in ASCII an emoji is spelled by name (`:party-popper:`). A PNG draws
+emoji in one colour, from the bundled Noto Emoji; the SVG shows the viewer's colour emoji.
 
 References: [`reference/chat-family.json`](reference/chat-family.json),
 [`reference/chat-support.json`](reference/chat-support.json),

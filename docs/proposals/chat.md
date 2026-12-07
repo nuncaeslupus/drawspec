@@ -245,8 +245,9 @@ was settled while building:
 * **`flat`** draws no ticks (team chats have none) and puts `edited` after the text.
 * **The transcript in ASCII spells an emoji by its name** (`:party-popper:`), as chat
   apps' shortcodes do; Unicode keeps the emoji.
-* **Not built yet: emoji in PNG.** The PNG export still refuses an emoji (the bundled
-  fonts have none). Bundling an emoji font subset is a follow-up of its own.
+* **Emoji in PNG** (0.5.2): a PNG draws emoji from a bundled Noto Emoji, which is
+  monochrome, in the text's colour; the SVG keeps the viewer's colour emoji. A colour
+  emoji font is about ten times larger, so it is not bundled.
 * **Interaction:** each message is item `message:<n>` (counted from 1), touching its
   sender `person:<id>` (the avatar) and the message it quotes.
 

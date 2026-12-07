@@ -100,6 +100,20 @@ def bundled_font_path(role: str, weight: str = "normal") -> Path:
 
 
 @cache
+def bundled_emoji_path() -> Path:
+    """The bundled emoji font (Noto Emoji, monochrome), a fallback for a PNG's emoji.
+
+    Never measured with: an emoji is sized at one em whatever font draws it.
+    """
+    return _FONTS_DIR / "emoji.ttf"
+
+
+@cache
+def _emoji_code_points() -> frozenset[int]:
+    """The code points the bundled emoji font draws, each at one em."""
+    return frozenset(load_font(bundled_emoji_path())._characters)
+
+
 def bundled_font_family(role: str) -> str:
     """The family name inside the bundled font for `role`.
 
@@ -237,11 +251,13 @@ class FontFile:
         measuring them at `.notdef` (0.6 em here) sizes the box too small for the
         text. East Asian Wide and Fullwidth characters are measured at one em, as
         `textgrid` already counts them as two cells; anything else keeps `.notdef`.
-        Pictographs from U+1F000 up count as wide by code point too.
+        Pictographs from U+1F000 up count as wide by code point too, and so does
+        any character the bundled emoji font draws (a PNG takes it from there).
         """
-        if "\U0001f000" <= character <= "\U0001faff" or unicodedata.east_asian_width(character) in (
-            "W",
-            "F",
+        if (
+            "\U0001f000" <= character <= "\U0001faff"
+            or ord(character) in _emoji_code_points()
+            or unicodedata.east_asian_width(character) in ("W", "F")
         ):
             return self.units_per_em
         return self.notdef_advance
