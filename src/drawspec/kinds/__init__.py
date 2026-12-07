@@ -18,6 +18,7 @@ from drawspec.kinds.balloons import balloons_scene, balloons_text
 from drawspec.kinds.barmodel import barmodel_scene
 from drawspec.kinds.board import board_scene, board_text
 from drawspec.kinds.bracket import bracket_scene
+from drawspec.kinds.chat import chat_scene, chat_text
 from drawspec.kinds.clock import clock_scene
 from drawspec.kinds.common import box_primitives, captioned, outline, text_runs
 from drawspec.kinds.coverage import coverage_scene
@@ -60,6 +61,7 @@ from drawspec.schema import (
     BARMODEL_KINDS,
     BOARD_KINDS,
     CHART_KINDS,
+    CHAT_KINDS,
     CLOCK_KINDS,
     COVERAGE_KINDS,
     ENTITIES_KINDS,
@@ -136,6 +138,7 @@ IMPLEMENTED: tuple[str, ...] = (
     *NEURALNET_KINDS,
     *COVERAGE_KINDS,
     *BALLOONS_KINDS,
+    *CHAT_KINDS,
     "cycle",
 )
 
@@ -167,6 +170,7 @@ TEXT_FORMS: Final[dict[str, Callable[[Document, int, str], str]]] = {
     "automaton": automaton_text,
     "neuralnet": neuralnet_text,
     "balloons": balloons_text,
+    "chat": chat_text,
 }
 
 #: The kinds `render --format text` draws, in the order the refusal lists them.
@@ -217,6 +221,7 @@ for _kinds, _scene in (
     (AUTOMATON_KINDS, automaton_scene),
     (COVERAGE_KINDS, coverage_scene),
     (BALLOONS_KINDS, balloons_scene),
+    (CHAT_KINDS, chat_scene),
     (NEURALNET_KINDS, neuralnet_scene),
     # A cycle is a parametric template, not a graph layout — see D-1.
     (("cycle",), cycle_scene),
@@ -268,6 +273,8 @@ __all__ = [
     "box_primitives",
     "bracket_scene",
     "captioned",
+    "chat_scene",
+    "chat_text",
     "clock_scene",
     "coverage_scene",
     "cycle_scene",

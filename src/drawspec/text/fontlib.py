@@ -196,6 +196,17 @@ class FontFile:
         """The glyph the font maps `character` to, or None if it maps none."""
         return self._characters.get(ord(character))
 
+    def _measured_glyph(self, character: str) -> str | None:
+        """The glyph measured for `character`: none for a pictograph from U+1F000 up.
+
+        Viewers draw emoji from their own emoji font, at about one em, so a text font's
+        own glyph (system DejaVu Sans has some; the bundled subset has none) must not
+        size the box, or the drawing changes with the fonts installed.
+        """
+        if "\U0001f000" <= character <= "\U0001faff":
+            return None
+        return self.glyph_name(character)
+
     @property
     def notdef_advance(self) -> int:
         """The advance used for a character the font does not cover.
@@ -216,7 +227,7 @@ class FontFile:
 
     def advance(self, character: str) -> int:
         """Advance width of `character` in font units; a fallback width if uncovered."""
-        glyph = self.glyph_name(character)
+        glyph = self._measured_glyph(character)
         return self._uncovered_advance(character) if glyph is None else self.glyph_advance(glyph)
 
     def _uncovered_advance(self, character: str) -> int:
@@ -226,8 +237,12 @@ class FontFile:
         measuring them at `.notdef` (0.6 em here) sizes the box too small for the
         text. East Asian Wide and Fullwidth characters are measured at one em, as
         `textgrid` already counts them as two cells; anything else keeps `.notdef`.
+        Pictographs from U+1F000 up count as wide by code point too.
         """
-        if unicodedata.east_asian_width(character) in ("W", "F"):
+        if "\U0001f000" <= character <= "\U0001faff" or unicodedata.east_asian_width(character) in (
+            "W",
+            "F",
+        ):
             return self.units_per_em
         return self.notdef_advance
 
@@ -319,7 +334,7 @@ class FontFile:
         """Advance width of `text` in font units, kerning included."""
         if not text:
             return 0.0
-        glyphs = [self.glyph_name(character) for character in text]
+        glyphs = [self._measured_glyph(character) for character in text]
         total = float(
             sum(
                 self._uncovered_advance(character) if glyph is None else self.glyph_advance(glyph)

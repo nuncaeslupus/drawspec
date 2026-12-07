@@ -173,6 +173,8 @@ def namespace_for(scene: Scene, theme: Theme, profile: str, sheet: Sheet | None 
             digest.update(b"|strike")
         if isinstance(primitive, TextRun) and primitive.opacity < 1:
             digest.update(f"|opacity {primitive.opacity}".encode())
+        if isinstance(primitive, TextLine) and (primitive.paint or primitive.opacity < 1):
+            digest.update(f"|paint {primitive.paint} {primitive.opacity}".encode())
         if isinstance(primitive, Ellipse) and primitive.fill:
             digest.update(f"|{primitive.fill}|{primitive.fill_colour}".encode())
     digest.update(f"{theme.name}|{profile}".encode())
@@ -481,8 +483,10 @@ def _text_line_element(line: TextLine, theme: Theme, profile: str) -> str:
         ("y", format_number(line.y)),
         ("font-family", _font_family(theme.font.stacks()[_line_font(line)])),
         ("font-size", format_number(theme.scale[line.level])),
-        ("fill", _resolve("currentColor", theme, profile)),
+        ("fill", _resolve(line.paint or "currentColor", theme, profile)),
     ]
+    if line.opacity < 1:
+        attributes.append(("fill-opacity", format_number(line.opacity)))
     if line.anchor != "start":
         attributes.append(("text-anchor", line.anchor))
     if line.strike:
@@ -795,6 +799,9 @@ def check_embedding_safety(
         prefix = identifiers[0].split("-")[0]
 
     declared = theme.declared_colours().union(*(other.declared_colours() for other in variants))
+    # A chat's colours paint its own picture of a phone, not the page: allowed, but not
+    # part of the palette a page is checked against.
+    declared |= theme.chat.colours.union(*(other.chat.colours for other in variants))
     styles = _STYLE_ELEMENT.findall(svg)
     if "<style" in svg and not (
         len(styles) == 1

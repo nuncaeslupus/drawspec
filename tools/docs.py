@@ -85,6 +85,7 @@ from drawspec.theme import (
     BoardStyle,
     BoxStyle,
     Canvas,
+    ChatStyle,
     ClassesStyle,
     CycleStyle,
     EdgeStyle,
@@ -197,6 +198,14 @@ def _value(value: object) -> str:
         return f"`[{', '.join(_quoted(item) for item in value)}]`"
     if isinstance(value, str):
         return f'`"{value}"`'
+    if isinstance(value, Mapping):
+        pairs = (
+            f"{key} = [{', '.join(_quoted(item) for item in item_value)}]"
+            if isinstance(item_value, tuple)
+            else f"{key} = {_quoted(item_value)}"
+            for key, item_value in value.items()
+        )
+        return f"`{{{', '.join(pairs)}}}`"
     return f"`{value}`"
 
 
@@ -586,6 +595,7 @@ THEME_SECTIONS: Final[Mapping[str, type]] = {
     "gitgraph": GitgraphStyle,
     "packet": PacketStyle,
     "balloons": BalloonsStyle,
+    "chat": ChatStyle,
     "pert": PertStyle,
     "argument": ArgumentStyle,
     "familytree": FamilytreeStyle,

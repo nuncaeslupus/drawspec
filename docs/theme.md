@@ -377,6 +377,20 @@ How a balloons drawing strokes its outlines.
 | `shout_stroke` | `"emphasis"` | The node role a shout's burst is stroked in: heavier than the rest. |
 | `whisper_stroke` | `"note"` | The node role a whisper is stroked in: dashed, so it is told by its line and not by a colour. |
 
+### `[chat]`
+
+The colours a `chat` in `colors: color` is painted in.
+
+| Key | Default | What it is |
+|---|---|---|
+| `schemes` | `{blue = ["#eef2f7", "#d6e6ff", "#1a73e8", "#1a73e8"], green = ["#efeae2", "#d9fdd3", "#1f9e57", "#34b7f1"], violet = ["#f3f0fa", "#e6defa", "#7c5cd6", "#7c5cd6"], grey = ["#f2f2f2", "#e4e4e4", "#555555", "#2a2a2a"]}` | Per scheme: the background, my bubbles' tint, the strong colour (solid bubbles, buttons, the caret) and the read ticks'. |
+| `people` | `["#d9661f", "#4f8a32", "#8e44ad", "#138a72", "#c0392b", "#2c6fbb", "#a2790c", "#c2417a"]` | Names and avatars, in `people` order: each reads on white. |
+| `ink` | `"#111111"` | The words on the chat's paper and tints. |
+| `grey` | `"#667781"` | Times, notes, placeholders and unread ticks. |
+| `paper` | `"#ffffff"` | Others' bubbles, the header and pills; the words on a solid bubble. |
+| `line` | `"#d9d9d9"` | Hairlines: the header's rule, the composer's edge. |
+| `failed` | `"#d93025"` | The mark beside a message that failed to send. |
+
 ### `[pert]`
 
 Whether a project network carries a key to its boxes' cells.

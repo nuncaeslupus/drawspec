@@ -485,6 +485,14 @@ BUDGET_ADVICE: Final[Mapping[tuple[str, str], str]] = {
         "Past twelve balloons a dialogue is a page: split it into scenes, one drawing each, "
         "and say in the `caption` how they follow."
     ),
+    ("chat", "messages"): (
+        "Past thirty rows a chat is a transcript: draw the exchange that matters, or split "
+        "the conversation into several chats, one drawing each."
+    ),
+    ("chat", "people"): (
+        "Past eight people the colours stop telling names apart: draw the ones who speak in "
+        "this exchange."
+    ),
     ("balloons", "speakers"): (
         "Past six names the base line is a crowd, and no tail reaches the right one: draw "
         "the speakers of one exchange together, and the others in another drawing."

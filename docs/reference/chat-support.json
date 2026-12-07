@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "chat",
+  "title": "Returns bot",
+  "description": "A support bot offers three quick replies; I pick one and it asks for the order number.",
+  "people": [{"id": "me", "name": "Me"}, {"id": "bot", "name": "Helpy", "bot": true}],
+  "header": {"name": "Helpy", "subtitle": "online"},
+  "tails": "last",
+  "scheme": "green",
+  "composer": "Message",
+  "messages": [
+    {"date": "Today"},
+    {"from": "bot", "time": "10:02", "text": "Hi! What can I help you with?"},
+    {"from": "bot", "time": "10:02", "text": "You can also type a question.", "buttons": ["Track an order", "Return an item", "Talk to a person"]},
+    {"from": "me", "time": "10:03", "text": "Return an item", "status": "read"},
+    {"from": "bot", "time": "10:03", "text": "Sure. What's the **order number**? It starts with `RT-`."},
+    {"typing": "me"}
+  ]
+}

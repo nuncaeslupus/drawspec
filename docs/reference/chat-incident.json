@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "kind": "chat",
+  "title": "The incident channel",
+  "description": "A team chat in the flat look: avatars, names and times on each group's first line, code spans, a reply, reactions and an unread band.",
+  "style": "flat",
+  "screen": "wide",
+  "people": [
+    {"id": "pager", "name": "pager", "bot": true},
+    {"id": "ivan", "name": "Ivan Marcos"},
+    {"id": "leo", "name": "Leo"}
+  ],
+  "header": {"name": "# incidents"},
+  "messages": [
+    {"from": "pager", "time": "03:12", "text": "SEV-1: checkout down, `5xx > 20%`"},
+    {"from": "ivan", "time": "03:14", "text": "On it. Rolling back `v2.41`."},
+    {"from": "ivan", "time": "03:19", "text": "Rollback done, watching the error rate.", "reactions": ["👀 1"]},
+    {"unread": 2},
+    {"from": "leo", "time": "03:31", "text": "Error rate back to normal.", "reply": 1, "reactions": ["✅ 3", "🎉 1"]},
+    {"from": "leo", "time": "03:32", "text": "Writing the post-mortem *now*.", "edited": true},
+    {"typing": "ivan"}
+  ]
+}

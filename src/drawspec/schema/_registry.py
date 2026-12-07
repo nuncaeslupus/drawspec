@@ -17,6 +17,7 @@ from drawspec.schema._constants import (
     BALLOONS_KINDS,
     BARMODEL_KINDS,
     BOARD_KINDS,
+    CHAT_KINDS,
     CLOCK_KINDS,
     COVERAGE_KINDS,
     ENTITIES_KINDS,
@@ -70,6 +71,11 @@ from drawspec.schema.kind_barmodel import (
 )
 from drawspec.schema.kind_board import _board_document, _board_refusal, _board_violations
 from drawspec.schema.kind_chart import _chart_violations
+from drawspec.schema.kind_chat import (
+    _chat_document,
+    _chat_refusal,
+    _chat_violations,
+)
 from drawspec.schema.kind_clock import _clock_document, _clock_refusal, _clock_violations
 from drawspec.schema.kind_coverage import (
     _coverage_document,
@@ -200,6 +206,7 @@ REFUSALS: Final[Mapping[str, Refusal]] = _registered(
         (AUTOMATON_KINDS, _no_document(_automaton_refusal)),
         (COVERAGE_KINDS, _no_document(_coverage_refusal)),
         (BALLOONS_KINDS, _no_document(_balloons_refusal)),
+        (CHAT_KINDS, _no_document(_chat_refusal)),
         (NEURALNET_KINDS, _no_document(_neuralnet_refusal)),
         (PACKET_KINDS, _no_document(_packet_refusal)),
         (WARDLEY_KINDS, _no_document(_wardley_refusal)),
@@ -238,6 +245,7 @@ VIOLATIONS: Final[Mapping[str, Callable[[Mapping[str, Any]], list[Violation]]]] 
         (AUTOMATON_KINDS, _automaton_violations),
         (COVERAGE_KINDS, _coverage_violations),
         (BALLOONS_KINDS, _balloons_violations),
+        (CHAT_KINDS, _chat_violations),
         (NEURALNET_KINDS, _neuralnet_violations),
         (PACKET_KINDS, _packet_violations),
         (WARDLEY_KINDS, _wardley_violations),
@@ -286,6 +294,7 @@ DOCUMENTS: Final[Mapping[str, Callable[[Mapping[str, Any]], Document]]] = _regis
         (AUTOMATON_KINDS, _automaton_document),
         (COVERAGE_KINDS, _coverage_document),
         (BALLOONS_KINDS, _balloons_document),
+        (CHAT_KINDS, _chat_document),
         (NEURALNET_KINDS, _neuralnet_document),
     )
 )

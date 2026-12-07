@@ -374,3 +374,10 @@ def test_bold_lines_bolds_each_line_on_its_own() -> None:
     assert bold_lines("one\ntwo") == "**one**\n**two**"
     assert bold_lines("a **b** c") == "**a b c**"
     assert bold_lines("lead\n\ndetail") == "**lead**\n\n**detail**"
+
+
+def test_a_styled_span_keeps_the_punctuation_written_against_it() -> None:
+    line = wrap("Send the **order number**? Or `RT-7`.", 400.0, MEASURER, theme=THEME).lines[0]
+    assert "".join(span.text for span in line.spans) == "Send the order number? Or RT-7."
+    spaced = wrap("**one** **two**", 400.0, MEASURER, theme=THEME).lines[0]
+    assert "".join(span.text for span in spaced.spans) == "one two"

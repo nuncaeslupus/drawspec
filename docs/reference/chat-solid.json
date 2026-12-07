@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "kind": "chat",
+  "title": "Solid bubbles",
+  "description": "Two people, my bubbles solid in the violet scheme with white text, a forwarded message, an edited one, a deleted one and a reaction.",
+  "scheme": "violet",
+  "fill": "solid",
+  "people": [{"id": "me", "name": "Me"}, {"id": "sam", "name": "Sam"}],
+  "header": {"name": "Sam", "subtitle": "last seen today at 18:02"},
+  "messages": [
+    {"from": "sam", "time": "18:00", "text": "Did you see this?", "forwarded": true},
+    {"from": "sam", "time": "18:00", "deleted": true},
+    {"from": "me", "time": "18:03", "text": "Ha! Yes, *twice*.", "status": "read", "reactions": ["😂"]},
+    {"from": "me", "time": "18:04", "text": "Same time tomorrow?", "edited": true, "status": "delivered"},
+    {"from": "sam", "time": "18:05", "text": "👍"}
+  ]
+}

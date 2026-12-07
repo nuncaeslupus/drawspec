@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "kind": "chat",
+  "title": "A phishing text",
+  "description": "One incoming SMS with a fake link, in black and white for a security-awareness handout, and my reply that failed to send.",
+  "colors": "mono",
+  "tails": "first",
+  "people": [{"id": "me", "name": "Me"}, {"id": "sms", "name": "+34 600 000 000"}],
+  "header": {"name": "+34 600 000 000", "subtitle": "Not in your contacts"},
+  "messages": [
+    {"date": "Tue 3 Dec"},
+    {"from": "sms", "time": "14:07", "text": "Your parcel is held at customs. Pay the **1.99 €** fee within 24 h: `bit.ly/pkg-fee`"},
+    {"from": "sms", "time": "14:07", "text": "Reply STOP to opt out."},
+    {"from": "me", "time": "14:20", "text": "Who is this?", "status": "failed"},
+    {"from": "me", "time": "14:21", "text": "Reported as spam.", "status": "delivered"}
+  ]
+}

@@ -146,7 +146,7 @@ are typing it*, rather than after a render.
 ## Choosing a kind
 
 The `kind` is the first thing to get right, because it decides which other
-fields are legal. Forty-nine exist, and they fall into thirty-eight families:
+fields are legal. Fifty exist, and they fall into thirty-nine families:
 
 | Family | Kinds | What they are for |
 |---|---|---|
@@ -159,6 +159,7 @@ fields are legal. Forty-nine exist, and they fall into thirty-eight families:
 | Neural network | `neuralnet` | A neural network's layers in order: columns of neurons, every one joined to every one of the next layer (the textbook figure), or boxes in sequence with tensor shapes, skip connections and repeated blocks (a paper's architecture figure). |
 | Coverage | `coverage` | Equal circles on a lattice with a declared overlap: Wi-Fi cells, tower ranges. The centres are `2r(1 - overlap)` apart, so the drawing cannot contradict its label. |
 | Balloons | `balloons` | Who says what, and how: comic balloons in reading order with tails to named speakers (stick figures optional). Speech, thought, whisper, shout, radio, weak and caption are told by the outline alone; a script as text. |
+| Chat | `chat` | A messaging-app conversation: bubbles mine right and theirs left, grouped by sender, with names, initials avatars, times, ticks, date pills, notes, replies, reactions and quick replies; a flat team-chat look; colour schemes or black and white; a transcript as text. |
 | Machine | `states` | Things that change state: the conditions something can be in, and the events that move it between them. |
 | Exchange | `sequence` | Things said in order: messages between a fixed set of participants, read down the page. |
 | Model | `entities` | Things with fields, and how they relate: an ER model, a database schema, a class diagram. |
@@ -762,7 +763,8 @@ character grid from its own rows and columns. Twenty-one kinds have a text form 
 `pert`, drawn as a flow of boxes that each carry the activity's times,
 `automaton`, drawn as its transition table (100 columns by default), and
 `neuralnet`, drawn as a model summary with its parameters counted,
-`balloons`, drawn as its script (`2. ANA (whisper): …`) — and
+`balloons`, drawn as its script (`2. ANA (whisper): …`),
+`chat`, drawn as a transcript (`[10:03] Me: Return an item ✓✓`) — and
 every other kind refuses, naming them. The kinds whose message is an area, an
 angle or a curve never get one. A `meter` `dial` is a half-circle of cells with
 its needle in the stroke nearest the amount's angle and its bands in shades
@@ -1793,6 +1795,49 @@ the script. Examples:
 [`reference/balloons-lettering.json`](reference/balloons-lettering.json),
 [`reference/balloons-rounded.json`](reference/balloons-rounded.json),
 [`reference/balloons-tintin.json`](reference/balloons-tintin.json).
+
+## A chat
+
+A `chat` is a **messaging-app conversation**: the mock-up a support flow, a chatbot
+design, a UX spec or a security course needs, without a screenshot to blur. My
+messages (the person `me`, or the document's `me`) are on the right, everyone
+else's on the left; one person's consecutive messages are a group, with names and
+initials avatars over and beside the others' groups once there are three people.
+
+```json
+{
+  "version": 1,
+  "kind": "chat",
+  "people": [{"id": "me", "name": "Me"}, {"id": "bot", "name": "Helpy", "bot": true}],
+  "header": {"name": "Helpy", "subtitle": "online"},
+  "messages": [
+    {"date": "Today"},
+    {"from": "bot", "time": "10:02", "text": "What can I help you with?",
+     "buttons": ["Track an order", "Return an item"]},
+    {"from": "me", "time": "10:03", "text": "Return an item", "status": "read"},
+    {"typing": "bot"}
+  ]
+}
+```
+
+A row is a message (`from`, `text`, and optionally `time`, `status`, `reply`,
+`reactions`, `buttons`, `edited`, `forwarded`, `deleted`), a `date` pill, a system
+`note`, an `unread` band, or `typing` last. `style: flat` is the team-chat look
+(avatar, bold name and time per group, all on the left). `tails` is `none` by default,
+or `first` / `last`; `colors: mono` draws in the page's own ink with no fills (it follows the page or
+theme, so black on white when printed), and in colour
+`scheme` (`blue`, `green`, `violet`, `grey`) and `fill` (`tint` or `solid`) pick the
+look; the colours are the theme's `[chat]`. A `frame` of `phone` is drawn round a
+`bubbles` chat, with a `header`, a `composer` placeholder or a half-typed `draft`
+inside it. App names, pictures and per-message colours are refused, each with the
+alternative. One to three emoji alone are drawn large without a bubble. As text it is
+a transcript; in ASCII an emoji is spelled by name (`:party-popper:`).
+
+References: [`reference/chat-family.json`](reference/chat-family.json),
+[`reference/chat-support.json`](reference/chat-support.json),
+[`reference/chat-incident.json`](reference/chat-incident.json),
+[`reference/chat-phishing.json`](reference/chat-phishing.json),
+[`reference/chat-solid.json`](reference/chat-solid.json).
 
 ## A sequence diagram
 

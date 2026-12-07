@@ -1160,6 +1160,54 @@ COVERAGE_CELL_MAX: Final = 8
 BALLOONS_KINDS: Final = ("balloons",)
 
 
+#: A messaging-app conversation: bubbles on two sides, mine right and theirs left,
+#: grouped by sender, with names, times, ticks, replies and reactions; or the flat
+#: team-chat look. Unlike `balloons` there is no speaker to aim at: the side says who.
+CHAT_KINDS: Final = ("chat",)
+
+#: The two looks (owner, 2026-12-07): the phone's bubbles, or a team chat's flat rows.
+CHAT_STYLES: Final = ("bubbles", "flat")
+
+#: Where a group's tail is: none (the 2026 WhatsApp and Signal look; the default),
+#: on its first bubble (classic WhatsApp) or on its last (iMessage, Telegram).
+CHAT_TAILS: Final = ("none", "first", "last")
+
+#: Colour or black and white.
+CHAT_COLORS: Final = ("color", "mono")
+
+#: The named colour schemes for my bubbles, ticks and the background.
+CHAT_SCHEMES: Final = ("blue", "green", "violet", "grey")
+
+#: My bubbles as a light tint with dark text, or solid with white text.
+CHAT_FILLS: Final = ("tint", "solid")
+
+#: When names and avatars are shown.
+CHAT_SHOWS: Final = ("auto", "always", "never")
+
+#: The frame round a `bubbles` chat.
+CHAT_FRAMES: Final = ("phone", "none")
+
+#: The column's width (`screen`): a phone or a desktop window.
+CHAT_WIDTHS: Final = ("narrow", "wide")
+
+#: A message's delivery state, on my messages only.
+CHAT_STATUSES: Final = ("sent", "delivered", "read", "failed")
+
+#: Rows in one chat. Set from the survey: a support flow is six to ten rows, a group
+#: scene a dozen; past thirty it is a transcript, and the text form is the better figure.
+CHAT_ROW_MAX: Final = 30
+
+#: People in one chat: a family group of four to six; eight colours stay distinct.
+CHAT_PEOPLE_MAX: Final = 8
+
+#: Words in one message: three phone screens' lines at most.
+CHAT_WORDS_MAX: Final = 60
+
+#: Reactions on, and quick-reply buttons under, one message.
+CHAT_REACTION_MAX: Final = 4
+CHAT_BUTTON_MAX: Final = 4
+
+
 #: What a balloon is: the outline says it (Piekos, *Comic Book Grammar & Tradition*).
 BALLOON_TYPES: Final = ("speech", "thought", "whisper", "shout", "radio", "weak", "caption")
 
@@ -1411,6 +1459,8 @@ AXIS_ORDER: Final = ("horizontal", "vertical")
 #: overlaps and refuses to say how much.
 #: `balloons` is the thirty-sixth: comic balloons with tails to named speakers — a
 #: `sequence` has lifelines and messages, and nothing else says *how* a line is said.
+#: `chat` is the thirty-seventh: a messaging-app conversation, mine right and theirs
+#: left with times and ticks — `balloons` aims tails at speakers on a base line.
 KINDS: Final = (
     GRAPH_KINDS
     + GRID_KINDS
@@ -1451,6 +1501,7 @@ KINDS: Final = (
     + NEURALNET_KINDS
     + COVERAGE_KINDS
     + BALLOONS_KINDS
+    + CHAT_KINDS
 )
 
 
@@ -1679,6 +1730,9 @@ READABILITY_BUDGET: Final[Mapping[str, tuple[tuple[str, int], ...]]] = {
     # sheet eight, and twelve is a strip; six names are as many as the base line holds.
     # [8 balloons, 3 speakers]
     "balloons": (("balloons", BALLOON_MAX), ("speakers", BALLOON_SPEAKER_MAX)),
+    # Set by the survey of chat apps: a support flow is six to ten rows, a family group
+    # four to six people. [10 rows, 4 people]
+    "chat": (("messages", CHAT_ROW_MAX), ("people", CHAT_PEOPLE_MAX)),
     "neuralnet": (
         ("layers", NEURALNET_LAYER_MAX),
         ("skips", NEURALNET_SKIP_MAX),

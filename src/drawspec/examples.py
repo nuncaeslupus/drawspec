@@ -77,6 +77,7 @@ PURPOSE: Final[Mapping[str, str]] = {
     "coverage": "equal circles on a lattice with a declared overlap: Wi-Fi cells, tower ranges",
     "neuralnet": "a neural network's layers: columns of neurons fully joined, or boxes with shapes",
     "balloons": "comic balloons with tails to named speakers: a dialogue, a thought, a shout",
+    "chat": "a messaging-app conversation: bubbles mine right and theirs left, times and ticks",
 }
 
 #: The smallest document of each kind that renders.
@@ -468,6 +469,15 @@ EXAMPLES: Final[Mapping[str, Mapping[str, Any]]] = {
         "kind": "balloons",
         "speakers": [{"id": "ana", "name": "Ana"}],
         "balloons": [{"by": "ana", "text": "Hello!"}],
+    },
+    "chat": {
+        "version": 1,
+        "kind": "chat",
+        "people": [{"id": "me", "name": "Me"}, {"id": "ana", "name": "Ana"}],
+        "messages": [
+            {"from": "ana", "time": "10:00", "text": "Coming tonight?"},
+            {"from": "me", "time": "10:01", "text": "Yes!", "status": "read"},
+        ],
     },
     "neuralnet": {
         "version": 1,

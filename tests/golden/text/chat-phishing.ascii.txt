@@ -1,0 +1,6 @@
+--- Tue 3 Dec ---
+[14:07] +34 600 000 000: Your parcel is held at customs. Pay the 1.99 EUR fee
+                         within 24 h: bit.ly/pkg-fee
+[14:07] +34 600 000 000: Reply STOP to opt out.
+[14:20] Me: Who is this? ! failed
+[14:21] Me: Reported as spam. vv

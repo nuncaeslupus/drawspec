@@ -70,6 +70,7 @@ KIND_ORDER: tuple[str, ...] = (
     "neuralnet",
     "coverage",
     "balloons",
+    "chat",
     "pie",
     "venn",
     "matrix",

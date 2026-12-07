@@ -1,0 +1,8 @@
+[03:12] pager: SEV-1: checkout down, 5xx > 20%
+[03:14] Ivan Marcos: On it. Rolling back v2.41.
+[03:19] Ivan Marcos: Rollback done, watching the error rate. (👀 1)
+--- 2 unread messages ---
+> pager: SEV-1: checkout down, 5xx > 20%
+[03:31] Leo: Error rate back to normal. (✅ 3, 🎉 1)
+[03:32] Leo: Writing the post-mortem *now*. (edited)
+Ivan Marcos is typing...

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "kind": "chat",
+  "title": "Sunday dinner",
+  "description": "A family group chat: a date, a system note, names over each group, a reply, a reaction, two emoji and someone typing.",
+  "people": [
+    {"id": "me", "name": "Me"},
+    {"id": "ana", "name": "Ana"},
+    {"id": "leo", "name": "Leo"},
+    {"id": "mum", "name": "Mum"}
+  ],
+  "header": {"name": "Family", "subtitle": "Leo is typing…"},
+  "draft": "Sounds great, see y",
+  "messages": [
+    {"date": "Yesterday"},
+    {"note": "Ana added Leo"},
+    {"from": "ana", "time": "21:14", "text": "Dinner at 8 on Sunday?"},
+    {"from": "ana", "time": "21:14", "text": "Mum is cooking 🍝"},
+    {"from": "leo", "time": "21:20", "text": "I'm in!", "reactions": ["👍 2"]},
+    {"date": "Today"},
+    {"from": "me", "time": "09:41", "text": "Count me in, I'll bring dessert", "reply": 1, "status": "read"},
+    {"from": "me", "time": "09:41", "text": "🎉🎂"},
+    {"typing": "leo"}
+  ]
+}
