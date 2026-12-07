@@ -230,9 +230,10 @@ class FontFile:
         does not hang on the Unicode database of the Python that runs (Pyodide's
         measured an emoji narrower than CPython's).
         """
-        if "\U0001f000" <= character <= "\U0001faff" or unicodedata.east_asian_width(
-            character
-        ) in ("W", "F"):
+        if "\U0001f000" <= character <= "\U0001faff" or unicodedata.east_asian_width(character) in (
+            "W",
+            "F",
+        ):
             return self.units_per_em
         return self.notdef_advance
 
