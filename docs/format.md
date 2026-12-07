@@ -9,7 +9,7 @@ and never its input. The [refused fields](#what-may-not-be-written) at
 the end of this page are that rule made mechanical.
 
 Every document declares `"version": 1` and one of the
-49 kinds. The machine-readable form of this page is the published
+50 kinds. The machine-readable form of this page is the published
 JSON Schema, `https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json` — point an editor at it with a `$schema` key and
 get completion and inline validation for free.
 
@@ -28,7 +28,7 @@ These fields are legal whatever the kind is.
 |---|---|---|---|
 | `$schema` | string | no | Optional, and only for editors: the URL of this schema. |
 | `version` | integer | **yes** | 'version' is required. Declare it so a future format change is a loud failure rather than a misread document. |
-| `kind` | string — one of `flow`, `tree`, `cycle`, `stack`, `timeline`, `columns`, `matrix`, `pyramid`, `rings`, `funnel`, `chart`, `quadrant`, `scatter`, `curve`, `files`, `states`, `sequence`, `lanes`, `entities`, `gantt`, `board`, `fishbone`, `venn`, `journey`, `treemap`, `sankey`, `numberline`, `barmodel`, `waterfall`, `pie`, `mindmap`, `argument`, `familytree`, `meter`, `rag`, `clock`, `sunburst`, `packet`, `network`, `timing`, `gitgraph`, `railroad`, `usecase`, `wardley`, `pert`, `automaton`, `neuralnet`, `coverage`, `balloons` | **yes** | Which of the forty-nine diagrams this is. It selects the fields that are legal below, so it is the first thing to get right. |
+| `kind` | string — one of `flow`, `tree`, `cycle`, `stack`, `timeline`, `columns`, `matrix`, `pyramid`, `rings`, `funnel`, `chart`, `quadrant`, `scatter`, `curve`, `files`, `states`, `sequence`, `lanes`, `entities`, `gantt`, `board`, `fishbone`, `venn`, `journey`, `treemap`, `sankey`, `numberline`, `barmodel`, `waterfall`, `pie`, `mindmap`, `argument`, `familytree`, `meter`, `rag`, `clock`, `sunburst`, `packet`, `network`, `timing`, `gitgraph`, `railroad`, `usecase`, `wardley`, `pert`, `automaton`, `neuralnet`, `coverage`, `balloons`, `chat` | **yes** | Which of the fifty diagrams this is. It selects the fields that are legal below, so it is the first thing to get right. |
 | `title` | string | no | The diagram's accessible name. |
 | `description` | string | no | The diagram's accessible description. |
 | `caption` | string | no | A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element. |
@@ -222,6 +222,26 @@ ignored — a `chart` with `nodes` in it is a mistake worth hearing about.
 | `cells` | array of [coverage-cell](#coverage-cell-object), at least 2 | **yes** | Two to 8 cells, equal circles filled into the lattice row by row, in the order written. |
 | `centre_marks` | boolean | no | Whether to draw a small dot at each centre, the access point. Defaults to true. |
 | `note` | string | no | A caption under the drawing, such as the overlap in words. |
+
+### `chat`
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `people` | array of [chat-person](#chat-person-object), at least 1 | **yes** | 1 to 8 people: `id`, `name`, optional `initials` and `bot`. Names and avatars take a colour each, in this order. |
+| `me` | string | no | The `id` whose messages go on the right. Default: the person `me`, if there is one; else every message is on the left, as in a channel. |
+| `messages` | array of [chat-row](#chat-row-object), at least 1 | **yes** | 1 to 30 rows in order, each one of: a message (`from` and `text`), a `date` pill, a system `note`, an `unread` band or, last, `typing`. |
+| `style` | string — one of `bubbles`, `flat` | no | `bubbles` (the default: the phone look, mine right and theirs left) or `flat` (a team chat: no bubbles, an avatar and name per group, all on the left). |
+| `tails` | string — one of `none`, `first`, `last` | no | `none` (the default: round corners, a group's inner corners small), `first` (a hooked tail on a group's first bubble) or `last` (on its last). |
+| `colors` | string — one of `color`, `mono` | no | `color` (the default) or `mono`: black on white, my bubbles a light grey of the ink, theirs outlined, for print. |
+| `scheme` | string — one of `blue`, `green`, `violet`, `grey` | no | With `colors: color`: `blue` (the default), `green`, `violet` or `grey`. My bubbles, read ticks, buttons and the background tint. |
+| `fill` | string — one of `tint`, `solid` | no | With `colors: color`: my bubbles as a light `tint` with dark text (the default) or `solid`, the scheme's strong colour with white text. |
+| `names` | string — one of `auto`, `always`, `never` | no | Names over others' groups: `auto` (the default: with three people or more), `always` or `never`. |
+| `avatars` | string — one of `auto`, `always`, `never` | no | Initials in a circle beside others' groups: `auto` (the default: with three people or more, and always in `flat`), `always` or `never`. No pictures. |
+| `header` | [chat-header object](#chat-header-object) | no | A bar across the top: `name` and an optional `subtitle`. |
+| `composer` | string | no | A placeholder (`Message`): an input bar across the bottom. |
+| `draft` | string | no | Half-typed words in the input bar, with a caret and a send button. Draws the bar. |
+| `frame` | string — one of `phone`, `none` | no | `phone` (the default for `bubbles`: a rounded frame round everything) or `none`. `flat` has none. |
+| `screen` | string — one of `narrow`, `wide` | no | `narrow` (the default: a phone) or `wide` (a desktop window). Bubbles are at most three quarters of it. |
 
 ### `balloons`
 
@@ -528,6 +548,7 @@ largest reference document of its kind, so nothing in the gallery is refused.
 | `neuralnet` | 16 `layers`, 6 `skips`, 3 `repeats` |
 | `coverage` | 8 `cells` |
 | `balloons` | 12 `balloons`, 6 `speakers` |
+| `chat` | 30 `messages`, 8 `people` |
 
 A `tree` with `"style": "bracket"` counts its leaves instead: 16
 leaves, a sixteen-team knockout, in place of its 15 nodes.
@@ -795,6 +816,41 @@ name, so a misspelt key is an error at the point it was written.
 | `actor` | string | no | Who holds it — free text, drawn as the card's lead, as in a `flow` box. A card with an actor may not put a newline in `text`. |
 | `note` | string | no | A short aside hung under the card, smaller: `blocked on a decision`. |
 | `link` | string | no | Where a click on this item goes: an `https://` or `http://` address, a path relative to the page, or a `#fragment`. Every element drawn for the item is wrapped in an `<a>` to it, in the default SVG too, and the link opens in the same tab. Any other scheme (`javascript:`, `data:`, `mailto:`) is refused. **Only a `flow`, a `tree`, `states`, `lanes`, a `sequence`, a `mindmap`, `entities`, a `cycle`, an `automaton` (on a state), an `argument`, a `sankey`, a `usecase`, a `wardley` map, a `pert` network, a `network` or a `familytree`.** |
+
+### `chat-person` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | **yes** | Unique among the people: what a message's `from` names. `me` is mine. |
+| `name` | string | **yes** | The name shown over a group. |
+| `initials` | string | no | Up to two letters for the avatar. Default: from `name`. |
+| `bot` | boolean | no | `true`: a small `bot` badge after the name. |
+
+### `chat-header` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `name` | string | **yes** | The chat's name, in bold. |
+| `subtitle` | string | no | A line under it: `online`, `3 members`, `Leo is typing…`. |
+
+### `chat-row` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `from` | string | no | A message: the `id` of the person who sent it. Needs `text`. |
+| `text` | string | no | What the message says, up to 60 words: `code`, **bold** and `*italic*` spans, newlines kept. Emoji are text; one to three emoji alone are drawn large without a bubble. |
+| `time` | string | no | As written (`10:02`, `9:41 AM`): inside the bubble, or by the name. |
+| `status` | string — one of `sent`, `delivered`, `read`, `failed` | no | On my messages: `sent` (one tick), `delivered` (two), `read` (two in the scheme colour) or `failed` (a `!` beside the bubble). |
+| `reply` | integer | no | The number (from 1, counting messages only) of an earlier message this one quotes: a block with that person's name and first line. |
+| `reactions` | array of string | no | Up to 4 reactions, each an emoji with an optional count (`🎉 3`), in pills on the bubble's bottom edge. |
+| `buttons` | array of string | no | Up to 4 quick replies under someone else's message (a bot's). |
+| `edited` | boolean | no | `true`: `edited` before the time. |
+| `forwarded` | boolean | no | `true`: `Forwarded` above the text. |
+| `deleted` | boolean | no | `true`: `This message was deleted` in place of the text. |
+| `date` | string | no | A date row: a centred pill, any text (`Today`, `Tue 3 Dec`). |
+| `note` | string | no | A system row, centred and grey: `Ana joined`. Up to 20 words. |
+| `typing` | string | no | A typing row, the last only: three dots on that person's side. |
+| `unread` | integer | no | An unread row: a band saying how many messages are unread. |
 
 ### `balloon-speaker` object
 

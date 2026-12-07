@@ -28,7 +28,7 @@ from __future__ import annotations
 import math
 import tomllib
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from itertools import combinations, pairwise
 from pathlib import Path
 from types import MappingProxyType
@@ -1811,6 +1811,98 @@ class BalloonsStyle:
         )
 
 
+@dataclass(frozen=True)
+class ChatStyle:
+    """The colours a `chat` in `colors: color` is painted in.
+
+    A chat is a picture of a phone, with its own background, so these are not drawn on
+    the page's ground and are exempt from the sheet's contrast check: each is read on
+    the chat's own paper or tint. `colors: mono` uses none of them.
+    """
+
+    schemes: Mapping[str, tuple[str, str, str, str]] = field(
+        default_factory=lambda: MappingProxyType(
+            {
+                "blue": ("#eef2f7", "#d6e6ff", "#1a73e8", "#1a73e8"),
+                "green": ("#efeae2", "#d9fdd3", "#1f9e57", "#34b7f1"),
+                "violet": ("#f3f0fa", "#e6defa", "#7c5cd6", "#7c5cd6"),
+                "grey": ("#f2f2f2", "#e4e4e4", "#555555", "#2a2a2a"),
+            }
+        )
+    )
+    """Per scheme: the background, my bubbles' tint, the strong colour (solid bubbles,
+    buttons, the caret) and the read ticks'."""
+
+    people: tuple[str, ...] = (
+        "#d9661f",
+        "#4f8a32",
+        "#8e44ad",
+        "#138a72",
+        "#c0392b",
+        "#2c6fbb",
+        "#a2790c",
+        "#c2417a",
+    )
+    """Names and avatars, in `people` order: each reads on white."""
+
+    ink: str = "#111111"
+    """The words on the chat's paper and tints."""
+
+    grey: str = "#667781"
+    """Times, notes, placeholders and unread ticks."""
+
+    paper: str = "#ffffff"
+    """Others' bubbles, the header and pills; the words on a solid bubble."""
+
+    line: str = "#d9d9d9"
+    """Hairlines: the header's rule, the composer's edge."""
+
+    failed: str = "#d93025"
+    """The mark beside a message that failed to send."""
+
+    @property
+    def colours(self) -> frozenset[str]:
+        return frozenset(
+            {
+                *(colour for scheme in self.schemes.values() for colour in scheme),
+                *self.people,
+                self.ink,
+                self.grey,
+                self.paper,
+                self.line,
+                self.failed,
+            }
+        )
+
+    @classmethod
+    def from_mapping(cls, mapping: Mapping[str, Any]) -> ChatStyle:
+        keys = ("schemes", "people", "ink", "grey", "paper", "line", "failed")
+        _reject_unknown(mapping, keys, "[chat]")
+        defaults = cls()
+        schemes = dict(defaults.schemes)
+        raw = mapping.get("schemes", {})
+        if not isinstance(raw, Mapping):
+            raise ThemeError("[chat] schemes is a table of scheme names to four colours.")
+        for name, colours in raw.items():
+            if name not in schemes or not isinstance(colours, list) or len(colours) != 4:
+                raise ThemeError(
+                    f"[chat] schemes {name!r}: one of {', '.join(schemes)}, as four colours "
+                    "(background, tint, strong, read ticks)."
+                )
+            schemes[name] = tuple(_colour(c, f"[chat] schemes {name}") for c in colours)  # type: ignore[assignment]
+        people = mapping.get("people", defaults.people)
+        if not isinstance(people, list | tuple) or len(people) < 8:
+            raise ThemeError("[chat] people is eight colours or more, one per person.")
+        return cls(
+            schemes=MappingProxyType(schemes),
+            people=tuple(_colour(c, "[chat] people") for c in people),
+            **{
+                key: _colour(mapping.get(key, getattr(defaults, key)), f"[chat] {key}")
+                for key in ("ink", "grey", "paper", "line", "failed")
+            },
+        )
+
+
 #: The fills an `against` box may take: a pattern faint enough to read words over.
 ARGUMENT_FILLS: Final = ("hatch", "dots", "cross", "grid")
 
@@ -2421,6 +2513,7 @@ _TOP_LEVEL_KEYS: Final = (
     "gitgraph",
     "packet",
     "balloons",
+    "chat",
     "pert",
     "argument",
     "familytree",
@@ -2469,6 +2562,7 @@ class Theme:
     gitgraph: GitgraphStyle = GitgraphStyle()
     packet: PacketStyle = PacketStyle()
     balloons: BalloonsStyle = BalloonsStyle()
+    chat: ChatStyle = field(default_factory=ChatStyle)
     pert: PertStyle = PertStyle()
     argument: ArgumentStyle = ArgumentStyle()
     familytree: FamilytreeStyle = FamilytreeStyle()
@@ -2545,6 +2639,7 @@ class Theme:
             gitgraph=GitgraphStyle.from_mapping(_section(mapping, "gitgraph")),
             packet=PacketStyle.from_mapping(_section(mapping, "packet")),
             balloons=BalloonsStyle.from_mapping(_section(mapping, "balloons")),
+            chat=ChatStyle.from_mapping(_section(mapping, "chat")),
             pert=PertStyle.from_mapping(_section(mapping, "pert")),
             argument=ArgumentStyle.from_mapping(_section(mapping, "argument")),
             familytree=FamilytreeStyle.from_mapping(_section(mapping, "familytree")),
@@ -2600,6 +2695,7 @@ class Theme:
             *self.rag.colours,
             *self.gitgraph.colours,
             *self.canvas.sheet_colours,
+            *self.chat.colours,
         }
         if self.files.label_ink:
             colours.add(self.files.label_ink)
@@ -2747,7 +2843,8 @@ def _check_ground(theme: Theme) -> None:
             f"theme {theme.name!r}: [canvas] ink {ink} on ground {ground} is "
             f"{contrast(ink, ground):.1f}:1, and text needs {TEXT_CONTRAST}:1."
         )
-    drawn = theme.declared_colours() - {"currentColor", "none", ink, ground}
+    # A chat is painted on its own paper, not on the ground: its colours are exempt.
+    drawn = theme.declared_colours() - {"currentColor", "none", ink, ground} - theme.chat.colours
     faint = sorted(colour for colour in drawn if contrast(colour, ground) < GRAPHIC_CONTRAST)
     if faint:
         raise ThemeError(
@@ -2866,6 +2963,7 @@ __all__ = [
     "BalloonsStyle",
     "BoxStyle",
     "Canvas",
+    "ChatStyle",
     "EdgeRole",
     "EdgeStyle",
     "FitBand",

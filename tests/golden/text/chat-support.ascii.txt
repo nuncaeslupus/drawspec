@@ -1,0 +1,9 @@
+--- Today ---
+[10:02] Helpy: Hi! What can I help you with?
+[10:02] Helpy: You can also type a question.
+               [Track an order]
+               [Return an item]
+               [Talk to a person]
+[10:03] Me: Return an item vv read
+[10:03] Helpy: Sure. What's the order number? It starts with RT-.
+Me is typing...

@@ -4434,6 +4434,194 @@
         "balloons"
       ],
       "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "chat",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Optional, and only for editors: the URL of this schema.",
+          "maxLength": 2000
+        },
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "chat"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "The diagram's accessible name.",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "description": "The diagram's accessible description.",
+          "maxLength": 2000
+        },
+        "caption": {
+          "type": "string",
+          "description": "A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element.",
+          "maxLength": 2000
+        },
+        "width": {
+          "type": "number",
+          "description": "Overrides the theme's canvas width. Binding.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height": {
+          "type": "number",
+          "description": "Advisory unless height_binding is true.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height_binding": {
+          "type": "boolean",
+          "description": "Makes height a constraint rather than a hint."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
+          "maxLength": 2000
+        },
+        "people": {
+          "type": "array",
+          "description": "1 to 8 people: `id`, `name`, optional `initials` and `bot`. Names and avatars take a colour each, in this order.",
+          "items": {
+            "$ref": "#/$defs/chat-person"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "me": {
+          "type": "string",
+          "description": "The `id` whose messages go on the right. Default: the person `me`, if there is one; else every message is on the left, as in a channel.",
+          "maxLength": 2000
+        },
+        "messages": {
+          "type": "array",
+          "description": "1 to 30 rows in order, each one of: a message (`from` and `text`), a `date` pill, a system `note`, an `unread` band or, last, `typing`.",
+          "items": {
+            "$ref": "#/$defs/chat-row"
+          },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "style": {
+          "type": "string",
+          "description": "`bubbles` (the default: the phone look, mine right and theirs left) or `flat` (a team chat: no bubbles, an avatar and name per group, all on the left).",
+          "enum": [
+            "bubbles",
+            "flat"
+          ],
+          "maxLength": 2000
+        },
+        "tails": {
+          "type": "string",
+          "description": "`none` (the default: round corners, a group's inner corners small), `first` (a hooked tail on a group's first bubble) or `last` (on its last).",
+          "enum": [
+            "none",
+            "first",
+            "last"
+          ],
+          "maxLength": 2000
+        },
+        "colors": {
+          "type": "string",
+          "description": "`color` (the default) or `mono`: black on white, my bubbles a light grey of the ink, theirs outlined, for print.",
+          "enum": [
+            "color",
+            "mono"
+          ],
+          "maxLength": 2000
+        },
+        "scheme": {
+          "type": "string",
+          "description": "With `colors: color`: `blue` (the default), `green`, `violet` or `grey`. My bubbles, read ticks, buttons and the background tint.",
+          "enum": [
+            "blue",
+            "green",
+            "violet",
+            "grey"
+          ],
+          "maxLength": 2000
+        },
+        "fill": {
+          "type": "string",
+          "description": "With `colors: color`: my bubbles as a light `tint` with dark text (the default) or `solid`, the scheme's strong colour with white text.",
+          "enum": [
+            "tint",
+            "solid"
+          ],
+          "maxLength": 2000
+        },
+        "names": {
+          "type": "string",
+          "description": "Names over others' groups: `auto` (the default: with three people or more), `always` or `never`.",
+          "enum": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "maxLength": 2000
+        },
+        "avatars": {
+          "type": "string",
+          "description": "Initials in a circle beside others' groups: `auto` (the default: with three people or more, and always in `flat`), `always` or `never`. No pictures.",
+          "enum": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "maxLength": 2000
+        },
+        "header": {
+          "$ref": "#/$defs/chat-header",
+          "description": "A bar across the top: `name` and an optional `subtitle`."
+        },
+        "composer": {
+          "type": "string",
+          "description": "A placeholder (`Message`): an input bar across the bottom.",
+          "maxLength": 2000
+        },
+        "draft": {
+          "type": "string",
+          "description": "Half-typed words in the input bar, with a caret and a send button. Draws the bar.",
+          "maxLength": 2000
+        },
+        "frame": {
+          "type": "string",
+          "description": "`phone` (the default for `bubbles`: a rounded frame round everything) or `none`. `flat` has none.",
+          "enum": [
+            "phone",
+            "none"
+          ],
+          "maxLength": 2000
+        },
+        "screen": {
+          "type": "string",
+          "description": "`narrow` (the default: a phone) or `wide` (a desktop window). Bubbles are at most three quarters of it.",
+          "enum": [
+            "narrow",
+            "wide"
+          ],
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "people",
+        "messages"
+      ],
+      "additionalProperties": false
     }
   ],
   "$defs": {
@@ -5272,6 +5460,141 @@
         "column",
         "row"
       ],
+      "additionalProperties": false
+    },
+    "chat-header": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The chat's name, in bold.",
+          "maxLength": 2000
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "A line under it: `online`, `3 members`, `Leo is typing…`.",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "chat-person": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique among the people: what a message's `from` names. `me` is mine.",
+          "maxLength": 2000
+        },
+        "name": {
+          "type": "string",
+          "description": "The name shown over a group.",
+          "maxLength": 2000
+        },
+        "initials": {
+          "type": "string",
+          "description": "Up to two letters for the avatar. Default: from `name`.",
+          "maxLength": 2000
+        },
+        "bot": {
+          "type": "boolean",
+          "description": "`true`: a small `bot` badge after the name."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "chat-row": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "A message: the `id` of the person who sent it. Needs `text`.",
+          "maxLength": 2000
+        },
+        "text": {
+          "type": "string",
+          "description": "What the message says, up to 60 words: `code`, **bold** and `*italic*` spans, newlines kept. Emoji are text; one to three emoji alone are drawn large without a bubble.",
+          "maxLength": 2000
+        },
+        "time": {
+          "type": "string",
+          "description": "As written (`10:02`, `9:41 AM`): inside the bubble, or by the name.",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "description": "On my messages: `sent` (one tick), `delivered` (two), `read` (two in the scheme colour) or `failed` (a `!` beside the bubble).",
+          "enum": [
+            "sent",
+            "delivered",
+            "read",
+            "failed"
+          ],
+          "maxLength": 2000
+        },
+        "reply": {
+          "type": "integer",
+          "description": "The number (from 1, counting messages only) of an earlier message this one quotes: a block with that person's name and first line.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "reactions": {
+          "type": "array",
+          "description": "Up to 4 reactions, each an emoji with an optional count (`🎉 3`), in pills on the bubble's bottom edge.",
+          "items": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "buttons": {
+          "type": "array",
+          "description": "Up to 4 quick replies under someone else's message (a bot's).",
+          "items": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "edited": {
+          "type": "boolean",
+          "description": "`true`: `edited` before the time."
+        },
+        "forwarded": {
+          "type": "boolean",
+          "description": "`true`: `Forwarded` above the text."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "`true`: `This message was deleted` in place of the text."
+        },
+        "date": {
+          "type": "string",
+          "description": "A date row: a centred pill, any text (`Today`, `Tue 3 Dec`).",
+          "maxLength": 2000
+        },
+        "note": {
+          "type": "string",
+          "description": "A system row, centred and grey: `Ana joined`. Up to 20 words.",
+          "maxLength": 2000
+        },
+        "typing": {
+          "type": "string",
+          "description": "A typing row, the last only: three dots on that person's side.",
+          "maxLength": 2000
+        },
+        "unread": {
+          "type": "integer",
+          "description": "An unread row: a band saying how many messages are unread.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        }
+      },
       "additionalProperties": false
     },
     "class": {

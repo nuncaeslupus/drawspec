@@ -481,8 +481,10 @@ def _text_line_element(line: TextLine, theme: Theme, profile: str) -> str:
         ("y", format_number(line.y)),
         ("font-family", _font_family(theme.font.stacks()[_line_font(line)])),
         ("font-size", format_number(theme.scale[line.level])),
-        ("fill", _resolve("currentColor", theme, profile)),
+        ("fill", _resolve(line.paint or "currentColor", theme, profile)),
     ]
+    if line.opacity < 1:
+        attributes.append(("fill-opacity", format_number(line.opacity)))
     if line.anchor != "start":
         attributes.append(("text-anchor", line.anchor))
     if line.strike:

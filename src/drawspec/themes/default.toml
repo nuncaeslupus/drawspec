@@ -307,6 +307,25 @@ stroke = "step"
 shout_stroke = "emphasis"
 whisper_stroke = "note"
 
+[chat]
+# A chat in `colors: color` is a picture of a phone with its own background, so
+# these colours are read on its paper and tints, not on the page's ground (and the
+# sheet's contrast check leaves them out). `colors: mono` uses none of them: it is
+# the page's ink. Each scheme is the background, my bubbles' tint, the strong colour
+# (solid bubbles, buttons, the caret) and the read ticks'.
+people = ["#d9661f", "#4f8a32", "#8e44ad", "#138a72", "#c0392b", "#2c6fbb", "#a2790c", "#c2417a"]
+ink = "#111111"
+grey = "#667781"
+paper = "#ffffff"
+line = "#d9d9d9"
+failed = "#d93025"
+
+[chat.schemes]
+blue = ["#eef2f7", "#d6e6ff", "#1a73e8", "#1a73e8"]
+green = ["#efeae2", "#d9fdd3", "#1f9e57", "#34b7f1"]
+violet = ["#f3f0fa", "#e6defa", "#7c5cd6", "#7c5cd6"]
+grey = ["#f2f2f2", "#e4e4e4", "#555555", "#2a2a2a"]
+
 [pert]
 # Whether a project network carries a key under it: one box with each cell named
 # (ES, Dur, EF over the activity; LS, Float, LF under it), the unit the durations

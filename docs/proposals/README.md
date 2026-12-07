@@ -71,7 +71,7 @@ the real originals each is checked against; a built one says so in its row.
 | 42 | [`neuralnet.md`](neuralnet.md) | `neuralnet`: a neural network's layers in two notations — `neurons` (columns of circles fully joined, large layers cut with dots, bias units, labels) and `blocks` (boxes in sequence with shapes, fills by type and a key, skip connections, repeated blocks marked ×N, Inception branches); arrows in and out; a model summary with parameters as text — **built**, with a text form | L | owner request; originals Nielsen ch. 1, NN-SVG, LeNet-5, ResNet's residual block, the Transformer's Figure 1, PlotNeuralNet found by search |
 | 43 | [`coverage.md`](coverage.md) | `coverage`: equal circles on a lattice with a declared overlap, centres `2r(1 - overlap)` apart so the drawing states its own number (Wi-Fi cells) — **built** | S | issue #140; the opos `redes-wifi` figure |
 | 45 | [`balloons.md`](balloons.md) | `balloons`: comic balloons in reading order with tails to named speakers (stick figures optional) — speech, thought, whisper, shout, radio, weak, caption; `roundness` (oval to the `tintin` look), balloons butted flat against the frame, `aspect`, straight or curved tails, off-panel voices, joined beats, padding; text wrapped to the shape, no typography; the script as text — **built**, with a text form | S | owner request; Piekos, *Comic Book Grammar & Tradition* (Blambot) |
-| 46 | [`chat.md`](chat.md) | `chat`: a messaging-app conversation — bubbles mine right / theirs left, groups, tails (first, last, none), names, initials avatars, times, ✓/✓✓ status, date pills, system notes, replies, reactions, quick-reply buttons, typing; a `flat` team-chat look; the transcript as text — **proposed** | M | owner request; survey of phone, team and bot chat UIs |
+| 46 | [`chat.md`](chat.md) | `chat`: a messaging-app conversation — bubbles mine right / theirs left, groups, tails (first, last, none), names, initials avatars, times, ✓/✓✓ status, date pills, system notes, replies, reactions, quick-reply buttons, typing; a `flat` team-chat look; the transcript as text — **built**, with a text form | M | owner request; survey of phone, team and bot chat UIs |
 
 ## Proposed: output formats
 
@@ -121,7 +121,7 @@ self-loop geometry that `flow` then either adopts or refuses.
   `AGENTS.md`'s kind table (a test enforces it); every refusal in the proposal as a test
   with its JSON pointer; `collisions.py` and `clipping.py` clean on the references.
 * **The README's count** ("more than 30 kinds") and the `kind` enum description (now
-  "forty-nine diagrams") change with every new kind.
+  "fifty diagrams") change with every new kind.
 
 ## Decisions for the owner
 

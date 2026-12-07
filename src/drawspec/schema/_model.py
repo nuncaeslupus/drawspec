@@ -13,6 +13,7 @@ from drawspec.schema._constants import (
     BARMODEL_KINDS,
     BOARD_KINDS,
     CHART_KINDS,
+    CHAT_KINDS,
     CLOCK_KINDS,
     COVERAGE_KINDS,
     DOCUMENT_VERSION,
@@ -361,6 +362,42 @@ class Balloon:
     joined: bool = False
     butted: str = ""
     label: str = ""
+
+
+@dataclass(frozen=True)
+class ChatPerson:
+    """One person in a `chat`: a name, a colour, initials for the avatar."""
+
+    id: str
+    name: str
+    initials: str = ""
+    bot: bool = False
+
+
+@dataclass(frozen=True)
+class ChatRow:
+    """One row of a `chat`, in order: a message, or a date, note, unread or typing row."""
+
+    kind: str
+    """`message`, `date`, `note`, `unread` or `typing`."""
+
+    text: str = ""
+    """A message's words, a date's or a note's text."""
+
+    sender: str = ""
+    """A message's `from`, or who is typing."""
+
+    time: str = ""
+    status: str = ""
+    reply: int = 0
+    """The number of the quoted message, from 1 (messages only), or 0."""
+
+    reactions: tuple[str, ...] = ()
+    buttons: tuple[str, ...] = ()
+    edited: bool = False
+    forwarded: bool = False
+    deleted: bool = False
+    unread: int = 0
 
 
 @dataclass(frozen=True)
@@ -1197,6 +1234,26 @@ class Document:
     balloon_padding: str = "normal"
     """`tight`, `normal` or `loose`."""
 
+    chat_people: tuple[ChatPerson, ...] = ()
+    """A `chat`'s people, in the order their colours are given."""
+
+    chat_rows: tuple[ChatRow, ...] = ()
+    chat_me: str = ""
+    chat_style: str = "bubbles"
+    chat_tails: str = "none"
+    chat_colors: str = "color"
+    chat_scheme: str = "blue"
+    chat_fill: str = "tint"
+    chat_names: str = "auto"
+    chat_avatars: str = "auto"
+    chat_header: tuple[str, str] | None = None
+    """The header bar's name and subtitle, or none."""
+
+    chat_composer: str = ""
+    chat_draft: str = ""
+    chat_frame: str = "phone"
+    chat_screen: str = "narrow"
+
     number_axis: NumberAxis | None = None
     """A `numberline`'s scale."""
 
@@ -1395,6 +1452,7 @@ class Document:
             ("sankey", SANKEY_KINDS),
             ("coverage", COVERAGE_KINDS),
             ("balloons", BALLOONS_KINDS),
+            ("chat", CHAT_KINDS),
             ("numberline", NUMBERLINE_KINDS),
             ("barmodel", BARMODEL_KINDS),
             ("waterfall", WATERFALL_KINDS),

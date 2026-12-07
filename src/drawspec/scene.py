@@ -294,6 +294,14 @@ class TextLine(Primitive):
     defect a span's name had before it was made to go through `wrap`.
     """
 
+    paint: str = field(default="", repr=False)
+    """The colour the letters are drawn in, as `TextRun.paint`: a `chat`'s white words
+    on a solid bubble. Empty is the page's ink. Kept out of the repr the id digest
+    reads, so no drawing without one changed its ids."""
+
+    opacity: float = field(default=1.0, repr=False)
+    """How much of the ink the letters take, as `TextRun.opacity`: a time's grey."""
+
     strike: bool = field(default=False, repr=False)
     """Whether the line is struck through — a box a proposed change removes.
 

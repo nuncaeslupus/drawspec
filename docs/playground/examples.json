@@ -1083,6 +1083,37 @@
    }
   },
   {
+   "kind": "chat",
+   "purpose": "a messaging-app conversation: bubbles mine right and theirs left, times and ticks",
+   "document": {
+    "version": 1,
+    "kind": "chat",
+    "people": [
+     {
+      "id": "me",
+      "name": "Me"
+     },
+     {
+      "id": "ana",
+      "name": "Ana"
+     }
+    ],
+    "messages": [
+     {
+      "from": "ana",
+      "time": "10:00",
+      "text": "Coming tonight?"
+     },
+     {
+      "from": "me",
+      "time": "10:01",
+      "text": "Yes!",
+      "status": "read"
+     }
+    ]
+   }
+  },
+  {
    "kind": "neuralnet",
    "purpose": "a neural network's layers: columns of neurons fully joined, or boxes with shapes",
    "document": {

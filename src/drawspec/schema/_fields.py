@@ -36,6 +36,21 @@ from drawspec.schema._constants import (
     CARD_ROLES,
     CARDINALITIES,
     CAUSE_ROLES,
+    CHAT_BUTTON_MAX,
+    CHAT_COLORS,
+    CHAT_FILLS,
+    CHAT_FRAMES,
+    CHAT_KINDS,
+    CHAT_PEOPLE_MAX,
+    CHAT_REACTION_MAX,
+    CHAT_ROW_MAX,
+    CHAT_SCHEMES,
+    CHAT_SHOWS,
+    CHAT_STATUSES,
+    CHAT_STYLES,
+    CHAT_TAILS,
+    CHAT_WIDTHS,
+    CHAT_WORDS_MAX,
     CLASSES_MAX,
     CLOCK_KINDS,
     CLOCK_NUMERALS,
@@ -1108,6 +1123,111 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             description=("A short aside hung under the card, smaller: `blocked on a decision`."),
         ),
         _LINK,
+    ),
+    "chat-person": (
+        FieldSpec(
+            "id",
+            "string",
+            required=True,
+            description="Unique among the people: what a message's `from` names. `me` is mine.",
+        ),
+        FieldSpec("name", "string", required=True, description="The name shown over a group."),
+        FieldSpec(
+            "initials",
+            "string",
+            description="Up to two letters for the avatar. Default: from `name`.",
+        ),
+        FieldSpec("bot", "boolean", description="`true`: a small `bot` badge after the name."),
+    ),
+    "chat-header": (
+        FieldSpec("name", "string", required=True, description="The chat's name, in bold."),
+        FieldSpec(
+            "subtitle",
+            "string",
+            description="A line under it: `online`, `3 members`, `Leo is typing…`.",
+        ),
+    ),
+    "chat-row": (
+        FieldSpec(
+            "from",
+            "string",
+            description="A message: the `id` of the person who sent it. Needs `text`.",
+        ),
+        FieldSpec(
+            "text",
+            "string",
+            description=(
+                f"What the message says, up to {CHAT_WORDS_MAX} words: `code`, **bold** and "
+                "`*italic*` spans, newlines kept. Emoji are text; one to three emoji alone are "
+                "drawn large without a bubble."
+            ),
+        ),
+        FieldSpec(
+            "time",
+            "string",
+            description="As written (`10:02`, `9:41 AM`): inside the bubble, or by the name.",
+        ),
+        FieldSpec(
+            "status",
+            "string",
+            enum=CHAT_STATUSES,
+            description=(
+                "On my messages: `sent` (one tick), `delivered` (two), `read` (two in the "
+                "scheme colour) or `failed` (a `!` beside the bubble)."
+            ),
+        ),
+        FieldSpec(
+            "reply",
+            "integer",
+            description=(
+                "The number (from 1, counting messages only) of an earlier message this one "
+                "quotes: a block with that person's name and first line."
+            ),
+        ),
+        FieldSpec(
+            "reactions",
+            "array",
+            item_kind="string",
+            description=(
+                f"Up to {CHAT_REACTION_MAX} reactions, each an emoji with an optional count "
+                "(`🎉 3`), in pills on the bubble's bottom edge."
+            ),
+        ),
+        FieldSpec(
+            "buttons",
+            "array",
+            item_kind="string",
+            description=(
+                f"Up to {CHAT_BUTTON_MAX} quick replies under someone else's message (a bot's)."
+            ),
+        ),
+        FieldSpec("edited", "boolean", description="`true`: `edited` before the time."),
+        FieldSpec("forwarded", "boolean", description="`true`: `Forwarded` above the text."),
+        FieldSpec(
+            "deleted",
+            "boolean",
+            description="`true`: `This message was deleted` in place of the text.",
+        ),
+        FieldSpec(
+            "date",
+            "string",
+            description="A date row: a centred pill, any text (`Today`, `Tue 3 Dec`).",
+        ),
+        FieldSpec(
+            "note",
+            "string",
+            description="A system row, centred and grey: `Ana joined`. Up to 20 words.",
+        ),
+        FieldSpec(
+            "typing",
+            "string",
+            description="A typing row, the last only: three dots on that person's side.",
+        ),
+        FieldSpec(
+            "unread",
+            "integer",
+            description="An unread row: a band saying how many messages are unread.",
+        ),
     ),
     "balloon-speaker": (
         FieldSpec(
@@ -3495,7 +3615,7 @@ COMMON_FIELDS: Final = (
         required=True,
         enum=KINDS,
         description=(
-            "Which of the forty-nine diagrams this is. It selects the fields that are "
+            "Which of the fifty diagrams this is. It selects the fields that are "
             "legal below, so it is the first thing to get right."
         ),
     ),
@@ -4257,6 +4377,137 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
             "note",
             "string",
             description="A caption under the drawing, such as the overlap in words.",
+        ),
+    ),
+    CHAT_KINDS: (
+        FieldSpec(
+            "people",
+            "array",
+            required=True,
+            item_ref="chat-person",
+            min_items=1,
+            description=(
+                f"1 to {CHAT_PEOPLE_MAX} people: `id`, `name`, optional `initials` and `bot`. "
+                "Names and avatars take a colour each, in this order."
+            ),
+        ),
+        FieldSpec(
+            "me",
+            "string",
+            description=(
+                "The `id` whose messages go on the right. Default: the person `me`, if there "
+                "is one; else every message is on the left, as in a channel."
+            ),
+        ),
+        FieldSpec(
+            "messages",
+            "array",
+            required=True,
+            item_ref="chat-row",
+            min_items=1,
+            description=(
+                f"1 to {CHAT_ROW_MAX} rows in order, each one of: a message (`from` and "
+                "`text`), a `date` pill, a system `note`, an `unread` band or, last, `typing`."
+            ),
+        ),
+        FieldSpec(
+            "style",
+            "string",
+            enum=CHAT_STYLES,
+            description=(
+                "`bubbles` (the default: the phone look, mine right and theirs left) or "
+                "`flat` (a team chat: no bubbles, an avatar and name per group, all on the left)."
+            ),
+        ),
+        FieldSpec(
+            "tails",
+            "string",
+            enum=CHAT_TAILS,
+            description=(
+                "`none` (the default: round corners, a group's inner corners small), `first` "
+                "(a hooked tail on a group's first bubble) or `last` (on its last)."
+            ),
+        ),
+        FieldSpec(
+            "colors",
+            "string",
+            enum=CHAT_COLORS,
+            description=(
+                "`color` (the default) or `mono`: black on white, my bubbles a light grey of "
+                "the ink, theirs outlined, for print."
+            ),
+        ),
+        FieldSpec(
+            "scheme",
+            "string",
+            enum=CHAT_SCHEMES,
+            description=(
+                "With `colors: color`: `blue` (the default), `green`, `violet` or `grey`. "
+                "My bubbles, read ticks, buttons and the background tint."
+            ),
+        ),
+        FieldSpec(
+            "fill",
+            "string",
+            enum=CHAT_FILLS,
+            description=(
+                "With `colors: color`: my bubbles as a light `tint` with dark text (the "
+                "default) or `solid`, the scheme's strong colour with white text."
+            ),
+        ),
+        FieldSpec(
+            "names",
+            "string",
+            enum=CHAT_SHOWS,
+            description=(
+                "Names over others' groups: `auto` (the default: with three people or more), "
+                "`always` or `never`."
+            ),
+        ),
+        FieldSpec(
+            "avatars",
+            "string",
+            enum=CHAT_SHOWS,
+            description=(
+                "Initials in a circle beside others' groups: `auto` (the default: with three "
+                "people or more, and always in `flat`), `always` or `never`. No pictures."
+            ),
+        ),
+        FieldSpec(
+            "header",
+            "object",
+            ref="chat-header",
+            description="A bar across the top: `name` and an optional `subtitle`.",
+        ),
+        FieldSpec(
+            "composer",
+            "string",
+            description="A placeholder (`Message`): an input bar across the bottom.",
+        ),
+        FieldSpec(
+            "draft",
+            "string",
+            description=(
+                "Half-typed words in the input bar, with a caret and a send button. Draws the bar."
+            ),
+        ),
+        FieldSpec(
+            "frame",
+            "string",
+            enum=CHAT_FRAMES,
+            description=(
+                "`phone` (the default for `bubbles`: a rounded frame round everything) or "
+                "`none`. `flat` has none."
+            ),
+        ),
+        FieldSpec(
+            "screen",
+            "string",
+            enum=CHAT_WIDTHS,
+            description=(
+                "`narrow` (the default: a phone) or `wide` (a desktop window). Bubbles are at "
+                "most three quarters of it."
+            ),
         ),
     ),
     BALLOONS_KINDS: (

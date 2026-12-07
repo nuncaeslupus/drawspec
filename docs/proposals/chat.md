@@ -1,6 +1,6 @@
 # Proposal: `chat`: a messaging-app conversation, bubbles, names, times and ticks
 
-Status: **proposed**; owner answers folded in 2026-12-07, colour schemes to confirm. Owner request
+Status: **built** (see *As built* at the end); owner answers folded in 2026-12-07. Owner request
 (2026-12-06). Size **M**: the layout is a column, the work is in the bubble outlines, the
 metadata placed inside them, and the handful of non-message rows.
 
@@ -202,7 +202,7 @@ security-awareness slide.
 
 Decided 2026-12-07: two looks (`bubbles`, `flat`); tails `none` by default, `first` and
 `last` allowed; the phone frame on by default; the person `me` on the right by default;
-emoji in PNG through a bundled font subset. Open: the `colors` / `scheme` names above, and whether my bubbles can also be solid (strong colour, white text, as the `violet` mockup) through a `fill: tint | solid` field.
+emoji in PNG through a bundled font subset (not in this pull request, see *As built*). The scheme names and `fill: tint | solid` were approved as proposed ("go on", 2026-12-07). No questions remain open.
 
 ## Sources
 
@@ -221,3 +221,36 @@ emoji in PNG through a bundled font subset. Open: the `colors` / `scheme` names 
   bubble*: <https://www.sap.com/design-system/btp/patterns/generative-ai/ai-chat-bubble/usage>
   (bot bubbles, quick replies, typing indicator).
 * Ticks: one grey sent, two grey delivered, two blue read (WhatsApp; Telegram and Signal alike).
+
+## As built
+
+Built as proposed, as its own kind (`kinds/chat.py`), with a text form. What changed or
+was settled while building:
+
+* **`screen`, not `width`.** `width` is every document's canvas width, so the column's
+  `narrow` / `wide` is `screen`. **`draft` is its own field** (a string draws the input
+  bar with the words, a caret and a send button); `composer` stays the placeholder.
+* **The colours are the theme's `[chat]` section**: the four schemes (background, tint,
+  strong, read ticks), eight people colours, ink, grey, paper, line and failed. The
+  emitter only paints declared colours, so they had to live in the theme; a chat is
+  painted on its own background, so they are exempt from a sheet's contrast check. There
+  is no `theme` scheme: `blue` is the default. `mono` uses the page's ink only (outlines,
+  a 10 % wash on my bubbles, ticks told by opacity), so it follows a dark page.
+* **Colours go to the others first**, in `people` order; mine comes last.
+* **`TextLine` gained `paint` and `opacity`** (as `TextRun` has), for dark words on the
+  chat's own paper, white words on solid bubbles and grey times.
+* **Tails** are spliced into the bubble's outline (one shape, one stroke in `mono`); the
+  column keeps a tail's reach free on both sides when tails are on, so a hook never
+  touches the frame. Reactions hang from the bubble's bottom-left on both sides.
+* **`flat`** draws no ticks (team chats have none) and puts `edited` after the text.
+* **The transcript in ASCII spells an emoji by its name** (`:party-popper:`), as chat
+  apps' shortcodes do; Unicode keeps the emoji.
+* **Not built yet: emoji in PNG.** The PNG export still refuses an emoji (the bundled
+  fonts have none). Bundling an emoji font subset is a follow-up of its own.
+* **Interaction:** each message is item `message:<n>` (counted from 1), touching its
+  sender `person:<id>` (the avatar) and the message it quotes.
+
+References: `chat-family` (a group: dates, a note, names, avatars, a reply, a reaction,
+big emoji, typing, a draft), `-support` (a bot with quick replies, `tails: last`,
+`green`), `-incident` (`flat`, `wide`), `-phishing` (`mono`, `tails: first`, a failed
+send) and `-solid` (`violet`, `fill: solid`, forwarded, deleted and edited).

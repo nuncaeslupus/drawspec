@@ -91,6 +91,7 @@ GOLDENS: Final = {
     "automaton": "automaton-epsilon-nfa",
     "neuralnet": "neuralnet-mnist",
     "balloons": "balloons-cafe",
+    "chat": "chat-family",
 }
 
 #: Golden files beyond one per kind: a second style of a kind, held the same way.
@@ -108,6 +109,10 @@ MORE_GOLDENS: Final = (
     "balloons-pager",
     "balloons-offpanel",
     "balloons-tintin",
+    "chat-support",
+    "chat-incident",
+    "chat-phishing",
+    "chat-solid",
 )
 
 CHARSETS: Final = ("unicode", "ascii")
@@ -212,6 +217,12 @@ def _labels(document: Document) -> list[str]:
         upper = document.balloon_case == "upper"
         for balloon in document.balloon_items:
             found += [balloon.text.upper() if upper else balloon.text, balloon.label]
+    elif document.kind == "chat":
+        found += [row.text for row in document.chat_rows if row.kind in ("date", "note")]
+        found += [
+            row.text for row in document.chat_rows if row.kind == "message" and not row.deleted
+        ]
+        found += [button for row in document.chat_rows for button in row.buttons]
     found.append(document.caption)
     return [line for label in found for line in plain(label).split("\n") if line.strip()]
 
@@ -228,6 +239,7 @@ def _railroad_words(item: RailroadItem) -> list[str]:
 #: one at spaces. Everywhere else a label must appear on one line, whole.
 WRAPPING: Final = (
     "balloons",
+    "chat",
     "sequence",
     "timeline",
     "board",
