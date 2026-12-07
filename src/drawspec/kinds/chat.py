@@ -154,16 +154,14 @@ class _Canvas:
         )
 
     def outline(self, points: list[Point], wash: float = 0.0) -> None:
-        """A shape in the page's ink, washed with it when `wash` is above zero."""
-        self.primitives.append(
-            Polygon(
-                self.stroke,
-                points=tuple(points),
-                fill="solid" if wash else "",
-                fill_colour="currentColor" if wash else "",
-                fill_opacity=wash or 1.0,
-            )
-        )
+        """A shape in the page's ink, washed with it when `wash` is above zero.
+
+        The line is a closed path, not a polygon: a bubble or a pill is an outline round
+        a message's words, and the times and names set smaller inside it are furniture.
+        """
+        if wash:
+            self.fill(points, "currentColor", wash)
+        self.primitives.append(Path(self.stroke, points=tuple(points), closed=True))
 
     def hairline(self, x0: float, x1: float, y: float, colour: str = "") -> None:
         colour = colour or self.look.style.line
@@ -1299,7 +1297,11 @@ def chat_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
     canvas.primitives[background_at:background_at] = under
     if framed:
         canvas.primitives.append(
-            Polygon(canvas.stroke, points=tuple(rounded(0.0, 0.0, width, height, (radius,) * 4)))
+            Path(
+                canvas.stroke,
+                points=tuple(rounded(0.0, 0.0, width, height, (radius,) * 4)),
+                closed=True,
+            )
         )
     return Scene(
         width=width,

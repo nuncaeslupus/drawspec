@@ -797,6 +797,9 @@ def check_embedding_safety(
         prefix = identifiers[0].split("-")[0]
 
     declared = theme.declared_colours().union(*(other.declared_colours() for other in variants))
+    # A chat's colours paint its own picture of a phone, not the page: allowed, but not
+    # part of the palette a page is checked against.
+    declared |= theme.chat.colours.union(*(other.chat.colours for other in variants))
     styles = _STYLE_ELEMENT.findall(svg)
     if "<style" in svg and not (
         len(styles) == 1

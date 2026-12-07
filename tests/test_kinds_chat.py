@@ -20,6 +20,7 @@ from collisions import collisions
 from drawspec import render, render_text
 from drawspec.errors import FitError
 from drawspec.kinds.chat import bubble_outline, chat_scene, emoji_only
+from drawspec.scene import Path as Outline
 from drawspec.scene import Polygon, TextLine
 from drawspec.schema import READABILITY_BUDGET, parse_document, validate_document
 from drawspec.text import TextMeasurer
@@ -137,7 +138,7 @@ def test_the_composer_is_concentric_with_the_frame() -> None:
     source = document(composer="Message")
     drawn = scene(source)
     body = THEME.scale["body"]
-    frame = [p for p in drawn.primitives if isinstance(p, Polygon) and p.role == "step"][-1]
+    frame = [p for p in drawn.primitives if isinstance(p, Outline) and p.closed][-1]
     radius = (COMPOSER / 2 + INSET) * body
     # The frame's top-left arc starts `radius` down the left side.
     assert min(y for x, y in frame.points if x == 0.0) == pytest.approx(radius, abs=0.05)

@@ -1816,8 +1816,9 @@ class ChatStyle:
     """The colours a `chat` in `colors: color` is painted in.
 
     A chat is a picture of a phone, with its own background, so these are not drawn on
-    the page's ground and are exempt from the sheet's contrast check: each is read on
-    the chat's own paper or tint. `colors: mono` uses none of them.
+    the page's ground: they are not among `declared_colours` (the page's palette, held
+    to the ground's contrast); the emitter allows them beside it. `colors: mono` uses
+    none of them.
     """
 
     schemes: Mapping[str, tuple[str, str, str, str]] = field(
@@ -2695,7 +2696,6 @@ class Theme:
             *self.rag.colours,
             *self.gitgraph.colours,
             *self.canvas.sheet_colours,
-            *self.chat.colours,
         }
         if self.files.label_ink:
             colours.add(self.files.label_ink)
@@ -2843,8 +2843,7 @@ def _check_ground(theme: Theme) -> None:
             f"theme {theme.name!r}: [canvas] ink {ink} on ground {ground} is "
             f"{contrast(ink, ground):.1f}:1, and text needs {TEXT_CONTRAST}:1."
         )
-    # A chat is painted on its own paper, not on the ground: its colours are exempt.
-    drawn = theme.declared_colours() - {"currentColor", "none", ink, ground} - theme.chat.colours
+    drawn = theme.declared_colours() - {"currentColor", "none", ink, ground}
     faint = sorted(colour for colour in drawn if contrast(colour, ground) < GRAPHIC_CONTRAST)
     if faint:
         raise ThemeError(
