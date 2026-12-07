@@ -269,6 +269,15 @@ def _r(value: float) -> float:
     return round(value, 2)
 
 
+def _sin(x: float) -> float:
+    # Rounded, as `balloons` does, so CPython and Pyodide draw the same digits.
+    return round(math.sin(x), 12)
+
+
+def _cos(x: float) -> float:
+    return round(math.cos(x), 12)
+
+
 def _box(x: float, y: float, w: float, h: float) -> list[Point]:
     return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
 
@@ -277,8 +286,8 @@ def _arc(cx: float, cy: float, r: float, start: float, end: float, steps: int = 
     """Points on a circle from angle `start` to `end` (degrees, y down)."""
     return [
         (
-            _r(cx + r * math.cos(math.radians(start + (end - start) * i / steps))),
-            _r(cy + r * math.sin(math.radians(start + (end - start) * i / steps))),
+            _r(cx + r * _cos(math.radians(start + (end - start) * i / steps))),
+            _r(cy + r * _sin(math.radians(start + (end - start) * i / steps))),
         )
         for i in range(steps + 1)
     ]
