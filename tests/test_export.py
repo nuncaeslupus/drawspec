@@ -18,6 +18,7 @@ import struct
 import sys
 import zlib
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -340,7 +341,7 @@ def test_the_emoji_font_is_handed_over_and_claims_no_plain_text() -> None:
 
 @needs_extra
 def test_a_png_draws_emoji_from_the_bundled_emoji_font() -> None:
-    chat = {
+    chat: dict[str, Any] = {
         "version": 1,
         "kind": "chat",
         "people": [{"id": "me", "name": "Me"}, {"id": "ana", "name": "Ana"}],
