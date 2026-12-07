@@ -26,7 +26,7 @@ from drawspec.cli import main
 from drawspec.export import DARK_PAGE, available, font_files
 from drawspec.render import render_document
 from drawspec.schema import parse_document
-from drawspec.text.fontlib import bundled_font_path
+from drawspec.text.fontlib import bundled_emoji_path, bundled_font_path, load_font
 from drawspec.theme import load_theme
 
 SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -328,3 +328,25 @@ def test_an_uncovered_character_in_the_description_alone_does_not_refuse_a_png()
     document = _cjk_document("abc")
     document["description"] = "数据库"
     assert render_png(document).startswith(SIGNATURE)
+
+
+def test_the_emoji_font_is_handed_over_and_claims_no_plain_text() -> None:
+    assert bundled_emoji_path() in font_files(load_theme(None))
+    emoji = load_font(bundled_emoji_path())
+    # No space, digit or letter: a run of text after an emoji stays in the text font.
+    assert all(emoji.glyph_name(c) is None for c in " 0123456789abcXYZ#*")
+    assert emoji.glyph_name("\N{FACE WITH TEARS OF JOY}") is not None
+
+
+@needs_extra
+def test_a_png_draws_emoji_from_the_bundled_emoji_font() -> None:
+    chat = {
+        "version": 1,
+        "kind": "chat",
+        "people": [{"id": "me", "name": "Me"}, {"id": "ana", "name": "Ana"}],
+        "messages": [
+            {"from": "ana", "text": "Dinner \N{SPAGHETTI}", "reactions": ["\N{THUMBS UP SIGN} 2"]},
+            {"from": "me", "text": "\N{PARTY POPPER}\N{BIRTHDAY CAKE}"},
+        ],
+    }
+    assert render_png(chat).startswith(SIGNATURE)

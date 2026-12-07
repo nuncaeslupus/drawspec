@@ -100,6 +100,14 @@ def bundled_font_path(role: str, weight: str = "normal") -> Path:
 
 
 @cache
+def bundled_emoji_path() -> Path:
+    """The bundled emoji font (Noto Emoji, monochrome), a fallback for a PNG's emoji.
+
+    Never measured with: an emoji is sized at one em whatever font draws it.
+    """
+    return _FONTS_DIR / "emoji.ttf"
+
+
 def bundled_font_family(role: str) -> str:
     """The family name inside the bundled font for `role`.
 

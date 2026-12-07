@@ -55,3 +55,15 @@ otherwise to promote the sale, use or other dealings in this Font Software
 without prior written authorization from the Gnome Foundation or Bitstream
 Inc., respectively. For further information, contact: fonts at gnome dot
 org.
+
+Emoji font
+==========
+
+`emoji.ttf` is Noto Emoji (monochrome), weight 400, from the @fontsource/noto-emoji
+package, merged into one file and cut by `tools/emoji_font.py` to the emoji
+(no ASCII), with its em set so one emoji is one em wide.
+
+Copyright 2021 Google Inc. All Rights Reserved.
+Licensed under the SIL Open Font License, Version 1.1:
+https://openfontlicense.org/open-font-license-official-text/
+Upstream: https://github.com/googlefonts/noto-emoji

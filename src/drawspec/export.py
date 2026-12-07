@@ -49,6 +49,7 @@ from drawspec.schema import Document, parse_document
 from drawspec.text.fontlib import (
     FONT_ROLES,
     FONT_WEIGHTS,
+    bundled_emoji_path,
     bundled_font_family,
     bundled_font_path,
     load_font,
@@ -157,9 +158,10 @@ def _refuse_uncovered_text(svg: str, files: tuple[Path, ...]) -> None:
     """Refuse a PNG whose text has characters none of its fonts can draw.
 
     The rasteriser ignores system fonts (that is what keeps the output identical
-    everywhere), so a character outside the bundled subset, such as CJK or an
-    emoji, would be dropped without a sign. A browser draws it from a fallback
-    font, so the SVG is fine; for a PNG, say which characters and what to do.
+    everywhere), so a character outside the bundled fonts, such as CJK, would be
+    dropped without a sign (emoji are covered: a monochrome emoji font is bundled).
+    A browser draws it from a fallback font, so the SVG is fine; for a PNG, say
+    which characters and what to do.
     """
     fonts = [load_font(path) for path in files]
     # Only drawn text: <text> (with its <tspan>s), not <title> or <desc> metadata.
@@ -200,6 +202,7 @@ def font_files(theme: Theme) -> tuple[Path, ...]:
                 for path in (bundled_font_path(role, weight), measurer.resolve(role, weight).path):
                     if path not in found:
                         found.append(path)
+    found.append(bundled_emoji_path())
     return tuple(found)
 
 

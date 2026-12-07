@@ -10,8 +10,13 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-07
+
 ### Added
 
+- PNG export draws emoji, from a bundled monochrome Noto Emoji (`emoji.ttf`, OFL);
+  it used to refuse them. The SVG keeps the viewer's colour emoji.
+- The `drawspec` agent skill names the balloons and chat kinds.
 - **A `chat` kind.** A messaging-app conversation: my messages right and others' left, grouped by sender with small inner corners, optional tails (`first`, `last`), names and initials avatars, times and ✓/✓✓ ticks inside the bubble, date pills, system notes, unread bands, replies, reactions, quick-reply buttons, typing dots, edited/forwarded/deleted messages, and one to three emoji drawn large. Two looks (`bubbles` in a phone frame with a header and composer, and the `flat` team-chat look), colour schemes (`blue`, `green`, `violet`, `grey`; `fill: tint | solid`) from the theme's new `[chat]` section, or `colors: mono`. Refuses app names, pictures and per-message colours with the alternative. A transcript as text. References `chat-family`, `-support`, `-incident`, `-phishing`, `-solid`.
 - `TextLine` takes a `paint` and an `opacity`, as `TextRun` does.
 
@@ -1401,7 +1406,8 @@ renderer, and a CLI.
      against. `main...HEAD` compares the default branch with itself, and a
      link to an unpushed tag is a 404: both show a reader nothing. -->
 
-[Unreleased]: https://github.com/nuncaeslupus/drawspec/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/nuncaeslupus/drawspec/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/nuncaeslupus/drawspec/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/nuncaeslupus/drawspec/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.4.3...v0.5.0
 [0.3.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.2.1...v0.3.0
