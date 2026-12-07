@@ -15,6 +15,14 @@ against it would stop working. Everything below is about the *package*.
 - **A `chat` kind.** A messaging-app conversation: my messages right and others' left, grouped by sender with small inner corners, optional tails (`first`, `last`), names and initials avatars, times and ✓/✓✓ ticks inside the bubble, date pills, system notes, unread bands, replies, reactions, quick-reply buttons, typing dots, edited/forwarded/deleted messages, and one to three emoji drawn large. Two looks (`bubbles` in a phone frame with a header and composer, and the `flat` team-chat look), colour schemes (`blue`, `green`, `violet`, `grey`; `fill: tint | solid`) from the theme's new `[chat]` section, or `colors: mono`. Refuses app names, pictures and per-message colours with the alternative. A transcript as text. References `chat-family`, `-support`, `-incident`, `-phishing`, `-solid`.
 - `TextLine` takes a `paint` and an `opacity`, as `TextRun` does.
 
+### Fixed
+
+- A bold, italic or code span followed by punctuation no longer gains a space
+  before it (`**order number**?` drew as `order number ?`).
+- Emoji are measured at one em whatever the text font covers, so a drawing no
+  longer changes with the fonts installed (system DejaVu Sans has some emoji).
+
+
 ## [0.5.1] — 2026-12-06
 
 ### Added

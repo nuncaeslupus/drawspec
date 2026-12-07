@@ -837,7 +837,7 @@ name, so a misspelt key is an error at the point it was written.
 
 | Field | Type | Required | What it is |
 |---|---|---|---|
-| `from` | string | no | A message: the `id` of the person who sent it. Needs `text`. |
+| `from` | string | no | A message: the `id` of the person who sent it. Needs `text`, unless it is `deleted` (a deleted message has none). |
 | `text` | string | no | What the message says, up to 60 words: `code`, **bold** and `*italic*` spans, newlines kept. Emoji are text; one to three emoji alone are drawn large without a bubble. |
 | `time` | string | no | As written (`10:02`, `9:41 AM`): inside the bubble, or by the name. |
 | `status` | string — one of `sent`, `delivered`, `read`, `failed` | no | On my messages: `sent` (one tick), `delivered` (two), `read` (two in the scheme colour) or `failed` (a `!` beside the bubble). |

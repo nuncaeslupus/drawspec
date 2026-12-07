@@ -1824,7 +1824,8 @@ A row is a message (`from`, `text`, and optionally `time`, `status`, `reply`,
 `reactions`, `buttons`, `edited`, `forwarded`, `deleted`), a `date` pill, a system
 `note`, an `unread` band, or `typing` last. `style: flat` is the team-chat look
 (avatar, bold name and time per group, all on the left). `tails` is `none` by default,
-or `first` / `last`; `colors: mono` is black on white for print, and in colour
+or `first` / `last`; `colors: mono` draws in the page's own ink with no fills (it follows the page or
+theme, so black on white when printed), and in colour
 `scheme` (`blue`, `green`, `violet`, `grey`) and `fill` (`tint` or `solid`) pick the
 look; the colours are the theme's `[chat]`. A `frame` of `phone` is drawn round a
 `bubbles` chat, with a `header`, a `composer` placeholder or a half-typed `draft`

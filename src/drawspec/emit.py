@@ -173,6 +173,8 @@ def namespace_for(scene: Scene, theme: Theme, profile: str, sheet: Sheet | None 
             digest.update(b"|strike")
         if isinstance(primitive, TextRun) and primitive.opacity < 1:
             digest.update(f"|opacity {primitive.opacity}".encode())
+        if isinstance(primitive, TextLine) and (primitive.paint or primitive.opacity < 1):
+            digest.update(f"|paint {primitive.paint} {primitive.opacity}".encode())
         if isinstance(primitive, Ellipse) and primitive.fill:
             digest.update(f"|{primitive.fill}|{primitive.fill_colour}".encode())
     digest.update(f"{theme.name}|{profile}".encode())

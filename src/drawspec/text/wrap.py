@@ -183,6 +183,7 @@ class _Word:
     span: Span
     text: str
     width: float
+    glued: bool = False  # written against the word before it, as `**now**.` is
 
 
 def wrap(
@@ -328,16 +329,20 @@ def _words(
     gets the bold.
     """
     words: list[_Word] = []
+    open_end = False  # the previous span ended mid-word
     for original in parse_spans(paragraph, font=default_font, italic=italic):
         span = replace(original, weight="bold") if bold else original
-        for piece in span.text.split():
+        for index, piece in enumerate(span.text.split()):
             words.append(
                 _Word(
                     span=span,
                     text=piece,
                     width=measurer.measure(piece, span.font, size, span.weight).width,
+                    glued=index == 0 and open_end and not span.text[:1].isspace(),
                 )
             )
+        if span.text:
+            open_end = not span.text[-1].isspace()
     return words
 
 
@@ -347,7 +352,7 @@ def _line(words: list[_Word], measurer: TextMeasurer, size: float) -> Line:
         return Line(spans=(), width=0.0)
     spans: list[Span] = []
     for index, word in enumerate(words):
-        text = (" " if index else "") + word.text
+        text = (" " if index and not word.glued else "") + word.text
         if spans and words[index - 1].span == word.span:
             spans[-1] = spans[-1].with_text(spans[-1].text + text)
         else:
@@ -389,7 +394,7 @@ def _split(
         if width <= max_width:
             tail = word.text[position:]
             return (
-                _Word(span=word.span, text=head, width=width),
+                _Word(span=word.span, text=head, width=width, glued=word.glued),
                 _Word(
                     span=word.span,
                     text=tail,

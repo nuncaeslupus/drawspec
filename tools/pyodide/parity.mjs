@@ -80,7 +80,7 @@ console.log(`documents: ${names.length} (${errors} answered with an error)`);
 console.log(`pyodide_svg_mismatches: ${mismatches.length}`);
 if (mismatches.length) {
   const m = mismatches[0];
-  console.log(`first differing document: ${m.name}\n${context(stripIds(m.want), stripIds(m.got))}`);
+  console.log(`first differing document: ${m.name}\n${(idOnly.includes(m) ? context(m.want, m.got) : context(stripIds(m.want), stripIds(m.got)))}`);
   console.log(`all: ${mismatches.map((x) => x.name).join(", ")}`);
 }
 console.log(

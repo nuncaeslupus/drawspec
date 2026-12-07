@@ -539,14 +539,10 @@ class _Chat:
         text = f"{count} unread message{'s' if count != 1 else ''}"
         h = canvas.size("label") * 2.0
         if canvas.look.mono:
-            canvas.hairline(self.left, self.right, self.y + h / 2)
             w = canvas.measure(text, "label") + self.body
-            canvas.fill(
-                _box((self.left + self.right - w) / 2, self.y, w, h),
-                canvas.theme.canvas.paper
-                if hasattr(canvas.theme.canvas, "paper")
-                else self.c.paper,
-            )
+            gap_left, gap_right = (self.left + self.right - w) / 2, (self.left + self.right + w) / 2
+            canvas.hairline(self.left, gap_left, self.y + h / 2)
+            canvas.hairline(gap_right, self.right, self.y + h / 2)
             paint = ""
         elif canvas.flat:
             canvas.hairline(self.left, self.right, self.y + h / 2, self.c.failed)
@@ -710,7 +706,11 @@ class _Chat:
             tick_w + (0.3 * label if meta and tick_w else 0.0)
         )
 
-        big = 0 if row.deleted else emoji_only(row.text)
+        # A lone emoji is drawn large only when it carries nothing a bubble would hold.
+        plain = not (row.deleted or row.reply or row.forwarded or row.buttons)
+        if plain and mine and row.status and (row.status == "failed" or not row.time):
+            plain = False
+        big = emoji_only(row.text) if plain else 0
         if big:
             size = BIG_EMOJI * body
             w = big * size * 1.3
@@ -918,6 +918,8 @@ class _Chat:
         top = bottom - h / 2 + 0.1 * body
         px = x + 0.6 * body
         widths = [canvas.measure(text, "label") + 0.9 * body for text in row.reactions]
+        total = sum(widths) + 0.3 * body * (len(widths) - 1)
+        px = max(min(px, self.right - total), self.left)
         for text, pw in zip(row.reactions, widths, strict=True):
             points = rounded(px, top, pw, h, (h / 2,) * 4)
             if canvas.look.mono:
@@ -980,8 +982,9 @@ class _Chat:
     def flat_group(self, group: _Group) -> None:
         canvas, body, look = self.canvas, self.body, self.canvas.look
         d = AVATAR * body
-        self.avatar(group.sender, self.left + d / 2, self.y + d / 2, d)
-        x = self.left + d + 0.8 * body
+        if self.avatars:
+            self.avatar(group.sender, self.left + d / 2, self.y + d / 2, d)
+        x = self.left + (d + 0.8 * body if self.avatars else 0.0)
         room = self.right - x
         label = canvas.size("label")
         person = self.people[group.sender][1]
@@ -1138,7 +1141,7 @@ def chat_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
     # The header, drawn after the background is known; its height is fixed.
     header_h = (HEADER * body) if document.chat_header else 0.0
     if flat and document.chat_header:
-        header_h = 3.2 * body
+        header_h = (4.4 if document.chat_header[1] else 3.2) * body
     chat.y = header_h + (ROW_GAP * body if header_h or framed else 0.0)
     if not framed and not header_h:
         chat.y = 0.0
@@ -1187,7 +1190,10 @@ def chat_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
                 "currentColor" if mono else look.strong,
             )
             cx, cy = width - (inset if framed else 0.0) - h / 2, bottom + h / 2
-            canvas.fill(_circle(cx, cy, h / 2), "currentColor" if mono else look.strong)
+            if mono:
+                canvas.outline(_circle(cx, cy, h / 2))
+            else:
+                canvas.fill(_circle(cx, cy, h / 2), look.strong)
             a = 0.36 * h
             canvas.primitives.append(
                 Polygon(
@@ -1199,11 +1205,7 @@ def chat_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
                         (cx - a * 0.25, cy),
                     ),
                     fill="solid",
-                    fill_colour=theme.chat.paper
-                    if not mono
-                    else theme.canvas.background
-                    if hasattr(theme.canvas, "background")
-                    else theme.chat.paper,
+                    fill_colour="currentColor" if mono else theme.chat.paper,
                     region=True,
                 )
             )
@@ -1212,6 +1214,11 @@ def chat_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
                     "the draft is wider than the input bar: shorten it.", pointer="/draft"
                 )
         else:
+            if canvas.measure(document.chat_composer) + 2.2 * body > x1 - x0:
+                raise FitError(
+                    "the composer label is wider than the input bar: shorten it.",
+                    pointer="/composer",
+                )
             paint, opacity = look.quiet(False)
             canvas.words(
                 document.chat_composer, x0 + 1.1 * body, base, paint=paint, opacity=opacity
@@ -1242,6 +1249,16 @@ def chat_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
             sub.words(
                 name, side, sub.baseline(0.6 * body, "heading"), level="heading", weight="bold"
             )
+            if subtitle:
+                paint, opacity = look.quiet(False)
+                sub.words(
+                    subtitle,
+                    side,
+                    sub.baseline(2.6 * body, "label"),
+                    level="label",
+                    paint=paint,
+                    opacity=opacity,
+                )
             sub.hairline(0.0, width, header_h)
         else:
             top_shape = rounded(
@@ -1350,7 +1367,7 @@ def chat_text(document: Document, width: int, charset: str) -> str:
         return " ".join(label_lines(_ascii_emoji(text) if ascii_only else text, charset, pointer))
 
     # (head, text, pointer, lines before, lines after): a head of "" is a plain line.
-    entries: list[tuple[str, str, str, list[str], list[str]]] = []
+    entries: list[tuple[str, str, str, list[str], list[tuple[str, str]]]] = []
     messages: dict[int, ChatRow] = {}
     number = 0
     for position, row in enumerate(document.chat_rows):
@@ -1372,7 +1389,7 @@ def chat_text(document: Document, width: int, charset: str) -> str:
             before: list[str] = []
             if row.reply:
                 quoted = messages[row.reply]
-                quote = "Deleted" if quoted.deleted else _first_line(quoted.text)
+                quote = "Deleted" if quoted.deleted else quoted.text.split("\n", 1)[0]
                 before.append(said(f"> {names[quoted.sender]}: {quote}", pointer))
             head = said((f"[{row.time}] " if row.time else "") + f"{names[row.sender]}:", pointer)
             text = "(deleted)" if row.deleted else said(row.text, f"{pointer}/text")
@@ -1385,14 +1402,24 @@ def chat_text(document: Document, width: int, charset: str) -> str:
                 extras.append(ticks[row.status])
             if row.reactions:
                 extras.append("(" + ", ".join(said(r, pointer) for r in row.reactions) + ")")
-            after = [said(f"[{button}]", pointer) for button in row.buttons]
+            after = [
+                (said(f"[{button}]", f"{pointer}/buttons/{index}"), f"{pointer}/buttons/{index}")
+                for index, button in enumerate(row.buttons)
+            ]
             entries.append((head, " ".join([text, *extras]), f"{pointer}/text", before, after))
-    # Each entry's longest word beside its own head; the widest of those names the width.
+    # Each entry's longest word beside its own head (quotes stand on their own line);
+    # the widest of those names the width. A head is checked even with no word after it.
     needs = [
         (cells(word) + (cells(head) + 1 if head else 0), word, pointer)
         for head, text, pointer, before, after in entries
-        for word in [*text.split(), *(w for line in before + after for w in line.split())]
+        for word in [*text.split(), *(w for line, _ in after for w in line.split())]
     ]
+    needs += [
+        (cells(word), word, pointer)
+        for _, _, pointer, before, _ in entries
+        for word in (w for line in before for w in line.split())
+    ]
+    needs += [(cells(head), head, pointer) for head, _, pointer, _, _ in entries if head]
     if needs:
         need, word, pointer = max(needs, key=lambda entry: entry[0])
         if need > width:
@@ -1408,7 +1435,9 @@ def chat_text(document: Document, width: int, charset: str) -> str:
         body = wrapped(text, max(width - indent, 1), pointer, width, extra=indent)
         lines.append(f"{head} {body[0]}")
         lines.extend(" " * indent + more for more in body[1:])
-        lines.extend(" " * indent + line for line in after)
+        for button, where in after:
+            more = wrapped(button, max(width - indent, 1), where, width, extra=indent)
+            lines.extend(" " * indent + part for part in more)
     lines.extend(caption_lines(document.caption, width, charset))
     return finished(lines)
 

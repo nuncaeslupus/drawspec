@@ -270,3 +270,49 @@ def test_a_word_wider_than_the_column_is_a_fit_error_at_its_pointer() -> None:
     with pytest.raises(FitError) as caught:
         scene(source)
     assert caught.value.pointer == "/messages/0/text"
+
+
+def big_runs(drawn: Any) -> list[Any]:
+    return [p for p in drawn.primitives if getattr(p, "size", None) and p.size > 20]
+
+
+def test_a_lone_emoji_with_a_reply_or_a_failure_stays_in_a_bubble() -> None:
+    plain = document(messages=[{"from": "me", "time": "10:01", "text": "👍", "status": "read"}])
+    assert big_runs(scene(plain))
+    for extra in ({"status": "failed"}, {"reply": 1}, {"forwarded": True}):
+        mine = {"from": "me", "time": "10:01", "text": "👍", **extra}
+        rows = [{"from": "ana", "text": "Hi"}, mine]
+        assert not big_runs(scene(document(messages=rows))), extra
+    no_time = document(messages=[{"from": "me", "text": "👍", "status": "read"}])
+    assert not big_runs(scene(no_time))
+
+
+def test_flat_respects_avatars_never() -> None:
+    def circles(source: dict[str, Any]) -> int:
+        drawn = scene(source).primitives
+        return sum(1 for p in drawn if isinstance(p, Polygon) and len(p.points) == 24)
+
+    assert circles(document(style="flat")) > circles(document(style="flat", avatars="never"))
+
+
+def test_a_long_composer_label_is_refused_at_its_pointer() -> None:
+    with pytest.raises(FitError) as caught:
+        scene(document(composer="Type a very long placeholder that will never fit " * 3))
+    assert caught.value.pointer == "/composer"
+
+
+def test_reaction_pills_stay_inside_the_frame() -> None:
+    rows = [{"from": "me", "time": "10:01", "text": "🎉", "reactions": ["🎉 9"] * 4}]
+    drawn = scene(document(messages=rows, screen="narrow"))
+    for p in drawn.primitives:
+        for x, _ in getattr(p, "points", ()):
+            assert -0.01 <= x <= drawn.width + 0.01
+
+
+def test_transcript_checks_a_head_with_no_words() -> None:
+    source = document(
+        people=[{"id": "me", "name": "Me"}, {"id": "chris", "name": "Christopher"}],
+        messages=[{"from": "chris", "text": "**"}],
+    )
+    with pytest.raises(FitError):
+        render_text(parse_document(source), width=8)

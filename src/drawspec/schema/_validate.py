@@ -486,8 +486,8 @@ BUDGET_ADVICE: Final[Mapping[tuple[str, str], str]] = {
         "and say in the `caption` how they follow."
     ),
     ("chat", "messages"): (
-        "Past thirty rows a chat is a transcript: draw the exchange that matters, and give the "
-        "rest as the text form (`drawspec render --format text`)."
+        "Past thirty rows a chat is a transcript: draw the exchange that matters, or split "
+        "the conversation into several chats, one drawing each."
     ),
     ("chat", "people"): (
         "Past eight people the colours stop telling names apart: draw the ones who speak in "

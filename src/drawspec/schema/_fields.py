@@ -1151,7 +1151,10 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
         FieldSpec(
             "from",
             "string",
-            description="A message: the `id` of the person who sent it. Needs `text`.",
+            description=(
+                "A message: the `id` of the person who sent it. Needs `text`, unless it is "
+                "`deleted` (a deleted message has none)."
+            ),
         ),
         FieldSpec(
             "text",
