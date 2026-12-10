@@ -21,7 +21,7 @@ import {
   syntaxHighlighting,
   tags,
 } from "./codemirror.js";
-import { complete, describe } from "./schema-help.js";
+import { complete, describe, tokenEnd } from "./schema-help.js";
 
 const theme = EditorView.theme({
   "&": { height: "100%", color: "var(--fg)", backgroundColor: "var(--panel)", fontSize: "13px" },
@@ -90,11 +90,14 @@ export function createEditor(parent, { getSchema, onChange, label }) {
         type: o.label.startsWith('"') || o.label.startsWith("{") || o.label.startsWith("[") ? "constant" : "property",
         apply: (view, _completion, from, to) => {
           const start = from - skip;
-          // An auto-closed quote after the caret belongs to what is replaced.
-          const end = found.quoted && view.state.sliceDoc(to, to + 1) === '"' ? to + 1 : to;
+          const doc = view.state.doc.toString();
+          const { end, colon } = tokenEnd(doc, to, found.quoted);
+          // A key that already has its colon keeps it, and its value.
+          const insert = found.place === "key" && colon ? `"${o.label}"` : o.insert;
+          const cursor = insert === o.insert ? (o.cursor ?? insert.length) : insert.length;
           view.dispatch({
-            changes: { from: start, to: end, insert: o.insert },
-            selection: { anchor: start + (o.cursor ?? o.insert.length) },
+            changes: { from: start, to: end, insert },
+            selection: { anchor: start + cursor },
             userEvent: "input.complete",
           });
         },

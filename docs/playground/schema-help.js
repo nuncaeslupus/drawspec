@@ -43,7 +43,7 @@ export function locate(text, pos) {
         partial = { from: i, text: text.slice(i + 1, pos), quoted: true };
         break;
       }
-      const s = text.slice(i + 1, j);
+      const s = decode(text.slice(i + 1, j));
       const top = stack.at(-1);
       if (top?.t === "o" && top.state === "key") {
         top.key = s;
@@ -84,7 +84,8 @@ export function locate(text, pos) {
     }
     // A bare word: a number, true, false, null, or a key typed without quotes.
     let j = i;
-    while (j < pos && !/[\s,:{}[\]"]/.test(text[j])) j++;
+    while (j < pos && !/[ \n\r\t,:{}[\]"]/.test(text[j])) j++;
+    if (j === i) j++; // a character JSON has no place for: step over it
     if (j >= pos) {
       partial = { from: i, text: text.slice(i, pos), quoted: false };
       break;
@@ -118,6 +119,32 @@ export function locate(text, pos) {
     quoted: partial?.quoted ?? false,
     seen: top?.t === "o" ? top.seen : new Set(),
   };
+}
+
+// A completed JSON string's value (`\u0074ype` is `type`); as written if malformed.
+function decode(raw) {
+  if (!raw.includes("\\")) return raw;
+  try {
+    return JSON.parse(`"${raw}"`);
+  } catch {
+    return raw;
+  }
+}
+
+/**
+ * Where a completion at `pos` should stop replacing: past the rest of the token
+ * under the caret, its closing quote included, so `"spe|ech"` becomes one value.
+ * `colon` is true when the token is a key that a colon already follows.
+ */
+export function tokenEnd(text, pos, quoted) {
+  let end = pos;
+  if (quoted) {
+    while (end < text.length && text[end] !== '"' && text[end] !== "\n") end += text[end] === "\\" ? 2 : 1;
+    if (text[end] === '"') end++;
+  } else {
+    while (end < text.length && /[\w.+-]/.test(text[end])) end++;
+  }
+  return { end: Math.min(end, text.length), colon: /^[ \t]*:/.test(text.slice(end)) };
 }
 
 // ---- the schema at a path ---------------------------------------------------------
@@ -210,7 +237,7 @@ export function complete(schema, text, pos) {
         };
       });
     // A key's label has no quotes, so what was typed is matched from after the quote.
-    return options.length ? { from: at.from, skip: at.quoted ? 1 : 0, quoted: at.quoted, options } : null;
+    return options.length ? { from: at.from, skip: at.quoted ? 1 : 0, quoted: at.quoted, place: "key", options } : null;
   }
 
   const slot = at.place === "item" ? container.items : container.properties?.[at.key];
@@ -300,9 +327,10 @@ export function cheatSheet(schema, kind, samples = {}) {
   const root = kindSchema(schema, kind);
   if (!root) return [];
   const sections = [];
-  const visited = new Set();
   const sampleOf = (path, name) => (path in samples ? snippet(name, samples[path]) : null);
-  const walk = (node, label, isRoot) => {
+  // `ancestors`: the refs above this section, so a recursive object stops; a ref
+  // reached by two paths (a chart's horizontal and vertical axis) shows under both.
+  const walk = (node, label, isRoot, ancestors) => {
     const fields = [];
     const required = new Set(node.required ?? []);
     const later = [];
@@ -318,15 +346,14 @@ export function cheatSheet(schema, kind, samples = {}) {
       });
       const many = sub.type === "array";
       const ref = (many ? sub.items : sub)?.$ref;
-      if (ref && !visited.has(ref)) {
-        visited.add(ref);
-        later.push([deref(schema, many ? sub.items : sub), `${path}${many ? "[]" : ""}`]);
+      if (ref && !ancestors.has(ref)) {
+        later.push([deref(schema, many ? sub.items : sub), `${path}${many ? "[]" : ""}`, ref]);
       }
     }
     sections.push({ title: label, fields });
-    for (const [n, l] of later) walk(n, l, false);
+    for (const [n, l, r] of later) walk(n, l, false, new Set([...ancestors, r]));
   };
-  walk(root, kind, true);
+  walk(root, kind, true, new Set());
   const common = Object.entries(root.properties ?? {})
     .filter(([name]) => COMMON.has(name))
     .map(([name, sub]) => ({
@@ -340,11 +367,9 @@ export function cheatSheet(schema, kind, samples = {}) {
   return sections;
 }
 
-// `"name": value`, short: an array keeps its first element, a long text is cut.
+// `"name": value`; examples.json already keeps the value short and whole.
 function snippet(name, value) {
-  let v = value;
-  if (Array.isArray(v) && v.length > 1) v = [v[0]];
-  let body = JSON.stringify(v, null, 2);
-  if (body.length > 400) body = JSON.stringify(v);
+  let body = JSON.stringify(value, null, 2);
+  if (body.length > 400) body = JSON.stringify(value);
   return `"${name}": ${body}`;
 }

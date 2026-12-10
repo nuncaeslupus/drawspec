@@ -29,10 +29,16 @@ SAMPLE_LIMIT = 400  # characters of JSON; a longer value is cut to its first ite
 
 
 def _short(value: Any) -> Any | None:
-    """The value as the cheat sheet shows it: an array keeps its first item."""
-    if isinstance(value, list) and len(value) > 1:
-        value = value[:1]
-    return value if len(json.dumps(value, ensure_ascii=False)) <= SAMPLE_LIMIT else None
+    """The value as the cheat sheet shows it: whole when it fits; a long array cut
+    to its first two items (a pair, such as `between`, stays valid), then to one;
+    otherwise None, and the field shows no example."""
+    candidates = [value]
+    if isinstance(value, list):
+        candidates += [value[:2], value[:1]]
+    for candidate in candidates:
+        if len(json.dumps(candidate, ensure_ascii=False)) <= SAMPLE_LIMIT:
+            return candidate
+    return None
 
 
 def _collect(node: dict[str, Any], prefix: str, out: dict[str, Any]) -> None:

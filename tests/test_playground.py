@@ -350,6 +350,17 @@ def test_schema_help_completes_by_position(schema_help: dict[str, Any]) -> None:
     assert schema_help["noKind"] is None  # nothing to say before the kind is known
 
 
+def test_schema_help_edge_cases(schema_help: dict[str, Any]) -> None:
+    assert '"shout"' in schema_help["escapedKey"]  # a key written with \\u escapes
+    assert schema_help["oddSpace"] is True  # a non-JSON space does not stall the scan
+    assert schema_help["midValue"] == {"end": 13, "colon": False}
+    assert schema_help["midValueFull"] == {"end": 17, "colon": False}  # "spe|ech" replaced whole
+    assert schema_help["keyWithColon"] == {"end": 8, "colon": True}
+    sections = schema_help["chartSections"]
+    assert any(s.startswith("axes.horizontal") for s in sections), sections
+    assert any(s.startswith("axes.vertical") for s in sections), sections
+
+
 def test_schema_help_describes_the_field_under_the_pointer(schema_help: dict[str, Any]) -> None:
     hover = schema_help["hoverKey"]
     assert hover["name"] == "label" and hover["type"] == "string" and hover["description"]

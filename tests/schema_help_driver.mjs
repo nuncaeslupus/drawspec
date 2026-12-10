@@ -4,7 +4,7 @@
 //   node schema_help_driver.mjs <schema.json> <examples.json>
 
 import { readFileSync } from "node:fs";
-import { complete, describe, cheatSheet } from "../docs/playground/schema-help.js";
+import { complete, describe, cheatSheet, tokenEnd, locate } from "../docs/playground/schema-help.js";
 
 const schema = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const examples = JSON.parse(readFileSync(process.argv[3], "utf8"));
@@ -22,6 +22,12 @@ const out = {
   hoverKey: describe(schema, flow, flow.indexOf('"label"') + 2),
   hoverValue: describe(schema, flow, flow.indexOf('"yes"') + 2)?.name ?? null,
   hoverPunctuation: describe(schema, flow, flow.indexOf("[")),
+  escapedKey: labels('{"kind": "balloons", "balloons": [{"\\u0074ype": '),
+  oddSpace: Boolean(locate('{\u00a0"', 2)) && Boolean(locate('{\u00a0 "', 4)),
+  midValue: tokenEnd('{"type": "spe', 13, true),
+  midValueFull: tokenEnd('{"type": "speech"}', 13, true),
+  keyWithColon: tokenEnd('{"nodes": []}', 3, true),
+  chartSections: cheatSheet(schema, "chart", {}).map((s) => s.title),
   sheets: Object.fromEntries(
     examples.kinds.map((k) => {
       const sections = cheatSheet(schema, k.kind, k.samples);
