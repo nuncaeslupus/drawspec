@@ -356,6 +356,7 @@ def test_schema_help_edge_cases(schema_help: dict[str, Any]) -> None:
     assert schema_help["midValue"] == {"end": 13, "colon": False}
     assert schema_help["midValueFull"] == {"end": 17, "colon": False}  # "spe|ech" replaced whole
     assert schema_help["keyWithColon"] == {"end": 8, "colon": True}
+    assert schema_help["keyColonNextLine"] is True
     sections = schema_help["chartSections"]
     assert any(s.startswith("axes.horizontal") for s in sections), sections
     assert any(s.startswith("axes.vertical") for s in sections), sections

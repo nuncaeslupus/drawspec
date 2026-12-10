@@ -27,6 +27,7 @@ const out = {
   midValue: tokenEnd('{"type": "spe', 13, true),
   midValueFull: tokenEnd('{"type": "speech"}', 13, true),
   keyWithColon: tokenEnd('{"nodes": []}', 3, true),
+  keyColonNextLine: tokenEnd('{"nodes"\r\n  : []}', 3, true).colon,
   chartSections: cheatSheet(schema, "chart", {}).map((s) => s.title),
   sheets: Object.fromEntries(
     examples.kinds.map((k) => {

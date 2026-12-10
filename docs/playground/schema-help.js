@@ -144,7 +144,7 @@ export function tokenEnd(text, pos, quoted) {
   } else {
     while (end < text.length && /[\w.+-]/.test(text[end])) end++;
   }
-  return { end: Math.min(end, text.length), colon: /^[ \t]*:/.test(text.slice(end)) };
+  return { end: Math.min(end, text.length), colon: /^\s*:/.test(text.slice(end)) };
 }
 
 // ---- the schema at a path ---------------------------------------------------------
