@@ -143,6 +143,7 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     for source in PLAYGROUND.iterdir():
         if source.suffix in {".js", ".css", ".html", ".json"}:
             shutil.copy(source, root / source.name)
+    shutil.copy(ROOT / "schema" / "drawspec-v1.schema.json", root / "schema.json")
     (root / "loader.html").write_text(PAGE)
     shutil.copytree(pyodide, root / "pyodide", ignore=shutil.ignore_patterns("node_modules"))
 
@@ -297,6 +298,73 @@ def test_page_refusal_marks_line(page_results: dict[str, Any]) -> None:
     assert refusal["svgKept"]
     # Malformed JSON names its own line.
     assert refusal["malformedMarked"] == [refusal["malformedLine"]]
+
+
+def test_page_refusal_is_underlined(page_results: dict[str, Any]) -> None:
+    assert page_results["editor"]["underlined"] >= 1
+
+
+def test_page_completes_values_and_fields_from_the_schema(page_results: dict[str, Any]) -> None:
+    editor = page_results["editor"]
+    assert '"thought"' in editor["values"], editor["values"]
+    assert "tail" in editor["keys"] and "text" not in editor["keys"], editor["keys"]
+    assert '"tail": ""' in editor["accepted"], editor["accepted"]
+
+
+def test_page_cheat_sheet_lists_the_kind(page_results: dict[str, Any]) -> None:
+    sheet = page_results["editor"]["sheet"]
+    assert sheet["kind"] == "balloons"
+    assert "Each item in balloons[]" in sheet["sections"], sheet["sections"]
+    assert sheet["copies"] > 0
+
+
+@pytest.fixture(scope="module")
+def schema_help() -> dict[str, Any]:
+    """`schema-help.js` (completions, hover, cheat sheet) in Node; no browser."""
+    if shutil.which("node") is None:
+        _unavailable("node is not installed")
+    done = subprocess.run(
+        [
+            "node",
+            str(Path(__file__).with_name("schema_help_driver.mjs")),
+            str(ROOT / "schema" / "drawspec-v1.schema.json"),
+            str(PLAYGROUND / "examples.json"),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    result: dict[str, Any] = json.loads(done.stdout)
+    return result
+
+
+def test_schema_help_completes_by_position(schema_help: dict[str, Any]) -> None:
+    assert '"balloons"' in schema_help["kindless"] and '"flow"' in schema_help["kindless"]
+    assert {"nodes", "edges", "groups"} <= set(schema_help["flowKeys"])
+    assert "kind" not in schema_help["flowKeys"] and "version" not in schema_help["flowKeys"]
+    assert "to" in schema_help["edgeKeys"] and "from" not in schema_help["edgeKeys"]
+    assert "subtitle" in schema_help["nested"]
+    assert schema_help["booleans"] == ["true", "false"]
+    assert schema_help["noKind"] is None  # nothing to say before the kind is known
+
+
+def test_schema_help_describes_the_field_under_the_pointer(schema_help: dict[str, Any]) -> None:
+    hover = schema_help["hoverKey"]
+    assert hover["name"] == "label" and hover["type"] == "string" and hover["description"]
+    assert schema_help["hoverValue"] == "label"
+    assert schema_help["hoverPunctuation"] is None
+
+
+def test_cheat_sheet_covers_every_kind(schema_help: dict[str, Any]) -> None:
+    sheets = schema_help["sheets"]
+    assert len(sheets) == len(json.loads((PLAYGROUND / "examples.json").read_text())["kinds"])
+    for kind, sheet in sheets.items():
+        assert sheet["sections"][0] == kind, kind
+        assert sheet["sections"][-1] == "Fields every kind has", kind
+        assert sheet["examples"] > 0, kind
+    assert "balloons[]" in sheets["balloons"]["sections"]
 
 
 def test_page_share_url_round_trips(page_results: dict[str, Any]) -> None:

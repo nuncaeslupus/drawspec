@@ -15,16 +15,15 @@
   <button id="view" type="button" aria-pressed="false" title="Show the text form instead of the drawing">Text form</button>
   <button id="interactive" type="button" aria-pressed="true" title="Highlight a node and its edges on hover or focus">Interactive</button>
   <button id="dark" type="button" aria-pressed="false" title="Switch the page between light and dark">Dark</button>
+  <button id="cheat" type="button" aria-pressed="false" aria-controls="sheet" title="List the fields this kind accepts, with examples to copy">Cheat sheet</button>
   <button id="share" type="button" title="Put this document, theme and view in the address bar">Share</button>
   <span id="status" role="status" aria-live="polite">loading…</span>
 </header>
 <main>
   <section class="pane" aria-label="Document">
-    <div class="editor">
-      <div class="gutter" id="gutter" aria-hidden="true"><div id="numbers"></div></div>
-      <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="drawspec JSON document"></textarea>
-    </div>
+    <div class="editor" id="editor"></div>
   </section>
+  <aside id="sheet" class="pane sheet" aria-label="Cheat sheet" hidden></aside>
   <section class="pane" aria-label="Drawing">
     <div id="stepper" class="stepper" role="group" aria-label="Step through the drawing" hidden>
       <button id="previous" type="button" title="Show one step less (Left arrow while the drawing has focus)">Previous</button>

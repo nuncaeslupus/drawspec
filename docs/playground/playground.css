@@ -58,7 +58,7 @@ select, button {
 }
 button { cursor: pointer; }
 button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
-button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 #status { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
 #status.failed { color: var(--bad); }
 
@@ -81,34 +81,6 @@ main {
   background: var(--panel);
   overflow: hidden;
 }
-.gutter {
-  flex: none;
-  width: 3.4em;
-  overflow: hidden;
-  border-right: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--muted);
-  text-align: right;
-  font: 13px/var(--lh) ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  padding: 8px 0;
-}
-.gutter div > span { display: block; padding-right: 8px; height: var(--lh); }
-.gutter div > span.bad { background: var(--bad); color: var(--panel); font-weight: 700; }
-textarea {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  resize: none;
-  margin: 0;
-  padding: 8px 10px;
-  color: var(--fg);
-  background: transparent;
-  font: 13px/var(--lh) ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  white-space: pre;
-  overflow: auto;
-  tab-size: 2;
-}
-
 .drawing {
   flex: 1;
   min-height: 0;
@@ -158,3 +130,51 @@ textarea {
 .branches span { color: var(--muted); }
 .stepper button:disabled { cursor: default; opacity: 0.45; }
 #step-status { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* ---- editor (CodeMirror) and cheat sheet ---- */
+:root { --str: #0f7b3f; --lit: #8a3ffc; }
+:root[data-theme="dark"] { --str: #7ee2a8; --lit: #c7a6ff; }
+.editor .cm-editor { flex: 1; min-width: 0; }
+main.with-sheet { grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem) minmax(0, 1fr); }
+.sheet {
+  overflow: auto;
+  display: block;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 14px;
+}
+.sheet[hidden] { display: none; }
+.sheet h2 { margin: 0; font-size: 17px; }
+.sheet h3 { margin: 16px 0 6px; font-size: 14px; font-weight: 650; }
+.sheet .purpose { margin: 2px 0 6px; color: var(--muted); }
+.sheet .tip { margin: 0 0 4px; padding: 6px 8px; border-radius: 6px; background: var(--bg); color: var(--muted); font-size: 13px; }
+.sheet ul { list-style: none; margin: 0; padding: 0; }
+.sheet .field { padding: 6px 0; border-top: 1px solid var(--line); }
+.sheet .head { display: flex; align-items: baseline; gap: 8px; }
+.sheet .head code { font-weight: 650; color: var(--accent); }
+.sheet .required { font-size: 12px; color: var(--bad); }
+.sheet .type { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
+.sheet .field p { margin: 3px 0 0; font-size: 13px; }
+.sheet .example { position: relative; margin-top: 4px; }
+.sheet .example pre {
+  margin: 0;
+  padding: 6px 8px;
+  max-height: 12em;
+  overflow: auto;
+  border-radius: 6px;
+  background: var(--bg);
+  font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.sheet .copy { position: absolute; top: 4px; right: 4px; padding: 1px 8px; font-size: 12px; }
+.sheet details { margin-top: 16px; }
+.sheet summary { cursor: pointer; font-weight: 650; }
+@media (max-width: 1100px) {
+  main.with-sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  main.with-sheet .sheet { grid-column: 1 / -1; grid-row: 2; max-height: 40vh; }
+}
+@media (max-width: 760px) {
+  main.with-sheet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 1fr) auto minmax(260px, 1.2fr); }
+  main.with-sheet .sheet { grid-column: auto; grid-row: auto; }
+}

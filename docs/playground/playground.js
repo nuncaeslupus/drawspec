@@ -7,6 +7,8 @@
 
 import { load } from "./drawspec.js";
 import { enhance } from "./interact.js";
+import { createEditor } from "./editor.js";
+import { cheatSheet, kindOf as kindNamed } from "./schema-help.js";
 
 const DEBOUNCE_MS = 300;
 const SHARE_PREFIX = "#v1:";
@@ -25,9 +27,9 @@ const el = {
   dark: $("dark"),
   share: $("share"),
   status: $("status"),
-  source: $("source"),
-  gutter: $("gutter"),
-  numbers: $("numbers"),
+  editor: $("editor"),
+  cheat: $("cheat"),
+  sheet: $("sheet"),
   drawing: $("drawing"),
   messages: $("messages"),
   hint: $("hint"),
@@ -43,11 +45,13 @@ const STEPPED_KINDS = new Set(["sequence", "gitgraph", "cycle", "timeline", "jou
 
 const params = new URLSearchParams(location.search);
 const loadOptions = {};
+// The JSON Schema the editor completes from; Pages serves it from the repository root.
+const schemaURL = params.get("schemaURL") ?? new URL("../../schema/drawspec-v1.schema.json", import.meta.url).href;
 for (const key of ["indexURL", "wheelURL", "fonttoolsURL"]) {
   if (params.has(key)) loadOptions[key] = params.get(key);
 }
 
-const state = { view: "svg", collapsed: [], interactive: true, dispose: () => {}, ds: null, timer: 0, markedLines: [], firstRenderDone: false, restoreError: null, generation: 0 };
+const state = { view: "svg", collapsed: [], interactive: true, dispose: () => {}, ds: null, timer: 0, schema: null, sheetKind: null, firstRenderDone: false, restoreError: null, generation: 0 };
 const startedAt = performance.now();
 
 // ---- storage that may be unavailable ---------------------------------------
@@ -165,33 +169,23 @@ export function lineForPointer(text, pointer, offsets = pointerOffsets(text)) {
   return p === "" ? null : lineAt(text, offsets.get(p));
 }
 
-// ---- gutter ------------------------------------------------------------------
+// ---- editor ------------------------------------------------------------------
 
-function paintGutter() {
-  const count = el.source.value.split("\n").length;
-  el.numbers.replaceChildren(
-    ...Array.from({ length: count }, (_, n) => {
-      const span = document.createElement("span");
-      span.textContent = String(n + 1);
-      if (state.markedLines.includes(n + 1)) {
-        span.className = "bad";
-        span.title = "the error points here";
-      }
-      return span;
-    }),
-  );
-  syncScroll();
-}
-const syncScroll = () => {
-  el.numbers.style.transform = `translateY(${-el.source.scrollTop}px)`;
-};
-el.source.addEventListener("scroll", syncScroll);
+const editor = createEditor(el.editor, {
+  label: "drawspec JSON document",
+  getSchema: () => state.schema,
+  onChange: () => {
+    state.collapsed = []; // an edit may renumber the edges: show the whole drawing again
+    schedule();
+    showSheet();
+  },
+});
 
 // ---- messages and drawing ----------------------------------------------------
 
 function showMessages(error, warnings, text) {
   const nodes = [];
-  state.markedLines = [];
+  let marks = [];
   if (error) {
     const box = document.createElement("div");
     box.className = "error";
@@ -200,12 +194,12 @@ function showMessages(error, warnings, text) {
     head.textContent = error.message;
     box.append(head);
     const offsets = pointerOffsets(text);
-    const found = [];
+    const found = []; // {line, message}
     const violations = error.violations?.length ? error.violations : [];
     const list = document.createElement("ul");
     for (const v of violations) {
       const line = lineForPointer(text, v.pointer, offsets);
-      if (line !== null) found.push(line);
+      if (line !== null) found.push({ line, message: `${v.pointer || "(document)"}: ${v.message}` });
       const item = document.createElement("li");
       item.textContent = `${line === null ? "" : `line ${line}: `}${v.pointer || "(document)"} - ${v.message}`;
       list.append(item);
@@ -214,14 +208,16 @@ function showMessages(error, warnings, text) {
     if (!found.length) {
       // A malformed document names its line in the message itself.
       const m = /line (\d+)/.exec(error.message);
-      if (m) found.push(Number(m[1]));
+      if (m) found.push({ line: Number(m[1]), message: error.message });
     }
     if (found.length && violations.length <= 1) {
       const where = document.createElement("div");
-      where.textContent = `at line ${found[0]}`;
+      where.textContent = `at line ${found[0].line}`;
       box.append(where);
     }
-    state.markedLines = [...new Set(found)];
+    if (found.length === 1 && !violations.length) found[0].message = error.message;
+    else if (found.length === 1) found[0].message = `${error.message}\n${found[0].message}`;
+    marks = found;
     nodes.push(box);
   }
   for (const warning of warnings ?? []) {
@@ -232,7 +228,7 @@ function showMessages(error, warnings, text) {
   }
   el.messages.replaceChildren(...nodes);
   el.messages.hidden = nodes.length === 0;
-  paintGutter();
+  editor.mark(marks);
 }
 
 function showOutput(result, text) {
@@ -361,7 +357,7 @@ function showHint(key, text) {
 async function render() {
   if (!state.ds) return;
   const generation = ++state.generation;
-  const text = el.source.value;
+  const text = editor.getText();
   const theme = el.theme.value || undefined;
   // A theme with a sheet of its own is shown as its exported file; inline, a
   // drawing takes the page's ink and ground and the sheet would never show.
@@ -376,7 +372,7 @@ async function render() {
     return;
   }
   if (result.superseded) return;
-  if (text !== el.source.value) return; // a keystroke arrived; its own render follows
+  if (text !== editor.getText()) return; // a keystroke arrived; its own render follows
   if (result.error) {
     el.drawing.classList.add("stale");
     showMessages(result.error, result.warnings, text);
@@ -457,18 +453,6 @@ function showBranches(branches) {
   );
 }
 
-el.source.addEventListener("input", () => {
-  state.collapsed = []; // an edit may renumber the edges: show the whole drawing again
-  paintGutter();
-  schedule();
-});
-el.source.addEventListener("keydown", (event) => {
-  if (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    // Indent instead of leaving the editor; Escape then Tab still moves focus.
-    event.preventDefault();
-    document.execCommand("insertText", false, "  ");
-  }
-});
 el.theme.addEventListener("change", render);
 el.interactive.addEventListener("click", () => {
   state.interactive = !state.interactive;
@@ -488,9 +472,9 @@ let examples = { kinds: [], themes: [], sheets: [] };
 function loadExample(kind) {
   const entry = examples.kinds.find((k) => k.kind === kind);
   if (!entry) return;
-  el.source.value = JSON.stringify(entry.document, null, 2);
+  editor.setText(JSON.stringify(entry.document, null, 2));
   state.collapsed = [];
-  paintGutter();
+  showSheet();
   render();
 }
 el.kind.addEventListener("change", () => loadExample(el.kind.value));
@@ -538,7 +522,7 @@ export async function decodeShare(fragment) {
 }
 
 async function currentShare() {
-  const text = el.source.value;
+  const text = editor.getText();
   let doc = text;
   try {
     doc = JSON.parse(text); // a parsed document is smaller; unparseable text is kept as typed
@@ -572,7 +556,7 @@ async function restoreShare() {
   if (!location.hash.startsWith(SHARE_PREFIX)) return false;
   try {
     const shared = await decodeShare(location.hash);
-    el.source.value = typeof shared.doc === "string" ? shared.doc : JSON.stringify(shared.doc, null, 2);
+    editor.setText(typeof shared.doc === "string" ? shared.doc : JSON.stringify(shared.doc, null, 2));
     if (examples.themes.includes(shared.theme)) el.theme.value = shared.theme;
     state.view = shared.view === "text" ? "text" : "svg";
     state.collapsed = Array.isArray(shared.collapsed) ? shared.collapsed.filter(Number.isInteger) : [];
@@ -587,6 +571,87 @@ async function restoreShare() {
   }
 }
 
+// ---- cheat sheet ------------------------------------------------------------------------
+
+const SHEET_KEY = "drawspec-playground-cheat-sheet";
+
+async function loadSchema() {
+  try {
+    const response = await fetch(schemaURL);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    state.schema = await response.json();
+  } catch (error) {
+    // The editor still edits; it only has nothing to suggest.
+    console.warn(`drawspec playground: no schema, so no completions (${error.message})`);
+    el.sheet.replaceChildren(Object.assign(document.createElement("p"), { textContent: "The field list could not be loaded." }));
+    return;
+  }
+  state.sheetKind = null;
+  showSheet();
+}
+
+function toggleSheet(open) {
+  el.sheet.hidden = !open;
+  el.cheat.setAttribute("aria-pressed", String(open));
+  document.querySelector("main").classList.toggle("with-sheet", open);
+  remember(SHEET_KEY, open ? "1" : "0");
+  if (open) showSheet();
+}
+el.cheat.addEventListener("click", () => toggleSheet(el.sheet.hidden));
+
+const make = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+
+/** Draw the cheat sheet for the document's kind; nothing to do while it is closed or unchanged. */
+function showSheet() {
+  if (el.sheet.hidden || !state.schema) return;
+  const named = kindNamed(editor.getText());
+  const entry = examples.kinds.find((k) => k.kind === named) ?? examples.kinds.find((k) => k.kind === el.kind.value);
+  if (!entry || entry.kind === state.sheetKind) return;
+  state.sheetKind = entry.kind;
+  const sections = cheatSheet(state.schema, entry.kind, entry.samples);
+  const fieldNode = (field) => {
+    const head = make("div", { className: "head" }, make("code", { textContent: field.name }));
+    if (field.required) head.append(make("span", { className: "required", textContent: "required" }));
+    const node = make("li", { className: "field" }, head, make("div", { className: "type", textContent: field.type }));
+    if (field.description) node.append(make("p", { textContent: field.description }));
+    if (field.example) {
+      const copy = make("button", { type: "button", className: "copy", textContent: "Copy", title: `Copy this ${field.name} to the clipboard` });
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(field.example);
+          setStatus(`copied ${field.name}`);
+        } catch {
+          getSelection().selectAllChildren(pre);
+          setStatus("selected: press Ctrl+C or ⌘C to copy");
+        }
+      });
+      const pre = make("pre", { textContent: field.example });
+      node.append(make("div", { className: "example" }, pre, copy));
+    }
+    return node;
+  };
+  const blocks = sections.map((section, index) => {
+    const list = make("ul", {}, ...section.fields.map(fieldNode));
+    if (section.common) return make("details", {}, make("summary", { textContent: section.title }), list);
+    const title = make("h3");
+    if (index === 0) title.textContent = "The document";
+    else if (section.title.endsWith("[]")) title.append("Each item in ", make("code", { textContent: section.title }));
+    else title.append(make("code", { textContent: section.title }));
+    return make("section", {}, title, list);
+  });
+  el.sheet.replaceChildren(
+    make("h2", { textContent: entry.kind }),
+    make("p", { className: "purpose", textContent: entry.purpose ?? "" }),
+    make("p", { className: "tip", textContent: "In the document, Ctrl+Space lists what fits where the cursor is; hovering a field describes it." }),
+    ...blocks,
+  );
+  el.sheet.scrollTop = 0;
+}
+
 // ---- boot ---------------------------------------------------------------------------
 
 async function boot() {
@@ -595,9 +660,9 @@ async function boot() {
   if (!(await restoreShare())) {
     el.kind.value = "flow";
     loadExample("flow");
-  } else {
-    paintGutter();
   }
+  if (recall(SHEET_KEY) === "1") toggleSheet(true);
+  loadSchema();
 
   let stage = "pyodide";
   const tick = () => {
@@ -628,5 +693,8 @@ async function boot() {
   if (state.restoreError) setStatus(`${state.restoreError}; showing the flow example`, true);
 }
 
-window.playground = { render, currentShare, decodeShare, lineForPointer };
+window.playground = { render, currentShare, decodeShare, lineForPointer, view: editor.view, getText: editor.getText, setText: (text) => {
+  editor.setText(text);
+  schedule();
+} };
 boot();

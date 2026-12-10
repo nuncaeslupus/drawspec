@@ -37,7 +37,8 @@ by name with a JSON pointer, so those mistakes cannot be expressed.
 - [The brief](docs/brief.md): the measured failure taxonomy this was built from.
 - [Example documents](docs/reference/): one per kind, and what the gallery renders.
 - [The playground](https://nuncaeslupus.github.io/drawspec/docs/playground/): edit a document and see it drawn, in the browser, with
-  nothing installed. The same package runs under Pyodide, so the drawing is the
+  nothing installed; the editor completes fields and values from the JSON Schema and a
+  cheat sheet lists every field of the current kind. The same package runs under Pyodide, so the drawing is the
   one the command line makes. `drawspec render --items` tags each drawn node,
   edge or list entry with `data-ds-*` attributes (off by default), which the playground's
   `interact.js` uses to highlight an item and its edges on hover, and, for a

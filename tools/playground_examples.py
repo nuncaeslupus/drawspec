@@ -2,7 +2,9 @@
 
 The playground (`docs/playground/index.html`) cannot import Python before the
 runtime has booted, so it reads the minimal document of each kind and the bundled
-theme names from this static file instead.
+theme names from this static file instead. Each kind also carries `samples`, one
+value per field path (`balloons[].type`) taken from the kind's minimal document
+and then from its reference examples (docs/reference/), for the cheat sheet.
 
     uv run python tools/playground_examples.py            # write the file
     uv run python tools/playground_examples.py --check    # exit 1 if it is stale
@@ -22,13 +24,53 @@ from drawspec.theme import load_theme
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "docs" / "playground" / "examples.json"
 THEMES = ROOT / "src" / "drawspec" / "themes"
+REFERENCE = ROOT / "docs" / "reference"
+SAMPLE_LIMIT = 400  # characters of JSON; a longer value is cut to its first item, or left out
+
+
+def _short(value: Any) -> Any | None:
+    """The value as the cheat sheet shows it: an array keeps its first item."""
+    if isinstance(value, list) and len(value) > 1:
+        value = value[:1]
+    return value if len(json.dumps(value, ensure_ascii=False)) <= SAMPLE_LIMIT else None
+
+
+def _collect(node: dict[str, Any], prefix: str, out: dict[str, Any]) -> None:
+    """First value seen for each field path: `name`, `items[].name`, `a.b`."""
+    for name, value in node.items():
+        path = f"{prefix}{name}"
+        if path not in out:
+            short = _short(value)
+            if short is not None:
+                out[path] = short
+        if isinstance(value, dict):
+            _collect(value, f"{path}.", out)
+        elif isinstance(value, list):
+            for item in value:
+                if isinstance(item, dict):
+                    _collect(item, f"{path}[].", out)
+
+
+def samples(kind: str, document: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    _collect(document, "", out)
+    for path in sorted(REFERENCE.glob(f"{kind}-*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if doc.get("kind") == kind:
+            _collect(doc, "", out)
+    return out
 
 
 def build() -> str:
     themes = sorted(path.stem for path in THEMES.glob("*.toml"))
     data: dict[str, Any] = {
         "kinds": [
-            {"kind": kind, "purpose": PURPOSE.get(kind, ""), "document": dict(document)}
+            {
+                "kind": kind,
+                "purpose": PURPOSE.get(kind, ""),
+                "document": dict(document),
+                "samples": samples(kind, dict(document)),
+            }
             for kind, document in EXAMPLES.items()
         ],
         "themes": themes,

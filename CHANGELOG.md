@@ -10,6 +10,17 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Added
+
+- The playground's editor completes as you type (Ctrl+Space): the fields an object
+  takes and the values a field accepts, for the kind the document names, and shows a
+  field's type and description on hover. A refusal's line is underlined with its
+  message. Both read the published JSON Schema; the editor is CodeMirror 6, vendored
+  as `docs/playground/codemirror.js` (`make editor`).
+- A **Cheat sheet** panel in the playground lists every field of the current kind and
+  of each of its items, with type, required, description and a snippet to copy taken
+  from the kind's examples (`samples` in `examples.json`).
+
 ## [0.5.2] — 2026-12-07
 
 ### Added

@@ -33,6 +33,100 @@
       "label": "yes"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "flow",
+    "nodes": [
+     {
+      "id": "start",
+      "text": "A report arrives",
+      "role": "start"
+     }
+    ],
+    "nodes[].id": "start",
+    "nodes[].text": "A report arrives",
+    "nodes[].role": "start",
+    "edges": [
+     {
+      "from": "start",
+      "to": "ask"
+     }
+    ],
+    "edges[].from": "start",
+    "edges[].to": "ask",
+    "edges[].label": "yes",
+    "title": "The same critical path, with colour doing the pointing",
+    "description": "The accent theme. Colour marks the run with no slack in it and the box that ends the job; it says nothing a black-and-white printer would lose, because the weight already said it.",
+    "theme": "accent",
+    "edges[].role": "strong",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "caption": "Three owners across four steps, and the handovers are the two places the lead changes. Compare `flow-bands`, where the bars accompany all four and attribute none.",
+    "nodes[].actor": "Monitoring",
+    "height": 250,
+    "height_binding": true,
+    "bands": [
+     {
+      "text": "Keeping the reporter informed",
+      "members": [
+       "detect",
+       "triage",
+       "contain",
+       "close"
+      ]
+     }
+    ],
+    "bands[].text": "Keeping the reporter informed",
+    "bands[].members": [
+     "detect"
+    ],
+    "nodes[].class": "external",
+    "classes": [
+     {
+      "id": "external",
+      "text": "Run by another organisation"
+     }
+    ],
+    "classes[].id": "external",
+    "classes[].text": "Run by another organisation",
+    "groups": [
+     {
+      "id": "plane",
+      "text": "The control plane",
+      "members": [
+       "api",
+       "store",
+       "scheduler",
+       "controllers"
+      ]
+     }
+    ],
+    "groups[].id": "plane",
+    "groups[].text": "The control plane",
+    "groups[].members": [
+     "api"
+    ],
+    "nodes[].centre": true,
+    "nodes[].link": "#paging",
+    "edges[].polarity": "+",
+    "loops": [
+     {
+      "text": "Word of mouth",
+      "nodes": [
+       "customers",
+       "talk",
+       "rate"
+      ]
+     }
+    ],
+    "loops[].text": "Word of mouth",
+    "loops[].nodes": [
+     "customers"
+    ],
+    "edges[].delay": true,
+    "loops[].type": "reinforcing",
+    "nodes[].status": "changed",
+    "edges[].status": "removed"
    }
   },
   {
@@ -65,6 +159,47 @@
       "to": "store"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "tree",
+    "nodes": [
+     {
+      "id": "root",
+      "text": "The service"
+     }
+    ],
+    "nodes[].id": "root",
+    "nodes[].text": "The service",
+    "edges": [
+     {
+      "from": "root",
+      "to": "api"
+     }
+    ],
+    "edges[].from": "root",
+    "edges[].to": "api",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Under-12s cup: the knockout rounds",
+    "description": "Sixteen teams in a single-elimination draw, read left to right from the first round to the final, each team's goals in a match beside it and the champion's run drawn heavy.",
+    "caption": "A match level after extra time goes to penalties (p).",
+    "style": "bracket",
+    "root": "right",
+    "edges[].label": "3",
+    "edges[].role": "strong",
+    "nodes[].role": "start",
+    "nodes[].class": "appointed",
+    "classes": [
+     {
+      "id": "elected",
+      "text": "Elected"
+     }
+    ],
+    "classes[].id": "elected",
+    "classes[].text": "Elected",
+    "theme": "compartment",
+    "nodes[].status": "changed",
+    "edges[].status": "removed"
    }
   },
   {
@@ -101,6 +236,40 @@
       "to": "plan"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "cycle",
+    "nodes": [
+     {
+      "id": "plan",
+      "text": "Plan"
+     }
+    ],
+    "nodes[].id": "plan",
+    "nodes[].text": "Plan",
+    "edges": [
+     {
+      "from": "plan",
+      "to": "build"
+     }
+    ],
+    "edges[].from": "plan",
+    "edges[].to": "build",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Every click trains tomorrow's ranking",
+    "description": "A recommender's feedback loop. Items are ranked, shown, clicked or skipped, and the model is retrained nightly. The interaction log is what the loop turns around: the clicks are written to it and the retraining reads from it, so both are spokes to the middle rather than steps.",
+    "hub": {
+     "id": "log",
+     "text": "Interaction log"
+    },
+    "hub.id": "log",
+    "hub.text": "Interaction log",
+    "edges[].role": "weak",
+    "edges[].label": "written",
+    "theme": "wheel",
+    "nodes[].role": "emphasis",
+    "hub.role": "emphasis"
    }
   },
   {
@@ -120,6 +289,19 @@
       "text": "What it is stored in"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "stack",
+    "items": [
+     {
+      "text": "What the reader sees"
+     }
+    ],
+    "items[].text": "What the reader sees",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Where a decision is taken",
+    "description": "Each layer takes the decisions the one above it must not."
    }
   },
   {
@@ -142,6 +324,35 @@
       "note": "August"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "timeline",
+    "items": [
+     {
+      "text": "Brief",
+      "note": "March"
+     }
+    ],
+    "items[].text": "Brief",
+    "items[].note": "March",
+    "title": "What an outage costs",
+    "items[].id": "backup",
+    "items[].at": 0,
+    "spans": [
+     {
+      "text": "Data lost",
+      "from": "backup",
+      "to": "failure"
+     }
+    ],
+    "spans[].text": "Data lost",
+    "spans[].from": "backup",
+    "spans[].to": "failure",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "rise": true,
+    "description": "The axis grows to the right: each degree changes more than the one before it. Above the line, what changes; below it, an example.",
+    "caption": "depth of the change to the organisation"
    }
   },
   {
@@ -161,6 +372,22 @@
       "text": "What changed"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "columns",
+    "items": [
+     {
+      "text": "Before"
+     }
+    ],
+    "items[].text": "Before",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "What changed",
+    "description": "The same diagram, authored two ways.",
+    "items[].role": "note",
+    "rise": true,
+    "caption": "Each star keeps everything the ones to its left require."
    }
   },
   {
@@ -199,6 +426,53 @@
       "row": 1
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "matrix",
+    "columns": [
+     "Likely"
+    ],
+    "rows": [
+     "Severe"
+    ],
+    "cells": [
+     {
+      "text": "Fix now",
+      "column": 0,
+      "row": 0
+     }
+    ],
+    "cells[].text": "Fix now",
+    "cells[].column": 0,
+    "cells[].row": 0,
+    "title": "What each phase produces",
+    "description": "Four phases across the top, each with the thing it hands on underneath it. The phases run left to right; each phase produces the output below it; and the last one returns to the first. The grid places the cells and the arrows say how they are related, which is what a table on its own cannot.",
+    "cells[].id": "plan",
+    "cells[].group": "output",
+    "key": [
+     {
+      "group": "output",
+      "text": "What the phase above it produces"
+     }
+    ],
+    "key[].group": "output",
+    "key[].text": "What the phase above it produces",
+    "edges": [
+     {
+      "from": "plan",
+      "to": "do"
+     }
+    ],
+    "edges[].from": "plan",
+    "edges[].to": "do",
+    "edges[].role": "owns",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "caption": "Rare: under 2 % of runs. Sometimes: 2 to 10 %. Often: over 10 %.",
+    "scale": [
+     "rare"
+    ],
+    "cells[].role": "emphasis"
    }
   },
   {
@@ -218,6 +492,19 @@
       "text": "The many that are affected"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "pyramid",
+    "levels": [
+     {
+      "text": "The few that decide"
+     }
+    ],
+    "levels[].text": "The few that decide",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "What a claim rests on",
+    "description": "Each level is only as good as the one beneath it."
    }
   },
   {
@@ -237,6 +524,20 @@
       "text": "What we only observe"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "rings",
+    "rings": [
+     {
+      "text": "What we control"
+     }
+    ],
+    "rings[].text": "What we control",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "What is in scope",
+    "description": "The centre is fixed; the outer rings are where the arguments happen. The outermost ring names what it is and then says what that means; the two inside it only need naming, and are named the same way.",
+    "caption": "Continuous consultation and review sit outside every ring."
    }
   },
   {
@@ -258,6 +559,22 @@
       "text": "Everyone who stayed"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "funnel",
+    "stages": [
+     {
+      "text": "Everyone who arrived",
+      "gate": "signed up"
+     }
+    ],
+    "stages[].text": "Everyone who arrived",
+    "stages[].gate": "signed up",
+    "title": "From advert to first day",
+    "description": "One round of hiring for the support desk. Each stage says how many reached it and what share of the stage before that was; the shape tapers evenly and is not drawn to scale.",
+    "unit": "people",
+    "stages[].amount": 4200
    }
   },
   {
@@ -296,6 +613,75 @@
       ]
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "chart",
+    "axes": {
+     "horizontal": {
+      "label": "Quarter",
+      "min": 0,
+      "max": 4
+     },
+     "vertical": {
+      "label": "Incidents"
+     }
+    },
+    "axes.horizontal": {
+     "label": "Quarter",
+     "min": 0,
+     "max": 4
+    },
+    "axes.horizontal.label": "Quarter",
+    "axes.horizontal.min": 0,
+    "axes.horizontal.max": 4,
+    "axes.vertical": {
+     "label": "Incidents"
+    },
+    "axes.vertical.label": "Incidents",
+    "series": [
+     {
+      "name": "Reported",
+      "mark": "bar",
+      "data": [
+       [
+        1,
+        34
+       ],
+       [
+        2,
+        41
+       ],
+       [
+        3,
+        28
+       ]
+      ]
+     }
+    ],
+    "series[].name": "Reported",
+    "series[].mark": "bar",
+    "series[].data": [
+     [
+      1,
+      34
+     ]
+    ],
+    "title": "The line the slide is about",
+    "description": "A chart series takes a role, so saying which series matters is the same sentence as saying which box matters. In the accent theme that role is drawn in colour and at the heavier weight; in the default theme it is drawn at the heavier weight alone, and the chart says the same thing.",
+    "theme": "accent",
+    "axes.horizontal.categories": [
+     "Q1"
+    ],
+    "series[].role": "note",
+    "axes.horizontal.unit": "thousands",
+    "axes.vertical.categories": [
+     "Missed bin collection"
+    ],
+    "series[].stack": "left",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "axes.vertical.unit": "per ten",
+    "values": false
    }
   },
   {
@@ -329,6 +715,48 @@
       "up": 0.2
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "quadrant",
+    "axes": {
+     "horizontal": {
+      "label": "Effort"
+     },
+     "vertical": {
+      "label": "Value"
+     }
+    },
+    "axes.horizontal": {
+     "label": "Effort"
+    },
+    "axes.horizontal.label": "Effort",
+    "axes.vertical": {
+     "label": "Value"
+    },
+    "axes.vertical.label": "Value",
+    "positions": [
+     {
+      "text": "Do this first",
+      "across": 0.2,
+      "up": 0.8
+     }
+    ],
+    "positions[].text": "Do this first",
+    "positions[].across": 0.2,
+    "positions[].up": 0.8,
+    "title": "Five ways to handle a disagreement",
+    "description": "Thomas and Kilmann's grid: how much you press your own concern against how much you accommodate the other's. No ticks — the directions are the point, not the numbers.",
+    "positions[].role": "emphasis",
+    "axes.horizontal.ends": [
+     "Can wait"
+    ],
+    "axes.vertical.ends": [
+     "Minor"
+    ],
+    "quadrants": [
+     "Do now"
+    ]
    }
   },
   {
@@ -353,6 +781,26 @@
       "path": "README.md"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "files",
+    "root": "project",
+    "entries": [
+     {
+      "path": "src/main.py",
+      "note": "entry point"
+     }
+    ],
+    "entries[].path": "src/main.py",
+    "entries[].note": "entry point",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "A small web app",
+    "description": "The source tree of a web app: components, an entry point, a linked utilities folder, tests and configuration.",
+    "entries[].link": "../shared/utils",
+    "entries[].status": "added",
+    "sort": "folders-first",
+    "style": "unicode"
    }
   },
   {
@@ -384,6 +832,69 @@
       "event": "switch pressed"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "states",
+    "initial": "off",
+    "states": [
+     {
+      "id": "off",
+      "text": "Off"
+     }
+    ],
+    "states[].id": "off",
+    "states[].text": "Off",
+    "transitions": [
+     {
+      "from": "off",
+      "to": "on",
+      "event": "switch pressed"
+     }
+    ],
+    "transitions[].from": "off",
+    "transitions[].to": "on",
+    "transitions[].event": "switch pressed",
+    "title": "What a lift door can be doing",
+    "description": "A state machine on the blueprint sheet. The safety edge reopens a closing door; a door that cannot lock is taken out of service rather than retried for ever.",
+    "theme": "blueprint",
+    "states[].role": "emphasis",
+    "transitions[].guard": "third try",
+    "final": [
+     "retired"
+    ],
+    "groups": [
+     {
+      "id": "suspect",
+      "text": "Readings held back",
+      "members": [
+       "gap",
+       "drift"
+      ]
+     }
+    ],
+    "groups[].id": "suspect",
+    "groups[].text": "Readings held back",
+    "groups[].members": [
+     "gap"
+    ],
+    "transitions[].action": "recalibrate",
+    "caption": "Thresholds are in `breaker.toml`; the drawing names them, it does not restate them.",
+    "height": 240,
+    "height_binding": true,
+    "groups[].regions": [
+     {
+      "members": [
+       "laptop"
+      ]
+     }
+    ],
+    "groups[].regions[].members": [
+     "laptop"
+    ],
+    "transitions[].role": "strong",
+    "groups[].regions[].initial": "caps_off",
+    "groups[].initial": "investigating"
    }
   },
   {
@@ -415,6 +926,72 @@
       "role": "weak"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "sequence",
+    "participants": [
+     {
+      "id": "browser",
+      "text": "Browser"
+     }
+    ],
+    "participants[].id": "browser",
+    "participants[].text": "Browser",
+    "messages": [
+     {
+      "from": "browser",
+      "to": "server",
+      "text": "GET /"
+     }
+    ],
+    "messages[].from": "browser",
+    "messages[].to": "server",
+    "messages[].text": "GET /",
+    "messages[].role": "weak",
+    "title": "A chat handed from the bot to a person",
+    "description": "Two people take part, drawn as actors: the customer and the support agent. The bot hands over by posting to a queue that nobody waits on.",
+    "participants[].role": "actor",
+    "messages[].id": "take",
+    "messages[].note": "minutes later",
+    "fragments": [
+     {
+      "operator": "loop",
+      "from": "take",
+      "to": "notify",
+      "text": "each queued job"
+     }
+    ],
+    "fragments[].operator": "loop",
+    "fragments[].from": "take",
+    "fragments[].to": "notify",
+    "fragments[].text": "each queued job",
+    "fragments[].else": [
+     {
+      "at": "approved",
+      "text": "card approved"
+     }
+    ],
+    "fragments[].else[].at": "approved",
+    "fragments[].else[].text": "card approved",
+    "caption": "Nothing is cached yet, so the resolver walks the hierarchy from the top.",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "groups": [
+     {
+      "id": "ours",
+      "text": "Our account",
+      "members": [
+       "api",
+       "store",
+       "scan"
+      ]
+     }
+    ],
+    "groups[].id": "ours",
+    "groups[].text": "Our account",
+    "groups[].members": [
+     "api"
+    ]
    }
   },
   {
@@ -441,6 +1018,60 @@
       "to": "grant"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "lanes",
+    "nodes": [
+     {
+      "id": "ask",
+      "text": "Asks for access",
+      "actor": "Requester"
+     }
+    ],
+    "nodes[].id": "ask",
+    "nodes[].text": "Asks for access",
+    "nodes[].actor": "Requester",
+    "edges": [
+     {
+      "from": "ask",
+      "to": "grant"
+     }
+    ],
+    "edges[].from": "ask",
+    "edges[].to": "grant",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Booking a clinic appointment",
+    "description": "A swimlane process with flowchart symbols: the patient's request comes in as a parallelogram, the slot search is a routine the booking system documents elsewhere, and the diary it searches is a store.",
+    "lanes": [
+     "Patient"
+    ],
+    "nodes[].role": "start",
+    "edges[].role": "exchange",
+    "edges[].label": "searches",
+    "nodes[].class": "manual",
+    "classes": [
+     {
+      "id": "manual",
+      "text": "Done by hand"
+     }
+    ],
+    "classes[].id": "manual",
+    "classes[].text": "Done by hand",
+    "phases": [
+     {
+      "text": "Borrow",
+      "members": [
+       "ask",
+       "issue"
+      ]
+     }
+    ],
+    "phases[].text": "Borrow",
+    "phases[].members": [
+     "ask"
+    ],
+    "caption": "Deadlines vary by contract value; see the procurement act."
    }
   },
   {
@@ -481,6 +1112,60 @@
       "to_end": "one-or-many"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "entities",
+    "entities": [
+     {
+      "id": "author",
+      "text": "Author",
+      "fields": [
+       {
+        "text": "name",
+        "key": "primary"
+       }
+      ]
+     }
+    ],
+    "entities[].id": "author",
+    "entities[].text": "Author",
+    "entities[].fields": [
+     {
+      "text": "name",
+      "key": "primary"
+     }
+    ],
+    "entities[].fields[].text": "name",
+    "entities[].fields[].key": "primary",
+    "edges": [
+     {
+      "from": "author",
+      "to": "book",
+      "from_end": "one",
+      "to_end": "one-or-many"
+     }
+    ],
+    "edges[].from": "author",
+    "edges[].to": "book",
+    "edges[].from_end": "one",
+    "edges[].to_end": "one-or-many",
+    "title": "A bill of materials, as a model",
+    "description": "A conceptual model on the blueprint sheet: an assembly is built from lines, each line calls for a quantity of one part, and a part may be bought from several suppliers at their own price.",
+    "theme": "blueprint",
+    "entities[].role": "emphasis",
+    "edges[].label": "is built from",
+    "edges[].role": "weak",
+    "caption": "A book is the work; a copy is the thing on the shelf.",
+    "entities[].fields[].id": "c_id",
+    "entities[].fields[].type": "uuid",
+    "edges[].from_field": "o_customer",
+    "edges[].to_field": "c_id",
+    "entities[].tag": "interface",
+    "entities[].operations": [
+     "draw(canvas)"
+    ],
+    "entities[].centre": true
    }
   },
   {
@@ -511,6 +1196,86 @@
       "to": "ship"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "gantt",
+    "axis": {
+     "label": "Week"
+    },
+    "axis.label": "Week",
+    "tasks": [
+     {
+      "id": "build",
+      "text": "Build it",
+      "start": 0,
+      "end": 3
+     }
+    ],
+    "tasks[].id": "build",
+    "tasks[].text": "Build it",
+    "tasks[].start": 0,
+    "tasks[].end": 3,
+    "tasks[].at": 3,
+    "edges": [
+     {
+      "from": "build",
+      "to": "ship"
+     }
+    ],
+    "edges[].from": "build",
+    "edges[].to": "ship",
+    "title": "Six activities, one critical path",
+    "caption": "Heavy bars have no float: delaying any of them delays the project.",
+    "axis.min": 0,
+    "axis.max": 14,
+    "tasks[].role": "strong",
+    "edges[].role": "strong",
+    "description": "The continuum of project life cycles: predictive, iterative, incremental and agile, each a lane over the same twenty weeks, with its deliveries and the cycles its work goes round.",
+    "axis.unit": "weeks",
+    "tasks[].events": [
+     {
+      "at": 20,
+      "text": "Delivery"
+     }
+    ],
+    "tasks[].events[].at": 20,
+    "tasks[].events[].text": "Delivery",
+    "tasks[].iterations": [
+     {
+      "start": 0,
+      "end": 7
+     }
+    ],
+    "tasks[].iterations[].start": 0,
+    "tasks[].iterations[].end": 7,
+    "groups": [
+     {
+      "id": "prepare",
+      "text": "Prepare",
+      "members": [
+       "provision"
+      ]
+     }
+    ],
+    "groups[].id": "prepare",
+    "groups[].text": "Prepare",
+    "groups[].members": [
+     "provision"
+    ],
+    "marks": [
+     {
+      "text": "today",
+      "at": 3
+     }
+    ],
+    "marks[].text": "today",
+    "marks[].at": 3,
+    "tasks[].done": 100,
+    "axis.categories": [
+     "Sep"
+    ],
+    "tasks[].actor": "On-call"
    }
   },
   {
@@ -544,6 +1309,43 @@
       "column": "todo"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "board",
+    "columns": [
+     {
+      "id": "todo",
+      "text": "To do"
+     }
+    ],
+    "columns[].id": "todo",
+    "columns[].text": "To do",
+    "columns[].limit": 2,
+    "cards": [
+     {
+      "text": "Write the tests",
+      "column": "doing"
+     }
+    ],
+    "cards[].text": "Write the tests",
+    "cards[].column": "doing",
+    "title": "Docs migration — week 3",
+    "cards[].actor": "Ana",
+    "cards[].role": "emphasis",
+    "cards[].note": "blocked on a decision",
+    "caption": "Above the line is what the first cohort gets; the rest waits for feedback.",
+    "rows": [
+     {
+      "id": "pilot",
+      "text": "Pilot cohort"
+     }
+    ],
+    "rows[].id": "pilot",
+    "rows[].text": "Pilot cohort",
+    "cut": "pilot",
+    "cards[].row": "pilot",
+    "columns[].role": "emphasis"
    }
   },
   {
@@ -573,6 +1375,34 @@
       ]
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "fishbone",
+    "effect": {
+     "text": "The build is slow"
+    },
+    "effect.text": "The build is slow",
+    "categories": [
+     {
+      "text": "Code",
+      "causes": [
+       {
+        "text": "No incremental compile"
+       }
+      ]
+     }
+    ],
+    "categories[].text": "Code",
+    "categories[].causes": [
+     {
+      "text": "No incremental compile"
+     }
+    ],
+    "categories[].causes[].text": "No incremental compile",
+    "title": "Why the backup finished at 09:40",
+    "categories[].causes[].role": "emphasis",
+    "caption": "Categories follow the 6M convention; any set of categories is allowed."
    }
   },
   {
@@ -600,6 +1430,35 @@
       "text": "Pets"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "venn",
+    "sets": [
+     {
+      "id": "a",
+      "text": "Cats"
+     }
+    ],
+    "sets[].id": "a",
+    "sets[].text": "Cats",
+    "regions": [
+     {
+      "in": [
+       "a",
+       "b"
+      ],
+      "text": "Pets"
+     }
+    ],
+    "regions[].in": [
+     "a"
+    ],
+    "regions[].text": "Pets",
+    "title": "Where a data engineer sits",
+    "regions[].role": "emphasis",
+    "caption": "Only the four pairs and the centre are named; the other regions are left empty, as the usual figure leaves them.",
+    "sets[].role": "emphasis"
    }
   },
   {
@@ -622,6 +1481,40 @@
       "feeling": "unhappy"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "journey",
+    "feelings": [
+     "unhappy"
+    ],
+    "stages": [
+     {
+      "text": "Orders",
+      "feeling": "happy"
+     }
+    ],
+    "stages[].text": "Orders",
+    "stages[].feeling": "happy",
+    "title": "Reporting a bug to us",
+    "stages[].role": "emphasis",
+    "caption": "The wait is the whole problem: triage within a week is the proposed fix.",
+    "rows": [
+     {
+      "id": "does",
+      "text": "Does"
+     }
+    ],
+    "rows[].id": "does",
+    "rows[].text": "Does",
+    "stages[].details": [
+     {
+      "row": "does",
+      "text": "Meets the team"
+     }
+    ],
+    "stages[].details[].row": "does",
+    "stages[].details[].text": "Meets the team"
    }
   },
   {
@@ -640,6 +1533,31 @@
       "amount": 40
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "treemap",
+    "parts": [
+     {
+      "text": "Rent",
+      "amount": 60
+     }
+    ],
+    "parts[].text": "Rent",
+    "parts[].amount": 60,
+    "title": "The 2.4 MB front-end bundle",
+    "unit": "kB",
+    "parts[].role": "emphasis",
+    "caption": "The charting library is used on one page.",
+    "groups": [
+     {
+      "id": "docker",
+      "text": "`/var/lib/docker`"
+     }
+    ],
+    "groups[].id": "docker",
+    "groups[].text": "`/var/lib/docker`",
+    "parts[].group": "docker"
    }
   },
   {
@@ -665,6 +1583,33 @@
       "amount": 60
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "sankey",
+    "nodes": [
+     {
+      "id": "pay",
+      "text": "Pay"
+     }
+    ],
+    "nodes[].id": "pay",
+    "nodes[].text": "Pay",
+    "flows": [
+     {
+      "from": "pay",
+      "to": "rent",
+      "amount": 60
+     }
+    ],
+    "flows[].from": "pay",
+    "flows[].to": "rent",
+    "flows[].amount": 60,
+    "title": "A town budget of €120 million",
+    "caption": "Illustrative figures for a town of 60,000.",
+    "unit": "€ million",
+    "nodes[].role": "emphasis",
+    "flows[].role": "strong"
    }
   },
   {
@@ -684,6 +1629,50 @@
       "to_open": true,
       "text": "−2 ≤ x < 3"
      }
+    ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "numberline",
+    "axis": {
+     "min": -5,
+     "max": 5
+    },
+    "axis.min": -5,
+    "axis.max": 5,
+    "ranges": [
+     {
+      "from": -2,
+      "to": 3,
+      "to_open": true,
+      "text": "−2 ≤ x < 3"
+     }
+    ],
+    "ranges[].from": -2,
+    "ranges[].to": 3,
+    "ranges[].to_open": true,
+    "ranges[].text": "−2 ≤ x < 3",
+    "title": "Where x > −1 and x ≤ 4 both hold",
+    "description": "Two inequalities on one scale from −4 to 7, each in its own track, and the range where both hold under them: from −1, excluded, to 4, included.",
+    "axis.step": 1,
+    "ranges[].from_open": true,
+    "ranges[].role": "emphasis",
+    "theme": "docs/reference/themes/algebra-us.toml",
+    "points": [
+     {
+      "at": 0,
+      "text": "0 is not a solution",
+      "open": true,
+      "role": "note"
+     }
+    ],
+    "points[].at": 0,
+    "points[].text": "0 is not a solution",
+    "points[].open": true,
+    "points[].role": "note",
+    "axis.label": "pH",
+    "axis.ends": [
+     "fully remote"
     ]
    }
   },
@@ -706,6 +1695,51 @@
       ]
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "barmodel",
+    "bars": [
+     {
+      "parts": [
+       {
+        "amount": 12
+       },
+       {
+        "amount": 18,
+        "text": "?"
+       }
+      ]
+     }
+    ],
+    "bars[].parts": [
+     {
+      "amount": 12
+     }
+    ],
+    "bars[].parts[].amount": 12,
+    "bars[].parts[].text": "?",
+    "title": "How many children come by bus?",
+    "description": "A part-whole bar model: a class of 30 children, 12 who walk and the unknown rest who come by bus, with the whole braced over the bar.",
+    "bars[].id": "class",
+    "bars[].parts[].role": "emphasis",
+    "braces": [
+     {
+      "over": [
+       "class"
+      ],
+      "amount": 30,
+      "text": "30 children"
+     }
+    ],
+    "braces[].over": [
+     "class"
+    ],
+    "braces[].amount": 30,
+    "braces[].text": "30 children",
+    "bars[].text": "Bag",
+    "bars[].parts[].id": "eaten",
+    "bars[].parts[].units": 2
    }
   },
   {
@@ -725,6 +1759,25 @@
       "amount": 18
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "pie",
+    "unit": "pupils",
+    "parts": [
+     {
+      "text": "Walk",
+      "amount": 12
+     }
+    ],
+    "parts[].text": "Walk",
+    "parts[].amount": 12,
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Where each £100 of public spending goes",
+    "description": "A budget-day pie in percentages: the seven largest areas of spending, and everything else merged into one remainder.",
+    "parts[].role": "note",
+    "theme": "docs/reference/themes/donut.toml",
+    "caption": "Half chose the museum; a quarter each chose the zoo and the beach."
    }
   },
   {
@@ -754,6 +1807,28 @@
       "total": 105
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "waterfall",
+    "axis": {
+     "label": "Cash, £"
+    },
+    "axis.label": "Cash, £",
+    "bars": [
+     {
+      "text": "Opening",
+      "total": 120
+     }
+    ],
+    "bars[].text": "Opening",
+    "bars[].total": 120,
+    "bars[].amount": 45,
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "How the council's budget gap closed",
+    "description": "A bridge from the budget gap forecast in the autumn to the gap that remains: the council tax rise, the grant settlement and the savings programme close it; demand for social care widens it.",
+    "bars[].role": "emphasis",
+    "caption": "The result crosses zero twice; each bar runs between its two running sums."
    }
   },
   {
@@ -781,6 +1856,39 @@
       ]
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "mindmap",
+    "centre": "The move",
+    "branches": [
+     {
+      "text": "Before",
+      "branches": [
+       {
+        "text": "Book the van"
+       }
+      ]
+     }
+    ],
+    "branches[].text": "Before",
+    "branches[].branches": [
+     {
+      "text": "Book the van"
+     }
+    ],
+    "branches[].branches[].text": "Book the van",
+    "title": "Essay plan: are school uniforms worth keeping?",
+    "description": "An essay plan as a mind map: the question in the middle, the sections clockwise from the top right in the order they will be written.",
+    "caption": "Sections run clockwise from the top right in the order they will be written.",
+    "branches[].branches[].role": "emphasis",
+    "branches[].role": "note",
+    "branches[].branches[].branches": [
+     {
+      "text": "Two quotes"
+     }
+    ],
+    "branches[].branches[].branches[].text": "Two quotes"
    }
   },
   {
@@ -803,6 +1911,29 @@
       "stance": "against",
       "text": "It often rains"
      }
+    ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "argument",
+    "claim": "Cycle to work",
+    "points": [
+     {
+      "id": "fit",
+      "on": "claim",
+      "stance": "for",
+      "text": "It keeps me fit"
+     }
+    ],
+    "points[].id": "fit",
+    "points[].on": "claim",
+    "points[].stance": "for",
+    "points[].text": "It keeps me fit",
+    "title": "Should the city centre have a congestion charge?",
+    "description": "A policy brief's argument map: two reasons for a weekday charge, two objections, a reply to one, and the evidence under a reason.",
+    "points[].role": "note",
+    "points[].with": [
+     "offer"
     ]
    }
   },
@@ -837,6 +1968,62 @@
       ]
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "familytree",
+    "people": [
+     {
+      "id": "mum",
+      "sex": "female"
+     }
+    ],
+    "people[].id": "mum",
+    "people[].sex": "female",
+    "couples": [
+     {
+      "between": [
+       "mum",
+       "dad"
+      ],
+      "children": [
+       "kid"
+      ]
+     }
+    ],
+    "couples[].between": [
+     "mum"
+    ],
+    "couples[].children": [
+     "kid"
+    ],
+    "title": "Family history for a referral: an X-linked condition",
+    "description": "A genetics clinic letter's pedigree: both sides of the family, the condition passed through the maternal line, a pregnancy under way and the mother asking about testing.",
+    "caption": "The mother (II-3) is an obligate carrier: her brother and her son are affected. Her sister has not been tested.",
+    "people[].deceased": true,
+    "people[].text": "d. 79",
+    "people[].status": "affected",
+    "people[].consultand": true,
+    "people[].pregnancy": "loss",
+    "people[].proband": true,
+    "couples[].twins": [
+     {
+      "of": [
+       "tw1",
+       "tw2"
+      ],
+      "zygosity": "dizygotic"
+     }
+    ],
+    "couples[].twins[].of": [
+     "tw1"
+    ],
+    "couples[].twins[].zygosity": "dizygotic",
+    "couples[].consanguineous": true,
+    "people[].role": "emphasis",
+    "people[].gender": "nonbinary",
+    "people[].adopted": true,
+    "couples[].separated": true
    }
   },
   {
@@ -853,6 +2040,38 @@
       "unit": "chapters"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "meter",
+    "meters": [
+     {
+      "text": "Chapters drafted",
+      "amount": 7,
+      "max": 12,
+      "unit": "chapters"
+     }
+    ],
+    "meters[].text": "Chapters drafted",
+    "meters[].amount": 7,
+    "meters[].max": 12,
+    "meters[].unit": "chapters",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "style": "thermometer",
+    "title": "The chapel roof appeal",
+    "description": "A fundraising thermometer: £41,250 raised toward a £60,000 goal, with the first stage's target of £45,000 marked on the tube.",
+    "caption": "Gifts received by 30 September; Gift Aid not yet claimed.",
+    "meters[].target": 45000,
+    "meters[].bands": [
+     {
+      "text": "Poor",
+      "to": 150
+     }
+    ],
+    "meters[].bands[].text": "Poor",
+    "meters[].bands[].to": 150,
+    "meters[].role": "emphasis",
+    "meters[].min": 60
    }
   },
   {
@@ -866,6 +2085,24 @@
       "time": "3:15"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "clock",
+    "clocks": [
+     {
+      "time": "3:15"
+     }
+    ],
+    "clocks[].time": "3:15",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "How long did it take?",
+    "description": "The class trip: the coach leaves at twenty-five to three and arrives at quarter past three, the forty minutes shaded round the second face; the visit then runs until twenty to six, two hours twenty-five minutes, shaded round the hour hand's path on the third.",
+    "numerals": "quarters",
+    "clocks[].text": "The coach leaves",
+    "clocks[].since": "2:35",
+    "caption": "Watch the short hand: it moves on too.",
+    "readout": "both"
    }
   },
   {
@@ -898,6 +2135,36 @@
       "tag": "v1.0"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "gitgraph",
+    "branches": [
+     {
+      "name": "main"
+     }
+    ],
+    "branches[].name": "main",
+    "branches[].from": "main",
+    "steps": [
+     {
+      "on": "main",
+      "text": "Initial commit"
+     }
+    ],
+    "steps[].on": "main",
+    "steps[].text": "Initial commit",
+    "steps[].merge": "feature",
+    "steps[].tag": "v1.0",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Git-flow: a feature, a release and a hotfix",
+    "description": "The git-flow branching model: features branch from develop and merge back, a release branch is stabilised and merged to main and develop, and a hotfix branches from main's tag. After Vincent Driessen's 'A successful Git branching model'.",
+    "direction": "down",
+    "steps[].role": "emphasis",
+    "branches[].role": "emphasis",
+    "steps[].id": "C0",
+    "theme": "accent",
+    "steps[].pick": "fix"
    }
   },
   {
@@ -933,6 +2200,287 @@
     "external": [
      "item"
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "railroad",
+    "rules": [
+     {
+      "name": "list",
+      "expr": {
+       "seq": [
+        {
+         "terminal": "["
+        },
+        {
+         "repeat": {
+          "rule": "item"
+         },
+         "separator": {
+          "terminal": ","
+         },
+         "min": 0
+        },
+        {
+         "terminal": "]"
+        }
+       ]
+      }
+     }
+    ],
+    "rules[].name": "list",
+    "rules[].expr": {
+     "seq": [
+      {
+       "terminal": "["
+      },
+      {
+       "repeat": {
+        "rule": "item"
+       },
+       "separator": {
+        "terminal": ","
+       },
+       "min": 0
+      },
+      {
+       "terminal": "]"
+      }
+     ]
+    },
+    "rules[].expr.seq": [
+     {
+      "terminal": "["
+     }
+    ],
+    "rules[].expr.seq[].terminal": "[",
+    "rules[].expr.seq[].repeat": {
+     "rule": "item"
+    },
+    "rules[].expr.seq[].repeat.rule": "item",
+    "rules[].expr.seq[].separator": {
+     "terminal": ","
+    },
+    "rules[].expr.seq[].separator.terminal": ",",
+    "rules[].expr.seq[].min": 0,
+    "external": [
+     "item"
+    ],
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "The render command",
+    "description": "A command line as a syntax diagram: drawspec render's options in any order, then the document.",
+    "rules[].expr.seq[].repeat.choice": [
+     {
+      "seq": [
+       {
+        "terminal": "-o"
+       },
+       {
+        "special": "output file"
+       }
+      ]
+     }
+    ],
+    "rules[].expr.seq[].repeat.choice[].seq": [
+     {
+      "terminal": "-o"
+     }
+    ],
+    "rules[].expr.seq[].repeat.choice[].seq[].terminal": "-o",
+    "rules[].expr.seq[].repeat.choice[].seq[].special": "output file",
+    "rules[].expr.seq[].repeat.choice[].seq[].rule": "format",
+    "rules[].expr.seq[].separator.comment": "in any order",
+    "rules[].expr.seq[].special": "document.json",
+    "rules[].expr.choice": [
+     {
+      "terminal": "svg"
+     }
+    ],
+    "rules[].expr.choice[].terminal": "svg",
+    "caption": "After the number figure on json.org.",
+    "rules[].expr.seq[].optional": {
+     "terminal": "-"
+    },
+    "rules[].expr.seq[].optional.terminal": "-",
+    "rules[].expr.seq[].choice": [
+     {
+      "terminal": "0"
+     }
+    ],
+    "rules[].expr.seq[].choice[].terminal": "0",
+    "rules[].expr.seq[].choice[].seq": [
+     {
+      "special": "digit 1-9"
+     }
+    ],
+    "rules[].expr.seq[].choice[].seq[].special": "digit 1-9",
+    "rules[].expr.seq[].choice[].seq[].repeat": {
+     "rule": "digit"
+    },
+    "rules[].expr.seq[].choice[].seq[].repeat.rule": "digit",
+    "rules[].expr.seq[].choice[].seq[].min": 0,
+    "rules[].expr.seq[].optional.seq": [
+     {
+      "terminal": "."
+     }
+    ],
+    "rules[].expr.seq[].optional.seq[].terminal": ".",
+    "rules[].expr.seq[].optional.seq[].repeat": {
+     "rule": "digit"
+    },
+    "rules[].expr.seq[].optional.seq[].repeat.rule": "digit",
+    "rules[].expr.seq[].optional.seq[].min": 1,
+    "rules[].expr.seq[].optional.seq[].choice": [
+     {
+      "terminal": "e"
+     }
+    ],
+    "rules[].expr.seq[].optional.seq[].choice[].terminal": "e",
+    "rules[].expr.seq[].optional.seq[].optional": {
+     "choice": [
+      {
+       "terminal": "+"
+      },
+      {
+       "terminal": "-"
+      }
+     ]
+    },
+    "rules[].expr.seq[].optional.seq[].optional.choice": [
+     {
+      "terminal": "+"
+     }
+    ],
+    "rules[].expr.seq[].optional.seq[].optional.choice[].terminal": "+",
+    "rules[].expr.choice[].special": "digit 1-9",
+    "rules[].expr.seq[].repeat.choice[].special": "any code point except \" or \\ or a control character",
+    "rules[].expr.seq[].repeat.choice[].seq[].choice": [
+     {
+      "seq": [
+       {
+        "terminal": "\""
+       },
+       {
+        "comment": "quotation mark"
+       }
+      ]
+     }
+    ],
+    "rules[].expr.seq[].repeat.choice[].seq[].choice[].seq": [
+     {
+      "terminal": "\""
+     }
+    ],
+    "rules[].expr.seq[].repeat.choice[].seq[].choice[].seq[].terminal": "\"",
+    "rules[].expr.seq[].repeat.choice[].seq[].choice[].seq[].comment": "quotation mark",
+    "rules[].expr.seq[].repeat.choice[].seq[].choice[].seq[].special": "4 hex digits",
+    "rules[].expr.seq[].rule": "whitespace",
+    "rules[].expr.seq[].choice[].rule": "string",
+    "rules[].expr.seq[].choice[].repeat": {
+     "seq": [
+      {
+       "rule": "whitespace"
+      },
+      {
+       "rule": "string"
+      },
+      {
+       "rule": "whitespace"
+      },
+      {
+       "terminal": ":"
+      },
+      {
+       "rule": "value"
+      }
+     ]
+    },
+    "rules[].expr.seq[].choice[].repeat.seq": [
+     {
+      "rule": "whitespace"
+     }
+    ],
+    "rules[].expr.seq[].choice[].repeat.seq[].rule": "whitespace",
+    "rules[].expr.seq[].choice[].repeat.seq[].terminal": ":",
+    "rules[].expr.seq[].choice[].separator": {
+     "terminal": ","
+    },
+    "rules[].expr.seq[].choice[].separator.terminal": ",",
+    "rules[].expr.seq[].choice[].min": 1,
+    "rules[].expr.seq[].choice[].repeat.rule": "value",
+    "rules[].expr.repeat": {
+     "choice": [
+      {
+       "special": "space"
+      },
+      {
+       "special": "line feed"
+      },
+      {
+       "special": "carriage return"
+      },
+      {
+       "special": "horizontal tab"
+      }
+     ]
+    },
+    "rules[].expr.repeat.choice": [
+     {
+      "special": "space"
+     }
+    ],
+    "rules[].expr.repeat.choice[].special": "space",
+    "rules[].expr.min": 0,
+    "rules[].expr.seq[].optional.choice": [
+     {
+      "terminal": "DISTINCT"
+     }
+    ],
+    "rules[].expr.seq[].optional.choice[].terminal": "DISTINCT",
+    "rules[].expr.seq[].optional.seq[].separator": {
+     "terminal": ","
+    },
+    "rules[].expr.seq[].optional.seq[].separator.terminal": ",",
+    "rules[].expr.seq[].optional.seq[].rule": "expr",
+    "rules[].expr.seq[].optional.seq[].optional.seq": [
+     {
+      "terminal": "HAVING"
+     }
+    ],
+    "rules[].expr.seq[].optional.seq[].optional.seq[].terminal": "HAVING",
+    "rules[].expr.seq[].optional.seq[].optional.seq[].rule": "expr",
+    "rules[].expr.choice[].seq": [
+     {
+      "rule": "expr"
+     }
+    ],
+    "rules[].expr.choice[].seq[].rule": "expr",
+    "rules[].expr.choice[].seq[].optional": {
+     "seq": [
+      {
+       "optional": {
+        "terminal": "AS"
+       }
+      },
+      {
+       "special": "column alias"
+      }
+     ]
+    },
+    "rules[].expr.choice[].seq[].optional.seq": [
+     {
+      "optional": {
+       "terminal": "AS"
+      }
+     }
+    ],
+    "rules[].expr.choice[].seq[].optional.seq[].optional": {
+     "terminal": "AS"
+    },
+    "rules[].expr.choice[].seq[].optional.seq[].optional.terminal": "AS",
+    "rules[].expr.choice[].seq[].optional.seq[].special": "column alias",
+    "rules[].expr.choice[].seq[].special": "table name",
+    "rules[].expr.choice[].seq[].terminal": "."
    }
   },
   {
@@ -957,6 +2505,30 @@
       "bits": 12
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "packet",
+    "bits_per_row": 16,
+    "fields": [
+     {
+      "text": "Enable",
+      "short": "EN",
+      "bits": 1
+     }
+    ],
+    "fields[].text": "Enable",
+    "fields[].short": "EN",
+    "fields[].bits": 1,
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Internet header format",
+    "description": "The IPv4 header of RFC 791, section 3.1: 32-bit words, bit 0 at the left, the three flag bits each named.",
+    "caption": "After RFC 791, section 3.1. One tick mark represents one bit position.",
+    "fields[].holds": "4",
+    "fields[].note": "Internet Header Length: the header's length in 32-bit words, at least 5.",
+    "fields[].role": "reserved",
+    "numbering": "right",
+    "theme": "accent"
    }
   },
   {
@@ -998,6 +2570,32 @@
       ]
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "pert",
+    "unit": "days",
+    "activities": [
+     {
+      "id": "A",
+      "text": "Design",
+      "duration": 3
+     }
+    ],
+    "activities[].id": "A",
+    "activities[].text": "Design",
+    "activities[].duration": 3,
+    "activities[].after": [
+     "A"
+    ],
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Building a house",
+    "description": "A house from permits to handover: the frame opens four trades at once, and the critical path runs through the plumbing, the drywall and the interior.",
+    "start": "Kick-off",
+    "finish": "Live",
+    "activities[].optimistic": 2,
+    "activities[].likely": 3,
+    "activities[].pessimistic": 6
    }
   },
   {
@@ -1041,6 +2639,38 @@
       "on": "0"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "automaton",
+    "deterministic": true,
+    "start": "even",
+    "accepting": [
+     "even"
+    ],
+    "states": [
+     {
+      "id": "even"
+     }
+    ],
+    "states[].id": "even",
+    "transitions": [
+     {
+      "from": "even",
+      "to": "odd",
+      "on": "1"
+     }
+    ],
+    "transitions[].from": "even",
+    "transitions[].to": "odd",
+    "transitions[].on": "1",
+    "title": "Binary numbers divisible by three",
+    "description": "A deterministic finite automaton that reads a binary number from its most significant bit and accepts it when it is a multiple of 3. Each state is the remainder so far: reading a bit doubles the number and adds the bit.",
+    "caption": "Each state is the remainder of the number read so far, divided by 3.",
+    "states[].text": "start",
+    "transitions[].output": "0",
+    "transitions[].epsilon": true,
+    "states[].output": "0"
    }
   },
   {
@@ -1060,6 +2690,25 @@
       "text": "AP"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "coverage",
+    "overlap": 0.18,
+    "cells": [
+     {
+      "id": "a",
+      "text": "AP"
+     }
+    ],
+    "cells[].id": "a",
+    "cells[].text": "AP",
+    "title": "A cell and its neighbours",
+    "description": "Seven cells with the hub in the middle row; no mark at the centres.",
+    "layout": "hex",
+    "centre_marks": false,
+    "cells[].role": "emphasis",
+    "note": "neighbours overlap 20 %"
    }
   },
   {
@@ -1080,6 +2729,40 @@
       "text": "Hello!"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "balloons",
+    "speakers": [
+     {
+      "id": "ana",
+      "name": "Ana"
+     }
+    ],
+    "speakers[].id": "ana",
+    "speakers[].name": "Ana",
+    "balloons": [
+     {
+      "by": "ana",
+      "text": "Hello!"
+     }
+    ],
+    "balloons[].by": "ana",
+    "balloons[].text": "Hello!",
+    "title": "En la cafetería",
+    "balloons[].joined": true,
+    "balloons[].type": "whisper",
+    "balloons[].label": "speech, curved",
+    "balloons[].tail": "straight",
+    "balloons[].aspect": "round",
+    "style": "tintin",
+    "case": "upper",
+    "figures": true,
+    "balloons[].butted": "left",
+    "balloons[].from": "top",
+    "corners": "square",
+    "roundness": 0.35,
+    "trail": "touching"
    }
   },
   {
@@ -1111,6 +2794,60 @@
       "status": "read"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "chat",
+    "people": [
+     {
+      "id": "me",
+      "name": "Me"
+     }
+    ],
+    "people[].id": "me",
+    "people[].name": "Me",
+    "messages": [
+     {
+      "from": "ana",
+      "time": "10:00",
+      "text": "Coming tonight?"
+     }
+    ],
+    "messages[].from": "ana",
+    "messages[].time": "10:00",
+    "messages[].text": "Coming tonight?",
+    "messages[].status": "read",
+    "title": "Sunday dinner",
+    "description": "A family group chat: a date, a system note, names over each group, a reply, a reaction, two emoji and someone typing.",
+    "header": {
+     "name": "Family",
+     "subtitle": "Leo is typing…"
+    },
+    "header.name": "Family",
+    "header.subtitle": "Leo is typing…",
+    "draft": "Sounds great, see y",
+    "messages[].date": "Yesterday",
+    "messages[].note": "Ana added Leo",
+    "messages[].reactions": [
+     "👍 2"
+    ],
+    "messages[].reply": 1,
+    "messages[].typing": "leo",
+    "style": "flat",
+    "screen": "wide",
+    "people[].bot": true,
+    "messages[].unread": 2,
+    "messages[].edited": true,
+    "colors": "mono",
+    "tails": "first",
+    "scheme": "violet",
+    "fill": "solid",
+    "messages[].forwarded": true,
+    "messages[].deleted": true,
+    "composer": "Message",
+    "messages[].buttons": [
+     "Track an order"
+    ]
    }
   },
   {
@@ -1133,6 +2870,68 @@
       "size": 2
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "neuralnet",
+    "layers": [
+     {
+      "text": "Input",
+      "size": 3
+     }
+    ],
+    "layers[].text": "Input",
+    "layers[].size": 3,
+    "style": "blocks",
+    "direction": "up",
+    "title": "An Inception module",
+    "description": "Szegedy et al.'s GoogLeNet module with dimension reductions: four branches side by side, their outputs concatenated along the channels.",
+    "layers[].branches": [
+     {
+      "layers": [
+       {
+        "text": "1×1 conv",
+        "type": "conv"
+       }
+      ]
+     }
+    ],
+    "layers[].branches[].layers": [
+     {
+      "text": "1×1 conv",
+      "type": "conv"
+     }
+    ],
+    "layers[].branches[].layers[].text": "1×1 conv",
+    "layers[].branches[].layers[].type": "conv",
+    "layers[].type": "concat",
+    "caption": "The 1×1 convolutions cut the channels the larger kernels compute on.",
+    "layers[].shape": "32×32",
+    "layers[].id": "x",
+    "skips": [
+     {
+      "from": "x",
+      "to": "add",
+      "text": "identity"
+     }
+    ],
+    "skips[].from": "x",
+    "skips[].to": "add",
+    "skips[].text": "identity",
+    "repeats": [
+     {
+      "from": "attn",
+      "to": "norm2",
+      "times": 6
+     }
+    ],
+    "repeats[].from": "attn",
+    "repeats[].to": "norm2",
+    "repeats[].times": 6,
+    "layers[].labels": [
+     "x₁"
+    ],
+    "layers[].bias": true
    }
   },
   {
@@ -1166,6 +2965,40 @@
       ]
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "sunburst",
+    "centre": "Feelings",
+    "nodes": [
+     {
+      "text": "Angry",
+      "children": [
+       {
+        "text": "Hurt"
+       },
+       {
+        "text": "Mad"
+       }
+      ]
+     }
+    ],
+    "nodes[].text": "Angry",
+    "nodes[].children": [
+     {
+      "text": "Hurt"
+     }
+    ],
+    "nodes[].children[].text": "Hurt",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "The feelings wheel",
+    "description": "Core feelings in the middle, each opening into finer ones and then into the words we reach for — read from the centre outward. After the Gloria Willcox / Junto feelings wheel.",
+    "nodes[].children[].children": [
+     {
+      "text": "Aroused"
+     }
+    ],
+    "nodes[].children[].children[].text": "Aroused"
    }
   },
   {
@@ -1197,6 +3030,56 @@
       "text": "Hot water",
       "evolution": "commodity"
      }
+    ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "wardley",
+    "anchors": [
+     {
+      "id": "customer",
+      "text": "Customer",
+      "needs": [
+       "tea"
+      ]
+     }
+    ],
+    "anchors[].id": "customer",
+    "anchors[].text": "Customer",
+    "anchors[].needs": [
+     "tea"
+    ],
+    "components": [
+     {
+      "id": "tea",
+      "text": "Cup of tea",
+      "evolution": "product",
+      "needs": [
+       "water"
+      ]
+     }
+    ],
+    "components[].id": "tea",
+    "components[].text": "Cup of tea",
+    "components[].evolution": "product",
+    "components[].needs": [
+     "water"
+    ],
+    "title": "Reporting a missed bin collection",
+    "description": "A council's build, buy or share map for one service: what a resident and the waste team each need, and how evolved each part is. Only the part no one else has is built; the rest is bought or shared.",
+    "components[].evolves": "product",
+    "components[].inertia": true,
+    "notes": [
+     {
+      "text": "Build: no product knows our rounds.",
+      "on": [
+       "rounds"
+      ]
+     }
+    ],
+    "notes[].text": "Build: no product knows our rounds.",
+    "notes[].on": [
+     "rounds"
     ]
    }
   },
@@ -1241,6 +3124,63 @@
       ]
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "network",
+    "networks": [
+     {
+      "id": "dmz",
+      "address": "210.x.x.x/24"
+     }
+    ],
+    "networks[].id": "dmz",
+    "networks[].address": "210.x.x.x/24",
+    "hosts": [
+     {
+      "id": "web01",
+      "networks": [
+       {
+        "network": "dmz",
+        "address": ".1"
+       },
+       {
+        "network": "internal",
+        "address": ".1"
+       }
+      ]
+     }
+    ],
+    "hosts[].id": "web01",
+    "hosts[].networks": [
+     {
+      "network": "dmz",
+      "address": ".1"
+     }
+    ],
+    "hosts[].networks[].network": "dmz",
+    "hosts[].networks[].address": ".1",
+    "hosts[].role": "store",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Web servers in a DMZ",
+    "description": "nwdiag's own first example: two web servers on the DMZ and the internal network, two databases on the internal network only.",
+    "theme": "blueprint",
+    "caption": "The guest network reaches the internet through the router and nothing else.",
+    "networks[].text": "Internet (ISP)",
+    "hosts[].text": "router\nfirewall, DHCP",
+    "groups": [
+     {
+      "text": "desks",
+      "members": [
+       "desk1",
+       "desk2"
+      ]
+     }
+    ],
+    "groups[].text": "desks",
+    "groups[].members": [
+     "desk1"
+    ]
    }
   },
   {
@@ -1270,6 +3210,55 @@
       ]
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "timing",
+    "signals": [
+     {
+      "text": "CLK",
+      "values": [
+       "p",
+       ".",
+       ".",
+       "."
+      ]
+     }
+    ],
+    "signals[].text": "CLK",
+    "signals[].values": [
+     "p"
+    ],
+    "signals[].lane": "bus",
+    "title": "I²C: a START, two bits, a STOP and the bus free time",
+    "markers": [
+     {
+      "at": 1.5,
+      "text": "S"
+     }
+    ],
+    "markers[].at": 1.5,
+    "markers[].text": "S",
+    "intervals": [
+     {
+      "from": 7.5,
+      "to": 10.5,
+      "text": "tBUF",
+      "signal": "SDA"
+     }
+    ],
+    "intervals[].from": 7.5,
+    "intervals[].to": 10.5,
+    "intervals[].text": "tBUF",
+    "intervals[].signal": "SDA",
+    "caption": "SDA changes while SCL is high only to start (S) or stop (P) a transfer.",
+    "ticks": [
+     "0 s"
+    ],
+    "signals[].states": [
+     "Viewing"
+    ],
+    "signals[].group": "Controller"
    }
   },
   {
@@ -1302,6 +3291,48 @@
       "to": "withdraw"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "usecase",
+    "systems": [
+     {
+      "id": "atm",
+      "text": "ATM"
+     }
+    ],
+    "systems[].id": "atm",
+    "systems[].text": "ATM",
+    "actors": [
+     {
+      "id": "customer",
+      "text": "Customer"
+     }
+    ],
+    "actors[].id": "customer",
+    "actors[].text": "Customer",
+    "usecases": [
+     {
+      "id": "withdraw",
+      "text": "Withdraw cash"
+     }
+    ],
+    "usecases[].id": "withdraw",
+    "usecases[].text": "Withdraw cash",
+    "edges": [
+     {
+      "from": "customer",
+      "to": "withdraw"
+     }
+    ],
+    "edges[].from": "customer",
+    "edges[].to": "withdraw",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Cash machine",
+    "description": "A customer's transactions all authenticate first and are confirmed by the bank; a technician keeps the machine running.",
+    "actors[].supporting": true,
+    "edges[].role": "include",
+    "usecases[].system": "shop"
    }
   },
   {
@@ -1317,6 +3348,26 @@
       "trend": "worse"
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "rag",
+    "rows": [
+     {
+      "text": "Data migration",
+      "rag": "amber",
+      "trend": "worse"
+     }
+    ],
+    "rows[].text": "Data migration",
+    "rows[].rag": "amber",
+    "rows[].trend": "worse",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "theme": "accent",
+    "title": "Delivery confidence: the department's major projects",
+    "description": "Four projects, each with a delivery confidence rating and the reason for it, drawn in the accent theme so the marks are coloured as well as shaped and named.",
+    "caption": "Green: delivery highly likely. Amber: feasible, with significant issues to manage. Red: unachievable without major change.",
+    "rows[].note": "Supplier testing is three months behind; the go-live window is still held."
    }
   },
   {
@@ -1350,6 +3401,42 @@
       "up": 8
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "scatter",
+    "axes": {
+     "horizontal": {
+      "label": "Cost"
+     },
+     "vertical": {
+      "label": "Impact"
+     }
+    },
+    "axes.horizontal": {
+     "label": "Cost"
+    },
+    "axes.horizontal.label": "Cost",
+    "axes.vertical": {
+     "label": "Impact"
+    },
+    "axes.vertical.label": "Impact",
+    "positions": [
+     {
+      "text": "Cache the slow query",
+      "across": 1,
+      "up": 6
+     }
+    ],
+    "positions[].text": "Cache the slow query",
+    "positions[].across": 1,
+    "positions[].up": 6,
+    "title": "Which initiatives are worth doing first",
+    "description": "Nine initiatives placed by their measured cost and expected impact. A quadrant would only say which quarter each sits in; a scatter's ticks let a reader read the actual numbers off it.",
+    "caption": "Cost in person-weeks; impact as a 0-10 score from the planning review.",
+    "axes.horizontal.unit": "person-weeks",
+    "axes.vertical.unit": "score",
+    "positions[].role": "emphasis"
    }
   },
   {
@@ -1386,6 +3473,71 @@
       ]
      }
     ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "curve",
+    "axes": {
+     "horizontal": {
+      "label": "Time"
+     },
+     "vertical": {
+      "label": "Attention"
+     }
+    },
+    "axes.horizontal": {
+     "label": "Time"
+    },
+    "axes.horizontal.label": "Time",
+    "axes.vertical": {
+     "label": "Attention"
+    },
+    "axes.vertical.label": "Attention",
+    "curves": [
+     {
+      "name": "Interest",
+      "waypoints": [
+       {
+        "across": 0.0,
+        "up": 0.1
+       },
+       {
+        "across": 0.3,
+        "up": 0.9,
+        "text": "The peak"
+       },
+       {
+        "across": 1.0,
+        "up": 0.4
+       }
+      ]
+     }
+    ],
+    "curves[].name": "Interest",
+    "curves[].waypoints": [
+     {
+      "across": 0.0,
+      "up": 0.1
+     }
+    ],
+    "curves[].waypoints[].across": 0.0,
+    "curves[].waypoints[].up": 0.1,
+    "curves[].waypoints[].text": "The peak",
+    "title": "How the sprint actually went",
+    "description": "The work left at the end of each day, against the straight line it would have followed if every day had been the same. The bulge is the day new work arrived.",
+    "curves[].role": "note",
+    "caption": "One gap is measured down and the other along, which is why a span runs between two points rather than along an axis.",
+    "curves[].waypoints[].id": "pv",
+    "spans": [
+     {
+      "text": "Cost variance",
+      "from": "ac",
+      "to": "ev"
+     }
+    ],
+    "spans[].text": "Cost variance",
+    "spans[].from": "ac",
+    "spans[].to": "ev"
    }
   }
  ],

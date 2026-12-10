@@ -351,7 +351,17 @@ visit downloads about 8 MB and takes a few seconds; after that a redraw takes te
 of milliseconds.
 
 - Pick a kind to start from one of the bundled examples, and a theme.
-- A refusal shows its message and marks the line its JSON pointer names.
+- A refusal shows its message, marks the line its JSON pointer names and
+  underlines it; hover the underline to read the message again.
+- **Ctrl+Space** (or just typing) lists what fits where the cursor is: the fields
+  an object of this kind takes, the values a field accepts (`"type": ` in a
+  balloon offers `"speech"`, `"thought"`, `"shout"`…). Hovering a field shows its
+  type and description. Both come from the published JSON Schema, so they follow
+  the kind the document names.
+- **Cheat sheet** opens a panel with every field of the current kind: the
+  document's own, then those of each item (`balloons[]`, `nodes[]`…), each with
+  its type, whether it is required, its description and, where an example uses
+  it, a snippet to copy.
 - **Share** copies a link whose `#v1:` fragment carries the document, theme and
   view, compressed. Nothing is sent to a server.
 - **Text** shows the plain-text drawing for the kinds that have one.
@@ -362,7 +372,10 @@ of milliseconds.
   lines, arrows, entries or stages and what they touch, and fades the rest. The Right and Left arrow keys do the same while the drawing has focus.
 
 To run the playground locally, `make playground` builds the wheel next to the page;
-serve `docs/playground/` with any static server.
+serve the repository root with any static server and open `docs/playground/` (the
+editor reads `schema/drawspec-v1.schema.json` from there). The editor is
+CodeMirror 6, vendored as `docs/playground/codemirror.js`; `make editor` rebuilds it
+from `tools/editor/package-lock.json`.
 
 To render from your own page, import the loader that sits next to the playground
 (`docs/playground/drawspec.js`, with `worker.js` and the built `drawspec.whl` beside it):
