@@ -16,7 +16,7 @@ try {
   process.exit(3);
 }
 
-const QUERY = "indexURL=./pyodide/&wheelURL=./drawspec.whl&fonttoolsURL=./fonttools.whl";
+const QUERY = "indexURL=./pyodide/&wheelURL=./drawspec.whl&fonttoolsURL=./fonttools.whl&schemaURL=./schema.json";
 
 const SEQUENCE = {
   version: 1,
@@ -51,7 +51,8 @@ const settled = (page) =>
     timeout: 120000,
   });
 
-const marked = (page) => page.$$eval("#numbers span.bad", (spans) => spans.map((s) => Number(s.textContent)));
+const marked = (page) =>
+  page.$$eval(".cm-lineNumbers .cm-gutterElement.bad", (cells) => cells.map((c) => Number(c.textContent)));
 
 (async () => {
   let browser;
@@ -109,6 +110,37 @@ const marked = (page) => page.$$eval("#numbers span.bad", (spans) => spans.map((
     out.refusal.malformedLine = 3;
     out.refusal.malformedMarked = await marked(page);
     out.refusal.malformedMessage = await page.innerText(".messages .error");
+
+    // 2b. The editor: a refusal underlines its line; completions come from the
+    //     schema for the document's kind; the cheat sheet lists that kind's fields.
+    out.editor = { underlined: await page.$$eval(".cm-lintRange-error", (r) => r.length) };
+    await page.fill("#source", '{\n  "version": 1,\n  "kind": "balloons",\n  "balloons": [\n    { "text": "hi", "type": ');
+    await page.keyboard.press("End");
+    await page.keyboard.press("Control+Space");
+    await page.waitForSelector(".cm-tooltip-autocomplete", { timeout: 10000 });
+    out.editor.values = await page.$$eval(".cm-tooltip-autocomplete li .cm-completionLabel", (l) => l.map((e) => e.textContent));
+    await page.keyboard.press("Escape");
+    await page.keyboard.type(', "');
+    await page.keyboard.press("Control+Space");
+    await page.waitForSelector(".cm-tooltip-autocomplete", { timeout: 10000 });
+    out.editor.keys = await page.$$eval(".cm-tooltip-autocomplete li .cm-completionLabel", (l) => l.map((e) => e.textContent));
+    await page.keyboard.type("tai");
+    await page.waitForFunction(
+      () => document.querySelector(".cm-tooltip-autocomplete li[aria-selected] .cm-completionLabel")?.textContent === "tail",
+      null,
+      { timeout: 10000 },
+    );
+    await page.waitForTimeout(150); // CodeMirror ignores Enter within 75 ms of the list changing
+    await page.keyboard.press("Enter");
+    out.editor.accepted = await page.evaluate(() => window.playground.getText());
+    await page.click("#cheat");
+    await page.waitForSelector("#sheet h2", { timeout: 10000 });
+    out.editor.sheet = await page.evaluate(() => ({
+      kind: document.querySelector("#sheet h2").textContent,
+      sections: [...document.querySelectorAll("#sheet h3, #sheet summary")].map((h) => h.textContent),
+      copies: document.querySelectorAll("#sheet .copy").length,
+    }));
+    await page.click("#cheat");
 
     // 3. Interactive: hover lights a node and its edge and shows its whole text;
     //    the toggle turns it off and the drawing goes back to plain.
@@ -248,7 +280,7 @@ const marked = (page) => page.$$eval("#numbers span.bad", (spans) => spans.map((
     // 4. A share URL reopens the same document, theme and view.
     const read = (p) =>
       p.evaluate(() => ({
-        doc: JSON.parse(document.getElementById("source").value),
+        doc: JSON.parse(window.playground.getText()),
         theme: document.getElementById("theme").value,
         view: document.getElementById("view").getAttribute("aria-pressed") === "true" ? "text" : "svg",
       }));

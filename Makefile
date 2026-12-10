@@ -2,7 +2,7 @@ ARSENAL_REPO    ?= https://github.com/nuncaeslupus/claude-arsenal.git
 ARSENAL_REF     ?= v0.23.1
 ARSENAL_PLUGINS ?= all
 
-.PHONY: help sync build lint format test schema docs gallery readme hero compare clean update-skills pyodide-check playground
+.PHONY: help sync build lint format test schema docs gallery readme hero compare clean update-skills pyodide-check playground editor
 
 help:  ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -51,6 +51,11 @@ pyodide-check:  ## render every reference document under Pyodide and compare wit
 	uv run python tools/pyodide/native.py build/pyodide/native.json
 	cd tools/pyodide && npm ci --no-audit --no-fund
 	node tools/pyodide/parity.mjs build/pyodide/*.whl build/pyodide/native.json
+
+editor:  ## rebuild docs/playground/codemirror.js, the vendored editor, from tools/editor (needs Node)
+	cd tools/editor && npm ci --silent && npx esbuild entry.js --bundle --minify --format=esm --legal-comments=none \
+		--banner:js="// CodeMirror 6, copyright (C) 2018-2021 Marijn Haverbeke and others, MIT licence (https://codemirror.net). Bundled by make editor from tools/editor/package-lock.json." \
+		--outfile=../../docs/playground/codemirror.js
 
 playground:  ## build the wheel and examples.json into docs/playground/ (the wheel is gitignored)
 	rm -rf build/playground
