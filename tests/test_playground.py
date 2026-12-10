@@ -369,6 +369,24 @@ def test_schema_help_describes_the_field_under_the_pointer(schema_help: dict[str
     assert schema_help["hoverPunctuation"] is None
 
 
+def test_samples_keep_the_fewest_items_a_field_accepts() -> None:
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        import playground_examples as pe
+    finally:
+        sys.path.pop(0)
+    data = json.loads((PLAYGROUND / "examples.json").read_text())
+    checked = 0
+    for entry in data["kinds"]:
+        for path, value in entry["samples"].items():
+            if isinstance(value, list):
+                assert len(value) >= pe._min_items(entry["kind"], path), (entry["kind"], path)
+                checked += 1
+    assert checked > 100
+    assert pe._min_items("familytree", "couples[].between") == 2
+    assert pe._short(["a" * 300, "b" * 300], 2) is None  # a pair too long is left out, not cut
+
+
 def test_cheat_sheet_covers_every_kind(schema_help: dict[str, Any]) -> None:
     sheets = schema_help["sheets"]
     assert len(sheets) == len(json.loads((PLAYGROUND / "examples.json").read_text())["kinds"])
