@@ -4,6 +4,7 @@
 
 [![CI](https://github.com/nuncaeslupus/drawspec/actions/workflows/ci.yml/badge.svg)](https://github.com/nuncaeslupus/drawspec/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/nuncaeslupus/drawspec/badge)](https://scorecard.dev/viewer/?uri=github.com/nuncaeslupus/drawspec)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18043/badge)](https://www.bestpractices.dev/projects/18043)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/nuncaeslupus/drawspec)
 [![PyPI](https://img.shields.io/pypi/v/drawspec)](https://pypi.org/project/drawspec/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/nuncaeslupus/drawspec/blob/main/LICENSE)
