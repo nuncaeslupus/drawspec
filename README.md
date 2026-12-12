@@ -3,7 +3,7 @@
 <!-- mcp-name: io.github.nuncaeslupus/drawspec -->
 
 [![CI](https://github.com/nuncaeslupus/drawspec/actions/workflows/ci.yml/badge.svg)](https://github.com/nuncaeslupus/drawspec/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/nuncaeslupus/drawspec/badge)](https://scorecard.dev/viewer/?uri=github.com/nuncaeslupus/drawspec)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nuncaeslupus/drawspec/badge)](https://scorecard.dev/viewer/?uri=github.com/nuncaeslupus/drawspec)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18043/badge)](https://www.bestpractices.dev/projects/18043)
 [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/nuncaeslupus/drawspec)
 [![Context7](https://img.shields.io/badge/Context7-docs-0a7cff)](https://context7.com/nuncaeslupus/drawspec)
