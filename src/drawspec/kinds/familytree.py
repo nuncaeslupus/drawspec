@@ -206,7 +206,7 @@ class _Join:
         if self.level == 0:
             return (self.left.x + self.left.right + self.right.x - self.right.left) / 2
         house = self.right.house
-        assert house is not None
+        assert house is not None  # noqa: S101 - type narrowing only
         before = house.members[house.members.index(self.right) - 1]
         return (before.x + before.right + self.right.x - self.right.left) / 2
 
@@ -261,7 +261,7 @@ def familytree_drawing(document: Document, theme: Theme, measurer: TextMeasurer)
         except FitError:
             break
         if needed <= width + 1e-6:
-            assert drawing is not None
+            assert drawing is not None  # noqa: S101 - type narrowing only
             return drawing
         widest = (row, needed)
         if cap <= floor:
@@ -357,7 +357,7 @@ def _attempt(
         if crossings == 0:
             break
     if best is None:
-        assert narrowest is not None
+        assert narrowest is not None  # noqa: S101 - type narrowing only
         return None, narrowest[0], narrowest[1]
     return best[1], fitted[0], fitted[1]
 
@@ -573,7 +573,7 @@ def _flip(
     parented = [member for member in house.members if member.parents is not None]
     if house.centre is None and len(parented) == 1:
         child = parented[0]
-        assert child.parents is not None
+        assert child.parents is not None  # noqa: S101 - type narrowing only
         siblings = document.couples[child.parents].children
         early = siblings.index(child.data.id) < len(siblings) / 2
         if (house.members[0] is child) == early:
@@ -869,7 +869,7 @@ def _lanes(sibships: list[_Sibship], margin: float) -> int:
                     cost += sum(1 for x in a.points if b.low - margin <= x <= b.high + margin)
             if cost < best_cost:
                 best, best_cost = lanes, cost
-        assert best is not None
+        assert best is not None  # noqa: S101 - type narrowing only
         for sibship, lane in zip(cluster, best, strict=True):
             sibship.lane = lane
         most = max(most, len(cluster))
@@ -1015,7 +1015,7 @@ def _drawing(
             if join.level:
                 # Over the row: near the far partner, clear of the descent in the gap.
                 owner = far.house
-                assert owner is not None
+                assert owner is not None  # noqa: S101 - type narrowing only
                 before = owner.members[owner.members.index(far) - 1]
                 middle = far.x - (far.x - before.x) * 0.25
             elif has_children:

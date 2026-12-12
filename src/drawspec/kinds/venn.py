@@ -197,7 +197,7 @@ def venn_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> Ve
                 high = middle
         radius = high
     layout = placed(radius, best=True)
-    assert layout is not None
+    assert layout is not None  # noqa: S101 - type narrowing only
 
     primitives: list[Primitive] = []
     texts: list[Primitive] = []
@@ -841,7 +841,7 @@ def _four_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> V
                 high = middle
         radius = high
     layout = placed(radius, best=True)
-    assert layout is not None
+    assert layout is not None  # noqa: S101 - type narrowing only
 
     primitives: list[Primitive] = []
     texts: list[Primitive] = []

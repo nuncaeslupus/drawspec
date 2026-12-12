@@ -397,7 +397,7 @@ def automaton_drawing(document: Document, theme: Theme, measurer: TextMeasurer) 
             return _placed(document, arrows, circles, sizes, room, direction, theme, measurer)
         except FitError as error:
             refusal = error
-    assert refusal is not None
+    assert refusal is not None  # noqa: S101 - type narrowing only
     raise refusal
 
 

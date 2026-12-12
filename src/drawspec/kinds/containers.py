@@ -421,7 +421,7 @@ def arrange(
             else budgets[identifier]
             for identifier, sub in inner.items()
         }
-    assert best is not None
+    assert best is not None  # noqa: S101 - type narrowing only
     layout, inner = best
 
     places: dict[str, Placement] = {}

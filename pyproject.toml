@@ -70,6 +70,7 @@ dev = [
     "pymdown-extensions>=10.0",
     "sphinx>=7.0",
     "types-docutils>=0.20",
+    "hypothesis>=6.173.2",
 ]
 spike = [
     "grandalf>=0.8",
@@ -145,7 +146,13 @@ select = [
     "B",   # flake8-bugbear (real bug patterns)
     "SIM", # flake8-simplify (cleaner equivalents)
     "PTH", # flake8-use-pathlib (prefer Path.open over open)
+    "S",   # flake8-bandit (security)
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert by design, run fixed argv lists against temp files, and parse
+# only drawspec's own generated SVG (S314/S318).
+"tests/**" = ["S101", "S603", "S607", "S108", "S311", "S314", "S318"]
 
 [tool.mypy]
 python_version = "3.12"

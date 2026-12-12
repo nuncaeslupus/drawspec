@@ -160,7 +160,7 @@ def wardley_drawing(document: Document, theme: Theme, measurer: TextMeasurer) ->
             return _drawing(document, theme, measurer, row)
         except FitError as error:
             failure = error
-    assert failure is not None
+    assert failure is not None  # noqa: S101 - type narrowing only
     raise failure
 
 

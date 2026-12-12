@@ -244,7 +244,7 @@ def sequence_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
         attempt = _Layout(document, theme, measurer, heads, labels, notes).drawing()
         if theme.canvas.width_mode != "fixed" or attempt.scene.width <= theme.canvas.width + 0.01:
             return attempt
-    assert attempt is not None
+    assert attempt is not None  # noqa: S101 - type narrowing only
     texts = [message.text for message in document.messages if message.text]
     longest = max(texts, key=len, default="")
     raise FitError(
@@ -708,7 +708,7 @@ class _Layout:
                 )
             )
             operator = self._wrap(f"**{fragment.operator}**", self.label_width)
-            assert operator is not None
+            assert operator is not None  # noqa: S101 - type narrowing only
             text_top = top + TAB_PAD * unit
             texts.extend(_lines(operator, left + TAB_PAD * unit, text_top, FRAME, "start"))
             guard = self.guards[position]

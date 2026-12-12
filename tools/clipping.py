@@ -236,7 +236,7 @@ def _canvas(root: ET.Element) -> tuple[float, float, float, float]:
 
 def clipped(svg: str, *, search_paths: Sequence[Path] | None = None) -> list[Overflow]:
     """Every piece of ink outside the canvas, in one rendered document."""
-    root = ET.fromstring(svg)  # drawspec's own output, not third-party input
+    root = ET.fromstring(svg)  # noqa: S314 - drawspec's own output, not third-party input
     canvas = _canvas(root)
     found = [
         overflow
@@ -258,7 +258,7 @@ def gutters(svg: str, *, search_paths: Sequence[Path] | None = None) -> tuple[fl
     Empty — no ink at all — is `()` rather than four zeros, because a drawing with
     nothing in it has no margins rather than no margin.
     """
-    root = ET.fromstring(svg)
+    root = ET.fromstring(svg)  # noqa: S314 - drawspec's own SVG output
     boxes = [box for _, _, box in (*_text_ink(root, search_paths), *_shape_ink(root))]
     if not boxes:
         return ()

@@ -119,7 +119,7 @@ class CrowdedJunction:
 
 def _drawing(svg: str) -> tuple[list[list[tuple[float, float]]], list[list[tuple[float, float]]]]:
     """The small filled triangles (heads) and the lines of `svg`."""
-    root = ET.fromstring(svg)
+    root = ET.fromstring(svg)  # noqa: S314 - drawspec's own SVG output
     heads: list[list[tuple[float, float]]] = []
     lines: list[list[tuple[float, float]]] = []
     for element in root.iter():

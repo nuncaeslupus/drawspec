@@ -772,7 +772,7 @@ class _Plan:
             source = self._within(edge.source, container)
             target = self._within(edge.target, container)
             if source in inside and target in inside and source != target:
-                assert source is not None and target is not None
+                assert source is not None and target is not None  # noqa: S101 - type narrowing only
                 out.append((source, target, position))
         return out
 

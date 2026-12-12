@@ -167,7 +167,7 @@ def treemap_drawing(document: Document, theme: Theme, measurer: TextMeasurer) ->
             return _drawing(document, theme, measurer, height)
         except FitError as error:
             failure = error
-    assert failure is not None
+    assert failure is not None  # noqa: S101 - type narrowing only
     raise failure
 
 
@@ -240,7 +240,7 @@ def _drawing(
             Polygon(GROUP_ROLE, points=_corners(left, top, frame_width, frame_height), item=item)
         )
         caption = captions[group]
-        assert caption is not None
+        assert caption is not None  # noqa: S101 - type narrowing only
         x, y = left + frame_pad, top + frame_pad
         texts.extend(tagged(caption.lines(x, y), item))
         caption_bounds[group] = (x, y, caption.width, caption.height)
@@ -383,7 +383,7 @@ def _best(
         score = (m1 + m2, max(w1, w2), s1 + s2)
         if found is None or score < found[0]:
             found = (score, (low, cut, high, t1, t2))
-    assert found is not None
+    assert found is not None  # noqa: S101 - type narrowing only
     return found
 
 
@@ -508,7 +508,7 @@ def _layout(
     captions: dict[str, _Label | None] = {}
     for entry, placed in zip(root.entries, _tiled(root, rect, gap), strict=True):
         if entry.inner is None:
-            assert entry.part is not None
+            assert entry.part is not None  # noqa: S101 - type narrowing only
             cells[entry.part] = placed
             continue
         frames[entry.group] = placed
@@ -520,7 +520,7 @@ def _layout(
         content = (left + frame_pad, top + band, width - 2 * frame_pad, height - band - frame_pad)
         inner = entry.inner
         for child, child_rect in zip(inner.entries, _tiled(inner, content, gap), strict=True):
-            assert child.part is not None
+            assert child.part is not None  # noqa: S101 - type narrowing only
             cells[child.part] = child_rect
     return cells, frames, captions
 
@@ -564,14 +564,14 @@ def _correct(
         inner_drawn = max(sum(_area(cells[index]) for index in members), floor)
         inner_total = sum(parts[index].amount for index in members)
         for child_position, child in enumerate(entry.inner.entries):
-            assert child.part is not None
+            assert child.part is not None  # noqa: S101 - type narrowing only
             share = max(_area(cells[child.part]), floor) / inner_drawn
             entry.inner.weights[child_position] *= (parts[child.part].amount / inner_total) / share
 
 
 def _members(entry: _Entry) -> list[int]:
     if entry.inner is None:
-        assert entry.part is not None
+        assert entry.part is not None  # noqa: S101 - type narrowing only
         return [entry.part]
     return [child.part for child in entry.inner.entries if child.part is not None]
 
