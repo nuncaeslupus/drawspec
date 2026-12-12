@@ -12,6 +12,9 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- Repository hygiene: an OpenSSF Scorecard workflow, build-provenance attestation for
+  the released wheel and sdist, `CODE_OF_CONDUCT.md`, `CITATION.cff`, `context7.json`,
+  live CI / Scorecard / DeepWiki badges, and a "Why drawspec, not X" comparison in the README.
 - The playground's editor completes as you type (Ctrl+Space): the fields an object
   takes and the values a field accepts, for the kind the document names, and shows a
   field's type and description on hover. A refusal's line is underlined with its

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "drawspec",
+  "description": "Declarative diagram spec to clean, themeable SVG: you write a JSON document that says what a diagram means, and drawspec decides every coordinate. Built so an LLM can produce correct diagrams without placing anything.",
+  "folders": ["docs", "skills", "schema"],
+  "excludeFolders": ["tests", "docs/gallery", "docs/research", "docs/proposals", "docs/readme", "claude-arsenal", "arsenal", "status", ".claude", "node_modules"],
+  "excludeFiles": ["CHANGELOG.md"]
+}

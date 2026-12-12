@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use drawspec, please cite it as below."
+type: software
+title: drawspec
+abstract: "Declarative diagram spec to clean, themeable SVG, writable by an LLM with no coordinates."
+authors:
+  - alias: nuncaeslupus
+repository-code: "https://github.com/nuncaeslupus/drawspec"
+url: "https://nuncaeslupus.github.io/drawspec/"
+license: MIT
+version: 0.5.2
+date-released: "2026-12-07"

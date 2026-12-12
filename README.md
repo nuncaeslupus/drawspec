@@ -2,6 +2,9 @@
 
 <!-- mcp-name: io.github.nuncaeslupus/drawspec -->
 
+[![CI](https://github.com/nuncaeslupus/drawspec/actions/workflows/ci.yml/badge.svg)](https://github.com/nuncaeslupus/drawspec/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/nuncaeslupus/drawspec/badge)](https://scorecard.dev/viewer/?uri=github.com/nuncaeslupus/drawspec)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/nuncaeslupus/drawspec)
 [![PyPI](https://img.shields.io/pypi/v/drawspec)](https://pypi.org/project/drawspec/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/nuncaeslupus/drawspec/blob/main/LICENSE)
 [![drawspec MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/nuncaeslupus/drawspec/badges/score.svg)](https://glama.ai/mcp/servers/nuncaeslupus/drawspec)
@@ -252,6 +255,26 @@ A typical loop: the model picks a kind, writes the JSON, calls
   `drawspec theme from site.css` builds one from your CSS or design tokens.
 - **Readable by design**: each kind has a size budget;
   past it, drawspec asks you to split the diagram rather than draw a dense one.
+
+## Why drawspec, not Mermaid, D2, Graphviz or PlantUML
+
+All four are good tools, and for a hand-written diagram in a browser or on GitHub
+Mermaid is often the quickest. drawspec is aimed at one case: a model writes the
+diagram and nobody looks at it before it ships.
+
+| | drawspec | Mermaid | D2 | Graphviz | PlantUML |
+|---|---|---|---|---|---|
+| Input | JSON with a schema | Text DSL | Text DSL | DOT text | Text DSL |
+| Mistakes reported | Every one, with a JSON pointer, so a model can fix and retry | Syntax error | Syntax error | Syntax error | Syntax error |
+| Placement fields | Refused by name (no coordinates, sizes or fonts) | Mostly automatic layout | Automatic layout, with some positioning options | Automatic layout, with positioning attributes | Automatic layout, with layout hints |
+| Dependencies | Python only, no system packages | JavaScript, usually a browser | A binary | The Graphviz binary | Java, and usually Graphviz |
+| Theming | One TOML file, built from your CSS if you like | Built-in themes and variables | Built-in themes | Per-attribute styling | Skins and styles |
+
+Pick another tool when it fits better:
+
+- **Graphviz** for large graphs: drawspec is not a graph-layout engine.
+- **Mermaid** when the diagram should render natively on GitHub or in a wiki with no build step.
+- **D2 or PlantUML** when you want their own syntax and ecosystems, or UML kinds drawspec does not draw.
 
 ## Command line
 
