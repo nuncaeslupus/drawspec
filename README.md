@@ -6,6 +6,7 @@
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/nuncaeslupus/drawspec/badge)](https://scorecard.dev/viewer/?uri=github.com/nuncaeslupus/drawspec)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18043/badge)](https://www.bestpractices.dev/projects/18043)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/nuncaeslupus/drawspec)
+[![Context7](https://img.shields.io/badge/Context7-docs-0a7cff)](https://context7.com/nuncaeslupus/drawspec)
 [![PyPI](https://img.shields.io/pypi/v/drawspec)](https://pypi.org/project/drawspec/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/nuncaeslupus/drawspec/blob/main/LICENSE)
 [![drawspec MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/nuncaeslupus/drawspec/badges/score.svg)](https://glama.ai/mcp/servers/nuncaeslupus/drawspec)
