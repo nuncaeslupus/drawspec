@@ -316,7 +316,7 @@ def _crosses(box: Box, segment: Segment) -> tuple[float, float] | None:
 
 def collisions(svg: str, *, search_paths: Sequence[Path] | None = None) -> list[Collision]:
     """Every stroke-through-word and word-over-word in one rendered document."""
-    root = ET.fromstring(svg)  # drawspec's own output, not third-party input
+    root = ET.fromstring(svg)  # noqa: S314 - drawspec's own output, not third-party input
     boxes = _text_boxes(root, search_paths)
     found: list[Collision] = []
     segments = list(_segments(root))

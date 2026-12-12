@@ -156,7 +156,7 @@ def numberline_drawing(
             touch, or a point's words find no row that keeps clear of the rest.
     """
     axis = document.number_axis
-    assert axis is not None  # a validated numberline always has one
+    assert axis is not None  # a validated numberline always has one  # noqa: S101
     unit = theme.scale["body"] / 11
     width = theme.canvas.width
     label_size = theme.scale["label"]

@@ -156,6 +156,18 @@ without a diff here. Dependabot moves the pins monthly.
 not being configured, or being configured against a different environment name.
 The workflow's environment is `pypi`.
 
+## Secure development
+
+- `ruff` runs the bandit security rules (`S`); a `# noqa: S###` needs a reason beside it.
+- `mypy` is strict (`make lint`), and CI runs it on `src`, `tests` and `tools`.
+- `tests/test_fuzz_document.py` fuzzes the document loader and validator with
+  `hypothesis`; it must either build a model or raise `DocumentError`.
+- GitGuardian scans every push for committed secrets, and Dependabot keeps
+  dependencies and workflow actions current.
+- OpenSSF Scorecard runs on a schedule and grades the repository's practices.
+- Report a vulnerability privately through GitHub's private vulnerability reporting,
+  as `SECURITY.md` describes; never in a public issue.
+
 ## Reporting a bug
 
 Please include **the document**. A drawspec bug is almost always reproducible

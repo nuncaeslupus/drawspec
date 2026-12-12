@@ -414,7 +414,7 @@ def _counted(document: Document) -> tuple[Item, ...]:
     previous: float | None = None
     for item in stages:
         amount = item.amount
-        assert amount is not None
+        assert amount is not None  # noqa: S101 - type narrowing only
         line = sankey_amount(amount, document.unit)
         if previous is not None:
             line += f" · {_share(amount, previous)} kept"

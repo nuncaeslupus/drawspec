@@ -74,7 +74,7 @@ DEFAULT_SOURCE_DIR = Path("/usr/share/fonts/truetype/dejavu")
 
 def subset(source: Path, destination: Path) -> None:
     """Write a coverage-reduced copy of `source` to `destination`."""
-    subprocess.run(
+    subprocess.run(  # noqa: S603 - fixed argv list (own interpreter + fontTools), no shell
         [
             sys.executable,
             "-m",

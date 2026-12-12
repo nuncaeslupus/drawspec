@@ -157,7 +157,7 @@ def network_drawing(document: Document, theme: Theme, measurer: TextMeasurer) ->
             return _drawn(document, theme, measurer, arrangement, box_max)
         except FitError as error:
             last = error
-    assert last is not None
+    assert last is not None  # noqa: S101 - type narrowing only
     raise last
 
 

@@ -1155,7 +1155,7 @@ def _turn_label(
     hung a clearance off the run it crowded the cells above it.
     """
     block = turn.block
-    assert block is not None  # the caller draws only a turn that carries a label
+    assert block is not None  # the caller draws only a turn that carries a label  # noqa: S101
     height = block.ascent + block.descent + (len(block) - 1) * block.advance
     clearance = theme.edge.clearance
     for top in (join - (half + height) / 2, join + (half - height) / 2):

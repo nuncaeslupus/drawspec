@@ -640,7 +640,7 @@ def _box_primitives(
                 fill_colour=fill_colour if drawn_fill else "",
             )
         )
-    assert box.tag is not None
+    assert box.tag is not None  # noqa: S101 - type narrowing only
     middle = box.x + box.width / 2
     # Unboxed, the tag lines up with the words rather than with a box's padding.
     tag_left = box.x + padding.left if boxed else middle - box.block.width / 2

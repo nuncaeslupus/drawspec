@@ -327,7 +327,7 @@ def _delay(
     if best is not None:
         return best[1]
     middle = _along(route, length / 2, 0.0)
-    assert middle is not None
+    assert middle is not None  # noqa: S101 - type narrowing only
     return middle
 
 

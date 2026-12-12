@@ -12,6 +12,8 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- Security tooling: ruff's bandit rules (`S`) are enforced, and a hypothesis fuzz test
+  (`tests/test_fuzz_document.py`) throws garbled documents at the loader and validator.
 - Repository hygiene: an OpenSSF Scorecard workflow, build-provenance attestation for
   the released wheel and sdist, `CODE_OF_CONDUCT.md`, `CITATION.cff`, `context7.json`,
   live CI / Scorecard / DeepWiki badges, and a "Why drawspec, not X" comparison in the README.
