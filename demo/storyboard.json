@@ -28,7 +28,7 @@
   {
    "type": "terminal",
    "dur": 6,
-   "title": "50 kinds of diagram, one format",
+   "title": "{{kinds}} kinds of diagram, one format",
    "file": "terminal",
    "h": 330,
    "fontSize": 21,
@@ -60,7 +60,7 @@
      "pause": 0.15
     },
     {
-     "out": "…and 44 more",
+     "out": "…and {{kinds_more}} more",
      "pause": 1.2
     }
    ]
@@ -149,9 +149,9 @@
   },
   {
    "type": "gallery",
-   "dur": 5.5,
-   "cols": 4,
-   "every": 0.15,
+   "dur": 12.100000000000001,
+   "cols": 5,
+   "every": 0.8,
    "title": "Even the ones you did not expect.",
    "items": [
     {
@@ -201,15 +201,20 @@
     {
      "result": "../docs/gallery/balloons-cafe.svg",
      "label": "balloons"
+    },
+    {
+     "result": "build/sequence.txt",
+     "label": "text mode"
     }
    ],
-   "ratio": 0.62
+   "ratio": 0.62,
+   "zoomIn": true
   },
   {
    "type": "outro",
    "dur": 4.5,
    "text": "Generate <span class=\"hl\">every diagram</span> you need.",
-   "sub": "Flowcharts, state machines, timelines, Gantt, Sankey and 45 more.",
+   "sub": "Flowcharts, state machines, timelines, Gantt, Sankey and {{kinds_outro}} more.",
    "cmd": "pip install drawspec",
    "url": "github.com/nuncaeslupus/drawspec"
   }

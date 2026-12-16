@@ -83,4 +83,7 @@ demo:  ## render the README promo video, demo/demo.gif + demo/demo.mp4 (needs no
 	  .venv/bin/drawspec theme from demo/promo/$$b.css -o demo/build/$$b.toml 2>/dev/null; \
 	  .venv/bin/drawspec render demo/promo/breaker.json --profile standalone --theme demo/build/$$b.toml -o demo/build/breaker-$$b.svg; \
 	done
-	node demo/promo.cjs demo/storyboard.json --out demo/demo --gif-width 800
+	.venv/bin/drawspec render docs/reference/sequence-terminal.json --format text -o demo/build/sequence.txt
+	n=$$(.venv/bin/drawspec kinds | wc -l); \
+	node demo/promo.cjs demo/storyboard.json --out demo/demo --gif-width 720 --gif-fps 8 \
+	  --var kinds=$$n --var kinds_more=$$((n - 6)) --var kinds_outro=$$((n - 5))

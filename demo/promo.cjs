@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // promo.cjs: render a storyboard (JSON) into a promotional demo video.
 //
-//   node promo.cjs demo/storyboard.json [--out demo/demo] [--gif-width 960] [--fps 15]
+//   node promo.cjs demo/storyboard.json [--out demo/demo] [--gif-width 960] [--gif-fps 12] [--fps 15] [--var name=value]...
 //
 // Writes <out>.mp4 and <out>.gif. Every frame is a pure function of time: the page
 // exposes seek(t), Playwright steps the clock and takes a JPEG per frame, and
@@ -33,7 +33,15 @@ if (!boardPath) {
   console.error('usage: node promo.cjs <storyboard.json> [--out demo/demo]');
   process.exit(2);
 }
-const board = JSON.parse(fs.readFileSync(boardPath, 'utf8'));
+// --var name=value replaces {{name}} anywhere in the storyboard (counts, versions...).
+const vars = {};
+args.forEach((a, i) => {
+  if (a === '--var') {
+    const [k, ...v] = args[i + 1].split('=');
+    vars[k] = v.join('=');
+  }
+});
+const board = JSON.parse(fs.readFileSync(boardPath, 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m)));
 const base = path.dirname(path.resolve(boardPath));
 const out = opt('--out', path.join(path.dirname(boardPath), 'demo'));
 const fps = Number(opt('--fps', board.fps || 15));
@@ -48,6 +56,7 @@ function asset(ref) {
   const ext = path.extname(p).toLowerCase();
   if (ext === '.html') return { html: fs.readFileSync(p, 'utf8') };
   if (ext === '.svg') return { svg: fs.readFileSync(p, 'utf8') };
+  if (ext === '.txt') return { text: fs.readFileSync(p, 'utf8') };
   const data = fs.readFileSync(p).toString('base64');
   return { src: `data:${MIME[ext] || 'application/octet-stream'};base64,${data}` };
 }
@@ -115,6 +124,7 @@ function res(r,w,h){
   const d=document.createElement('div');d.className='result';d.style.width=w+'px';d.style.height=h+'px';
   if(!r)return d;
   if(r.svg){d.innerHTML=r.svg;const g=d.querySelector('svg');g.removeAttribute('width');g.removeAttribute('height');g.style.cssText='width:100%;height:100%;padding:16px;color:#111';}
+  else if(r.text){const x=document.createElement('pre');x.textContent=r.text.replace(/\s+$/,'');x.style.cssText='color:#111;font-size:'+(r.fs||13)+'px;line-height:1.15;padding:10px';d.appendChild(x);}
   else if(r.src){const i=new Image();i.src=r.src;d.appendChild(i);i.style.padding='14px';}
   else{const x=document.createElement('div');x.className='htm';x.innerHTML=r.html;d.appendChild(x);}
   return d;
@@ -176,12 +186,26 @@ B.gallery=(s,el)=>{
   if(s.title)el.appendChild(Object.assign(document.createElement('h2'),{innerHTML:s.title}));
   const cols=s.cols||4,gw=W-112,cw=(gw-(cols-1)*18)/cols,rows=Math.ceil(s.items.length/cols),lab=s.items.some(i=>i.label)?30:0,ch=Math.min(cw*(s.ratio||0.66),(H-(s.title?190:110)-(s.caption?50:0)-(rows-1)*18)/rows-lab);
   const g=document.createElement('div');g.style.cssText='display:grid;gap:18px;grid-template-columns:repeat('+cols+','+cw+'px)';el.appendChild(g);
-  const cells=s.items.map(it=>{const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;align-items:center;gap:8px';w.appendChild(res(it.result,cw,ch));if(it.label){const l=document.createElement('div');l.className='mono';l.style.cssText='font-size:18px;color:var(--dim)';l.textContent=it.label;w.appendChild(l);}g.appendChild(w);return w;});const per=s.every||0.12;
+  const cells=s.items.map(it=>{const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;align-items:center;gap:8px;position:relative';w._label=it.label||'';w.appendChild(res(it.result,cw,ch));if(it.label){const l=document.createElement('div');l.className='mono';l.style.cssText='font-size:18px;color:var(--dim)';l.textContent=it.label;w.appendChild(l);}g.appendChild(w);return w;});const per=s.every||0.12;
   const cap=s.caption?Object.assign(document.createElement('div'),{className:'cap',innerHTML:s.caption}):null;if(cap)el.appendChild(cap);
+  if(s.zoomIn){
+    // Each item opens large in the middle with its name, then flies to its cell.
+    const per2=s.every||0.85,big=Object.assign(document.createElement('div'),{className:'mono'});big.style.cssText='position:absolute;left:0;right:0;text-align:center;font-size:34px;font-weight:700;color:var(--ac2);z-index:99';el.appendChild(big);
+    let geo=null;const measure=()=>{geo=cells.map(c=>{c.style.transform='none';const r=c.firstChild.getBoundingClientRect(),S=Math.min((s.bigW||720)/r.width,(s.bigH||380)/r.height);return {dx:W/2-(r.left+r.width/2),dy:H/2+15-(r.top+r.height/2),S,h:r.height};});};
+    return t=>{if(!geo)measure();let cur=-1;
+      cells.forEach((c,i)=>{const g=geo[i],st=0.3+i*per2,a=pr(t,st,st+0.25),f=pr(t,st+0.6,st+0.95);
+        if(t<st){c.style.opacity=0;return;}
+        const sc=(g.S*(0.85+0.15*a))*(1-f)+f,x=g.dx*(1-f),y=g.dy*(1-f);
+        c.style.opacity=a;c.style.zIndex=f<1?10:1;c.style.transform='translate('+x+'px,'+y+'px) scale('+sc+')';
+        const l=c.children[1];if(l)l.style.opacity=f;if(t<st+0.95)cur=i;});
+      if(cur>=0){const g=geo[cur],st=0.3+cur*per2;big.textContent=cells[cur]._label;big.style.top=(H/2+15+g.h*g.S/2+14)+'px';big.style.opacity=Math.min(pr(t,st+0.05,st+0.3),1-pr(t,st+0.5,st+0.7));}else big.style.opacity=0;
+      if(cap)cap.style.opacity=pr(t,0.5+cells.length*per2,1+cells.length*per2);};}
   return t=>{cells.forEach((c,i)=>{const a=pr(t,0.3+i*per,0.7+i*per);c.style.opacity=a;c.style.transform='scale('+(0.8+0.2*a)+')';});if(cap)cap.style.opacity=pr(t,0.5+cells.length*per,1+cells.length*per);};};
 let acc=0;const R=SC.map((s,i)=>{const el=document.createElement('div');el.className='scene';document.getElementById('root').appendChild(el);const upd=B[s.type](s,el);const st=acc;acc+=s.dur;return {el,upd,st,dur:s.dur};});
 // Trim each drawing's canvas to what is drawn, so a small drawing fills its frame.
 document.querySelectorAll('.result > svg').forEach(g=>{try{const b=g.getBBox();if(b.width>0&&b.height>0){const m=Math.max(b.width,b.height)*0.04;g.setAttribute('viewBox',[b.x-m,b.y-m,b.width+2*m,b.height+2*m].join(' '));}}catch(e){}});
+// Fit text-mode results to their frame.
+document.querySelectorAll('.result > pre').forEach(x=>{const d=x.parentElement,f=parseFloat(x.style.fontSize);const k=Math.min((d.clientWidth-8)/x.scrollWidth,(d.clientHeight-8)/x.scrollHeight);x.style.fontSize=(f*k)+'px';});
 window.TOTAL=acc;
 window.seek=t=>{R.forEach((r,i)=>{const lt=t-r.st;const first=i===0,last=i===R.length-1;
   const vin=first?1:clamp(lt/FADE),vout=last?1:clamp((r.dur-lt)/FADE);const v=Math.min(vin,vout);
@@ -210,7 +234,7 @@ window.seek=t=>{R.forEach((r,i)=>{const lt=t-r.st;const first=i===0,last=i===R.l
   await browser.close();
   const inp = ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(tmp, 'f%05d.jpg')];
   execFileSync('ffmpeg', [...inp, '-c:v', 'libx264', '-profile:v', 'main', '-level', '4.0', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', `${out}.mp4`]);
-  const gfps = Math.min(fps, 12);
+  const gfps = Number(opt('--gif-fps', Math.min(fps, 12)));
   execFileSync('ffmpeg', [...inp, '-vf', `fps=${gfps},scale=${gifWidth}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, `${out}.gif`]);
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(`${out}.mp4 ${out}.gif (${total.toFixed(1)} s, ${n} frames)`);
