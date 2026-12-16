@@ -72,7 +72,15 @@ update-skills:  ## vendor claude-arsenal skills into .claude/skills (for CC web)
 	git clone --depth 1 --branch $(ARSENAL_REF) $(ARSENAL_REPO) $$tmp >/dev/null 2>&1 && \
 	bash $$tmp/scripts/vendor-skills.sh --src $$tmp --dest .claude/skills --plugins $(ARSENAL_PLUGINS)
 
-demo:  ## record the README demo GIF, demo/demo.gif (needs vhs, ttyd, ffmpeg)
+demo:  ## render the README promo video, demo/demo.gif + demo/demo.mp4 (needs node, playwright, ffmpeg)
 	uv sync --quiet
-	PATH="$(CURDIR)/.venv/bin:$$PATH" vhs demo/demo.tape
-	rm -f demo/nightly.svg
+	mkdir -p demo/build
+	.venv/bin/drawspec render demo/promo/pipeline.json -o demo/build/pipeline.svg
+	.venv/bin/drawspec render demo/promo/breaker.json -o demo/build/breaker.svg
+	.venv/bin/drawspec render demo/promo/breaker.json --profile standalone -o demo/build/breaker-plain.svg
+	.venv/bin/drawspec render demo/promo/breaker.json --profile standalone --theme blueprint -o demo/build/breaker-blueprint.svg
+	for b in acme nova; do \
+	  .venv/bin/drawspec theme from demo/promo/$$b.css -o demo/build/$$b.toml 2>/dev/null; \
+	  .venv/bin/drawspec render demo/promo/breaker.json --profile standalone --theme demo/build/$$b.toml -o demo/build/breaker-$$b.svg; \
+	done
+	node demo/promo.cjs demo/storyboard.json --out demo/demo --gif-width 800
