@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "kind": "states",
+  "initial": "closed",
+  "states": [
+    {"id": "open", "text": "Open"},
+    {"id": "closed", "text": "Closed"},
+    {"id": "locked", "text": "Locked"}
+  ],
+  "transitions": [
+    {"from": "closed", "to": "open", "event": "push"},
+    {"from": "open", "to": "closed", "event": "release"},
+    {"from": "closed", "to": "locked", "event": "turn key"},
+    {"from": "locked", "to": "closed", "event": "unlock"}
+  ]
+}

@@ -1,0 +1,132 @@
+{
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 15,
+ "theme": {
+  "accent": "#7c9cff",
+  "accent2": "#5ee6c5"
+ },
+ "scenes": [
+  {
+   "type": "title",
+   "dur": 3,
+   "text": "Need a diagram?",
+   "sub": "Ask your agent to use <span class=\"hl\">drawspec</span>."
+  },
+  {
+   "type": "chat",
+   "dur": 7.5,
+   "agentName": "Your agent + drawspec",
+   "user": "Draw our deploy pipeline: build, test, then staging and prod.",
+   "agent": "Here it is. I wrote it as drawspec JSON and rendered the SVG.",
+   "result": "build/pipeline.svg",
+   "resultW": 560,
+   "resultH": 400
+  },
+  {
+   "type": "terminal",
+   "dur": 6,
+   "title": "50 kinds of diagram, one format",
+   "file": "terminal",
+   "h": 330,
+   "fontSize": 21,
+   "lines": [
+    {
+     "cmd": "drawspec kinds"
+    },
+    {
+     "out": "flow        steps with branching; a process that can merge and loop back"
+    },
+    {
+     "out": "tree        a hierarchy; one parent per child",
+     "pause": 0.15
+    },
+    {
+     "out": "states      a state machine — the conditions something is in",
+     "pause": 0.15
+    },
+    {
+     "out": "sequence    who says what to whom, in order",
+     "pause": 0.15
+    },
+    {
+     "out": "gantt       a plan — one row per task",
+     "pause": 0.15
+    },
+    {
+     "out": "sankey      where a known quantity goes",
+     "pause": 0.15
+    },
+    {
+     "out": "…and 44 more",
+     "pause": 1.2
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "dur": 7.5,
+   "title": "Describe it. Get a clean SVG.",
+   "file": "door.drawspec.json",
+   "code": "promo/door.json",
+   "cmd": "drawspec render door.drawspec.json",
+   "result": "build/door.svg",
+   "codeW": 640,
+   "caption": "Bad input? <b>validate</b> says exactly which field is wrong.",
+   "fontSize": 17
+  },
+  {
+   "type": "stack",
+   "dur": 7,
+   "title": "JSON in, picture out. Every time.",
+   "every": 0.5,
+   "items": [
+    {
+     "code": "../docs/reference/sankey-cores.json",
+     "file": "sankey"
+    },
+    {
+     "result": "../docs/gallery/sankey-cores.svg"
+    },
+    {
+     "code": "../docs/reference/timeline-work.json",
+     "file": "timeline"
+    },
+    {
+     "result": "../docs/gallery/timeline-work.svg"
+    },
+    {
+     "code": "../docs/reference/gantt-critical-path.json",
+     "file": "gantt"
+    },
+    {
+     "result": "../docs/gallery/gantt-critical-path.svg"
+    },
+    {
+     "code": "../docs/reference/sequence-actor-handover.json",
+     "file": "sequence"
+    },
+    {
+     "result": "../docs/gallery/sequence-actor-handover.svg"
+    },
+    {
+     "code": "../docs/reference/mindmap-offsite.json",
+     "file": "mindmap"
+    },
+    {
+     "result": "../docs/gallery/mindmap-offsite.svg"
+    }
+   ]
+  },
+  {
+   "type": "outro",
+   "dur": 4.5,
+   "text": "Generate <span class=\"hl\">every diagram</span> you need.",
+   "sub": "Flowcharts, state machines, timelines, Gantt, Sankey and 45 more.",
+   "cmd": "pip install drawspec",
+   "url": "github.com/nuncaeslupus/drawspec"
+  }
+ ]
+}
