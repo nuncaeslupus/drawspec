@@ -2,7 +2,7 @@ ARSENAL_REPO    ?= https://github.com/nuncaeslupus/claude-arsenal.git
 ARSENAL_REF     ?= v0.23.1
 ARSENAL_PLUGINS ?= all
 
-.PHONY: help sync build lint format test schema docs gallery readme hero compare clean update-skills pyodide-check playground editor
+.PHONY: help sync build lint format test schema docs gallery readme hero compare clean update-skills pyodide-check playground editor demo
 
 help:  ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -71,3 +71,19 @@ update-skills:  ## vendor claude-arsenal skills into .claude/skills (for CC web)
 	@tmp=$$(mktemp -d); trap 'rm -rf $$tmp' EXIT; \
 	git clone --depth 1 --branch $(ARSENAL_REF) $(ARSENAL_REPO) $$tmp >/dev/null 2>&1 && \
 	bash $$tmp/scripts/vendor-skills.sh --src $$tmp --dest .claude/skills --plugins $(ARSENAL_PLUGINS)
+
+demo:  ## render the README promo video, demo/demo.gif + demo/demo.mp4 (needs node, playwright, ffmpeg)
+	uv sync --quiet
+	mkdir -p demo/build
+	.venv/bin/drawspec render demo/promo/pipeline.json -o demo/build/pipeline.svg
+	.venv/bin/drawspec render demo/promo/breaker.json -o demo/build/breaker.svg
+	.venv/bin/drawspec render demo/promo/breaker.json --profile standalone -o demo/build/breaker-plain.svg
+	.venv/bin/drawspec render demo/promo/breaker.json --profile standalone --theme blueprint -o demo/build/breaker-blueprint.svg
+	for b in acme nova; do \
+	  .venv/bin/drawspec theme from demo/promo/$$b.css -o demo/build/$$b.toml 2>/dev/null; \
+	  .venv/bin/drawspec render demo/promo/breaker.json --profile standalone --theme demo/build/$$b.toml -o demo/build/breaker-$$b.svg; \
+	done
+	.venv/bin/drawspec render docs/reference/sequence-terminal.json --format text -o demo/build/sequence.txt
+	n=$$(.venv/bin/drawspec kinds | wc -l); \
+	node demo/promo.cjs demo/storyboard.json --out demo/demo --gif-width 720 --gif-fps 8 \
+	  --var kinds=$$n --var kinds_more=$$((n - 6)) --var kinds_outro=$$((n - 5))
