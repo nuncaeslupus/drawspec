@@ -69,13 +69,40 @@
    "type": "split",
    "dur": 7.5,
    "title": "Describe it. Get a clean SVG.",
-   "file": "door.drawspec.json",
-   "code": "promo/door.json",
-   "cmd": "drawspec render door.drawspec.json",
-   "result": "build/door.svg",
-   "codeW": 640,
+   "file": "breaker.drawspec.json",
+   "code": "promo/breaker.json",
+   "cmd": "drawspec render breaker.drawspec.json",
+   "result": "build/breaker.svg",
+   "codeW": 660,
    "caption": "Bad input? <b>validate</b> says exactly which field is wrong.",
-   "fontSize": 17
+   "fontSize": 15.5
+  },
+  {
+   "type": "gallery",
+   "dur": 5.5,
+   "cols": 4,
+   "every": 0.25,
+   "title": "Adapt it to your brand.",
+   "items": [
+    {
+     "result": "build/breaker-plain.svg",
+     "label": "default"
+    },
+    {
+     "result": "build/breaker-blueprint.svg",
+     "label": "--theme blueprint"
+    },
+    {
+     "result": "build/breaker-acme.svg",
+     "label": "from acme.css"
+    },
+    {
+     "result": "build/breaker-nova.svg",
+     "label": "from nova.css"
+    }
+   ],
+   "caption": "Or match your website: <b>drawspec theme from</b> your CSS.",
+   "ratio": 1.1
   },
   {
    "type": "stack",
@@ -119,6 +146,64 @@
      "result": "../docs/gallery/mindmap-offsite.svg"
     }
    ]
+  },
+  {
+   "type": "gallery",
+   "dur": 5.5,
+   "cols": 4,
+   "every": 0.15,
+   "title": "Even the ones you did not expect.",
+   "items": [
+    {
+     "result": "../docs/gallery/clock-journey.svg",
+     "label": "clock"
+    },
+    {
+     "result": "../docs/gallery/packet-ipv4.svg",
+     "label": "packet"
+    },
+    {
+     "result": "../docs/gallery/railroad-cli.svg",
+     "label": "railroad"
+    },
+    {
+     "result": "../docs/gallery/neuralnet-inception.svg",
+     "label": "neuralnet"
+    },
+    {
+     "result": "../docs/gallery/familytree-clinic.svg",
+     "label": "familytree"
+    },
+    {
+     "result": "../docs/gallery/wardley-council-service.svg",
+     "label": "wardley"
+    },
+    {
+     "result": "../docs/gallery/chat-family.svg",
+     "label": "chat"
+    },
+    {
+     "result": "../docs/gallery/gitgraph-gitflow.svg",
+     "label": "gitgraph"
+    },
+    {
+     "result": "../docs/gallery/timing-i2c.svg",
+     "label": "timing"
+    },
+    {
+     "result": "../docs/gallery/automaton-divisible-by-three.svg",
+     "label": "automaton"
+    },
+    {
+     "result": "../docs/gallery/coverage-campus-hex.svg",
+     "label": "coverage"
+    },
+    {
+     "result": "../docs/gallery/balloons-cafe.svg",
+     "label": "balloons"
+    }
+   ],
+   "ratio": 0.62
   },
   {
    "type": "outro",
