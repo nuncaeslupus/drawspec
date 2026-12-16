@@ -249,6 +249,7 @@ jobs:
     if: needs.tag.outputs.tag != ''
     runs-on: ubuntu-latest
     permissions:
+      actions: write # start demo.yml after the release
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -266,3 +267,8 @@ jobs:
           gh release create "${RELEASE_TAG}" dist/* \
             --title "${RELEASE_TAG}" \
             --notes "See [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md)."
+      - name: Re-record the README demo GIF
+        # A release made with GITHUB_TOKEN fires no `release` event, so start demo.yml directly.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run demo.yml --repo "$GITHUB_REPOSITORY" --ref main
