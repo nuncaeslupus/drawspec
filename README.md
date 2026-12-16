@@ -35,6 +35,8 @@ pip install drawspec
 drawspec render diagram.json -o diagram.svg
 ```
 
+<p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/demo/demo.gif" alt="drawspec refusing a coordinate and a dangling edge with errors that name each field, then rendering the fixed diagram in the terminal" width="820"></p>
+
 **[Browse the gallery: more than 30 kinds, drawn →](https://nuncaeslupus.github.io/drawspec/docs/gallery/)**
 
 **[Try it in the browser, nothing to install: the playground →](https://nuncaeslupus.github.io/drawspec/docs/playground/)**

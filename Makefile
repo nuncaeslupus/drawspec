@@ -2,7 +2,7 @@ ARSENAL_REPO    ?= https://github.com/nuncaeslupus/claude-arsenal.git
 ARSENAL_REF     ?= v0.23.1
 ARSENAL_PLUGINS ?= all
 
-.PHONY: help sync build lint format test schema docs gallery readme hero compare clean update-skills pyodide-check playground editor
+.PHONY: help sync build lint format test schema docs gallery readme hero compare clean update-skills pyodide-check playground editor demo
 
 help:  ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -71,3 +71,8 @@ update-skills:  ## vendor claude-arsenal skills into .claude/skills (for CC web)
 	@tmp=$$(mktemp -d); trap 'rm -rf $$tmp' EXIT; \
 	git clone --depth 1 --branch $(ARSENAL_REF) $(ARSENAL_REPO) $$tmp >/dev/null 2>&1 && \
 	bash $$tmp/scripts/vendor-skills.sh --src $$tmp --dest .claude/skills --plugins $(ARSENAL_PLUGINS)
+
+demo:  ## record the README demo GIF, demo/demo.gif (needs vhs, ttyd, ffmpeg)
+	uv sync --quiet
+	PATH="$(CURDIR)/.venv/bin:$$PATH" vhs demo/demo.tape
+	rm -f demo/nightly.svg
