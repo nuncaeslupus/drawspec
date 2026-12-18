@@ -240,6 +240,19 @@ polarity = "+-"
 # style, set once for a report: the shares are the same either way.
 shape = "pie"
 
+[sketch]
+# A hand-drawn look for the whole drawing: one rough line per stroke, fills painted
+# a little off the lines, a handwritten face. Off here; the bundled `sketch` theme,
+# a document's "sketch": true or --sketch turns it on over any theme.
+on = false
+roughness = 0.6     # 0 to 2: 0.5 neat, 1 loose, 2 on the train
+line = "rough"      # or "ink" (a filled outline that swells like pen pressure)
+repass = 0.8        # the chance a stroke is partly gone over again; 0 for never
+repass_min = 40     # strokes shorter than this (user units) are never gone over
+fill = "hachure"    # what a solid fill becomes; or "paint" (one coat, ragged edge)
+hachure_gap = 5.0   # user units between hachure strokes
+# No seed here: a fresh one per render, pinned with --seed or the document's sketch.
+
 [mindmap]
 # A twig or a leaf sits on a line, its branch line running on under its words,
 # the mind-map convention; true boxes them like the main branches. Lines thin

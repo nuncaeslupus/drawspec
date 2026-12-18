@@ -28,6 +28,7 @@ downstream symptom.
 
 from __future__ import annotations
 
+import secrets
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
@@ -35,15 +36,15 @@ from typing import Any, Final
 
 from drawspec.clearance import cleared
 from drawspec.emit import check_embedding_safety, emit, namespace_for
-from drawspec.errors import DrawspecError, EmitError, FitError
+from drawspec.errors import DrawspecError, EmitError, FitError, ThemeError
 from drawspec.geometry import fit
 from drawspec.kinds import TEXT_KINDS, scene_for, text_for
 from drawspec.scene import Scene, moved
-from drawspec.schema import FILES_KINDS, Document, parse_document
+from drawspec.schema import FILES_KINDS, Document, Sketch, parse_document
 from drawspec.sheet import Sheet, around
 from drawspec.text.measure import TextMeasurer
 from drawspec.textgrid import CHARSETS, default_width
-from drawspec.theme import Theme, load_theme
+from drawspec.theme import MAX_SEED, SketchConfig, Theme, load_theme
 from drawspec.variants import BASE_NAME, check_names, merged
 
 
@@ -71,6 +72,9 @@ def render(
             each element drawn for a node or edge, for a script to highlight. Off
             by default; the drawing is the same either way.
 
+    A sketched drawing (`[sketch] on`, or the document's `sketch`) draws a fresh
+    seed unless the document gives one; see `sketch_config`.
+
     Raises:
         DocumentError: the document violates the schema, with the offending
             field's JSON pointer.
@@ -96,8 +100,9 @@ def render_document(
         check_names(list(variants))
     drawing, fitted, sheet = _drawn(document, theme, profile)
     links = dict(document.links)
+    sketch = sketch_config(fitted, document)
     if not variants:
-        return emit(drawing, fitted, profile, sheet=sheet, items=items, links=links)
+        return emit(drawing, fitted, profile, sheet=sheet, items=items, links=links, sketch=sketch)
 
     # Every theme is drawn under the base's namespace and with patterns named by
     # use, so the drawings can differ only in paint — which `merged` checks.
@@ -115,11 +120,17 @@ def render_document(
                 ordinal=True,
                 items=items,
                 links=links,
+                sketch=sketch,
             ),
         )
     ]
     for name, source in variants.items():
         other, other_theme, other_sheet = _drawn(document, source, profile)
+        if other_theme.sketch != fitted.sketch or other_theme.font != fitted.font:
+            raise ThemeError(
+                f"variant {name!r}: its [sketch] or [font] differs from the base theme's. "
+                f"Variants differ only in colour; a sketch and its faces are the drawing's."
+            )
         svg = emit(
             other,
             other_theme,
@@ -129,6 +140,7 @@ def render_document(
             ordinal=True,
             items=items,
             links=links,
+            sketch=sketch,
         )
         drawings.append((name, other_theme, svg))
     svg = merged(drawings, namespace)
@@ -143,11 +155,53 @@ def render_document(
     return svg
 
 
+def with_sketch(document: Document, on: bool | None = None, seed: int | None = None) -> Document:
+    """`document` with a caller's `--sketch` and `--seed` over its own `sketch`.
+
+    The caller's word wins: it is applied to the document, which wins over the
+    theme. None leaves each as the document has it.
+    """
+    if on is None and seed is None:
+        return document
+    current = document.sketch or Sketch(on=None)
+    return replace(
+        document,
+        sketch=replace(
+            current,
+            on=current.on if on is None else on,
+            seed=current.seed if seed is None else seed,
+        ),
+    )
+
+
+def sketched(theme: Theme, document: Document) -> Theme:
+    """`theme`, sketched or not as the document's `sketch` says."""
+    on = document.sketch.on if document.sketch is not None else None
+    if on is None or on == theme.sketch.on:
+        return theme
+    return replace(theme, sketch=replace(theme.sketch, on=on))
+
+
+def sketch_config(theme: Theme, document: Document) -> SketchConfig | None:
+    """What this render sketches with, or None when it is not sketched.
+
+    The seed is the document's (or `--seed`'s, which the CLI writes there), else a
+    fresh one: two renders of one document are two drawings of it. The seed used
+    is written on the SVG root, so a drawing can be reproduced.
+    """
+    if not theme.sketch.on:
+        return None
+    seed = document.sketch.seed if document.sketch is not None else None
+    return SketchConfig(theme.sketch, secrets.randbelow(MAX_SEED + 1) if seed is None else seed)
+
+
 def _drawn(
     document: Document, theme: Theme | str | Path | None, profile: str
 ) -> tuple[Scene, Theme, Sheet | None]:
     """The finished drawing, the theme it fitted at, and its sheet, if any."""
-    resolved = load_theme(theme if theme is not None else (document.theme or None))
+    resolved = sketched(
+        load_theme(theme if theme is not None else (document.theme or None)), document
+    )
     if document.width:
         # The document may override the canvas width and nothing else: width is
         # binding, because a build renders one document at several widths. It is

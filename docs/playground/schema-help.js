@@ -184,6 +184,7 @@ export function typeLabel(schema, node) {
   if (!n) return "";
   if (n.const !== undefined) return JSON.stringify(n.const);
   if (n.enum) return n.enum.map((v) => JSON.stringify(v)).join(" | ");
+  if (n.anyOf) return n.anyOf.map((b) => (b.$ref ? "object" : typeLabel(schema, b))).join(" | ");
   if (n.type === "array") {
     const item = deref(schema, n.items);
     const inner = n.items?.$ref ? "object" : typeLabel(schema, item) || "any";
@@ -199,7 +200,7 @@ const valueText = (schema, node) => {
   if (n?.type === "string") return '""';
   if (n?.type === "array") return "[]";
   if (n?.type === "object") return "{}";
-  if (n?.type === "boolean") return "true";
+  if (n?.type === "boolean" || n?.anyOf?.[0]?.type === "boolean") return "true";
   if (n?.const !== undefined) return JSON.stringify(n.const);
   return "";
 };
@@ -243,7 +244,7 @@ export function complete(schema, text, pos) {
   const slot = at.place === "item" ? container.items : container.properties?.[at.key];
   const node = deref(schema, slot);
   if (!node) return null;
-  const values = node.enum ?? (node.const !== undefined ? [node.const] : node.type === "boolean" ? [true, false] : null);
+  const values = node.enum ?? (node.const !== undefined ? [node.const] : node.type === "boolean" || node.anyOf?.[0]?.type === "boolean" ? [true, false] : null);
   if (values) {
     return {
       from: at.from,

@@ -61,6 +61,11 @@ _JSON_TYPES: Final[dict[str, type | tuple[type, ...]]] = {
 
 def _check_type(value: object, spec: FieldSpec, pointer: str, found: list[Violation]) -> bool:
     expected = _JSON_TYPES[spec.kind]
+    if spec.or_ref and not isinstance(value, bool):
+        found.append(
+            Violation(pointer, f"expected {spec.kind} or object, got {type(value).__name__}")
+        )
+        return False
     # `True` is an `int` in Python but not a number in JSON, and a document that
     # says `width = true` should hear about it.
     if isinstance(value, bool) is not (spec.kind == "boolean"):
@@ -122,6 +127,9 @@ def _check_string(value: str, pointer: str, found: list[Violation]) -> None:
 
 
 def _check_field(value: object, spec: FieldSpec, pointer: str, found: list[Violation]) -> None:
+    if spec.or_ref and isinstance(value, dict):
+        _check_object(value, OBJECTS[spec.or_ref], pointer, found)
+        return
     if not _check_type(value, spec, pointer, found):
         return
 

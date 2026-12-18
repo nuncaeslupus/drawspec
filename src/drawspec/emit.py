@@ -52,7 +52,7 @@ from drawspec.scene import (
     TextRun,
 )
 from drawspec.sheet import Palette, Sheet
-from drawspec.theme import EdgeRole, NodeRole, Theme, load_theme
+from drawspec.theme import EdgeRole, NodeRole, SketchConfig, Theme, load_theme
 
 #: The two embedding profiles, per specification §1.
 PROFILES: Final = ("inline", "standalone")
@@ -646,6 +646,7 @@ def emit(
     ordinal: bool = False,
     items: bool = False,
     links: Mapping[str, str] | None = None,
+    sketch: SketchConfig | None = None,
 ) -> str:
     """Serialise `scene` to SVG under `profile`, styled by `theme`.
 
@@ -658,6 +659,8 @@ def emit(
     so the SVG is otherwise unchanged.
     `links` maps an item's key to its `link` (`Document.links`): each element
     drawn for that item is wrapped in an `<a href>` to it, with or without `items`.
+    `sketch` draws the scene by hand with that seed (see `drawspec.sketch`); None,
+    the default, is the exact drawing.
 
     Raises:
         EmitError: a primitive names a role the theme does not declare, or the
@@ -700,6 +703,10 @@ def emit(
         # drawing states its own size.
         root += [("width", format_number(box_width)), ("height", format_number(box_height))]
     root.append(("role", "img"))
+    if sketch is not None:
+        # A sketch is random unless seeded, so the seed it drew is kept: a bug
+        # report, or a drawing someone liked, can then be drawn again.
+        root.append(("data-ds-seed", str(sketch.seed)))
 
     labels = []
     if scene.title:

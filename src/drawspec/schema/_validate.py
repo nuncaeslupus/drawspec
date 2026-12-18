@@ -71,6 +71,7 @@ from drawspec.schema._model import (
     Node,
     Position,
     Series,
+    Sketch,
     Span,
     Violation,
     Waypoint,
@@ -84,6 +85,7 @@ from drawspec.schema.kind_railroad import (
 from drawspec.schema.kind_sunburst import (
     _sunburst_too_deep,
 )
+from drawspec.theme import MAX_SEED
 
 
 def validate_document(document: Mapping[str, Any]) -> tuple[Violation, ...]:
@@ -128,6 +130,7 @@ def validate_document(document: Mapping[str, Any]) -> tuple[Violation, ...]:
             return tuple(found)
 
     _check_object(document, fields_for(kind), "", found)
+    found += _sketch_violations(document.get("sketch"))
 
     version = document.get("version")
     if isinstance(version, int) and not isinstance(version, bool) and version != DOCUMENT_VERSION:
@@ -1213,7 +1216,26 @@ def parse_document(document: Mapping[str, Any]) -> Document:
 
     built = _built(document)
     links = _links(document, built.kind)
-    return replace(built, links=links) if links else built
+    if links:
+        built = replace(built, links=links)
+    sketch = document.get("sketch")
+    if sketch is None:
+        return built
+    return replace(built, sketch=_sketch(sketch))
+
+
+def _sketch_violations(value: object) -> list[Violation]:
+    """The seed's range, which a field table cannot say."""
+    seed = value.get("seed") if isinstance(value, dict) else None
+    if isinstance(seed, int) and not isinstance(seed, bool) and not 0 <= seed <= MAX_SEED:
+        return [Violation("/sketch/seed", f"must be from 0 to {MAX_SEED}, got {seed}")]
+    return []
+
+
+def _sketch(value: bool | Mapping[str, Any]) -> Sketch:
+    if isinstance(value, bool):
+        return Sketch(on=value)
+    return Sketch(on=bool(value.get("on", True)), seed=value.get("seed"))
 
 
 def _built(document: Mapping[str, Any]) -> Document:

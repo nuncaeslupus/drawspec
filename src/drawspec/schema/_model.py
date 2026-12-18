@@ -1052,6 +1052,17 @@ class Series:
 
 
 @dataclass(frozen=True)
+class Sketch:
+    """A document's `sketch`: `true`, `false`, or `{"seed": 7}`, over the theme's `[sketch] on`."""
+
+    on: bool | None = True
+    """None leaves it to the theme's `[sketch] on` (a bare `--seed`)."""
+
+    seed: int | None = None
+    """None draws a fresh seed for each render."""
+
+
+@dataclass(frozen=True)
 class Document:
     """A validated document. Every field the author may write, and none they may not."""
 
@@ -1429,6 +1440,9 @@ class Document:
 
     links: tuple[tuple[str, str], ...] = ()
     """Each linked item's key (`scene.Item.key`) and its `link`, in document order."""
+
+    sketch: Sketch | None = None
+    """The document's `sketch` switch and options; None when it says nothing."""
 
     @property
     def family(self) -> str:
