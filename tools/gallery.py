@@ -215,6 +215,7 @@ def page(entries: Sequence[Entry], profile: str) -> str:
 <meta charset="utf-8">
 <title>drawspec gallery — {escape(profile)}</title>
 <link rel="icon" href="{logo}">
+<link rel="stylesheet" href="../fonts/hand/faces.css">
 <style>
   body {{ font: 15px/1.5 system-ui, sans-serif; color: #1a1a1a; background: #fff;
          margin: 0 auto; max-width: 760px; padding: 2rem 1rem 6rem; }}

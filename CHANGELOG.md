@@ -12,6 +12,17 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- `sketch`: a hand-drawn look for every kind. `"sketch": true` (or `{"seed": 7}`),
+  `render --sketch --seed N`, MCP `sketch`/`seed`, or the bundled `sketch` theme. One
+  rough line per stroke with occasional partial re-passes, fills (`hachure` or
+  `paint`) laid down off the lines and always under them, shared edges drawn once,
+  scribbled dots, and Shantell Sans and Comic Mono bundled (145 kB) and measured.
+  A theme's `[sketch]` table sets roughness, line (`rough`/`ink`), re-passes and
+  fill. Random per render with the seed on the root as `data-ds-seed`; seed 0
+  wherever output is committed (`build`, the Action, pre-commit, the Markdown,
+  MkDocs, Sphinx and pandoc plugins, the gallery). A standalone SVG embeds a subset
+  of the faces it uses. Spec: `docs/proposals/sketch.md`.
+
 - Security tooling: ruff's bandit rules (`S`) are enforced, and a hypothesis fuzz test
   (`tests/test_fuzz_document.py`) throws garbled documents at the loader and validator.
 - Repository hygiene: an OpenSSF Scorecard workflow, build-provenance attestation for

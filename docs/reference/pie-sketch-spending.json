@@ -1,0 +1,46 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "pie",
+  "title": "Where the money goes, sketched",
+  "description": "\"sketch\": true over the default theme: pattern fills keep their patterns with a painted edge, shared radii are drawn once, and the dashed slice leaves its radius to its solid neighbour.",
+  "unit": "%",
+  "parts": [
+    {
+      "text": "Social protection",
+      "amount": 27
+    },
+    {
+      "text": "Health",
+      "amount": 20
+    },
+    {
+      "text": "Education",
+      "amount": 10
+    },
+    {
+      "text": "Debt interest",
+      "amount": 8
+    },
+    {
+      "text": "Defence",
+      "amount": 5
+    },
+    {
+      "text": "Transport",
+      "amount": 4
+    },
+    {
+      "text": "Public order and safety",
+      "amount": 4
+    },
+    {
+      "text": "Everything else",
+      "amount": 22,
+      "role": "note"
+    }
+  ],
+  "sketch": {
+    "seed": 3
+  }
+}

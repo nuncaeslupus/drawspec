@@ -255,3 +255,11 @@ def test_agents_md_lists_the_roles_the_theme_actually_declares() -> None:
     text = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(encoding="utf-8")
     for role in (*NODE_ROLES, *EDGE_ROLES):
         assert f"`{role}`" in text, f"AGENTS.md never names the role {role!r}"
+
+
+def test_docs_mention_sketch() -> None:
+    """The format, the guide and AGENTS.md name the `sketch` field; the theme page its table."""
+    root = Path(__file__).resolve().parents[1]
+    for page in ("docs/format.md", "docs/guide.md", "AGENTS.md", "README.md", "llms.txt"):
+        assert "sketch" in (root / page).read_text(encoding="utf-8"), page
+    assert "### `[sketch]`" in (root / "docs" / "theme.md").read_text(encoding="utf-8")

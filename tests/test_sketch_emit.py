@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 from drawspec import render
-from drawspec.emit import emit
+from drawspec.emit import _Sides, emit
 from drawspec.scene import Rect, Scene
 from drawspec.theme import SketchConfig, SketchStyle, load_theme
 
@@ -109,3 +109,11 @@ def test_sketch_ink_line_is_filled_outlines() -> None:
     svg = emit(scene, load_theme(), sketch=config)
     assert "stroke-linecap" not in svg
     assert svg.count('stroke="none"') == 4  # four sides drawn as filled outlines
+
+
+def test_a_shared_side_is_matched_across_a_rounding_boundary() -> None:
+    # Pyodide's libm can put one end a hair either side of a grid boundary.
+    sides = _Sides()
+    sides.add((10.05 - 1e-12, 20.0), (30.0, 40.0))
+    assert sides.has((30.0, 40.0), (10.05 + 1e-12, 20.0))
+    assert not sides.has((30.0, 40.0), (10.2, 20.0))

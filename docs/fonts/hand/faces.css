@@ -1,0 +1,6 @@
+/* The sketch look's handwritten faces, for pages that show inline sketched SVG.
+   Copies of src/drawspec/fonts/hand/ (tests/test_sketch_fonts.py keeps them equal). */
+@font-face { font-family: "Shantell Sans"; font-weight: 400; font-display: swap; src: url("shantell.ttf") format("truetype"); }
+@font-face { font-family: "Shantell Sans"; font-weight: 700; font-display: swap; src: url("shantell-bold.ttf") format("truetype"); }
+@font-face { font-family: "Comic Mono"; font-weight: 400; font-display: swap; src: url("comic-mono.ttf") format("truetype"); }
+@font-face { font-family: "Comic Mono"; font-weight: 700; font-display: swap; src: url("comic-mono-bold.ttf") format("truetype"); }
