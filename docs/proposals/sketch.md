@@ -1,6 +1,6 @@
 # Proposal: `sketch`: a hand-drawn look for every kind
 
-Status: **proposed**, round 5; nearly all decisions taken (end of this file). Round 3. Round 3 feedback (2026-12-18): round 2's roughness 1 is
+Status: **proposed**, round 6; nearly all decisions taken (end of this file). Round 3. Round 3 feedback (2026-12-18): round 2's roughness 1 is
 about right but the default should be gentler, with room to choose; diamonds too
 "hand-made"; keep `ink`; try a close double line; fills more irregular; more faces and a
 handwritten mono. Round 2 came after the owner's first feedback (2026-12-18: font too
@@ -24,7 +24,13 @@ not in any kind's code, so all 50 kinds get it at once and new kinds get it free
 ## Mockups
 
 Made with a throwaway prototype of the pass below (`/tmp`, not committed), over the
-gallery's own reference documents, rendered to PNG with resvg. Round 5:
+gallery's own reference documents, rendered to PNG with resvg. Round 6:
+
+- `round6-1-repass.png`: re-passes more often and longer, never on short strokes.
+- `round6-2-paint.png`: `paint` fills (one flat coat, ragged edge) on pie, bars, venn;
+  pie with hachure, whose pattern fills get the same ragged edge.
+
+Round 5:
 
 - `round5-1-repass.png`: rough 0.6 with occasional re-passes; more re-passes; a mindmap
   whose bold branches get more; none, for comparison.
@@ -101,11 +107,12 @@ half its radius wide, slightly squashed and lopsided, with the ring (if any) a r
 around it (`round5-4`).
 
 **Re-passes.** Now and then a stroke is gone over again for part of its length, as a pen
-does: a second, slightly thinner line beside the first on a stretch of 20–50 % of it,
+does: a second, slightly thinner line beside the first on a stretch of 35–70 % of it,
 diverging by up to ~1.8 units in the middle and rejoining at its ends, so that stretch
-reads bolder (`round5-1`). `repass` is the chance per stroke (default 0.5); a bold stroke
-(width ≥ 2.2: terminals, emphasis, mindmap branches) is 2.5× as likely to get one, over
-35–80 % of its length, sometimes twice. This replaces round 3–4's `double` style, which
+reads bolder (`round6-1`). `repass` is the chance per stroke (default 0.8); strokes
+shorter than `repass_min` (40 units) never get one. A bold stroke (width ≥ 2.2:
+terminals, emphasis, mindmap branches) is more likely to get one, over 50–90 % of its
+length, sometimes twice. This replaces round 3–4's `double` style, which
 doubled every line.
 
 Two line styles (`line`):
@@ -133,12 +140,14 @@ dotted. This needs a first pass over the scene to collect the solid edges.
 
 ### Fills
 
-**Off the lines.** No fill sits exactly inside its outline. Pattern fills (`dots`,
-`hatch`, `grid`, `cross`), and container washes, are laid down as their own shape: the
-outline resampled and each point moved by a slow, uneven 2-D displacement (a small drift
-plus two low-frequency waves with random phase), scaled to the shape (15 % of its smaller
-side, at most 5 units), so they spill past the line in places and stop short in others.
-Pattern fills keep their patterns, because they are what tells marks apart in greyscale.
+**Painted, not traced.** No fill sits exactly inside its outline. Pattern fills (`dots`,
+`hatch`, `grid`, `cross`), container washes and `paint` fills are one flat coat whose
+edge is painted by hand: the outline resampled every 2.5 units and each point pushed
+along its normal by a sum of a slow wave, a faster one and smoothed noise, so the paint
+runs over the line in places and stops short in others, with a ragged rim but no gaps
+and no overlaps (`round6-2`). The amount scales with the shape (16 % of its smaller side
+plus 1, at most 6 units). Pattern fills keep their patterns, because they are what tells
+marks apart in greyscale.
 
 `fill` chooses what a **solid** becomes:
 
@@ -147,11 +156,8 @@ Pattern fills keep their patterns, because they are what tells marks apart in gr
   loader checks the two differ in direction, so the greyscale invariant
   (`docs/theme.md`) still holds. Only shapes over ~14 units and opaque; container washes
   and small dots stay flat.
-- **`brush`**: painted, badly: broad strokes (5–11 units wide, by the shape's size) at
-  a random slant, each starting and stopping a little outside or inside the outline, at
-  78 % opacity so overlaps show darker and gaps show the page (`round5-2`). Pattern fills
-  are painted with their pattern as the brush. This replaces round 2–4's `offset` (a
-  displaced flat fill).
+- **`paint`**: one flat coat of the colour with a ragged, hand-painted edge
+  (`round6-2`). Round 5's `brush` (broad overlapping strokes with gaps) was turned down.
 
 ### Randomness and seeds
 
@@ -237,8 +243,9 @@ sketched:
 on = true
 roughness = 0.6     # 0–2; 0.5 neat, 1 loose, 2 on the train
 line = "rough"      # or "ink" (pen pressure)
-repass = 0.5        # chance a stroke is partly gone over again; 0 for never
-fill = "hachure"    # or "brush" (painted with broad strokes)
+repass = 0.8        # chance a stroke is partly gone over again; 0 for never
+repass_min = 40     # strokes shorter than this (user units) are never re-passed
+fill = "hachure"    # or "paint" (flat coat, ragged edge)
 hachure_gap = 5.0   # user units between fill strokes
 # seed: none here. A fresh one per render; pin it with --seed or the document.
 ```
@@ -283,15 +290,13 @@ Taken by the owner (2026-12-18):
 - Face: **Shantell Sans**; mono: **Comic Mono** (MIT, its licence in `fonts/LICENSE`).
 - Line: `rough` by default, with occasional partial re-passes (more on bold strokes);
   `ink` available.
-- Solid fills: `hachure` by default; `brush` available.
+- Solid fills: `hachure` by default; `paint` available.
+- Re-passes: frequent and long (0.8), never on strokes under 40 units.
 - `"sketch": true` (and `--sketch`) works on top of any theme; there is also a bundled
   `sketch` theme.
 - Standalone SVG embeds a subset `@font-face` of the faces it uses.
 - Random by default with a seed for tests and committed output; shared edges drawn once,
   solid over dashed; filled dots hand-scribbled.
 
-Still open:
-
-1. **Re-pass amount:** 0.5 (recommended) or more (`round5-1`, top right).
-2. **Brush:** keep `hachure` as the default and `brush` as the option, or swap them now
-   that brush is drawn (`round5-2`)?
+Still open: only whether `paint`'s ragged edge in `round6-2` is right; the amount is one
+constant.
