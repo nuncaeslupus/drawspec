@@ -22,7 +22,8 @@ CALM = SketchConfig(SketchStyle(on=True, repass=0), seed=0)
 
 
 def _reference(name: str) -> dict[str, object]:
-    return json.loads((REFERENCE / f"{name}.json").read_text(encoding="utf-8"))
+    loaded: dict[str, object] = json.loads((REFERENCE / f"{name}.json").read_text(encoding="utf-8"))
+    return loaded
 
 
 def _elements(svg: str) -> list[str]:
