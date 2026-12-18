@@ -70,8 +70,9 @@ def max_displacement(roughness: float) -> float:
 
 
 def max_reach(roughness: float) -> float:
-    """How far ink may reach past the exact drawing: a line, and a re-pass on it."""
-    return max_displacement(roughness) + REPASS_WIDE
+    """How far ink may reach past the exact drawing: a line and a re-pass on it, or
+    a painted edge, whichever is further."""
+    return max(max_displacement(roughness) + REPASS_WIDE, PAINT_MAX)
 
 
 # ---------------------------------------------------------------------------
@@ -146,7 +147,9 @@ def strokes(points: Sequence[Point], *, closed: bool, split: bool = True) -> lis
     return runs
 
 
-def _resample(run: Sequence[Point]) -> tuple[list[Point], list[Point], list[float]]:
+def _resample(
+    run: Sequence[Point], step: float = STEP
+) -> tuple[list[Point], list[Point], list[float]]:
     """Points every `STEP` units or less, keeping every vertex; their normals and
     their distance along the run."""
     points: list[Point] = [run[0]]
@@ -154,9 +157,9 @@ def _resample(run: Sequence[Point]) -> tuple[list[Point], list[Point], list[floa
     along = [0.0]
     for a, b in pairwise(run):
         d = math.dist(a, b)
-        pieces = max(1, math.ceil(d / STEP))
-        for step in range(1, pieces + 1):
-            t = step / pieces
+        pieces = max(1, math.ceil(d / step))
+        for piece in range(1, pieces + 1):
+            t = piece / pieces
             points.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
             along.append(along[-1] + d / pieces)
     for index in range(len(points)):
@@ -209,12 +212,10 @@ def rough_stroke(run: Sequence[Point], roughness: float, rand: random.Random) ->
         offset = amplitude * wobble / 1.4 + sag * math.sin(math.pi * t)
         out.append((x + nx * offset, y + ny * offset))
     reach = OVERSHOOT * roughness * min(1.0, total / 30)
-    for end, (inner, outer) in enumerate(((1, 0), (-2, -1))):
+    ends = ((1, 0, run[0], run[1]), (-2, -1, run[-2], run[-1]))
+    for inner, outer, first, second in ends:
         a, b = out[inner], out[outer]
-        if not _axis_aligned(run[0], run[1]) if end == 0 else not _axis_aligned(run[-2], run[-1]):
-            scale = reach / 3
-        else:
-            scale = reach
+        scale = reach if _axis_aligned(first, second) else reach / 3
         ux, uy = _unit(a, b)
         extra = rand.uniform(-0.3, 1.0) * scale
         out[outer] = (b[0] + ux * extra, b[1] + uy * extra)
@@ -238,7 +239,9 @@ def rough_loop(
     if max(rx, ry) < 12:
         rx *= 1 + rand.uniform(-0.12, 0.12)
         ry *= 1 + rand.uniform(-0.12, 0.12)
-    tilt = rand.uniform(-0.15, 0.15)
+    # Tilted by at most half a roughness at the far end, so a long flat ellipse
+    # stays inside the reach `max_reach` allows.
+    tilt = rand.uniform(-1, 1) * min(0.15, 0.5 * roughness / max(rx, ry))
     start = rand.uniform(0, math.tau)
     overrun = rand.uniform(0.15, 0.4)
     sweep = math.tau + overrun
@@ -379,6 +382,129 @@ def dot_scribble(
 
 
 # ---------------------------------------------------------------------------
+# Fills
+# ---------------------------------------------------------------------------
+
+#: Hachure runs down to the right (in SVG's y-down coordinates), the other way
+#: from the `hatch` pattern's strokes, so a hachured solid and a hatched mark
+#: still differ in greyscale.
+HACHURE_ANGLE: Final = math.radians(41)
+
+#: Shapes whose smaller side is at most this are never hachured: painted instead.
+HACHURE_MIN: Final = 14.0
+
+#: Units between the points a painted edge is resampled at.
+PAINT_STEP: Final = 2.5
+
+#: Interior angles sharper than this (a thin pie slice's tip) fade the paint's
+#: displacement out, so it makes no spike or notch there.
+PAINT_SHARP: Final = math.radians(72)
+
+#: The most a painted edge strays from the outline, in units.
+PAINT_MAX: Final = 4.5
+
+
+def paint_amount(width: float, height: float) -> float:
+    """How far a painted edge may stray: 9 % of the smaller side plus 1.2, at most 4.5."""
+    return min(PAINT_MAX, 0.09 * min(width, height) + 1.2)
+
+
+def _signed_area(polygon: Sequence[Point]) -> float:
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in pairwise([*polygon, polygon[0]])) / 2
+
+
+def hachure(
+    polygon: Sequence[Point], gap: float, roughness: float, rand: random.Random
+) -> list[list[Point]]:
+    """Loose parallel strokes across `polygon`, each running a little past it.
+
+    Scan lines at `HACHURE_ANGLE`, `gap` apart, clipped to the polygon (even-odd),
+    each end running past the outline by up to about a unit and a half, then
+    drawn as rough strokes at half the roughness.
+    """
+    pts = _dedupe(polygon)
+    if len(pts) < 3:
+        return []
+    cos_a, sin_a = math.cos(-HACHURE_ANGLE), math.sin(-HACHURE_ANGLE)
+    turned = [(x * cos_a - y * sin_a, x * sin_a + y * cos_a) for x, y in pts]
+    low = min(y for _, y in turned)
+    high = max(y for _, y in turned)
+    lines: list[list[Point]] = []
+    y = low + gap * rand.uniform(0.3, 0.7)
+    while y < high:
+        crossings = sorted(
+            a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+            for a, b in pairwise([*turned, turned[0]])
+            if (a[1] <= y < b[1]) or (b[1] <= y < a[1])
+        )
+        for start, end in zip(crossings[::2], crossings[1::2], strict=False):
+            start -= rand.uniform(-0.3, 1.5)
+            end += rand.uniform(-0.3, 1.5)
+            if end - start < 1:
+                continue
+            line = [(start, y), (end, y)]
+            lines.append([(px * cos_a + py * sin_a, -px * sin_a + py * cos_a) for px, py in line])
+        y += gap * rand.uniform(0.85, 1.15)
+    if not lines:
+        # A gap wider than the shape still leaves one stroke through its middle.
+        middle = (low + high) / 2
+        crossings = sorted(
+            a[0] + (middle - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+            for a, b in pairwise([*turned, turned[0]])
+            if (a[1] <= middle < b[1]) or (b[1] <= middle < a[1])
+        )
+        if len(crossings) >= 2:
+            line = [(crossings[0], middle), (crossings[-1], middle)]
+            lines.append([(px * cos_a + py * sin_a, -px * sin_a + py * cos_a) for px, py in line])
+    return [rough_stroke(line, roughness / 2, rand) for line in lines]
+
+
+def painted(polygon: Sequence[Point], amount: float, rand: random.Random) -> list[Point]:
+    """`polygon`'s outline as a hand paints up to it: wrong over long stretches.
+
+    Resampled every `PAINT_STEP` units and pushed along its normal by two slow
+    waves (one to four periods round the whole outline), a little of a faster
+    one and a trace of noise, balanced so it spills about as often as it misses.
+    Near a corner sharper than `PAINT_SHARP` the push fades out over four
+    amounts, so there is no spike.
+    """
+    pts = _dedupe(polygon)
+    if len(pts) > 2 and math.dist(pts[0], pts[-1]) < 1e-6:
+        pts = pts[:-1]
+    if len(pts) < 3 or amount <= 0:
+        return list(pts)
+    count = len(pts)
+    outward = 1.0 if _signed_area(pts) > 0 else -1.0
+    sharp = [
+        pts[i]
+        for i in range(count)
+        if math.pi - _turn(pts[i - 1], pts[i], pts[(i + 1) % count]) < PAINT_SHARP
+    ]
+    ring = [*pts, pts[0]]
+    samples, _, along = _resample(ring, PAINT_STEP)
+    samples, along = samples[:-1], along[:-1]
+    total = _length(ring)
+    waves = (
+        (0.55, rand.randint(1, 2), rand.uniform(0, math.tau)),
+        (0.3, rand.randint(2, 4), rand.uniform(0, math.tau)),
+        (0.15, rand.randint(7, 11), rand.uniform(0, math.tau)),
+    )
+    out: list[Point] = []
+    size = len(samples)
+    for index, ((x, y), s) in enumerate(zip(samples, along, strict=True)):
+        before, after = samples[index - 1], samples[(index + 1) % size]
+        ux, uy = _unit(before, after)
+        t = s / total
+        push = sum(w * math.sin(math.tau * k * t + phase) for w, k, phase in waves)
+        push += rand.uniform(-0.08, 0.08)
+        fade = min((math.dist((x, y), corner) / (4 * amount) for corner in sharp), default=1.0)
+        offset = amount * max(-1.0, min(1.0, push)) * min(1.0, fade)
+        # The normal (uy, -ux) points out of a counter-clockwise outline in y-down.
+        out.append((x + uy * offset * outward, y - ux * offset * outward))
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Path data
 # ---------------------------------------------------------------------------
 
@@ -419,13 +545,18 @@ def path_data(points: Sequence[Point], *, closed: bool = False) -> str:
 
 __all__ = [
     "BOLD",
+    "HACHURE_ANGLE",
+    "HACHURE_MIN",
     "MERGE_TURN",
     "STEP",
     "Point",
     "dot_scribble",
+    "hachure",
     "ink_outline",
     "max_displacement",
     "max_reach",
+    "paint_amount",
+    "painted",
     "path_data",
     "repass",
     "rng",
