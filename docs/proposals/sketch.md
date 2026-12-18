@@ -1,7 +1,7 @@
 # Proposal: `sketch`: a hand-drawn look for every kind
 
-Status: **proposed**, round 9 (2026-12-18): every decision taken (end of this file),
-waiting on the owner's look at round 9. Owner request (2026-12-18), shaped over seven
+Status: **proposed**, round 10 (2026-12-18): every decision taken (end of this file),
+waiting on the owner's look at round 10. Owner request (2026-12-18), shaped over seven
 rounds of mockups the same day. Size **M**: no layout work; one pass in the emitter, two
 bundled fonts, one theme table and the checks that keep them honest.
 
@@ -21,7 +21,11 @@ not in any kind's code, so all 50 kinds get it at once and new kinds get it free
 ## Mockups
 
 Made with a throwaway prototype of the pass below (`/tmp`, not committed), over the
-gallery's own reference documents, rendered to PNG with resvg. Round 9:
+gallery's own reference documents, rendered to PNG with resvg. Round 10:
+`round10-1-repass.png` (re-passes a bit wider; the pie's rim gets them too),
+`round10-2-kinds.png` (gantt, board, journey, sequence, lanes, states),
+`round10-3-styles.png` (today vs sketch over the brand, blueprint and accent themes).
+Round 9:
 `round9-1-repass.png` (re-passes read as a wider line), `round9-2-paint.png` (paint spills
 as much as it misses; no spikes at sharp corners), `round9-3-mindmap.png` (the sketch
 theme's lighter mindmap taper). Round 8:
@@ -112,14 +116,18 @@ around it (`round5-4`).
 
 **Re-passes.** Now and then a stroke is gone over again for part of its length, as a pen
 does: a second line of the same width, overlapping the first on a stretch of 35–70 % of it and
-drifting up to ~0.55 stroke widths to one side in the middle, so that stretch reads as a
-wider line, like more pen pressure (`round9-1`); about one re-pass in 16 drifts further
+drifting up to ~0.8 stroke widths to one side in the middle, so that stretch reads as a
+wider line, like more pen pressure (`round10-1`); about one re-pass in 16 drifts further
 (~1.4 units) and shows as a separate stroke and rejoining at its ends, so that stretch
 reads bolder (`round6-1`). `repass` is the chance per stroke (default 0.8); strokes
 shorter than `repass_min` (40 units) never get one. A bold stroke (width ≥ 2.2:
 terminals, emphasis, mindmap branches) is more likely to get one, over 50–90 % of its
 length, sometimes twice. This replaces round 3–4's `double` style, which
-doubled every line.
+doubled every line. A curve drawn as many short segments (an arc, a pie's rim)
+counts as one stroke when the segments turn less than ~30° each, so it is long enough
+to get re-passes. Sketch keeps a theme's colours, weights and dash patterns and swaps
+only its faces and scale, so a brand theme made from a style sheet stays recognisable
+(`round10-3`).
 
 Two line styles (`line`):
 
