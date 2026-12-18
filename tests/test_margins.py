@@ -32,8 +32,9 @@ from pathlib import Path
 import pytest
 from clipping import gutters
 
-from drawspec.render import render, render_file
+from drawspec.render import render, render_file, sketch_config, sketched
 from drawspec.schema import load_document
+from drawspec.sketch import max_reach
 from drawspec.theme import load_theme
 
 REFERENCE = Path(__file__).resolve().parent.parent / "docs" / "reference"
@@ -86,6 +87,13 @@ def test_no_reference_drawing_is_framed_tighter_than_the_theme_margin(document: 
         assert blank >= margin, f"{document.stem}: {side} gutter is {blank:.2f}, under {margin}"
 
 
+def _sketch_allowance(path: Path) -> float:
+    """The room a sketched drawing keeps for a line that may stray but did not."""
+    document = load_document(path)
+    config = sketch_config(sketched(load_theme(document.theme or None), document), document)
+    return 0.0 if config is None else max_reach(config.style.roughness)
+
+
 def test_every_reference_drawing_is_framed_by_the_same_margin() -> None:
     """And the ceiling, which is the half that says the margin is *one* number.
 
@@ -97,6 +105,7 @@ def test_every_reference_drawing_is_framed_by_the_same_margin() -> None:
     theme = load_theme()
     tightest = {
         document.stem: min(gutters(render_file(document, profile="standalone")))
+        - _sketch_allowance(document)
         for document in REFERENCES
     }
     worst = max(tightest.values())
