@@ -55,6 +55,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -166,6 +177,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -288,6 +310,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -386,6 +419,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -458,6 +502,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -543,6 +598,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -619,6 +685,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -732,6 +809,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -805,6 +893,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -877,6 +976,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -960,6 +1070,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -1041,6 +1162,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -1128,6 +1260,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -1205,6 +1348,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -1290,6 +1444,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -1389,6 +1554,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -1492,6 +1668,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -1588,6 +1775,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -1698,6 +1896,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -1778,6 +1987,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -1880,6 +2100,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -1977,6 +2208,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -2054,6 +2296,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -2135,6 +2388,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -2229,6 +2493,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -2319,6 +2594,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -2412,6 +2698,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -2496,6 +2793,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -2577,6 +2885,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -2654,6 +2973,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -2737,6 +3067,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -2816,6 +3157,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -2894,6 +3246,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -2976,6 +3339,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -3061,6 +3435,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -3133,6 +3518,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -3229,6 +3625,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -3306,6 +3713,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -3394,6 +3812,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -3486,6 +3915,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -3584,6 +4024,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -3676,6 +4127,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -3756,6 +4218,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -3858,6 +4331,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -3949,6 +4433,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -4036,6 +4531,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -4135,6 +4641,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -4244,6 +4761,17 @@
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
         },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
         "theme": {
           "type": "string",
           "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
@@ -4343,6 +4871,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -4485,6 +5024,17 @@
         "height_binding": {
           "type": "boolean",
           "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
         },
         "theme": {
           "type": "string",
@@ -7895,6 +8445,22 @@
         "name",
         "data"
       ],
+      "additionalProperties": false
+    },
+    "sketch": {
+      "type": "object",
+      "properties": {
+        "on": {
+          "type": "boolean",
+          "description": "Whether the drawing is sketched (default true)."
+        },
+        "seed": {
+          "type": "integer",
+          "description": "Fixes the wobble: the same seed draws the same lines on every machine. Left out, every render is a fresh drawing; the seed it used is on the SVG root as `data-ds-seed`. From 0 to 2147483647.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        }
+      },
       "additionalProperties": false
     },
     "slice": {

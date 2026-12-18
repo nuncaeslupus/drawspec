@@ -168,6 +168,10 @@ class FieldSpec:
     item_ref: str = ""
     """For `array`: the name of the object table each element holds."""
 
+    or_ref: str = ""
+    """For `boolean`: the name of an object table also accepted in its place, for a
+    switch that may carry options (`"sketch": true` or `"sketch": {"seed": 7}`)."""
+
     item_kind: str = ""
     """For `array` of scalars: `string`, or `point` for an [x, y] pair."""
 
@@ -3564,6 +3568,18 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             description="The axis up, read as a measurement — unlike `quadrant`'s.",
         ),
     ),
+    "sketch": (
+        FieldSpec("on", "boolean", description="Whether the drawing is sketched (default true)."),
+        FieldSpec(
+            "seed",
+            "integer",
+            description=(
+                "Fixes the wobble: the same seed draws the same lines on every machine. "
+                "Left out, every render is a fresh drawing; the seed it used is on the "
+                "SVG root as `data-ds-seed`. From 0 to 2147483647."
+            ),
+        ),
+    ),
     "series": (
         FieldSpec(
             "name",
@@ -3651,6 +3667,17 @@ COMMON_FIELDS: Final = (
         "height_binding",
         "boolean",
         description="Makes height a constraint rather than a hint.",
+    ),
+    FieldSpec(
+        "sketch",
+        "boolean",
+        or_ref="sketch",
+        description=(
+            "Draws the diagram by hand: one rough line per stroke, fills painted a little "
+            "off the lines, a handwritten face, over whatever the theme is. `true`, or "
+            '`{"seed": 7}` to draw the same lines every time. How rough, and what a fill '
+            "becomes, are the theme's `[sketch]`."
+        ),
     ),
     FieldSpec(
         "theme",

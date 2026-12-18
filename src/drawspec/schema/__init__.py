@@ -380,6 +380,7 @@ from drawspec.schema._model import (
 )
 from drawspec.schema._model import Key as Key
 from drawspec.schema._model import Mark as Mark
+from drawspec.schema._model import Sketch as Sketch
 from drawspec.schema._model import Span as Span
 from drawspec.schema._model import Task as Task
 from drawspec.schema._model import TaskEvent as TaskEvent

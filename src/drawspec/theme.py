@@ -1447,6 +1447,95 @@ class PieStyle:
         return cls(shape=_choice(mapping.get("shape", defaults.shape), PIE_SHAPES, "[pie] shape"))
 
 
+#: The line styles a sketched drawing may use — see `SketchStyle.line`.
+SKETCH_LINES: Final = ("rough", "ink")
+
+#: What a sketched drawing makes of a solid fill — see `SketchStyle.fill`.
+SKETCH_FILLS: Final = ("hachure", "paint")
+
+#: The keys of `[sketch]`, and of a document's `sketch` object besides its `seed`.
+SKETCH_KEYS: Final = ("on", "roughness", "line", "repass", "repass_min", "fill", "hachure_gap")
+
+#: The largest sketch seed: one 31-bit integer, the same in every runtime.
+MAX_SEED: Final = 2**31 - 1
+
+#: The largest `roughness`: past it a line no longer reads as the shape it outlines.
+MAX_ROUGHNESS: Final = 2.0
+
+
+def _bounded(value: object, where: str, low: float, high: float) -> float:
+    number = _number(value, where, positive=False)
+    if not low <= number <= high:
+        raise ThemeError(f"{where}: expected a number from {low:g} to {high:g}, got {number:g}")
+    return number
+
+
+@dataclass(frozen=True)
+class SketchStyle:
+    """A hand-drawn look: every stroke one rough line, fills painted off the lines.
+
+    The look is the drawing's, not a role's, so it is one table for the whole
+    theme. `on` is false in the default theme, and then nothing else here is
+    read: the SVG is byte for byte what it was before sketching existed. The
+    seed is not here: a theme is shared by every drawing, a seed belongs to one
+    (`--seed`, or the document's `sketch` object). See docs/proposals/sketch.md.
+    """
+
+    on: bool = False
+    roughness: float = 0.6
+    """How far a line strays, 0 to 2: 0.5 neat, 1 loose, 2 on the train."""
+
+    line: str = "rough"
+    """`rough`, a constant-width line, or `ink`, an outline that swells like a pen."""
+
+    repass: float = 0.8
+    """The chance a stroke is partly gone over again, 0 to 1."""
+
+    repass_min: float = 40.0
+    """Strokes shorter than this, in user units, are never gone over again."""
+
+    fill: str = "hachure"
+    """What a solid fill becomes: `hachure` strokes, or `paint`, a flat coat."""
+
+    hachure_gap: float = 5.0
+    """User units between hachure strokes."""
+
+    @classmethod
+    def from_mapping(
+        cls, mapping: Mapping[str, Any], base: SketchStyle | None = None, where: str = "[sketch]"
+    ) -> SketchStyle:
+        """`mapping` over `base` (the defaults when None), every key checked."""
+        _reject_unknown(mapping, SKETCH_KEYS, where)
+        start = base or cls()
+        on = mapping.get("on", start.on)
+        if not isinstance(on, bool):
+            raise ThemeError(f"{where} on: expected true or false, got {on!r}")
+        return cls(
+            on=on,
+            roughness=_bounded(
+                mapping.get("roughness", start.roughness), f"{where} roughness", 0, MAX_ROUGHNESS
+            ),
+            line=_choice(mapping.get("line", start.line), SKETCH_LINES, f"{where} line"),
+            repass=_bounded(mapping.get("repass", start.repass), f"{where} repass", 0, 1),
+            repass_min=_bounded(
+                mapping.get("repass_min", start.repass_min), f"{where} repass_min", 0, 10_000
+            ),
+            fill=_choice(mapping.get("fill", start.fill), SKETCH_FILLS, f"{where} fill"),
+            hachure_gap=_bounded(
+                mapping.get("hachure_gap", start.hachure_gap), f"{where} hachure_gap", 1, 50
+            ),
+        )
+
+
+@dataclass(frozen=True)
+class SketchConfig:
+    """What one render sketches with: the theme's settings, the document's over them,
+    and the seed, chosen once. None of it is consulted when sketching is off."""
+
+    style: SketchStyle
+    seed: int
+
+
 #: How many levels below its centre a mind map's line weights are given for.
 MINDMAP_LEVELS: Final = 3
 
@@ -2519,6 +2608,7 @@ _TOP_LEVEL_KEYS: Final = (
     "argument",
     "familytree",
     "rag",
+    "sketch",
     "role",
     "edge_role",
 )
@@ -2569,6 +2659,7 @@ class Theme:
     familytree: FamilytreeStyle = FamilytreeStyle()
     rag: RagStyle = RagStyle()
     flow: FlowStyle = FlowStyle()
+    sketch: SketchStyle = SketchStyle()
     roles: Mapping[str, NodeRole] = MappingProxyType({})
     edge_roles: Mapping[str, EdgeRole] = MappingProxyType({})
 
@@ -2646,6 +2737,7 @@ class Theme:
             familytree=FamilytreeStyle.from_mapping(_section(mapping, "familytree")),
             rag=RagStyle.from_mapping(_section(mapping, "rag")),
             flow=FlowStyle.from_mapping(_section(mapping, "flow")),
+            sketch=SketchStyle.from_mapping(_section(mapping, "sketch")),
             roles=MappingProxyType(roles),
             edge_roles=MappingProxyType(edge_roles),
         )
@@ -2948,6 +3040,7 @@ __all__ = [
     "FONT_ROLES",
     "GRAPHIC_CONTRAST",
     "LUMINANCE_DELTA",
+    "MAX_SEED",
     "NODE_ROLES",
     "NODE_SHAPES",
     "RAMP_CEILING",
@@ -2955,6 +3048,9 @@ __all__ = [
     "RAMP_STEPS",
     "SHEET_BORDERS",
     "SHEET_PATTERNS",
+    "SKETCH_FILLS",
+    "SKETCH_KEYS",
+    "SKETCH_LINES",
     "TEXT_CONTRAST",
     "THEME_VERSION",
     "TYPE_LEVELS",
@@ -2970,6 +3066,8 @@ __all__ = [
     "MarkStyle",
     "NodeRole",
     "Padding",
+    "SketchConfig",
+    "SketchStyle",
     "Theme",
     "TitleStyle",
     "TypeScale",

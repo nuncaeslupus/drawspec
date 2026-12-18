@@ -63,9 +63,10 @@ from drawspec.errors import DrawspecError, ThemeError
 from drawspec.examples import EXAMPLES, PURPOSE
 from drawspec.export import BACKGROUNDS, DEFAULT_SCALE, MAX_SCALE, render_png
 from drawspec.kinds import TEXT_KINDS
-from drawspec.render import render_document, render_text
+from drawspec.render import render_document, render_text, with_sketch
 from drawspec.schema import KINDS, SCHEMA_ID, Document, build_schema, parse_document
 from drawspec.textgrid import CHARSETS, DEFAULT_WIDTH, WIDE_WIDTH
+from drawspec.theme import MAX_SEED
 
 #: What every tool is handed. Spelled once because the document tools all take
 #: the same thing: an agent that has learnt one call has learnt all of them.
@@ -288,6 +289,22 @@ TOOLS: Final[tuple[types.Tool, ...]] = (
                         "(default false)."
                     ),
                 },
+                "sketch": {
+                    "type": "boolean",
+                    "description": (
+                        "Draw it by hand: rough lines, painted fills, a handwritten face, "
+                        "over any theme (default: the document's `sketch`, else the theme's)."
+                    ),
+                },
+                "seed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": MAX_SEED,
+                    "description": (
+                        "Fixes a sketch's wobble. Left out, each render is a fresh drawing "
+                        "and the SVG root's `data-ds-seed` says which seed it used."
+                    ),
+                },
                 "variants": {
                     "type": "object",
                     "additionalProperties": {"type": "string"},
@@ -484,6 +501,14 @@ def _render(arguments: dict[str, Any]) -> str | bytes:
         document = replace(document, width=width)
     if height is not None:
         document = replace(document, height=height)
+    sketch, seed = arguments.get("sketch"), arguments.get("seed")
+    if sketch is not None and not isinstance(sketch, bool):
+        raise _ArgumentError("InvalidArgument", "`sketch` must be true or false")
+    if seed is not None and (
+        isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed <= MAX_SEED
+    ):
+        raise _ArgumentError("InvalidArgument", f"`seed` is a whole number from 0 to {MAX_SEED}")
+    document = with_sketch(document, sketch, seed)
     if arguments.get("format", "svg") == "png":
         scale = _number(arguments, "scale")
         scale = DEFAULT_SCALE if scale is None else scale

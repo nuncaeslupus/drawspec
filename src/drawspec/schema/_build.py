@@ -42,6 +42,12 @@ def _field_schema(spec: FieldSpec) -> dict[str, Any]:
             schema["description"] = spec.description
         return schema
 
+    if spec.or_ref:
+        schema["anyOf"] = [{"type": spec.kind}, {"$ref": f"#/$defs/{spec.or_ref}"}]
+        if spec.description:
+            schema["description"] = spec.description
+        return schema
+
     schema["type"] = spec.kind
     if spec.description:
         schema["description"] = spec.description

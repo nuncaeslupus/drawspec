@@ -436,6 +436,20 @@ How a RAG report draws a rating: a word, a shape and, optionally, a colour.
 | `same` | `"no change"` | The word beside a `same` trend's arrow, which points across. |
 | `worse` | `"worsening"` | The word beside a `worse` trend's arrow, which points down. |
 
+### `[sketch]`
+
+A hand-drawn look: every stroke one rough line, fills painted off the lines.
+
+| Key | Default | What it is |
+|---|---|---|
+| `on` | `false` |  |
+| `roughness` | `0.6` | How far a line strays, 0 to 2: 0.5 neat, 1 loose, 2 on the train. |
+| `line` | `"rough"` | `rough`, a constant-width line, or `ink`, an outline that swells like a pen. One of `rough`, `ink`. |
+| `repass` | `0.8` | The chance a stroke is partly gone over again, 0 to 1. |
+| `repass_min` | `40.0` | Strokes shorter than this, in user units, are never gone over again. |
+| `fill` | `"hachure"` | What a solid fill becomes: `hachure` strokes, or `paint`, a flat coat. One of `hachure`, `paint`. |
+| `hachure_gap` | `5.0` | User units between hachure strokes. |
+
 ## `[role.*]` — the node roles
 
 A document names a role; the theme decides what that role looks like. The

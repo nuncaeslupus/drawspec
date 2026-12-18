@@ -35,6 +35,7 @@ These fields are legal whatever the kind is.
 | `width` | number, greater than 0 | no | Overrides the theme's canvas width. Binding. |
 | `height` | number, greater than 0 | no | Advisory unless height_binding is true. |
 | `height_binding` | boolean | no | Makes height a constraint rather than a hint. |
+| `sketch` | boolean or [sketch object](#sketch-object) | no | Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{"seed": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`. |
 | `theme` | string | no | A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it. |
 
 ## What each kind adds
@@ -1595,6 +1596,13 @@ name, so a misspelt key is an error at the point it was written.
 |---|---|---|---|
 | `horizontal` | [axis-continuous object](#axis-continuous-object) | **yes** | The axis across, read as a measurement — unlike `quadrant`'s. |
 | `vertical` | [axis-continuous object](#axis-continuous-object) | **yes** | The axis up, read as a measurement — unlike `quadrant`'s. |
+
+### `sketch` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `on` | boolean | no | Whether the drawing is sketched (default true). |
+| `seed` | integer | no | Fixes the wobble: the same seed draws the same lines on every machine. Left out, every render is a fresh drawing; the seed it used is on the SVG root as `data-ds-seed`. From 0 to 2147483647. |
 
 ### `series` object
 

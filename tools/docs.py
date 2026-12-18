@@ -77,6 +77,8 @@ from drawspec.theme import (
     RAG_SHAPES,
     SHEET_BORDERS,
     SHEET_PATTERNS,
+    SKETCH_FILLS,
+    SKETCH_LINES,
     THEME_VERSION,
     TYPE_LEVELS,
     WIDTH_MODES,
@@ -113,6 +115,7 @@ from drawspec.theme import (
     PieStyle,
     RagStyle,
     SequenceStyle,
+    SketchStyle,
     StatesStyle,
     SunburstStyle,
     TimingStyle,
@@ -235,6 +238,8 @@ def _field_type(field: FieldSpec) -> str:
         described = f"array of {field.item_kind}"
     elif field.kind == "object" and field.ref:
         described = f"[{field.ref} object](#{field.ref}-object)"
+    elif field.or_ref:
+        described = f"{field.kind} or [{field.or_ref} object](#{field.or_ref}-object)"
     else:
         described = field.kind
 
@@ -600,6 +605,7 @@ THEME_SECTIONS: Final[Mapping[str, type]] = {
     "argument": ArgumentStyle,
     "familytree": FamilytreeStyle,
     "rag": RagStyle,
+    "sketch": SketchStyle,
 }
 
 #: Closed vocabularies, by the key that is checked against them. The values are
@@ -638,6 +644,8 @@ THEME_VOCABULARIES: Final[Mapping[tuple[str, str], tuple[str, ...]]] = {
     ("rag", "red_shape"): RAG_SHAPES,
     ("rag", "amber_shape"): RAG_SHAPES,
     ("rag", "green_shape"): RAG_SHAPES,
+    ("sketch", "line"): SKETCH_LINES,
+    ("sketch", "fill"): SKETCH_FILLS,
 }
 
 

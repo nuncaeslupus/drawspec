@@ -52,10 +52,10 @@ from drawspec.errors import DocumentError, DrawspecError, ThemeError
 from drawspec.examples import EXAMPLES, PURPOSE
 from drawspec.export import BACKGROUNDS, DEFAULT_SCALE, MAX_SCALE, render_png
 from drawspec.kinds import TEXT_KINDS
-from drawspec.render import render_document, render_text
+from drawspec.render import render_document, render_text, with_sketch
 from drawspec.schema import KINDS, Document, load_document, parse_document, schema_json
 from drawspec.textgrid import CHARSETS, DEFAULT_WIDTH, WIDE_WIDTH
-from drawspec.theme import load_theme
+from drawspec.theme import MAX_SEED, load_theme
 
 #: The conventional name for standard input, as a document argument. Reading a
 #: document from a pipe is what makes `example` and `validate` compose, which is
@@ -132,6 +132,19 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "for svg: tag each element drawn for a node or edge with data-ds-* attributes, "
             "so a script can highlight it (off by default)"
+        ),
+    )
+    render.add_argument(
+        "--sketch",
+        action="store_true",
+        help="draw it by hand: rough lines, painted fills, a handwritten face, over any theme",
+    )
+    render.add_argument(
+        "--seed",
+        type=_seed,
+        help=(
+            "fix a sketch's wobble (0 to 2147483647); without it every render is a fresh "
+            "drawing, its seed written on the SVG root as data-ds-seed"
         ),
     )
     render.add_argument(
@@ -388,6 +401,7 @@ def _render(arguments: argparse.Namespace) -> int:
             document = replace(document, width=arguments.width)
         if arguments.height is not None:
             document = replace(document, height=arguments.height)
+        document = with_sketch(document, arguments.sketch or None, arguments.seed)
         if output_format == "png":
             image = render_png(
                 document,
@@ -473,6 +487,17 @@ def _scale(value: str) -> float:
     if not 0 < scale <= MAX_SCALE:
         raise argparse.ArgumentTypeError(f"must be above 0 and at most {MAX_SCALE:g}")
     return scale
+
+
+def _seed(value: str) -> int:
+    """`--seed`, refused by argparse when it is not a whole number in range."""
+    try:
+        seed = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a whole number: {value!r}") from None
+    if not 0 <= seed <= MAX_SEED:
+        raise argparse.ArgumentTypeError(f"must be from 0 to {MAX_SEED}")
+    return seed
 
 
 def _build(arguments: argparse.Namespace) -> int:
