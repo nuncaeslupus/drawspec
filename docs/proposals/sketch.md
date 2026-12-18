@@ -133,13 +133,12 @@ dotted. This needs a first pass over the scene to collect the solid edges.
 
 ### Fills
 
-**Off the lines.** A fill is laid down as its own shape: the outline resampled and each
-point moved by a slow, uneven 2-D displacement (a small drift plus two low-frequency
-waves with random phase), so the colour spills past the line in some places and stops
-short of it in others, not just shifted to one side. The amount scales with the shape
-(15 % of its smaller side, at most 5 units × `offset`), so small shapes stay inside. This applies to solid colours and to the pattern fills (`dots`, `hatch`, `grid`,
-`cross`) alike. Pattern fills keep their patterns, because they are what tells marks apart
-in greyscale.
+**Off the lines.** No fill sits exactly inside its outline. Pattern fills (`dots`,
+`hatch`, `grid`, `cross`), and container washes, are laid down as their own shape: the
+outline resampled and each point moved by a slow, uneven 2-D displacement (a small drift
+plus two low-frequency waves with random phase), scaled to the shape (15 % of its smaller
+side, at most 5 units), so they spill past the line in places and stop short in others.
+Pattern fills keep their patterns, because they are what tells marks apart in greyscale.
 
 `fill` chooses what a **solid** becomes:
 
