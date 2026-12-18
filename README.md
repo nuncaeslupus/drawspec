@@ -36,7 +36,7 @@ pip install drawspec
 drawspec render diagram.json -o diagram.svg
 ```
 
-<p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/demo/demo.gif" alt="A 45-second tour: an agent draws a deploy pipeline with drawspec, the JSON beside its SVG, the same diagram in four brand themes, and a dozen of its 50 kinds" width="820"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/demo/demo.gif" alt="A 30-second tour: a sequence diagram grows row by row as its JSON is typed, a hand-written coordinate is refused with the real error, the same diagram in three themes, and one JSON rendered to three outputs" width="820"></p>
 
 **[Browse the gallery: more than 30 kinds, drawn →](https://nuncaeslupus.github.io/drawspec/docs/gallery/)**
 
