@@ -475,7 +475,28 @@ SKETCH_MARKER: Final = 0.4
 #: must still be followable.
 SKETCH_EDGE: Final = 0.6
 
-_Side = tuple[tuple[float, float], tuple[float, float]]
+#: Two sides closer than this at both ends are one side. Shared sides meet to
+#: within rounding; rounding to a grid instead would split a side whose ends sit
+#: on a grid boundary differently under another libm (Pyodide's).
+SIDE_TOLERANCE: Final = 0.05
+
+
+class _Sides:
+    """Straight sides, the same whichever way they were drawn."""
+
+    def __init__(self) -> None:
+        self._sides: list[tuple[sketch.Point, sketch.Point]] = []
+
+    def add(self, a: sketch.Point, b: sketch.Point) -> None:
+        self._sides.append((a, b))
+
+    def has(self, a: sketch.Point, b: sketch.Point) -> bool:
+        def near(p: sketch.Point, q: sketch.Point) -> bool:
+            return abs(p[0] - q[0]) <= SIDE_TOLERANCE and abs(p[1] - q[1]) <= SIDE_TOLERANCE
+
+        return any(
+            (near(a, c) and near(b, d)) or (near(a, d) and near(b, c)) for c, d in self._sides
+        )
 
 
 def _path(data: str, *paint: tuple[str, str]) -> str:
@@ -524,23 +545,16 @@ def _closed(primitive: Primitive) -> bool:
     return not isinstance(primitive, Path) or primitive.closed
 
 
-def _side(a: sketch.Point, b: sketch.Point) -> _Side:
-    """A straight side, the same whichever way it was drawn."""
-    first = (round(a[0], 1), round(a[1], 1))
-    second = (round(b[0], 1), round(b[1], 1))
-    return (first, second) if first <= second else (second, first)
-
-
 def _solid_sides(
     scene: Scene,
     theme: Theme,
     namespace: str,
     profile: str,
     patterns: Mapping[tuple[str, str], str] | None,
-) -> set[_Side]:
+) -> _Sides:
     """The straight sides of every closed, solid-stroked shape: a dashed neighbour
     leaves a shared side to them, so it is never drawn half dotted."""
-    sides: set[_Side] = set()
+    sides = _Sides()
     for primitive in scene.primitives:
         if isinstance(primitive, TextRun | TextLine | Ellipse) or not _closed(primitive):
             continue
@@ -550,7 +564,7 @@ def _solid_sides(
             continue
         for run in sketch.strokes(_outline(primitive, role, theme), closed=True):
             if len(run) == 2:
-                sides.add(_side(run[0], run[1]))
+                sides.add(run[0], run[1])
     return sides
 
 
@@ -566,8 +580,8 @@ def _sketched(
     profile: str,
     patterns: Mapping[tuple[str, str], str] | None,
     config: SketchConfig,
-    solid: set[_Side],
-    drawn: set[_Side],
+    solid: _Sides,
+    drawn: _Sides,
 ) -> tuple[list[str], list[str]]:
     """One primitive drawn by hand: its elements for the fill layer and the ink layer.
 
@@ -638,10 +652,9 @@ def _sketched(
         lines = []
         for run in sketch.strokes(outline, closed=closed, split=closed):
             if closed and len(run) == 2:
-                side = _side(run[0], run[1])
-                if side in drawn or (dashed and side in solid):
+                if drawn.has(*run) or (dashed and solid.has(*run)):
                     continue
-                drawn.add(side)
+                drawn.add(*run)
             lines.append(sketch.rough_stroke(run, roughness, rand))
     for line in lines:
         passes = [line]
@@ -1060,7 +1073,7 @@ def _sketch_layers(
     element drawn for an item carries its `data-ds-*` attributes and link.
     """
     solid = _solid_sides(scene, theme, namespace, profile, patterns)
-    drawn: set[_Side] = set()
+    drawn = _Sides()
     fills: list[str] = []
     inks: list[str] = []
     texts: list[str] = []
