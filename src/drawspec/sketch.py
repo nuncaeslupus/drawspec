@@ -57,11 +57,21 @@ PRECISION: Final = 2
 def rng(seed: int, *parts: object) -> random.Random:
     """A generator for one primitive: the drawing's seed and the primitive's identity.
 
-    `parts` is hashed through `repr`, which spells floats and tuples the same in
-    every CPython, Pyodide included.
+    `parts` is hashed through `repr`, with every float rounded to the thousandth
+    the SVG is written in first: Pyodide's libm can differ from CPython's in a
+    float's last bit, and an unrounded `repr` would then seed a different drawing.
     """
-    digest = hashlib.sha256(repr((seed, parts)).encode("utf-8")).digest()
+    digest = hashlib.sha256(repr((seed, _settled(parts))).encode("utf-8")).digest()
     return random.Random(int.from_bytes(digest[:8], "big"))  # noqa: S311 (drawing, not secrets)
+
+
+def _settled(value: object) -> object:
+    """`value` with its floats rounded to 3 places, through tuples and lists."""
+    if isinstance(value, float):
+        return round(value, 3) + 0.0  # `+ 0.0` turns -0.0 into 0.0
+    if isinstance(value, tuple | list):
+        return tuple(_settled(item) for item in value)
+    return value
 
 
 def max_displacement(roughness: float) -> float:
