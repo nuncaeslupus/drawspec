@@ -4,7 +4,7 @@
 **Specification**: `arsenal/project/SKETCH/spec.md` (full design: `docs/proposals/sketch.md`)
 **Author**: Claude, for Ivan
 **Revision**: 1
-**Status**: draft
+**Status**: approved (2026-12-18, revision 1) — without annotations
 **Revision log**:
 - r1 — first draft
 
@@ -102,5 +102,5 @@ font files, so PNG needs nothing installed.
 
 ## Sign-off
 
-- [ ] Plan approved by the owner
+- [x] Plan approved by the owner
 - [ ] Ready for execution
