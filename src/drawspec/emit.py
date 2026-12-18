@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import math
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -40,6 +41,7 @@ from hashlib import blake2b
 from typing import Final
 from xml.sax.saxutils import escape, unescape
 
+from drawspec import sketch
 from drawspec.errors import EmitError
 from drawspec.links import link_refusal
 from drawspec.scene import (
@@ -140,7 +142,7 @@ def _font_family(stack: tuple[str, ...]) -> str:
 # ---------------------------------------------------------------------------
 
 
-def ink_inset(scene: Scene, theme: Theme) -> float:
+def ink_inset(scene: Scene, theme: Theme, sketch_config: SketchConfig | None = None) -> float:
     """How far the ink reaches outside the scene's own extents.
 
     A stroke straddles the line it is drawn on, so a shape sitting flush against
@@ -158,7 +160,11 @@ def ink_inset(scene: Scene, theme: Theme) -> float:
         for primitive in scene.primitives
         if not isinstance(primitive, TextRun | TextLine)
     ]
-    return max(widths, default=0.0) / 2
+    half = max(widths, default=0.0) / 2
+    if sketch_config is None:
+        return half
+    # A sketched line strays from the exact one, and the canvas must not clip it.
+    return half + sketch.max_reach(sketch_config.style.roughness)
 
 
 def namespace_for(scene: Scene, theme: Theme, profile: str, sheet: Sheet | None = None) -> str:
@@ -353,7 +359,15 @@ def _element(
     items: bool = False,
     links: Mapping[str, str] | None = None,
 ) -> str:
-    element = _bare_element(primitive, namespace, theme, profile, patterns)
+    return _tagged(
+        _bare_element(primitive, namespace, theme, profile, patterns), primitive, items, links
+    )
+
+
+def _tagged(
+    element: str, primitive: Primitive, items: bool, links: Mapping[str, str] | None
+) -> str:
+    """`element` with its item's `data-ds-*` attributes and link, when it has an item."""
     if primitive.item is None:
         return element
     if items:
@@ -439,6 +453,214 @@ def _bare_element(
         return f"<path{_attributes([('d', data), *paint])}/>"
 
     raise EmitError(f"unknown scene primitive {type(primitive).__name__}")
+
+
+# ---------------------------------------------------------------------------
+# Sketch
+# ---------------------------------------------------------------------------
+
+#: A filled ellipse no wider than this (a state machine's start, the centre of its
+#: end) is filled the way a hand fills a dot: a spiral scribble, not a coat.
+SKETCH_DOT: Final = 8.0
+
+#: Corners rounder than this stay round in a sketch; tighter ones become crossing
+#: corners, which is how a pen draws a box.
+SKETCH_ROUND: Final = 6.0
+
+#: An arrow head or other marker moves by at most this, so a head stays a head.
+SKETCH_MARKER: Final = 0.4
+
+#: Edge shafts and tails are drawn this much less rough than outlines: a route
+#: must still be followable.
+SKETCH_EDGE: Final = 0.6
+
+_Side = tuple[tuple[float, float], tuple[float, float]]
+
+
+def _path(data: str, *paint: tuple[str, str]) -> str:
+    return f"<path{_attributes([('d', data), *paint])}/>"
+
+
+def _rounded(x: float, y: float, w: float, h: float, radius: float) -> list[sketch.Point]:
+    """A rounded rectangle's outline, its corners as short arcs."""
+    radius = min(radius, w / 2, h / 2)
+    corners = (
+        (x + w - radius, y + radius, -90),
+        (x + w - radius, y + h - radius, 0),
+        (x + radius, y + h - radius, 90),
+        (x + radius, y + radius, 180),
+    )
+    points: list[sketch.Point] = []
+    for cx, cy, start in corners:
+        for step in range(5):
+            angle = math.radians(start + 22.5 * step)
+            points.append((cx + radius * math.cos(angle), cy + radius * math.sin(angle)))
+    return points
+
+
+def _outline(primitive: Primitive, role: NodeRole | EdgeRole, theme: Theme) -> list[sketch.Point]:
+    """The exact outline a primitive's ink follows, as points."""
+    if isinstance(primitive, Rect):
+        shape = role.shape if isinstance(role, NodeRole) else "rect"
+        radius = primitive.height / 2 if shape == "pill" else theme.box.corner_radius
+        x, y, w, h = primitive.x, primitive.y, primitive.width, primitive.height
+        if radius >= SKETCH_ROUND or shape == "pill":
+            return _rounded(x, y, w, h, radius)
+        return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+    if isinstance(primitive, Ellipse):
+        count = max(16, math.ceil(math.tau * max(primitive.rx, primitive.ry) / sketch.STEP))
+        return [
+            (
+                primitive.cx + primitive.rx * math.cos(math.tau * i / count),
+                primitive.cy + primitive.ry * math.sin(math.tau * i / count),
+            )
+            for i in range(count)
+        ]
+    return list(primitive.points)  # type: ignore[attr-defined]
+
+
+def _closed(primitive: Primitive) -> bool:
+    return not isinstance(primitive, Path) or primitive.closed
+
+
+def _side(a: sketch.Point, b: sketch.Point) -> _Side:
+    """A straight side, the same whichever way it was drawn."""
+    first = (round(a[0], 1), round(a[1], 1))
+    second = (round(b[0], 1), round(b[1], 1))
+    return (first, second) if first <= second else (second, first)
+
+
+def _solid_sides(
+    scene: Scene,
+    theme: Theme,
+    namespace: str,
+    profile: str,
+    patterns: Mapping[tuple[str, str], str] | None,
+) -> set[_Side]:
+    """The straight sides of every closed, solid-stroked shape: a dashed neighbour
+    leaves a shared side to them, so it is never drawn half dotted."""
+    sides: set[_Side] = set()
+    for primitive in scene.primitives:
+        if isinstance(primitive, TextRun | TextLine | Ellipse) or not _closed(primitive):
+            continue
+        role = theme.role_for(primitive.role)
+        paint = dict(_shape_attributes(primitive, role, namespace, theme, profile, patterns))
+        if paint.get("stroke", "none") == "none" or "stroke-dasharray" in paint:
+            continue
+        for run in sketch.strokes(_outline(primitive, role, theme), closed=True):
+            if len(run) == 2:
+                sides.add(_side(run[0], run[1]))
+    return sides
+
+
+def _straight(points: Sequence[sketch.Point], closed: bool) -> str:
+    data = "M " + " L ".join(f"{format_number(x)} {format_number(y)}" for x, y in points)
+    return data + (" Z" if closed else "")
+
+
+def _sketched(
+    primitive: Primitive,
+    namespace: str,
+    theme: Theme,
+    profile: str,
+    patterns: Mapping[tuple[str, str], str] | None,
+    config: SketchConfig,
+    solid: set[_Side],
+    drawn: set[_Side],
+) -> tuple[list[str], list[str]]:
+    """One primitive drawn by hand: its elements for the fill layer and the ink layer.
+
+    Every fill goes under every stroke (`emit` writes the layers in that order), so
+    no fill ever hides a line. A side another shape has already drawn is not drawn
+    again, and a dashed shape leaves a side it shares with a solid one to that one.
+    """
+    role = theme.role_for(primitive.role)
+    paint = _shape_attributes(primitive, role, namespace, theme, profile, patterns)
+    values = dict(paint)
+    fill, stroke = values.get("fill", "none"), values.get("stroke", "none")
+    style = config.style
+    outline = _outline(primitive, role, theme)
+    closed = _closed(primitive)
+    rand = sketch.rng(config.seed, type(primitive).__name__, primitive.role, tuple(outline))
+    fills: list[str] = []
+    inks: list[str] = []
+
+    if isinstance(role, EdgeRole) and fill != "none":
+        # An arrow head: filled with the edge's colour, nudged, never wobbled.
+        nudged = [
+            (x + rand.uniform(-1, 1) * SKETCH_MARKER, y + rand.uniform(-1, 1) * SKETCH_MARKER)
+            for x, y in outline
+        ]
+        inks.append(_path(_straight(nudged, True), *paint))
+        return fills, inks
+
+    fill_paint = [pair for pair in paint if pair[0] in ("fill", "fill-opacity")]
+    stroke_paint = [pair for pair in paint if pair[0] not in ("fill", "fill-opacity")]
+    if (
+        isinstance(primitive, Ellipse)
+        and max(primitive.rx, primitive.ry) <= SKETCH_DOT
+        and fill not in ("none", "")
+        and not fill.startswith("url(")
+        and "fill-opacity" not in values
+    ):
+        scribble, pen = sketch.dot_scribble(
+            primitive.cx, primitive.cy, min(primitive.rx, primitive.ry), rand
+        )
+        pen_paint = [("fill", "none"), ("stroke", fill), ("stroke-width", format_number(pen))]
+        inks.append(_path(sketch.path_data(scribble), *pen_paint, *_ROUND))
+        if stroke == "none" or stroke == fill:
+            return fills, inks
+        fill = "none"
+    elif fill != "none":
+        fills.append(_path(_straight(outline, True), *fill_paint, ("stroke", "none")))
+
+    if stroke == "none":
+        return fills, inks
+    width = float(values.get("stroke-width", "1"))
+    dashed = "stroke-dasharray" in values
+    edge = isinstance(role, EdgeRole)
+    if edge and isinstance(primitive, Path) and primitive.marker:
+        nudged = [
+            (x + rand.uniform(-1, 1) * SKETCH_MARKER, y + rand.uniform(-1, 1) * SKETCH_MARKER)
+            for x, y in outline
+        ]
+        inks.append(_path(_straight(nudged, closed), ("fill", "none"), *stroke_paint, *_ROUND))
+        return fills, inks
+    roughness = style.roughness * (SKETCH_EDGE if edge else 1)
+    if isinstance(primitive, Ellipse):
+        lines = [
+            sketch.rough_loop(
+                primitive.cx, primitive.cy, primitive.rx, primitive.ry, roughness, rand
+            )
+        ]
+    else:
+        lines = []
+        for run in sketch.strokes(outline, closed=closed, split=closed):
+            if closed and len(run) == 2:
+                side = _side(run[0], run[1])
+                if side in drawn or (dashed and side in solid):
+                    continue
+                drawn.add(side)
+            lines.append(sketch.rough_stroke(run, roughness, rand))
+    for line in lines:
+        passes = [line]
+        again = sketch.repass(line, width, style.repass, style.repass_min, rand)
+        if again is not None:
+            passes.append(again)
+        for drawn_line in passes:
+            if style.line == "ink" and not dashed:
+                body = sketch.ink_outline(drawn_line, width, rand)
+                ink = [("fill", stroke), ("stroke", "none")]
+                inks.append(_path(sketch.path_data(body, closed=True), *ink))
+            else:
+                inks.append(
+                    _path(sketch.path_data(drawn_line), ("fill", "none"), *stroke_paint, *_ROUND)
+                )
+    return fills, inks
+
+
+#: A pen's ends and joins are round.
+_ROUND: Final = (("stroke-linecap", "round"), ("stroke-linejoin", "round"))
 
 
 def _text_element(run: TextRun, theme: Theme, profile: str) -> str:
@@ -689,7 +911,7 @@ def emit(
 
     # The viewBox is the bounds of the ink, so a shape flush against the edge of
     # the drawing keeps its whole outline instead of half of it.
-    inset = ink_inset(scene, resolved_theme)
+    inset = ink_inset(scene, resolved_theme, sketch)
     box_width = scene.width + inset * 2
     box_height = scene.height + inset * 2
 
@@ -746,10 +968,15 @@ def emit(
     if definitions:
         body.append("<defs>" + "".join(definitions) + "</defs>")
 
-    body += [
-        _element(primitive, prefix, resolved_theme, profile, patterns, items=items, links=links)
-        for primitive in scene.primitives
-    ]
+    if sketch is None:
+        body += [
+            _element(primitive, prefix, resolved_theme, profile, patterns, items=items, links=links)
+            for primitive in scene.primitives
+        ]
+    else:
+        body += _sketch_layers(
+            scene, prefix, resolved_theme, profile, patterns, sketch, items, links
+        )
 
     svg = f"<svg{_attributes(root)}>" + "".join(body) + "</svg>"
 
@@ -778,6 +1005,41 @@ def _hand_text(scene: Scene, theme: Theme) -> dict[tuple[str, str], list[str]]:
             if (family, weight) in HAND_FACES:
                 used.setdefault((family, weight), []).append(text)
     return used
+
+
+def _sketch_layers(
+    scene: Scene,
+    namespace: str,
+    theme: Theme,
+    profile: str,
+    patterns: Mapping[tuple[str, str], str] | None,
+    config: SketchConfig,
+    items: bool,
+    links: Mapping[str, str] | None,
+) -> list[str]:
+    """The scene drawn by hand, in three layers: fills, then strokes, then text.
+
+    As if coloured in before the lines were drawn: no fill hides a line, a
+    neighbour's included. Within a layer the scene's own order holds. Every
+    element drawn for an item carries its `data-ds-*` attributes and link.
+    """
+    solid = _solid_sides(scene, theme, namespace, profile, patterns)
+    drawn: set[_Side] = set()
+    fills: list[str] = []
+    inks: list[str] = []
+    texts: list[str] = []
+    for primitive in scene.primitives:
+        if isinstance(primitive, TextRun | TextLine):
+            texts.append(
+                _element(primitive, namespace, theme, profile, patterns, items=items, links=links)
+            )
+            continue
+        under, over = _sketched(
+            primitive, namespace, theme, profile, patterns, config, solid, drawn
+        )
+        fills += [_tagged(element, primitive, items, links) for element in under]
+        inks += [_tagged(element, primitive, items, links) for element in over]
+    return [*fills, *inks, *texts]
 
 
 # ---------------------------------------------------------------------------
