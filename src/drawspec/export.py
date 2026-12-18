@@ -44,7 +44,7 @@ from pathlib import Path
 from typing import Any, Final
 
 from drawspec.errors import ExportError
-from drawspec.render import render_document
+from drawspec.render import render_document, sketched
 from drawspec.schema import Document, parse_document
 from drawspec.text.fontlib import (
     FONT_ROLES,
@@ -126,6 +126,8 @@ def render_png(
     if background == "dark":
         resolved = replace(resolved, canvas=replace(resolved.canvas, ink=DARK_INK))
     svg = render_document(parsed, resolved, "standalone")
+    # A sketch is set in the hand faces, which the rasteriser must be handed too.
+    resolved = sketched(resolved, parsed)
 
     box = re.search(r'viewBox="[^"]*?([\d.]+) ([\d.]+)"', svg)
     if box:
