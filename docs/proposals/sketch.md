@@ -1,7 +1,7 @@
 # Proposal: `sketch`: a hand-drawn look for every kind
 
-Status: **proposed**, round 8 (2026-12-18): every decision taken (end of this file),
-waiting on the owner's look at round 8. Owner request (2026-12-18), shaped over seven
+Status: **proposed**, round 9 (2026-12-18): every decision taken (end of this file),
+waiting on the owner's look at round 9. Owner request (2026-12-18), shaped over seven
 rounds of mockups the same day. Size **M**: no layout work; one pass in the emitter, two
 bundled fonts, one theme table and the checks that keep them honest.
 
@@ -21,7 +21,10 @@ not in any kind's code, so all 50 kinds get it at once and new kinds get it free
 ## Mockups
 
 Made with a throwaway prototype of the pass below (`/tmp`, not committed), over the
-gallery's own reference documents, rendered to PNG with resvg. Round 8:
+gallery's own reference documents, rendered to PNG with resvg. Round 9:
+`round9-1-repass.png` (re-passes read as a wider line), `round9-2-paint.png` (paint spills
+as much as it misses; no spikes at sharp corners), `round9-3-mindmap.png` (the sketch
+theme's lighter mindmap taper). Round 8:
 `round8-1-repass.png` (re-passes a little harder) and `round8-2-paint.png` (paint under
 the lines, long stretches over or short of them). Round 7: `round7-1…2`.
 
@@ -108,8 +111,10 @@ half its radius wide, slightly squashed and lopsided, with the ring (if any) a r
 around it (`round5-4`).
 
 **Re-passes.** Now and then a stroke is gone over again for part of its length, as a pen
-does: a second line, 0.78× as wide and at 90 % opacity, close beside the first on a stretch of
-35–70 % of it, diverging by up to ~0.85 units in the middle and rejoining at its ends, so that stretch
+does: a second line of the same width, overlapping the first on a stretch of 35–70 % of it and
+drifting up to ~0.55 stroke widths to one side in the middle, so that stretch reads as a
+wider line, like more pen pressure (`round9-1`); about one re-pass in 16 drifts further
+(~1.4 units) and shows as a separate stroke and rejoining at its ends, so that stretch
 reads bolder (`round6-1`). `repass` is the chance per stroke (default 0.8); strokes
 shorter than `repass_min` (40 units) never get one. A bold stroke (width ≥ 2.2:
 terminals, emphasis, mindmap branches) is more likely to get one, over 50–90 % of its
@@ -145,7 +150,9 @@ dotted. This needs a first pass over the scene to collect the solid edges.
 `hatch`, `grid`, `cross`), container washes and `paint` fills are one flat coat whose
 edge is painted by hand: the outline resampled every 2.5 units and each point pushed
 along its normal by two slow waves (1–4 periods round the whole outline), a little of a
-faster one and a trace of noise, biased slightly inward. So the paint is wrong over long
+faster one and a trace of noise, balanced so it spills about as often as it misses.
+Near a sharp corner (under ~72°, the tip of a thin pie slice) the displacement fades out
+over four amplitudes, so the paint never makes a spike or a notch there. So the paint is wrong over long
 stretches, not in small wiggles: along one side it runs over the line, along another it
 stops short and leaves a strip of page unpainted; one coat, no overlaps (`round8-2`). The
 amount scales with the shape (9 % of its smaller side plus 1.2, at most 4.5 units).
@@ -258,7 +265,9 @@ hachure_gap = 5.0   # user units between fill strokes
 # seed: none here. A fresh one per render; pin it with --seed or the document.
 ```
 
-…plus a bundled **`sketch` theme** (default + `[sketch] on` + the hand face), so the
+…plus a bundled **`sketch` theme**, which also lightens the mindmap's branch taper from
+6 / 3 / 1.5 to 3.5 / 2.2 / 1.5 (re-passes already make the thick branches heavier;
+`round9-3`) (default + `[sketch] on` + the hand face), so the
 common case is `"theme": "sketch"` in a document, `--theme sketch`, or the playground's
 theme menu. Whether to also allow sketching *another* theme (accent, blueprint) from the
 document is Q1.
