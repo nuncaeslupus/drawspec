@@ -1,6 +1,6 @@
 # Proposal: `sketch`: a hand-drawn look for every kind
 
-Status: **proposed**, round 6; nearly all decisions taken (end of this file). Round 3. Round 3 feedback (2026-12-18): round 2's roughness 1 is
+Status: **approved by the owner**, round 7 (2026-12-18); nearly all decisions taken (end of this file). Round 3. Round 3 feedback (2026-12-18): round 2's roughness 1 is
 about right but the default should be gentler, with room to choose; diamonds too
 "hand-made"; keep `ink`; try a close double line; fills more irregular; more faces and a
 handwritten mono. Round 2 came after the owner's first feedback (2026-12-18: font too
@@ -24,7 +24,10 @@ not in any kind's code, so all 50 kinds get it at once and new kinds get it free
 ## Mockups
 
 Made with a throwaway prototype of the pass below (`/tmp`, not committed), over the
-gallery's own reference documents, rendered to PNG with resvg. Round 6:
+gallery's own reference documents, rendered to PNG with resvg. Round 7 (final):
+`round7-1-repass.png` (softer re-passes) and `round7-2-paint.png` (calmer paint edge).
+
+Round 6:
 
 - `round6-1-repass.png`: re-passes more often and longer, never on short strokes.
 - `round6-2-paint.png`: `paint` fills (one flat coat, ragged edge) on pie, bars, venn;
@@ -107,8 +110,8 @@ half its radius wide, slightly squashed and lopsided, with the ring (if any) a r
 around it (`round5-4`).
 
 **Re-passes.** Now and then a stroke is gone over again for part of its length, as a pen
-does: a second, slightly thinner line beside the first on a stretch of 35–70 % of it,
-diverging by up to ~1.8 units in the middle and rejoining at its ends, so that stretch
+does: a second line, 0.6× as wide and at 80 % opacity, beside the first on a stretch of 35–70 %
+of it, diverging by up to ~1.2 units in the middle and rejoining at its ends, so that stretch
 reads bolder (`round6-1`). `repass` is the chance per stroke (default 0.8); strokes
 shorter than `repass_min` (40 units) never get one. A bold stroke (width ≥ 2.2:
 terminals, emphasis, mindmap branches) is more likely to get one, over 50–90 % of its
@@ -143,10 +146,10 @@ dotted. This needs a first pass over the scene to collect the solid edges.
 **Painted, not traced.** No fill sits exactly inside its outline. Pattern fills (`dots`,
 `hatch`, `grid`, `cross`), container washes and `paint` fills are one flat coat whose
 edge is painted by hand: the outline resampled every 2.5 units and each point pushed
-along its normal by a sum of a slow wave, a faster one and smoothed noise, so the paint
-runs over the line in places and stops short in others, with a ragged rim but no gaps
-and no overlaps (`round6-2`). The amount scales with the shape (16 % of its smaller side
-plus 1, at most 6 units). Pattern fills keep their patterns, because they are what tells
+along its normal by a sum of a slow wave, a faster one and a little smoothed noise, so
+the paint runs slightly over the line in places and stops slightly short in others, with
+no gaps and no overlaps (`round7-2`). The amount scales with the shape (7 % of its
+smaller side plus 0.8, at most 3 units): only a little out of place. Pattern fills keep their patterns, because they are what tells
 marks apart in greyscale.
 
 `fill` chooses what a **solid** becomes:
@@ -298,5 +301,4 @@ Taken by the owner (2026-12-18):
 - Random by default with a seed for tests and committed output; shared edges drawn once,
   solid over dashed; filled dots hand-scribbled.
 
-Still open: only whether `paint`'s ragged edge in `round6-2` is right; the amount is one
-constant.
+Nothing is open. Next: the implementation plan.
