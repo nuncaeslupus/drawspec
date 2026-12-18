@@ -38,9 +38,10 @@ from drawspec.emit import PROFILES
 from drawspec.errors import FitError, LayoutError
 from drawspec.geometry import fit
 from drawspec.kinds import scene_for
-from drawspec.render import centred
+from drawspec.render import centred, sketch_config, sketched
 from drawspec.scene import Polygon, Rect, TextLine, extents
 from drawspec.schema import load_document
+from drawspec.sketch import max_reach
 from drawspec.text import TextMeasurer
 from drawspec.theme import load_theme
 
@@ -256,6 +257,10 @@ def test_every_reference_document_is_drawn_to_the_same_canvas_width(name: str) -
     drawn = theme.canvas.width + theme.canvas.margin * 2
     if theme.canvas.border != "none":
         drawn += 2 * (sheet.INSET + sheet.BAND + sheet.PAD)
+    # A sketched line strays from the exact one, and the inset makes room for it.
+    config = sketch_config(sketched(theme, document), document)
+    if config is not None:
+        drawn += 2 * max_reach(config.style.roughness)
     assert width == pytest.approx(drawn + theme.edge.stroke_width, abs=1.6)
 
 
