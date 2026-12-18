@@ -1,6 +1,9 @@
 # Proposal: `sketch`: a hand-drawn look for every kind
 
-Status: **proposed**, round 2 after the owner's first feedback (2026-12-18: font too
+Status: **proposed**, round 3. Round 3 feedback (2026-12-18): round 2's roughness 1 is
+about right but the default should be gentler, with room to choose; diamonds too
+"hand-made"; keep `ink`; try a close double line; fills more irregular; more faces and a
+handwritten mono. Round 2 came after the owner's first feedback (2026-12-18: font too
 small and hard to read; wanted rough lines, not double lines; fills a little out of the
 lines; some randomness, with a known seed for tests). Owner request (2026-12-18). Size **M**: no layout work; one pass in the emitter, one bundled font, one
 theme table and the checks that keep them honest.
@@ -21,7 +24,15 @@ not in any kind's code, so all 50 kinds get it at once and new kinds get it free
 ## Mockups
 
 Made with a throwaway prototype of the pass below (`/tmp`, not committed), over the
-gallery's own reference documents, rendered to PNG with resvg. Round 2:
+gallery's own reference documents, rendered to PNG with resvg. Round 3:
+
+- `round3-1-lines.png`: rough line at 0.5 / 0.75 / 1.0; ink at 0.75 and 0.5; close double.
+- `round3-2-fills.png`: pie with colour + patterns and with hachure, bars, `states` (its
+  small start and end dots stay neat).
+- `round3-3-fonts.png`: nine faces.
+- `round3-4-mono.png`: three handwritten monospace faces on `entities-orders`.
+
+Round 2:
 
 - `round2-1-lines.png`: `flow-incident` today; rough line; ink line (pen pressure);
   roughness 2.
@@ -67,12 +78,22 @@ undershoots by a unit or two, so box corners cross the way a pen's do. An edge r
 one continuous line through its corners; a circle or a pill is one loop with radial
 noise that runs a little past its start.
 
-Two line styles (`line`):
+Corners: a segment along an axis over/undershoots by up to ~2 units × roughness, a
+diagonal one (a diamond's side) by a third of that, so diamonds stay crisp. Shapes under
+~10 units (state dots, markers) get a quarter of the roughness and no fill offset.
+
+Three line styles (`line`):
 
 - **`rough`** (default): a constant-width stroke, as above.
 - **`ink`**: the same centre line drawn as a filled outline whose width swells and thins
-  along it, like pen pressure. Dashed strokes stay `rough`, because a dash pattern needs
-  a stroke.
+  along it, like pen pressure.
+- **`double`**: the rough line plus a second copy that drifts at most ~0.5 units from it,
+  so it mostly reads as a bolder line and here and there splits, like a pen gone over
+  twice.
+
+Dashed strokes stay `rough`, because a dash pattern needs a stroke. Edges shared by two
+shapes (pie radii, adjacent bars) are drawn once, whatever the style: two near-identical
+lines there read as a sliver of a sector.
 
 ### Lighter where it matters
 
@@ -87,10 +108,11 @@ Two line styles (`line`):
 
 ### Fills
 
-**Off the lines.** A fill is laid down as its own shape: the outline resampled, shifted by
-2–3.5 units in a random direction and given its own slow wobble, so colour and patterns
-spill past the line on one side and stop short of it on the other, as when you colour in
-by hand. This applies to solid colours and to the pattern fills (`dots`, `hatch`, `grid`,
+**Off the lines.** A fill is laid down as its own shape: the outline resampled and each
+point moved by a slow, uneven 2-D displacement (a small drift plus two low-frequency
+waves with random phase), so the colour spills past the line in some places and stops
+short of it in others, not just shifted to one side. The amount scales with the shape
+(15 % of its smaller side, at most 5 units × `offset`), so small shapes stay inside. This applies to solid colours and to the pattern fills (`dots`, `hatch`, `grid`,
 `cross`) alike. Pattern fills keep their patterns, because they are what tells marks apart
 in greyscale.
 
@@ -135,14 +157,31 @@ emoji font), Latin subset:
 
 | Face | Weights | Size (Latin) | Notes |
 |---|---|---|---|
-| **Shantell Sans** | 400, 700 | 211 kB, 191 kB | the most legible; open, upright, handwritten without being cute; recommended. The size is its contextual alternates: subsetting to the glyphs drawspec covers and dropping the bouncy `calt` should cut it a lot (not yet measured) |
-| Kalam | 400, 700 | 29 kB each | handwritten and fairly legible, but slanted |
-| Comic Neue | 400, 700 | 28 kB, 27 kB | very legible, reads as "comic" more than "hand" |
-| Patrick Hand | 400 | 30 kB | condensed, small at a given size; bold would be synthetic |
-| Gaegu | 400, 700 | 21 kB, 20 kB | light and wide-spaced; faint at small sizes |
-| Architects Daughter | 400 | 22 kB | the most "whiteboard"; bold synthetic |
+| **Shantell Sans** | 400, 700 | 211 kB, 191 kB | reads best (largest x-height); recommended for legibility. Subsetting and dropping its bouncy `calt` should shrink it a lot (not yet measured) |
+| **Gaegu** | 400, 700 | 21 kB, 20 kB | the most handwritten; small and light, so it needs a size step more than the rest |
+| Mali | 400, 700 | 36 kB each | rounded, legible, close to Shantell; a good middle |
+| Short Stack | 400 | 53 kB | wide and very legible; childlike; bold synthetic |
+| Delius | 400, 700 | 44 kB | tidy, almost a text face |
+| Itim | 400 | 80 kB | heavy, marker-like |
+| Neucha | 400 | 24 kB | narrow, pen-like |
+| Indie Flower | 400 | 34 kB | very handwritten, uneven baseline; weak at small sizes |
+| Gochi Hand | 400 | 33 kB | bold marker; tight |
+| Kalam | 400, 700 | 29 kB each | handwritten but slanted (round 2) |
+| Comic Neue, Patrick Hand, Architects Daughter | | | round 2, not preferred |
 
-Caveat (round 1) is dropped: too small and hard to read. None covers `→` or `✓`; the
+### A handwritten monospace
+
+`mono` (code, entity columns, packet fields) needs fixed advances, and there are
+handwritten ones (`round3-4`):
+
+| Face | Licence | Weights | Size | Notes |
+|---|---|---|---|---|
+| **Comic Mono** | MIT | 400, 700 | 19 kB, 21 kB | upright, legible, matches a casual sans; recommended |
+| Fantasque Sans Mono | OFL | 400, 700 | 168 kB | neat, slightly calligraphic |
+| Monaspace Radon | OFL | 400, 700 | 95 kB | GitHub's handwritten mono; cursive, reads as italic |
+
+Caveat (round 1) is dropped: too small and hard to read. Coming Soon and Schoolbell are
+Apache-2.0, not OFL, so they were left out. None covers `→` or `✓`; the
 existing fallback measures uncovered characters against the bundled DejaVu, as it does
 today for any theme.
 
@@ -167,8 +206,8 @@ sketched:
 ```toml
 [sketch]
 on = true
-roughness = 1.0     # 0.25–3; 0.5 is "neat hand", 2 is "on the train"
-line = "rough"      # or "ink" (pen pressure)
+roughness = 0.75    # 0–2; 0.5 neat, 1 loose, 2 on the train
+line = "rough"      # or "ink" (pen pressure), "double" (close double)
 fill = "offset"     # solids off the lines; or "hachure"
 offset = 1.0        # how far fills miss the lines, 0 to colour inside them
 hachure_gap = 5.0   # user units between fill strokes
@@ -209,14 +248,17 @@ document is Q1.
 
 ## Decisions for the owner
 
-Settled in round 2 from the owner's feedback: one rough line, not two; fills off the
-lines; random by default with a seed for tests and committed output; bigger type.
+Settled so far: one rough line (plus `ink` and close `double` as options), fills off the
+lines and uneven, random by default with a seed for tests and committed output, bigger
+type, shared edges drawn once, small shapes kept neat.
 
-1. **Line style default:** `rough` (recommended) or `ink` (`round2-1`, bottom-left).
-2. **Which face?** Shantell Sans (recommended), Kalam, Comic Neue or another from
-   `round2-3`.
-3. **Default roughness:** 1 or 2 (`round2-1`). Recommended: **1.5**, between the two.
-4. **Solid fills:** `offset` colour (recommended) or `hachure` (`round2-2`).
-5. **How is it switched on?** Bundled `sketch` theme only, or also `"sketch": true` on
-   top of any theme (accent, blueprint). Recommended: **both**.
-6. **Fonts in SVG:** embed a subset in `standalone` SVG only (recommended), or never.
+1. **Default roughness:** 0.5, **0.75** (recommended) or 1.0 (`round3-1`); the range stays
+   0–2.
+2. **Default line:** `rough` (recommended), `ink` or `double`.
+3. **Face:** Shantell Sans (legibility), Gaegu (hand-written, one size up), or Mali as a
+   middle (`round3-3`).
+4. **Mono:** Comic Mono (recommended), Fantasque Sans Mono, or keep DejaVu Sans Mono.
+5. **Solid fills:** `offset` colour (recommended) or `hachure`; both stay available.
+6. **How is it switched on?** Bundled `sketch` theme only, or also `"sketch": true` on
+   top of any theme. Recommended: **both**.
+7. **Fonts in SVG:** embed a subset in `standalone` SVG only (recommended), or never.
