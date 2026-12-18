@@ -80,8 +80,9 @@ def max_displacement(roughness: float) -> float:
 
 
 def max_reach(roughness: float) -> float:
-    """How far ink may reach past the exact drawing: a line, and a re-pass on it."""
-    return max_displacement(roughness) + REPASS_WIDE
+    """How far ink may reach past the exact drawing: a line and a re-pass on it, or
+    a painted edge, whichever is further."""
+    return max(max_displacement(roughness) + REPASS_WIDE, PAINT_MAX)
 
 
 # ---------------------------------------------------------------------------
@@ -167,8 +168,8 @@ def _resample(
     for a, b in pairwise(run):
         d = math.dist(a, b)
         pieces = max(1, math.ceil(d / step))
-        for step in range(1, pieces + 1):
-            t = step / pieces
+        for piece in range(1, pieces + 1):
+            t = piece / pieces
             points.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
             along.append(along[-1] + d / pieces)
     for index in range(len(points)):
@@ -248,7 +249,9 @@ def rough_loop(
     if max(rx, ry) < 12:
         rx *= 1 + rand.uniform(-0.12, 0.12)
         ry *= 1 + rand.uniform(-0.12, 0.12)
-    tilt = rand.uniform(-0.15, 0.15)
+    # Tilted by at most half a roughness at the far end, so a long flat ellipse
+    # stays inside the reach `max_reach` allows.
+    tilt = rand.uniform(-1, 1) * min(0.15, 0.5 * roughness / max(rx, ry))
     start = rand.uniform(0, math.tau)
     overrun = rand.uniform(0.15, 0.4)
     sweep = math.tau + overrun
@@ -452,6 +455,17 @@ def hachure(
             line = [(start, y), (end, y)]
             lines.append([(px * cos_a + py * sin_a, -px * sin_a + py * cos_a) for px, py in line])
         y += gap * rand.uniform(0.85, 1.15)
+    if not lines:
+        # A gap wider than the shape still leaves one stroke through its middle.
+        middle = (low + high) / 2
+        crossings = sorted(
+            a[0] + (middle - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+            for a, b in pairwise([*turned, turned[0]])
+            if (a[1] <= middle < b[1]) or (b[1] <= middle < a[1])
+        )
+        if len(crossings) >= 2:
+            line = [(crossings[0], middle), (crossings[-1], middle)]
+            lines.append([(px * cos_a + py * sin_a, -px * sin_a + py * cos_a) for px, py in line])
     return [rough_stroke(line, roughness / 2, rand) for line in lines]
 
 

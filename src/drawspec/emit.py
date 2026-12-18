@@ -623,9 +623,10 @@ def _sketched(
         )
         pen_paint = [("fill", "none"), ("stroke", fill), ("stroke-width", format_number(pen))]
         inks.append(_path(sketch.path_data(scribble), *pen_paint, *_ROUND))
-        if stroke == "none" or stroke == fill:
+        # Whether a ring follows depends on the role's shape, never on whether
+        # two colours happen to match: a colour-only variant must draw the same paths.
+        if stroke == "none":
             return fills, inks
-        fill = "none"
     elif fill != "none":
         fills += _sketch_fill(outline, fill_paint, style, rand)
 

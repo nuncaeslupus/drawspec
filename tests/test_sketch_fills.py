@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -97,3 +98,19 @@ def test_reference_docs_render_with_sketch(path: Path) -> None:
     document = json.loads(path.read_text(encoding="utf-8"))
     svg = render({**document, "sketch": {"seed": 0}})
     assert 'data-ds-seed="0"' in svg
+
+
+def test_hachure_keeps_one_stroke_when_the_gap_is_wider_than_the_shape() -> None:
+    assert len(hachure(BOX, 500, 0, rng(1))) == 1
+
+
+def test_painted_edge_is_resampled_evenly() -> None:
+    edge = painted(BOX, 0.0001, rng(1))
+    steps = [math.dist(a, b) for a, b in pairwise(edge)]
+    assert max(steps) <= 2.5 + 0.01
+
+
+def test_paint_reach_is_inside_the_inset() -> None:
+    from drawspec.sketch import PAINT_MAX, max_reach
+
+    assert max_reach(0) >= PAINT_MAX
