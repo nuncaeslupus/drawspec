@@ -25,7 +25,7 @@ def test_sketch_theme_loads_and_measures_hand_face() -> None:
             assert resolved.path.parent == HAND_FONTS_DIR
             assert not resolved.substituted
     # A box fits the text as Shantell Sans sets it, which is wider than DejaVu's.
-    svg = render({**FLOW, "theme": "sketch", "sketch": {"seed": 0}})
+    svg = render({**FLOW, "theme": "sketch", "sketch": False})  # exact, to read the box
     width = float(re.search(r'width="([\d.]+)"', svg.split("<rect", 1)[1]).group(1))  # type: ignore[union-attr]
     text = measurer.measure("Write the review", "sans", theme.scale.body).width
     assert width > text
