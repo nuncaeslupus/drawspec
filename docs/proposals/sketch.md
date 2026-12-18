@@ -92,7 +92,8 @@ with the same paint attributes. Consequences:
 - **Text is never wobbled.** It only changes face (below). Text stays `<text>`, so it is
   still selectable, searchable and read by screen readers.
 - **Everything else carries over:** `--items` `data-ds-*` attributes and item `link`s go
-  on the `<g>` that replaces the element; `--variant` dark mode, `currentColor`, the
+  on every rough `<path>` drawn for the element, in the fill layer and the stroke layer
+  alike, because `interact.js` reads them from each drawn shape; `--variant` dark mode, `currentColor`, the
   `inline` / `standalone` profiles and the embedding-safety check are unchanged.
 - **Variants share the sketch.** `--variant` requires every variant to draw the same
   geometry, differing only in paint (`variants.merged`). So `[sketch]` and the font stack
@@ -211,8 +212,9 @@ can be reproduced.
 The theme's `[font] sans` and `serif` lead with a bundled handwritten face, so text is
 **measured** in that face and boxes fit it. The sketch theme also raises the type scale
 one step (body 11 → 13 pt, labels 10 → 12, headings 13 → 15, title 15 → 17), because
-handwriting reads smaller than DejaVu at the same size. `mono` stays DejaVu Sans Mono:
-code, ids and entity columns must stay exact (`entities-orders` in `round2-4`).
+handwriting reads smaller than DejaVu at the same size. `mono` is Comic Mono, a
+handwritten monospace, so code, ids and entity columns still line up exactly
+(`entities-orders` in `round2-4`).
 Candidates, all SIL OFL 1.1, from the `@fontsource` npm packages (already used for the
 emoji font), Latin subset:
 
@@ -316,7 +318,8 @@ Taken by the owner (2026-12-18):
 
 - Roughness **0.6** by default, 0–2 allowed.
 - Face: **Shantell Sans**; mono: **Comic Mono** (MIT, its licence in `fonts/LICENSE`).
-- Line: `rough` by default, with occasional partial re-passes (more on bold strokes);
+- Line: `rough` by default, with occasional partial re-passes (bold strokes no more often than
+  others, and with less drift);
   `ink` available.
 - Solid fills: `hachure` by default; `paint` available.
 - Re-passes: frequent and long (0.8), never on strokes under 40 units.
