@@ -38,12 +38,20 @@ is on, each non-text primitive is drawn as rough `<path>`s instead of its exact 
 with the same paint attributes. Consequences:
 
 - **Layout is untouched.** Boxes, routes, clearance gaps and label positions are the
-  ones the exact drawing has; only the ink moves, by at most a couple of units.
+  ones the exact drawing has; only the ink moves, by at most a couple of units. The
+  canvas does not clip it: `ink_inset` grows by the largest displacement the settings
+  allow (endpoint jitter plus bowing, both capped by `roughness`), on top of the half
+  stroke it already reserves.
 - **Text is never wobbled.** It only changes face (below). Text stays `<text>`, so it is
   still selectable, searchable and read by screen readers.
 - **Everything else carries over:** `--items` `data-ds-*` attributes and item `link`s go
   on the `<g>` that replaces the element; `--variant` dark mode, `currentColor`, the
   `inline` / `standalone` profiles and the embedding-safety check are unchanged.
+- **Variants share the sketch.** `--variant` requires every variant to draw the same
+  geometry, differing only in paint (`variants.merged`). So `[sketch]` and the font stack
+  are the drawing's, not the variant's: a variant inherits the base theme's `[sketch]`
+  and `[font]`, and a variant theme that sets different ones is refused with that reason.
+  The bundled `sketch` theme gets a `sketch-dark` companion for `--variant dark=…`.
 - **The text output format is unaffected.**
 
 ### The strokes
