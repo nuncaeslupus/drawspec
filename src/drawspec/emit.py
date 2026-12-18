@@ -32,6 +32,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
+import random
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -54,7 +55,7 @@ from drawspec.scene import (
     TextRun,
 )
 from drawspec.sheet import Palette, Sheet
-from drawspec.theme import EdgeRole, NodeRole, SketchConfig, Theme, load_theme
+from drawspec.theme import EdgeRole, NodeRole, SketchConfig, SketchStyle, Theme, load_theme
 
 #: The two embedding profiles, per specification §1.
 PROFILES: Final = ("inline", "standalone")
@@ -605,11 +606,12 @@ def _sketched(
         )
         pen_paint = [("fill", "none"), ("stroke", fill), ("stroke-width", format_number(pen))]
         inks.append(_path(sketch.path_data(scribble), *pen_paint, *_ROUND))
-        if stroke == "none" or stroke == fill:
+        # Whether a ring follows depends on the role's shape, never on whether
+        # two colours happen to match: a colour-only variant must draw the same paths.
+        if stroke == "none":
             return fills, inks
-        fill = "none"
     elif fill != "none":
-        fills.append(_path(_straight(outline, True), *fill_paint, ("stroke", "none")))
+        fills += _sketch_fill(outline, fill_paint, style, rand)
 
     if stroke == "none":
         return fills, inks
@@ -654,6 +656,41 @@ def _sketched(
                     _path(sketch.path_data(drawn_line), ("fill", "none"), *stroke_paint, *_ROUND)
                 )
     return fills, inks
+
+
+#: How wide a hachure stroke is: a fill, so lighter than any outline.
+HACHURE_WIDTH: Final = 1.0
+
+
+def _sketch_fill(
+    outline: Sequence[sketch.Point],
+    paint: list[tuple[str, str]],
+    style: SketchStyle,
+    rand: random.Random,
+) -> list[str]:
+    """A fill painted by hand, never exactly inside its outline.
+
+    A solid becomes hachure when the theme says so and the shape is big enough to
+    take it; everything else (pattern fills, container washes, small shapes and
+    `paint`) is one flat coat with a ragged edge, a wash at 0.4 of the amount so
+    a group box stays quiet.
+    """
+    values = dict(paint)
+    fill = values["fill"]
+    xs = [x for x, _ in outline]
+    ys = [y for _, y in outline]
+    width, height = max(xs) - min(xs), max(ys) - min(ys)
+    wash = "fill-opacity" in values
+    solid = not fill.startswith("url(")
+    if solid and not wash and style.fill == "hachure" and min(width, height) > sketch.HACHURE_MIN:
+        pen = [("fill", "none"), ("stroke", fill), ("stroke-width", format_number(HACHURE_WIDTH))]
+        return [
+            _path(sketch.path_data(line), *pen, *_ROUND)
+            for line in sketch.hachure(outline, style.hachure_gap, style.roughness, rand)
+        ]
+    amount = sketch.paint_amount(width, height) * (0.4 if wash else 1.0)
+    edge = sketch.painted(outline, amount, rand)
+    return [_path(_straight(edge, True), *paint, ("stroke", "none"))]
 
 
 #: A pen's ends and joins are round.
