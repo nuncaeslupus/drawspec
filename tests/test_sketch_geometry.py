@@ -126,3 +126,9 @@ def test_path_data_is_one_curve() -> None:
     data = path_data([(0, 0), (10, 2), (20, 0), (30, 1)])
     assert data.startswith("M 0 0 C") and data.count("M") == 1 and data.count("C") == 3
     assert path_data([(0, 0), (10, 0), (10, 10)], closed=True).endswith("Z")
+
+
+def test_long_flat_loop_stays_within_reach() -> None:
+    for seed in range(30):
+        loop = rough_loop(0, 0, 200, 20, 0.6, rng(seed))
+        assert max(abs(y) for _, y in loop) <= 20 + sketch.max_reach(0.6)
