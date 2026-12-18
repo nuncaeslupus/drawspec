@@ -1,12 +1,9 @@
 # Proposal: `sketch`: a hand-drawn look for every kind
 
-Status: **proposed**, round 7 (2026-12-18): every decision taken, waiting on the owner's look at round 7; nearly all decisions taken (end of this file). Round 3. Round 3 feedback (2026-12-18): round 2's roughness 1 is
-about right but the default should be gentler, with room to choose; diamonds too
-"hand-made"; keep `ink`; try a close double line; fills more irregular; more faces and a
-handwritten mono. Round 2 came after the owner's first feedback (2026-12-18: font too
-small and hard to read; wanted rough lines, not double lines; fills a little out of the
-lines; some randomness, with a known seed for tests). Owner request (2026-12-18). Size **M**: no layout work; one pass in the emitter, one bundled font, one
-theme table and the checks that keep them honest.
+Status: **proposed**, round 7 (2026-12-18): every decision taken (end of this file),
+waiting on the owner's look at round 7. Owner request (2026-12-18), shaped over seven
+rounds of mockups the same day. Size **M**: no layout work; one pass in the emitter, two
+bundled fonts, one theme table and the checks that keep them honest.
 
 Pen-and-pencil drawings: one rough line per stroke that wobbles and overshoots its
 corners, fills laid down a little off the lines, and a legible handwritten face. Close to
