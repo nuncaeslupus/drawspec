@@ -19,7 +19,7 @@ from pathlib import Path
 
 from drawspec.errors import DocumentError, DrawspecError
 from drawspec.export import DARK_INK
-from drawspec.render import render_document
+from drawspec.render import pinned, render_document
 from drawspec.schema import load_document
 from drawspec.theme import load_theme
 
@@ -59,7 +59,7 @@ def drawings(document: Path, theme: str | None = None, *, dark: bool = False) ->
     stem = document.name[: -len(SUFFIX)]
     if not document.name.endswith(SUFFIX) or not stem:
         raise DocumentError(f"{document}: a built document is named <name>{SUFFIX}", ())
-    parsed = load_document(document)
+    parsed = pinned(load_document(document))
     resolved = load_theme(theme if theme is not None else (parsed.theme or None))
     # Appended, not with_suffix: flow.v1 and flow.v2 must not both become flow.svg.
     out = {document.with_name(f"{stem}.svg"): render_document(parsed, resolved, "standalone")}

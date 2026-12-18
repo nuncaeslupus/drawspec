@@ -39,7 +39,7 @@ from xml.sax.saxutils import escape
 
 from drawspec.emit import PROFILES
 from drawspec.errors import DrawspecError, FitError
-from drawspec.render import render_document
+from drawspec.render import pinned, render_document
 from drawspec.schema import load_document
 from drawspec.theme import load_theme
 
@@ -139,7 +139,7 @@ def build(profile: str = "inline") -> list[Entry]:
     """
     entries: list[Entry] = []
     for path in reference_documents():
-        document = load_document(path)
+        document = pinned(load_document(path))
         try:
             sheet = load_theme(document.theme or None).canvas.sheet
             entries.append(

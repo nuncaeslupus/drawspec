@@ -12,7 +12,8 @@ import shlex
 from typing import Any
 
 from drawspec.errors import DocumentError, DrawspecError
-from drawspec.render import render
+from drawspec.render import pinned, render_document
+from drawspec.schema import parse_document
 
 __all__ = ["FenceError", "draw_fence", "fence_options", "render_fence"]
 
@@ -70,7 +71,9 @@ def draw_fence(
         document = json.loads(source)
         if not isinstance(document, dict):
             raise ValueError("a drawspec fence holds one JSON object")
-        return render(document, options["theme"], profile, items=bool(options["items"]))
+        # A page is committed or published, so a sketch on it keeps one seed.
+        parsed = pinned(parse_document(document))
+        return render_document(parsed, options["theme"], profile, items=bool(options["items"]))
     except json.JSONDecodeError as error:
         raise FenceError(
             f"{prefix}the fence is not JSON: {error.msg}"
