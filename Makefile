@@ -72,18 +72,8 @@ update-skills:  ## vendor claude-arsenal skills into .claude/skills (for CC web)
 	git clone --depth 1 --branch $(ARSENAL_REF) $(ARSENAL_REPO) $$tmp >/dev/null 2>&1 && \
 	bash $$tmp/scripts/vendor-skills.sh --src $$tmp --dest .claude/skills --plugins $(ARSENAL_PLUGINS)
 
-demo:  ## render the README promo video, demo/demo.gif + demo/demo.mp4 (needs node, playwright, ffmpeg)
-	uv sync --quiet
-	mkdir -p demo/build
-	.venv/bin/drawspec render demo/promo/pipeline.json -o demo/build/pipeline.svg
-	.venv/bin/drawspec render demo/promo/breaker.json -o demo/build/breaker.svg
-	.venv/bin/drawspec render demo/promo/breaker.json --profile standalone -o demo/build/breaker-plain.svg
-	.venv/bin/drawspec render demo/promo/breaker.json --profile standalone --theme blueprint -o demo/build/breaker-blueprint.svg
-	for b in acme nova; do \
-	  .venv/bin/drawspec theme from demo/promo/$$b.css -o demo/build/$$b.toml 2>/dev/null; \
-	  .venv/bin/drawspec render demo/promo/breaker.json --profile standalone --theme demo/build/$$b.toml -o demo/build/breaker-$$b.svg; \
-	done
-	.venv/bin/drawspec render docs/reference/sequence-terminal.json --format text -o demo/build/sequence.txt
-	n=$$(.venv/bin/drawspec kinds | wc -l); \
-	node demo/promo.cjs demo/storyboard.json --out demo/demo --gif-width 720 --gif-fps 8 \
-	  --var kinds=$$n --var kinds_more=$$((n - 6)) --var kinds_outro=$$((n - 5))
+# reelspec, run by `make demo`; pinned to a reelspec commit; keep in step with .github/workflows/demo.yml.
+REELSPEC ?= git+https://github.com/nuncaeslupus/reelspec@ecc65557f4f78568dca6b1252bad55f1a3199ff2
+
+demo:  ## render the README promo video, demo/demo.gif + demo/demo.mp4, from demo/board.yaml (needs uv, Chromium, ffmpeg)
+	uvx --from "$(REELSPEC)" reelspec render demo/board.yaml --format gif,mp4 -o demo/demo
