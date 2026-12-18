@@ -78,6 +78,7 @@ the real originals each is checked against; a built one says so in its row.
 | # | Proposal | What | Size | Depends on |
 |---:|---|---|:-:|---|
 | 29 | [`text.md`](text.md) | text output for kinds that sit on a grid (`sequence`, `gantt`, `board`, …) and for the graph kinds (`flow`, `states`, `lanes`) — **both phases built**, plus every `meter` style, gantt dependencies and `at` spacing | M / L | accepted: both phases; width 80 for now, phase 2's 80 / 100 / 120 table is with the owner |
+| 47 | [`sketch.md`](sketch.md) | `sketch`: a hand-drawn look for every kind — rough double strokes, hachure fills, a bundled handwritten face; seeded so output is deterministic — **proposed** | M | owner decisions (fonts in SVG, how it is switched on) |
 
 ## Proposed: delivery
 
