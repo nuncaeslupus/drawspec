@@ -1021,6 +1021,43 @@ block has a strip of its own below the drawing. And a title too long to set on
 one line in the block is a `FitError` on a fixed-width canvas — shorten the
 `title`. The gallery's `*-blueprint-*` drawings are rendered this way.
 
+### A hand-drawn look: `sketch`
+
+Any diagram can be drawn by hand: one rough line per stroke that overshoots its
+corners, fills painted a little off the lines and always under them, and text in
+Shantell Sans (Comic Mono for code), a size larger because handwriting reads
+smaller. A sketch says *this is a draft, argue with it*.
+
+```json
+{"version": 1, "kind": "flow", "sketch": true,
+ "nodes": [{"id": "a", "text": "Idea"}, {"id": "b", "text": "Argue about it"}],
+ "edges": [{"from": "a", "to": "b"}]}
+```
+
+- **Three ways in.** `"sketch": true` in the document, `drawspec render --sketch`, or
+  the bundled `sketch` theme (`"theme": "sketch"`, `--theme sketch`, the
+  playground's theme menu), which also lightens a mind map's branches. Sketching
+  another theme keeps its colours, weights and dashes and swaps only its faces and
+  type size, so a brand or blueprint drawing stays recognisable.
+- **Random by default.** Every render is a fresh drawing; the seed it used is on the
+  SVG root as `data-ds-seed`. Fix it with `"sketch": {"seed": 7}` or `--seed 7`: the
+  same seed draws the same lines on every machine, in the CLI and in the browser.
+  Where output is committed or compared (`drawspec build`, the Action, pre-commit,
+  the MkDocs, Sphinx and pandoc plugins, the gallery) the seed is `0` unless the
+  document names one, so a rebuild changes nothing.
+- **How rough, and what a fill becomes**, are the theme's `[sketch]` table
+  ([theme reference](theme.md)): `roughness` (0 to 2, default 0.6), `line`
+  (`rough`, or `ink` for a line that swells like a pen), `repass` (how often part
+  of a stroke is gone over again), and `fill`: `hachure` (loose strokes) or
+  `paint` (one flat coat with a ragged edge). Pattern fills keep their patterns,
+  so marks still differ in greyscale.
+- **Fonts.** Text is measured in the bundled faces, so boxes fit the hand. A PNG
+  always matches. A `--profile standalone` SVG embeds a subset of the faces it uses
+  (a few kB); an inline SVG names them and the page provides them (the playground
+  and the gallery do). Without them a reader sees the next face in the stack, and a
+  tight label may overflow.
+- **Size.** A sketched SVG is about three to four times larger than the exact one.
+
 ## Matching your brand
 
 If your project already has a design system, derive the theme from it rather than

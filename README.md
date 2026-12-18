@@ -258,6 +258,10 @@ A typical loop: the model picks a kind, writes the JSON, calls
   (as an RFC draws them).
 - **Themes**: change one TOML file and every diagram in a project follows.
   `drawspec theme from site.css` builds one from your CSS or design tokens.
+- **Sketch**: a hand-drawn look for every kind (`"sketch": true`, `--sketch`, or
+  `--theme sketch`): one rough line per stroke, fills painted a little off the lines,
+  a bundled handwritten face. Random each render, or fixed with a seed; committed
+  output is always seeded.
 - **Readable by design**: each kind has a size budget;
   past it, drawspec asks you to split the diagram rather than draw a dense one.
 

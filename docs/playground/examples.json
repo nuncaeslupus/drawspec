@@ -180,6 +180,10 @@
     ],
     "edges[].delay": true,
     "loops[].type": "reinforcing",
+    "sketch": {
+     "seed": 7
+    },
+    "sketch.seed": 7,
     "nodes[].status": "changed",
     "edges[].status": "removed"
    }
@@ -1141,6 +1145,10 @@
     ],
     "transitions[].role": "strong",
     "groups[].regions[].initial": "caps_off",
+    "sketch": {
+     "seed": 3
+    },
+    "sketch.seed": 3,
     "groups[].initial": "investigating"
    }
   },
@@ -2163,9 +2171,13 @@
     "parts[].text": "Walk",
     "parts[].amount": 12,
     "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
-    "title": "Where each £100 of public spending goes",
-    "description": "A budget-day pie in percentages: the seven largest areas of spending, and everything else merged into one remainder.",
+    "title": "Where the money goes, sketched",
+    "description": "\"sketch\": true over the default theme: pattern fills keep their patterns with a painted edge, shared radii are drawn once, and the dashed slice leaves its radius to its solid neighbour.",
     "parts[].role": "note",
+    "sketch": {
+     "seed": 3
+    },
+    "sketch.seed": 3,
     "theme": "docs/reference/themes/donut.toml",
     "caption": "Half chose the museum; a quarter each chose the zoo and the beach."
    }

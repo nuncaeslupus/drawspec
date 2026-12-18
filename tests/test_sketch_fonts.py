@@ -60,3 +60,12 @@ def test_inline_embedding_violations_zero(path: Path) -> None:
     inline = render(document)
     assert "@font-face" not in inline
     render(document, profile="standalone")  # emit raises on any violation
+
+
+def test_page_copies_of_the_hand_faces_match_the_package() -> None:
+    """docs/fonts/hand serves the faces to the playground and the gallery."""
+    from drawspec.text.fontlib import HAND_FONTS_DIR
+
+    page = Path(__file__).resolve().parents[1] / "docs" / "fonts" / "hand"
+    for font in HAND_FONTS_DIR.glob("*.ttf"):
+        assert (page / font.name).read_bytes() == font.read_bytes(), font.name

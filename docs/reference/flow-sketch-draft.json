@@ -1,0 +1,24 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "flow",
+  "theme": "sketch",
+  "title": "A draft to argue with",
+  "description": "The bundled sketch theme: one rough line per stroke, hachure fills, the hand faces a size up. Seeded, so the gallery does not churn.",
+  "sketch": {"seed": 7},
+  "nodes": [
+    {"id": "idea", "text": "An idea", "role": "start"},
+    {"id": "worth", "text": "Worth a spike?", "role": "decision"},
+    {"id": "spike", "text": "Spike it\nhalf a day, no more"},
+    {"id": "park", "text": "Park it in `ideas.md`"},
+    {"id": "share", "text": "Share the sketch", "role": "emphasis"},
+    {"id": "done", "text": "Decide", "role": "terminal"}
+  ],
+  "edges": [
+    {"from": "idea", "to": "worth"},
+    {"from": "worth", "to": "spike", "label": "yes"},
+    {"from": "worth", "to": "park", "label": "not yet"},
+    {"from": "spike", "to": "share"},
+    {"from": "share", "to": "done"}
+  ]
+}
