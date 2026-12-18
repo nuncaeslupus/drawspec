@@ -83,3 +83,33 @@ def test_versioned_names_and_odd_files(tree: Path, capsys: pytest.CaptureFixture
     for name in ("flow.v1.svg", "flow.v2.svg", "flow.v1.dark.svg", "flow.v2.dark.svg"):
         assert (tree / name).is_file()
     assert (tree / "docs" / "flow.svg").read_text("utf-8").startswith("<svg")
+
+
+def test_build_sketch_twice_no_diff(tmp_path: Path) -> None:
+    """Gate `build_check_diff_files == 0`: a sketched document rebuilds identically."""
+    sketched = {
+        "version": 1,
+        "kind": "flow",
+        "sketch": True,
+        "nodes": [{"id": "a", "text": "Start"}, {"id": "b", "text": "End"}],
+        "edges": [{"from": "a", "to": "b"}],
+    }
+    (tmp_path / "sketch.drawspec.json").write_text(json.dumps(sketched), encoding="utf-8")
+    assert main(["build", str(tmp_path)]) == 0
+    first = (tmp_path / "sketch.svg").read_text(encoding="utf-8")
+    assert 'data-ds-seed="0"' in first
+    assert main(["build", "--check", str(tmp_path)]) == 0
+    seeded = {**sketched, "sketch": {"seed": 9}}
+    (tmp_path / "sketch.drawspec.json").write_text(json.dumps(seeded), encoding="utf-8")
+    main(["build", str(tmp_path)])
+    assert 'data-ds-seed="9"' in (tmp_path / "sketch.svg").read_text(encoding="utf-8")
+
+
+def test_fences_pin_the_sketch_seed() -> None:
+    from drawspec.fence import draw_fence
+
+    source = json.dumps(
+        {"version": 1, "kind": "flow", "sketch": True, "nodes": [{"id": "a", "text": "A"}]}
+    )
+    assert draw_fence(source) == draw_fence(source)
+    assert 'data-ds-seed="0"' in draw_fence(source)
