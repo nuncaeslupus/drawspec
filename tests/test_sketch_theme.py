@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 
+import pytest
+
 from drawspec import render
 from drawspec.text.fontlib import HAND_FONTS_DIR
 from drawspec.text.measure import TextMeasurer
@@ -54,3 +56,12 @@ def test_wheel_size_growth_kb_within_gate() -> None:
     total = sum(path.stat().st_size for path in HAND_FONTS_DIR.glob("*.ttf"))
     assert len(list(HAND_FONTS_DIR.glob("*.ttf"))) == 4
     assert total / 1024 <= 400
+
+
+def test_sketch_shrinks_back_to_the_themes_own_smallest_body() -> None:
+    """The hand is wider and a step larger; whatever fitted before still fits."""
+    default, drawn = load_theme(), hand_drawn(load_theme())
+    smallest = default.scale.body * default.fit.scale_min
+    assert drawn.scale.body * drawn.fit.scale_min == pytest.approx(smallest)
+    sketch = load_theme("sketch")
+    assert sketch.scale.body * sketch.fit.scale_min <= smallest

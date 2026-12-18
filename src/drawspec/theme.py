@@ -1558,7 +1558,10 @@ def hand_drawn(theme: Theme) -> Theme:
         body=theme.scale.body + HAND_STEP,
         label=theme.scale.label + HAND_STEP,
     )
-    return replace(theme, font=font, scale=scale)
+    # The larger type may shrink back as far as the theme's own smallest body, so
+    # whatever fitted before still fits in the wider hand.
+    fit = replace(theme.fit, scale_min=theme.fit.scale_min * theme.scale.body / scale.body)
+    return replace(theme, font=font, scale=scale, fit=fit)
 
 
 @dataclass(frozen=True)
