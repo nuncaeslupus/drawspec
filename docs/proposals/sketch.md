@@ -1,7 +1,7 @@
 # Proposal: `sketch`: a hand-drawn look for every kind
 
-Status: **proposed**, round 11 (2026-12-18): every decision taken (end of this file),
-waiting on the owner's look at round 11. Owner request (2026-12-18), shaped over seven
+Status: **approved** (2026-12-18, round 11): every decision taken (end of this file).
+Owner request (2026-12-18), shaped over eleven
 rounds of mockups the same day. Size **M**: no layout work; one pass in the emitter, two
 bundled fonts, one theme table and the checks that keep them honest.
 
@@ -124,8 +124,8 @@ wider line, like more pen pressure (`round10-1`); about one re-pass in 16 drifts
 (~1.4 units) and shows as a separate stroke and rejoining at its ends, so that stretch
 reads bolder (`round6-1`). `repass` is the chance per stroke (default 0.8); strokes
 shorter than `repass_min` (40 units) never get one. A bold stroke (width ≥ 2.2:
-terminals, emphasis, mindmap branches) is a little more likely to get one, over 40–75 % of its
-length, seldom twice (`round11`). This replaces round 3–4's `double` style, which
+terminals, emphasis, mindmap branches) gets one no more often than any other stroke, and its re-pass
+drifts less (half a stroke width at most), so it reads bold without looking overdone (`round11`). This replaces round 3–4's `double` style, which
 doubled every line. A curve drawn as many short segments (an arc, a pie's rim)
 counts as one stroke when the segments turn less than ~30° each, so it is long enough
 to get re-passes. Sketch keeps a theme's colours, weights and dash patterns and swaps
