@@ -1,6 +1,6 @@
 # Proposal: `sketch`: a hand-drawn look for every kind
 
-Status: **proposed**, round 3. Round 3 feedback (2026-12-18): round 2's roughness 1 is
+Status: **proposed**, round 4; most decisions taken (end of this file). Round 3. Round 3 feedback (2026-12-18): round 2's roughness 1 is
 about right but the default should be gentler, with room to choose; diamonds too
 "hand-made"; keep `ink`; try a close double line; fills more irregular; more faces and a
 handwritten mono. Round 2 came after the owner's first feedback (2026-12-18: font too
@@ -24,7 +24,15 @@ not in any kind's code, so all 50 kinds get it at once and new kinds get it free
 ## Mockups
 
 Made with a throwaway prototype of the pass below (`/tmp`, not committed), over the
-gallery's own reference documents, rendered to PNG with resvg. Round 3:
+gallery's own reference documents, rendered to PNG with resvg. Round 4:
+
+- `round4-1-lines.png`: rough at 0.6 and 0.75; double at ~2 and ~3 units apart.
+- `round4-2-fills.png`: pie with hachure (default), colour off the lines, double line;
+  `states` with its dots in between neat and rough.
+- `round4-3-fonts-same-width.png`: six faces sized to set the same text at the same width.
+- `round4-4-mono.png`: Short Stack with Comic Mono.
+
+Round 3:
 
 - `round3-1-lines.png`: rough line at 0.5 / 0.75 / 1.0; ink at 0.75 and 0.5; close double.
 - `round3-2-fills.png`: pie with colour + patterns and with hachure, bars, `states` (its
@@ -80,20 +88,23 @@ noise that runs a little past its start.
 
 Corners: a segment along an axis over/undershoots by up to ~2 units × roughness, a
 diagonal one (a diamond's side) by a third of that, so diamonds stay crisp. Shapes under
-~10 units (state dots, markers) get a quarter of the roughness and no fill offset.
+~10 units (state dots, markers) get 0.6× the roughness and a fill offset of at most
+~0.7 units, and are never hatched: between neat and rough (`round4-2`).
 
 Three line styles (`line`):
 
 - **`rough`** (default): a constant-width stroke, as above.
 - **`ink`**: the same centre line drawn as a filled outline whose width swells and thins
   along it, like pen pressure.
-- **`double`**: the rough line plus a second copy that drifts at most ~0.5 units from it,
-  so it mostly reads as a bolder line and here and there splits, like a pen gone over
-  twice.
+- **`double`**: the rough line plus a second one beside it whose distance swings between
+  ~0.3 and `double_gap` (default 2 units) along its length, so it merges into one bold
+  line in places and visibly splits in others, like a pen gone over twice.
 
 Dashed strokes stay `rough`, because a dash pattern needs a stroke. Edges shared by two
 shapes (pie radii, adjacent bars) are drawn once, whatever the style: two near-identical
-lines there read as a sliver of a sector.
+lines there read as a sliver of a sector. When one neighbour is dashed and the other solid
+(a pie's `Everything else`), the solid one draws the shared edge, so it is never half
+dotted. This needs a first pass over the scene to collect the solid edges.
 
 ### Lighter where it matters
 
@@ -118,11 +129,12 @@ in greyscale.
 
 `fill` chooses what a **solid** becomes:
 
-- **`offset`** (default): the flat colour, off the lines (top-left of `round2-2`).
-- **`hachure`**: loose parallel strokes at about −41°, each running past the outline at
+- **`hachure`** (default, owner's choice): loose parallel strokes at about −41°, each running past the outline at
   both ends (top-right of `round2-2`). Since the `hatch` pattern is also lines, the theme
   loader checks the two differ in direction, so the greyscale invariant
-  (`docs/theme.md`) still holds.
+  (`docs/theme.md`) still holds. Only shapes over ~14 units and opaque; container washes
+  and small dots stay flat.
+- **`offset`**: the flat colour, off the lines (top-right of `round4-2`).
 
 ### Randomness and seeds
 
@@ -176,7 +188,7 @@ handwritten ones (`round3-4`):
 
 | Face | Licence | Weights | Size | Notes |
 |---|---|---|---|---|
-| **Comic Mono** | MIT | 400, 700 | 19 kB, 21 kB | upright, legible, matches a casual sans; recommended |
+| **Comic Mono** | MIT | 400, 700 | 19 kB, 21 kB | upright, legible, matches a casual sans; **chosen** |
 | Fantasque Sans Mono | OFL | 400, 700 | 168 kB | neat, slightly calligraphic |
 | Monaspace Radon | OFL | 400, 700 | 95 kB | GitHub's handwritten mono; cursive, reads as italic |
 
@@ -206,9 +218,10 @@ sketched:
 ```toml
 [sketch]
 on = true
-roughness = 0.75    # 0–2; 0.5 neat, 1 loose, 2 on the train
-line = "rough"      # or "ink" (pen pressure), "double" (close double)
-fill = "offset"     # solids off the lines; or "hachure"
+roughness = 0.6     # 0–2; 0.5 neat, 1 loose, 2 on the train
+line = "rough"      # or "ink" (pen pressure), "double"
+double_gap = 2.0    # how far apart a double line's strokes can get
+fill = "hachure"    # or "offset" (solid colour off the lines)
 offset = 1.0        # how far fills miss the lines, 0 to colour inside them
 hachure_gap = 5.0   # user units between fill strokes
 # seed: none here. A fresh one per render; pin it with --seed or the document.
@@ -246,19 +259,25 @@ document is Q1.
 - Pencil (grey, grainy) as a third `line`, via an SVG filter in PNG only.
 - A second, more "marker" face, or a pencil texture (an SVG filter) for PNG only.
 
-## Decisions for the owner
+## Decisions
 
-Settled so far: one rough line (plus `ink` and close `double` as options), fills off the
-lines and uneven, random by default with a seed for tests and committed output, bigger
-type, shared edges drawn once, small shapes kept neat.
+Taken by the owner (2026-12-18):
 
-1. **Default roughness:** 0.5, **0.75** (recommended) or 1.0 (`round3-1`); the range stays
-   0–2.
-2. **Default line:** `rough` (recommended), `ink` or `double`.
-3. **Face:** Shantell Sans (legibility), Gaegu (hand-written, one size up), or Mali as a
-   middle (`round3-3`).
-4. **Mono:** Comic Mono (recommended), Fantasque Sans Mono, or keep DejaVu Sans Mono.
-5. **Solid fills:** `offset` colour (recommended) or `hachure`; both stay available.
-6. **How is it switched on?** Bundled `sketch` theme only, or also `"sketch": true` on
-   top of any theme. Recommended: **both**.
-7. **Fonts in SVG:** embed a subset in `standalone` SVG only (recommended), or never.
+- Line: `rough` by default; `ink` and `double` available.
+- Solid fills: `hachure` by default; `offset` available.
+- Mono: Comic Mono (MIT; its licence goes in `fonts/LICENSE`).
+- `"sketch": true` (and `--sketch`) works on top of any theme; there is also a bundled
+  `sketch` theme.
+- Standalone SVG embeds a subset `@font-face` of the faces it uses.
+- One rough line (not double strokes), fills off the lines and uneven, random by default
+  with a seed for tests and committed output, shared edges drawn once, small dots in
+  between neat and rough.
+
+Still open:
+
+1. **Default roughness:** 0.6 (recommended, the owner's lean) or 0.75 (`round4-1`).
+2. **Face:** at the same width (`round4-3`), Short Stack sets at 11.3 pt, Shantell at 13,
+   Mali at 13.3, Gaegu at 15.7. Short Stack (the owner's favourite), Shantell or Mali?
+   Whichever is picked, the type scale is set per face so text width, and so box size,
+   stays what it is with Shantell at 13 pt.
+3. **`double_gap` default:** 2 (recommended) or 3 (`round4-1`, bottom row).
