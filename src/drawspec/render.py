@@ -44,7 +44,7 @@ from drawspec.schema import FILES_KINDS, Document, Sketch, parse_document
 from drawspec.sheet import Sheet, around
 from drawspec.text.measure import TextMeasurer
 from drawspec.textgrid import CHARSETS, default_width
-from drawspec.theme import MAX_SEED, SketchConfig, Theme, load_theme
+from drawspec.theme import MAX_SEED, SketchConfig, Theme, hand_drawn, load_theme
 from drawspec.variants import BASE_NAME, check_names, merged
 
 
@@ -175,11 +175,15 @@ def with_sketch(document: Document, on: bool | None = None, seed: int | None = N
 
 
 def sketched(theme: Theme, document: Document) -> Theme:
-    """`theme`, sketched or not as the document's `sketch` says."""
+    """`theme`, sketched or not as the document's `sketch` says.
+
+    A sketched theme is also set in the hand faces, one type step up (see
+    `hand_drawn`), before anything is measured, so boxes fit the handwriting.
+    """
     on = document.sketch.on if document.sketch is not None else None
-    if on is None or on == theme.sketch.on:
-        return theme
-    return replace(theme, sketch=replace(theme.sketch, on=on))
+    if on is not None and on != theme.sketch.on:
+        theme = replace(theme, sketch=replace(theme.sketch, on=on))
+    return hand_drawn(theme) if theme.sketch.on else theme
 
 
 def sketch_config(theme: Theme, document: Document) -> SketchConfig | None:

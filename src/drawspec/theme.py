@@ -1527,6 +1527,40 @@ class SketchStyle:
         )
 
 
+#: The handwritten faces a sketch is set in, bundled (`fonts/hand/`): text is
+#: measured in them, so boxes fit the hand.
+HAND_SANS: Final = "Shantell Sans"
+HAND_MONO: Final = "Comic Mono"
+
+#: How much larger a sketch's type is: handwriting reads smaller than DejaVu at
+#: the same size, so every level goes up one step (body 11 to 13).
+HAND_STEP: Final = 2.0
+
+
+def hand_drawn(theme: Theme) -> Theme:
+    """`theme` in the sketch's faces and one type step larger; colours kept.
+
+    Sketching a brand or blueprint theme keeps its colours, weights and dashes
+    and swaps only its faces and scale, so it stays recognisable. A theme that
+    already leads with the hand face (the bundled `sketch`) is left as it is.
+    """
+    if theme.font.sans[:1] == (HAND_SANS,):
+        return theme
+    font = replace(
+        theme.font,
+        sans=(HAND_SANS, *theme.font.sans),
+        serif=(HAND_SANS, *theme.font.serif),
+        mono=(HAND_MONO, *theme.font.mono),
+    )
+    scale = TypeScale(
+        title=theme.scale.title + HAND_STEP,
+        heading=theme.scale.heading + HAND_STEP,
+        body=theme.scale.body + HAND_STEP,
+        label=theme.scale.label + HAND_STEP,
+    )
+    return replace(theme, font=font, scale=scale)
+
+
 @dataclass(frozen=True)
 class SketchConfig:
     """What one render sketches with: the theme's settings, the document's over them,
@@ -3039,6 +3073,8 @@ __all__ = [
     "FILL_PATTERNS",
     "FONT_ROLES",
     "GRAPHIC_CONTRAST",
+    "HAND_MONO",
+    "HAND_SANS",
     "LUMINANCE_DELTA",
     "MAX_SEED",
     "NODE_ROLES",
@@ -3072,6 +3108,7 @@ __all__ = [
     "TitleStyle",
     "TypeScale",
     "contrast",
+    "hand_drawn",
     "load_theme",
     "relative_luminance",
 ]

@@ -53,10 +53,17 @@ GENERIC_KEYWORDS: Final = {
 #: entries at all, where there is no requested family to name.
 GENERIC_KEYWORDS_INVERSE: Final = {"sans": "sans-serif", "serif": "serif", "mono": "monospace"}
 
+_FONTS_DIR: Final = Path(__file__).resolve().parent.parent / "fonts"
+
+#: The handwritten faces the sketch look is set in. Searched first, so a sketch
+#: measures the same on every host, whatever it has installed.
+HAND_FONTS_DIR: Final = _FONTS_DIR / "hand"
+
 #: Where `FontIndex` looks for host fonts when a theme names a family drawspec
 #: does not bundle. Missing directories are skipped, so the same list is safe on
 #: every platform.
 DEFAULT_SEARCH_PATHS: Final = (
+    HAND_FONTS_DIR,
     Path("/usr/share/fonts"),
     Path("/usr/local/share/fonts"),
     Path("/Library/Fonts"),
@@ -81,8 +88,6 @@ _REGULAR_SUBFAMILIES: Final = frozenset({"regular", "book", "roman", "normal", "
 #: Subfamily names that mark the upright bold face. Italics are excluded: a
 #: bold-italic face is not what `**bold**` asks for.
 _BOLD_SUBFAMILIES: Final = frozenset({"bold", "semibold", "demibold", "heavy", "black"})
-
-_FONTS_DIR: Final = Path(__file__).resolve().parent.parent / "fonts"
 
 
 def bundled_font_path(role: str, weight: str = "normal") -> Path:

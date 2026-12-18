@@ -1,0 +1,25 @@
+# The sketch look: the default theme drawn by hand. One rough line per stroke,
+# fills painted a little off the lines, a handwritten face one type step larger
+# (handwriting reads smaller than DejaVu at the same size). Pick it with
+# "theme": "sketch", --theme sketch, or the playground's theme menu; any other
+# theme can be sketched too, with "sketch": true or --sketch.
+version = 1
+name = "sketch"
+
+[font]
+sans = ["Shantell Sans", "DejaVu Sans", "sans-serif"]
+serif = ["Shantell Sans", "DejaVu Serif", "serif"]
+mono = ["Comic Mono", "DejaVu Sans Mono", "monospace"]
+
+[scale]
+title = 17.0
+heading = 15.0
+body = 13.0
+label = 12.0
+
+[mindmap]
+# Lighter than the default's 6 / 3 / 1.5: a re-passed branch already reads heavier.
+taper = [3.5, 2.2, 1.5]
+
+[sketch]
+on = true
