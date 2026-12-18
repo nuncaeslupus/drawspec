@@ -1,6 +1,6 @@
 # Proposal: `sketch`: a hand-drawn look for every kind
 
-Status: **proposed**, round 4; most decisions taken (end of this file). Round 3. Round 3 feedback (2026-12-18): round 2's roughness 1 is
+Status: **proposed**, round 5; nearly all decisions taken (end of this file). Round 3. Round 3 feedback (2026-12-18): round 2's roughness 1 is
 about right but the default should be gentler, with room to choose; diamonds too
 "hand-made"; keep `ink`; try a close double line; fills more irregular; more faces and a
 handwritten mono. Round 2 came after the owner's first feedback (2026-12-18: font too
@@ -24,7 +24,14 @@ not in any kind's code, so all 50 kinds get it at once and new kinds get it free
 ## Mockups
 
 Made with a throwaway prototype of the pass below (`/tmp`, not committed), over the
-gallery's own reference documents, rendered to PNG with resvg. Round 4:
+gallery's own reference documents, rendered to PNG with resvg. Round 5:
+
+- `round5-1-repass.png`: rough 0.6 with occasional re-passes; more re-passes; a mindmap
+  whose bold branches get more; none, for comparison.
+- `round5-2-brush.png`: pie, bars and venn with brush-painted fills; pie with hachure.
+- `round5-3-dots.png`, `round5-4-dots-zoom.png`: hand-filled state dots, two seeds.
+
+Round 4:
 
 - `round4-1-lines.png`: rough at 0.6 and 0.75; double at ~2 and ~3 units apart.
 - `round4-2-fills.png`: pie with hachure (default), colour off the lines, double line;
@@ -88,17 +95,24 @@ noise that runs a little past its start.
 
 Corners: a segment along an axis over/undershoots by up to ~2 units × roughness, a
 diagonal one (a diamond's side) by a third of that, so diamonds stay crisp. Shapes under
-~10 units (state dots, markers) get 0.6× the roughness and a fill offset of at most
-~0.7 units, and are never hatched: between neat and rough (`round4-2`).
+~10 units are never hatched. A **filled dot** (a state machine's start, the centre of
+its end) is filled the way a hand fills one: a quick spiral scribble with a stroke about
+half its radius wide, slightly squashed and lopsided, with the ring (if any) a rough loop
+around it (`round5-4`).
 
-Three line styles (`line`):
+**Re-passes.** Now and then a stroke is gone over again for part of its length, as a pen
+does: a second, slightly thinner line beside the first on a stretch of 20–50 % of it,
+diverging by up to ~1.8 units in the middle and rejoining at its ends, so that stretch
+reads bolder (`round5-1`). `repass` is the chance per stroke (default 0.5); a bold stroke
+(width ≥ 2.2: terminals, emphasis, mindmap branches) is 2.5× as likely to get one, over
+35–80 % of its length, sometimes twice. This replaces round 3–4's `double` style, which
+doubled every line.
 
-- **`rough`** (default): a constant-width stroke, as above.
+Two line styles (`line`):
+
+- **`rough`** (default): a constant-width stroke, as above, with re-passes.
 - **`ink`**: the same centre line drawn as a filled outline whose width swells and thins
   along it, like pen pressure.
-- **`double`**: the rough line plus a second one beside it whose distance swings between
-  ~0.3 and `double_gap` (default 2 units) along its length, so it merges into one bold
-  line in places and visibly splits in others, like a pen gone over twice.
 
 Dashed strokes stay `rough`, because a dash pattern needs a stroke. Edges shared by two
 shapes (pie radii, adjacent bars) are drawn once, whatever the style: two near-identical
@@ -134,7 +148,11 @@ in greyscale.
   loader checks the two differ in direction, so the greyscale invariant
   (`docs/theme.md`) still holds. Only shapes over ~14 units and opaque; container washes
   and small dots stay flat.
-- **`offset`**: the flat colour, off the lines (top-right of `round4-2`).
+- **`brush`**: painted, badly: broad strokes (5–11 units wide, by the shape's size) at
+  a random slant, each starting and stopping a little outside or inside the outline, at
+  78 % opacity so overlaps show darker and gaps show the page (`round5-2`). Pattern fills
+  are painted with their pattern as the brush. This replaces round 2–4's `offset` (a
+  displaced flat fill).
 
 ### Randomness and seeds
 
@@ -219,10 +237,9 @@ sketched:
 [sketch]
 on = true
 roughness = 0.6     # 0–2; 0.5 neat, 1 loose, 2 on the train
-line = "rough"      # or "ink" (pen pressure), "double"
-double_gap = 2.0    # how far apart a double line's strokes can get
-fill = "hachure"    # or "offset" (solid colour off the lines)
-offset = 1.0        # how far fills miss the lines, 0 to colour inside them
+line = "rough"      # or "ink" (pen pressure)
+repass = 0.5        # chance a stroke is partly gone over again; 0 for never
+fill = "hachure"    # or "brush" (painted with broad strokes)
 hachure_gap = 5.0   # user units between fill strokes
 # seed: none here. A fresh one per render; pin it with --seed or the document.
 ```
@@ -263,21 +280,19 @@ document is Q1.
 
 Taken by the owner (2026-12-18):
 
-- Line: `rough` by default; `ink` and `double` available.
-- Solid fills: `hachure` by default; `offset` available.
-- Mono: Comic Mono (MIT; its licence goes in `fonts/LICENSE`).
+- Roughness **0.6** by default, 0–2 allowed.
+- Face: **Shantell Sans**; mono: **Comic Mono** (MIT, its licence in `fonts/LICENSE`).
+- Line: `rough` by default, with occasional partial re-passes (more on bold strokes);
+  `ink` available.
+- Solid fills: `hachure` by default; `brush` available.
 - `"sketch": true` (and `--sketch`) works on top of any theme; there is also a bundled
   `sketch` theme.
 - Standalone SVG embeds a subset `@font-face` of the faces it uses.
-- One rough line (not double strokes), fills off the lines and uneven, random by default
-  with a seed for tests and committed output, shared edges drawn once, small dots in
-  between neat and rough.
+- Random by default with a seed for tests and committed output; shared edges drawn once,
+  solid over dashed; filled dots hand-scribbled.
 
 Still open:
 
-1. **Default roughness:** 0.6 (recommended, the owner's lean) or 0.75 (`round4-1`).
-2. **Face:** at the same width (`round4-3`), Short Stack sets at 11.3 pt, Shantell at 13,
-   Mali at 13.3, Gaegu at 15.7. Short Stack (the owner's favourite), Shantell or Mali?
-   Whichever is picked, the type scale is set per face so text width, and so box size,
-   stays what it is with Shantell at 13 pt.
-3. **`double_gap` default:** 2 (recommended) or 3 (`round4-1`, bottom row).
+1. **Re-pass amount:** 0.5 (recommended) or more (`round5-1`, top right).
+2. **Brush:** keep `hachure` as the default and `brush` as the option, or swap them now
+   that brush is drawn (`round5-2`)?
