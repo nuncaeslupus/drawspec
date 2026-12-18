@@ -22,7 +22,9 @@ surroundings:
 
 Every other invariant is shared: no `<style>` element (one exception, scoped to the
 drawing's own root, in a multi-theme render — see `drawspec.variants`), ids namespaced to the
-document, no embedded or referenced font, and no colour literal the theme did
+document, no embedded or referenced font (one exception: a standalone drawing set in
+the bundled hand faces carries their subset, see `drawspec.text.faces`), and no
+colour literal the theme did
 not declare. `emit` runs that check on its own output and raises rather than
 returning SVG that would fail it.
 """
@@ -52,6 +54,7 @@ from drawspec.scene import (
     TextRun,
 )
 from drawspec.sheet import Palette, Sheet
+from drawspec.text.faces import FACE_STYLE, HAND_FACES, font_faces
 from drawspec.theme import EdgeRole, NodeRole, SketchConfig, Theme, load_theme
 
 #: The two embedding profiles, per specification §1.
@@ -734,6 +737,10 @@ def emit(
         family = _font_family(resolved_theme.font.stacks()["mono"])
         body.append(sheet.drawn(prefix, palette, family, bleed=inset))
 
+    if profile == "standalone":
+        # A linked file cannot count on its reader having the hand faces.
+        body.append(font_faces(_hand_text(scene, resolved_theme)))
+
     patterns = ordinal_patterns(scene, resolved_theme, prefix) if ordinal else None
     definitions = _pattern_definitions(scene, prefix, resolved_theme, profile, patterns)
     if definitions:
@@ -753,6 +760,24 @@ def emit(
             + "; ".join(str(violation) for violation in violations)
         )
     return svg
+
+
+def _hand_text(scene: Scene, theme: Theme) -> dict[tuple[str, str], list[str]]:
+    """The text set in each bundled hand face, by (family, weight)."""
+    stacks = theme.font.stacks()
+    used: dict[tuple[str, str], list[str]] = {}
+    for primitive in scene.primitives:
+        if isinstance(primitive, TextRun):
+            pieces = [(primitive.font, primitive.weight, primitive.text)]
+        elif isinstance(primitive, TextLine):
+            pieces = [(span.font, span.weight, span.text) for span in primitive.spans]
+        else:
+            continue
+        for font, weight, text in pieces:
+            family = stacks[font][0] if stacks[font] else ""
+            if (family, weight) in HAND_FACES:
+                used.setdefault((family, weight), []).append(text)
+    return used
 
 
 # ---------------------------------------------------------------------------
@@ -785,6 +810,11 @@ def check_embedding_safety(
             colour properties.
     """
     violations: list[Violation] = []
+
+    # The one font a drawing may carry: a standalone sketch's own subset of a
+    # bundled hand face, as `font_faces` writes it, and nothing else.
+    if profile == "standalone":
+        svg = FACE_STYLE.sub("", svg, count=1)
 
     # The rules are about markup. A label is text, and text may say `id="x"`,
     # `report.ttf` or `url(#a)` without being any of those, so what sits between
