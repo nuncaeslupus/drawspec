@@ -174,6 +174,19 @@ def with_sketch(document: Document, on: bool | None = None, seed: int | None = N
     )
 
 
+#: The seed wherever output is committed or compared: `drawspec build`, the
+#: GitHub Action, pre-commit, the Markdown, MkDocs, Sphinx and pandoc plugins, and
+#: the gallery. A rebuild must not rewrite every sketched SVG.
+PINNED_SEED: Final = 0
+
+
+def pinned(document: Document) -> Document:
+    """`document` with its sketch seed pinned to `PINNED_SEED` unless it names one."""
+    if document.sketch is not None and document.sketch.seed is not None:
+        return document
+    return with_sketch(document, None, PINNED_SEED)
+
+
 def sketched(theme: Theme, document: Document) -> Theme:
     """`theme`, sketched or not as the document's `sketch` says."""
     on = document.sketch.on if document.sketch is not None else None
