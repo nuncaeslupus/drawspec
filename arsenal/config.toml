@@ -1,4 +1,4 @@
-config-acknowledged = "5.60.1"
+config-acknowledged = "5.61.0"
 # claude-arsenal host configuration.
 #
 # This file is yours. Upstream never rewrites it, so anything set here survives
