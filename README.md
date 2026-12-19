@@ -25,6 +25,8 @@ You say what the diagram *means*: the boxes, the arrows, the labels, and a role
 for each. drawspec decides every position, size, route and colour, and draws a
 clean SVG, PNG or plain-text diagram.
 
+<p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/demo/demo.gif" alt="A 30-second tour: a sequence diagram grows row by row as its JSON is typed, a hand-written coordinate is refused with the real error, the same diagram in three themes, and one JSON rendered to three outputs" width="820"></p>
+
 It is built for language models first. An LLM that writes SVG by hand gets the
 content right and the placement wrong — arrows that miss their boxes, text that
 spills out, lines that stop short. A drawspec document has no `x`, `y` or font
@@ -35,8 +37,6 @@ error pointing at the exact field, so the model can fix it and try again.
 pip install drawspec
 drawspec render diagram.json -o diagram.svg
 ```
-
-<p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/demo/demo.gif" alt="A 30-second tour: a sequence diagram grows row by row as its JSON is typed, a hand-written coordinate is refused with the real error, the same diagram in three themes, and one JSON rendered to three outputs" width="820"></p>
 
 **[Browse the gallery: more than 30 kinds, drawn →](https://nuncaeslupus.github.io/drawspec/docs/gallery/)**
 
