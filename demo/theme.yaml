@@ -1,0 +1,20 @@
+# Imported by `reelspec brand import` from tokens.css; check it with a board.
+name: theme
+extends: default
+palette:
+  bg: '#0b2d52'
+  ink: '#f2f8ff'
+  accent: '#ffb547'
+  panel: '#123a68'
+  dim: '#8fbbe6'
+background: { type: solid, colors: [bg] }
+brand:
+  lock:
+  - palette
+  - fonts
+  allow:
+  - bg
+  - transition
+  - pace
+  - layout
+  - motion
