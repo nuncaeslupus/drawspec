@@ -4,6 +4,7 @@ description: >-
   What drawspec does, a sequence diagram growing row by row from its JSON, a coordinate
   refused with the real error, the same diagram in three themes, and the three outputs.
 preset: readme-gif
+theme: theme.yaml
 defaults: { transition: fade }
 scenes:
   # 1. What it does.
@@ -16,21 +17,21 @@ scenes:
       elements:
         - { id: ed, type: frame-window, skin: macos-dark, title: orders.json, at: [16, 30, 412, 390] }
         - { id: pv, type: frame-window, skin: macos-light, title: orders.svg, at: [440, 30, 344, 390] }
-        - { id: j0, type: text, font: code, size: 13, color: "#e5e7eb", text: '{"version": 1, "kind": "sequence",', at: [32, 76, 390, 17] }
-        - { id: j1, type: text, font: code, size: 13, color: "#c4b5fd", text: ' "participants": [', at: [32, 98, 390, 17] }
-        - { id: j2, type: text, font: code, size: 13, color: "#e5e7eb", text: '  {"id": "web", "text": "Browser"},', at: [32, 117, 390, 17] }
-        - { id: j3, type: text, font: code, size: 13, color: "#e5e7eb", text: '  {"id": "api", "text": "API"},', at: [32, 135, 390, 17] }
-        - { id: j4, type: text, font: code, size: 13, color: "#e5e7eb", text: '  {"id": "db", "text": "Database"}],', at: [32, 153, 390, 17] }
-        - { id: j5, type: text, font: code, size: 13, color: "#c4b5fd", text: ' "messages": [', at: [32, 172, 390, 17] }
-        - { id: m1a, type: text, font: code, size: 13, color: "#e5e7eb", text: '  {"from": "web", "to": "api",', at: [32, 188, 390, 17] }
-        - { id: m1b, type: text, font: code, size: 13, color: "#e5e7eb", text: '   "text": "GET /orders"},', at: [32, 205, 390, 17] }
-        - { id: m2a, type: text, font: code, size: 13, color: "#e5e7eb", text: '  {"from": "api", "to": "db",', at: [32, 223, 390, 17] }
-        - { id: m2b, type: text, font: code, size: 13, color: "#e5e7eb", text: '   "text": "SELECT"},', at: [32, 240, 390, 17] }
-        - { id: m3a, type: text, font: code, size: 13, color: "#e5e7eb", text: '  {"from": "db", "to": "api",', at: [32, 258, 390, 17] }
-        - { id: m3b, type: text, font: code, size: 13, color: "#e5e7eb", text: '   "text": "12 rows", "role": "weak"},', at: [32, 275, 390, 17] }
-        - { id: m4a, type: text, font: code, size: 13, color: "#e5e7eb", text: '  {"from": "api", "to": "web",', at: [32, 296, 390, 17] }
-        - { id: m4b, type: text, font: code, size: 13, color: "#e5e7eb", text: '   "text": "200 OK", "role": "weak"}', at: [32, 313, 390, 17] }
-        - { id: j9, type: text, font: code, size: 13, color: "#e5e7eb", text: ' ]}', at: [32, 332, 390, 17] }
+        - { id: j0, type: text, font: code, size: 13, color: "#f2f8ff", text: '{"version": 1, "kind": "sequence",', at: [32, 76, 390, 17] }
+        - { id: j1, type: text, font: code, size: 13, color: "#8fbbe6", text: ' "participants": [', at: [32, 98, 390, 17] }
+        - { id: j2, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"id": "web", "text": "Browser"},', at: [32, 117, 390, 17] }
+        - { id: j3, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"id": "api", "text": "API"},', at: [32, 135, 390, 17] }
+        - { id: j4, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"id": "db", "text": "Database"}],', at: [32, 153, 390, 17] }
+        - { id: j5, type: text, font: code, size: 13, color: "#8fbbe6", text: ' "messages": [', at: [32, 172, 390, 17] }
+        - { id: m1a, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"from": "web", "to": "api",', at: [32, 188, 390, 17] }
+        - { id: m1b, type: text, font: code, size: 13, color: "#f2f8ff", text: '   "text": "GET /orders"},', at: [32, 205, 390, 17] }
+        - { id: m2a, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"from": "api", "to": "db",', at: [32, 223, 390, 17] }
+        - { id: m2b, type: text, font: code, size: 13, color: "#f2f8ff", text: '   "text": "SELECT"},', at: [32, 240, 390, 17] }
+        - { id: m3a, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"from": "db", "to": "api",', at: [32, 258, 390, 17] }
+        - { id: m3b, type: text, font: code, size: 13, color: "#f2f8ff", text: '   "text": "12 rows", "role": "weak"},', at: [32, 275, 390, 17] }
+        - { id: m4a, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"from": "api", "to": "web",', at: [32, 296, 390, 17] }
+        - { id: m4b, type: text, font: code, size: 13, color: "#f2f8ff", text: '   "text": "200 OK", "role": "weak"}', at: [32, 313, 390, 17] }
+        - { id: j9, type: text, font: code, size: 13, color: "#f2f8ff", text: ' ]}', at: [32, 332, 390, 17] }
         - { id: b0, type: image, src: band0.png, at: [450, 108, 323, 78] }
         - { id: b1, type: image, src: band1.png, at: [450, 186, 323, 35] }
         - { id: b2, type: image, src: band2.png, at: [450, 221, 323, 35] }
@@ -63,17 +64,17 @@ scenes:
     canvas:
       elements:
         - { id: ed, type: frame-window, skin: macos-dark, title: orders.json, at: [16, 60, 400, 330] }
-        - { id: k0, type: text, font: code, size: 14, color: "#e5e7eb", text: '{"version": 1, "kind": "sequence",', at: [34, 120, 370, 18] }
-        - { id: k1, type: text, font: code, size: 14, color: "#c4b5fd", text: ' "participants": [', at: [34, 146, 370, 18] }
-        - { id: k2, type: text, font: code, size: 14, color: "#e5e7eb", text: '  {"id": "web", "text": "Browser"},', at: [34, 172, 370, 18] }
-        - { id: k3, type: text, font: code, size: 14, color: "#e5e7eb", text: '  {"id": "api", "text": "API",', at: [34, 198, 370, 18] }
-        - { id: hl, type: shape, kind: rect, fill: "#7f1d1d", radius: 4, at: [28, 220, 120, 26] }
-        - { id: kx, type: text, font: code, size: 14, color: "#fca5a5", text: '   "x": 120},', at: [34, 224, 370, 18] }
-        - { id: k4, type: text, font: code, size: 14, color: "#e5e7eb", text: '  {"id": "db", "text": "Database"}],', at: [34, 250, 370, 18] }
-        - { id: k5, type: text, font: code, size: 14, color: "#c4b5fd", text: ' "messages": [ ... ]}', at: [34, 276, 370, 18] }
-        - { id: err, type: shape, kind: rect, fill: "#fef2f2", stroke: "#dc2626", stroke-width: 2, radius: 12, at: [436, 172, 340, 128] }
-        - { id: e1, type: text, font: code, size: 17, weight: 700, color: "#b91c1c", text: "/participants/1/x", at: [454, 186, 304, 24] }
-        - { id: e2, type: text, font: body, size: 17, color: "#1f2937", text: "'x' is not a field an author may write: coordinates are the tool's output, never its input.", at: [454, 216, 304, 78] }
+        - { id: k0, type: text, font: code, size: 14, color: "#f2f8ff", text: '{"version": 1, "kind": "sequence",', at: [34, 120, 370, 18] }
+        - { id: k1, type: text, font: code, size: 14, color: "#8fbbe6", text: ' "participants": [', at: [34, 146, 370, 18] }
+        - { id: k2, type: text, font: code, size: 14, color: "#f2f8ff", text: '  {"id": "web", "text": "Browser"},', at: [34, 172, 370, 18] }
+        - { id: k3, type: text, font: code, size: 14, color: "#f2f8ff", text: '  {"id": "api", "text": "API",', at: [34, 198, 370, 18] }
+        - { id: hl, type: shape, kind: rect, fill: "#6b2a14", radius: 4, at: [28, 220, 120, 26] }
+        - { id: kx, type: text, font: code, size: 14, color: "#ffb547", text: '   "x": 120},', at: [34, 224, 370, 18] }
+        - { id: k4, type: text, font: code, size: 14, color: "#f2f8ff", text: '  {"id": "db", "text": "Database"}],', at: [34, 250, 370, 18] }
+        - { id: k5, type: text, font: code, size: 14, color: "#8fbbe6", text: ' "messages": [ ... ]}', at: [34, 276, 370, 18] }
+        - { id: err, type: shape, kind: rect, fill: "#4a2210", stroke: "#e07a45", stroke-width: 2, radius: 12, at: [436, 172, 340, 128] }
+        - { id: e1, type: text, font: code, size: 17, weight: 700, color: "#ffb547", text: "/participants/1/x", at: [454, 186, 304, 24] }
+        - { id: e2, type: text, font: body, size: 17, color: "#f2f8ff", text: "'x' is not a field an author may write: coordinates are the tool's output, never its input.", at: [454, 216, 304, 78] }
         - { id: ok, type: sticker, text: "valid ✓", at: [536, 210, 140, 52] }
       timeline:
         - { at: 0.6, target: hl, action: fade-in, dur: 0.2 }
@@ -96,11 +97,11 @@ scenes:
     canvas:
       elements:
         - { id: t1, type: image, src: theme-default.png, at: [0, 0, 800, 450] }
-        - { id: l1, type: text, font: code, size: 26, weight: 700, color: "#111827", text: "--theme default", align: center, at: [0, 22, 800, 36] }
+        - { id: l1, type: text, font: code, size: 26, weight: 700, color: "#0b2d52", text: "--theme default", align: center, at: [0, 22, 800, 36] }
         - { id: t2, type: image, src: theme-sketch.png, at: [0, 0, 800, 450] }
-        - { id: l2, type: text, font: code, size: 26, weight: 700, color: "#111827", text: "--theme sketch", align: center, at: [0, 22, 800, 36] }
+        - { id: l2, type: text, font: code, size: 26, weight: 700, color: "#0b2d52", text: "--theme sketch", align: center, at: [0, 22, 800, 36] }
         - { id: t3, type: image, src: theme-blueprint.png, at: [0, 0, 800, 450] }
-        - { id: l3, type: text, font: code, size: 26, weight: 700, color: "#ffffff", text: "--theme blueprint", align: center, at: [0, 22, 800, 36] }
+        - { id: l3, type: text, font: code, size: 26, weight: 700, color: "#f2f8ff", text: "--theme blueprint", align: center, at: [0, 22, 800, 36] }
       timeline:
         - { at: 0, target: t1, action: pop-in, dur: 0.4 }
         - { at: 0, target: l1, action: fade-in, dur: 0.3 }
