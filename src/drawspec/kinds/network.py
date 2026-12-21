@@ -41,7 +41,17 @@ from drawspec.charts import FURNITURE_ROLE
 from drawspec.errors import FitError
 from drawspec.geometry import Box, size_box
 from drawspec.kinds.common import box_primitives
-from drawspec.scene import Item, Path, Polygon, Primitive, Scene, TextLine, TextSpan, tagged
+from drawspec.scene import (
+    Item,
+    Path,
+    Polygon,
+    Primitive,
+    Scene,
+    TextLine,
+    TextSpan,
+    link_id,
+    tagged,
+)
 from drawspec.schema import Document
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -414,7 +424,9 @@ def _drawn(
     for position, host in enumerate(hosts):
         for network_id in host.networks:
             at = next(n for n, network in enumerate(networks) if network.id == network_id)
-            attached[(position, at)] = Item(f"edge:{number}", (host.id, network_id))
+            attached[(position, at)] = Item(
+                f"edge:{number}", (host.id, network_id), id=link_id(host.id, network_id)
+            )
             number += 1
     for position, host in enumerate(hosts):
         x = centre[column_of[position]]

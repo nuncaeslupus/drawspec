@@ -435,7 +435,11 @@ def gantt_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
         primitives.extend(
             tagged(
                 edge_primitives(Route(edge.source, edge.target, edge.role, points), theme),
-                Item(f"edge:{number}", touches=joined),
+                Item(
+                    f"edge:{number}",
+                    touches=joined,
+                    id=f"{edge.source}->{edge.target}",  # task ids are all written, even `/a`
+                ),
             )
         )
 

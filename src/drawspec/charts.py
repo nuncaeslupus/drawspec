@@ -704,7 +704,7 @@ def _series_item(number: int) -> Item:
 
 def _point_item(number: int, at: int) -> Item:
     """One value of a series, `point:<series>.<index>`, lit with its series."""
-    return Item.entry("point", f"{number}.{at}", (_series_item(number).key,))
+    return Item.entry("point", f"{number}.{at}", (_series_item(number).key,), named=False)
 
 
 def _filled_marks(

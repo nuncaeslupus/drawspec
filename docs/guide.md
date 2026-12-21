@@ -399,6 +399,14 @@ the latest wins and a replaced call resolves `{superseded: true}`.
 `ds.render` call) tags each element drawn for a source item, so a script can find
 it. It is off by default, and without it the SVG is byte for byte the same.
 
+Whatever the switch, every element drawn for a named item sits in a
+`<g data-id>` group: a node's id, an edge's `<from>-><to>` (or its own `id`), a
+list entry's `id` (or its `name`, for a `railroad` rule). When two would share a group
+id, the later ones take `#2`, `#3`, … in drawing order.
+Items known only by position (`stage:0`, `/branches/1`) get none. A tool that reveals
+a diagram part by part selects `[data-id="…"]`; an item drawn in two stretches, an
+edge's label over the nodes, has a group for each, so select them all.
+
 ```
 data-ds-item="node:T1"                                  # a node, by its id
 data-ds-item="edge:3" data-ds-from="T1" data-ds-to="T2" # an edge, by its index in `edges`

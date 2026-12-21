@@ -305,7 +305,7 @@ def _attempt(
         # A cause lights its category, and so the category all its causes.
         bone_item = Item.entry("category", number)
         for place, (cause, block, left, top, tick, bone_x) in enumerate(bone.causes):
-            item = Item.entry("cause", f"{number}.{place}", (bone_item.key,))
+            item = Item.entry("cause", f"{number}.{place}", (bone_item.key,), named=False)
             open_end = (junction + left, tick)
             on_bone = (junction + bone_x, tick)
             role = (

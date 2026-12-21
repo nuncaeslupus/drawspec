@@ -47,6 +47,7 @@ from drawspec.scene import (
     TextLine,
     TextRun,
     TextSpan,
+    link_id,
     moved,
     tagged,
 )
@@ -450,7 +451,11 @@ def _drawing(
                 lines.append(Path(role, points=shaft))
                 lines.extend(head)
                 if first.id in order:
-                    link = Item(f"edge:{order[first.id]}", (first.id, box.id))
+                    link = Item(
+                        f"edge:{order[first.id]}",
+                        (first.id, box.id),
+                        id=link_id(first.id, box.id),
+                    )
                     lines[unit_start:] = tagged(lines[unit_start:], link)
                 connectors.append(
                     ConnectorDrawn(

@@ -80,7 +80,7 @@ ARC_STEP: Final = 2.0
 def _item(segment: _Segment) -> Item:
     """`node:<path>`, naming its parent: hovering lights the parent and the children."""
     parent = segment.path.rpartition(".")[0]
-    return Item.entry("node", segment.path, (f"node:{parent}",) if parent else ())
+    return Item.entry("node", segment.path, (f"node:{parent}",) if parent else (), named=False)
 
 
 @dataclass

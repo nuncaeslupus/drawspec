@@ -72,7 +72,7 @@ def test_gallery_page_holds_every_rendered_diagram_with_no_duplicate_ids() -> No
     html = gallery.page(ENTRIES, "inline")
     assert html.count("<svg") == sum(entry.rendered for entry in ENTRIES)
 
-    identifiers = re.findall(r'\bid="([^"]*)"', html)
+    identifiers = re.findall(r'(?<![\w-])id="([^"]*)"', html)
     assert identifiers
     assert len(identifiers) == len(set(identifiers))
 

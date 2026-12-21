@@ -44,6 +44,7 @@ from drawspec.scene import (
     Scene,
     TextLine,
     TextSpan,
+    link_id,
     tagged,
 )
 from drawspec.schema import (
@@ -365,7 +366,9 @@ def _drawing(
     # A "needs" line is an edge, numbered in the order written, anchors first.
     for number, ((owner, need), (start, end)) in enumerate(zip(pairs, segments, strict=False)):
         link = Path(LINK_ROLE, points=(start, end))
-        primitives.extend(tagged((link,), Item(f"edge:{number}", (owner, need))))
+        primitives.extend(
+            tagged((link,), Item(f"edge:{number}", (owner, need), id=link_id(owner, need)))
+        )
     for component in components.values():
         dot = dots[component.id]
         node = Item.node(component.id)

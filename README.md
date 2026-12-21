@@ -243,7 +243,8 @@ A typical loop: the model picks a kind, writes the JSON, calls
 
 - **SVG** that pastes inline into Markdown or HTML: it takes the page's text colour,
   carries no global styles or colliding ids, and never relies on colour alone, so it
-  works in dark mode and in greyscale print. `--variant dark=<theme>` adds a dark
+  works in dark mode and in greyscale print. Each named node, edge and entry sits in a
+  `<g data-id>`, so a script can find or reveal it. `--variant dark=<theme>` adds a dark
   version that follows `prefers-color-scheme`.
 - **MkDocs**: ` ```drawspec ` fences drawn inline at build time
   (`pip install 'drawspec[mkdocs]'`, `plugins: [drawspec]`).

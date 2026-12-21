@@ -197,7 +197,7 @@ def cropped() -> Theme:
     return replace(theme, canvas=replace(theme.canvas, width_mode="ink"))
 
 
-_ID = re.compile(r'\bid="([^"]+)"')
+_ID = re.compile(r'(?<![\w-])id="([^"]+)"')
 _VIEWBOX = re.compile(r'viewBox="([-\d. ]+)"')
 
 

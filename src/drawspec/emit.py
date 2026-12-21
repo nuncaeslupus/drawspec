@@ -32,6 +32,7 @@ returning SVG that would fail it.
 from __future__ import annotations
 
 import dataclasses
+import html
 import json
 import math
 import random
@@ -40,7 +41,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from hashlib import blake2b
 from typing import Final
-from xml.sax.saxutils import escape, unescape
+from xml.sax.saxutils import escape
 
 from drawspec import sketch
 from drawspec.errors import EmitError
@@ -68,11 +69,11 @@ PROFILES: Final = ("inline", "standalone")
 #: runs byte-identical rather than merely equal to within a float wobble.
 PRECISION: Final = 3
 
-_ID_PATTERN: Final = re.compile(r'\bid="([^"]*)"')
+_ID_PATTERN: Final = re.compile(r'(?<![\w-])id="([^"]*)"')
 _URL_PATTERN: Final = re.compile(r"url\(#([^)]*)\)")
 _PAINT_PATTERN: Final = re.compile(r'\b(fill|stroke)="([^"]*)"')
 _TEXT_CONTENT: Final = re.compile(r"(</?(?:text|tspan|title|desc)\b[^>]*>)[^<]+")
-_ITEM_ATTRIBUTE: Final = re.compile(r' data-ds-(?:item|from|to)="[^"]*"')
+_ITEM_ATTRIBUTE: Final = re.compile(r' data-(?:id|ds-item|ds-from|ds-to)="[^"]*"')
 _STYLE_ELEMENT: Final = re.compile(r"<style>(.*?)</style>", re.DOTALL)
 _STYLE_ATTRIBUTE: Final = re.compile(r'(?<![\w-])style="([^"]*)"')
 _FONT_REFERENCE_PATTERN: Final = re.compile(
@@ -125,8 +126,13 @@ def _path_data(points: tuple[tuple[float, float], ...], *, closed: bool) -> str:
     return " ".join(parts)
 
 
+# A parser normalises a literal tab, newline or carriage return in an attribute
+# to a space, so they are written as character references to survive.
+_ATTRIBUTE_ENTITIES: Final = {'"': "&quot;", "\t": "&#9;", "\n": "&#10;", "\r": "&#13;"}
+
+
 def _attributes(pairs: list[tuple[str, str]]) -> str:
-    return "".join(f' {name}="{escape(value, {chr(34): "&quot;"})}"' for name, value in pairs)
+    return "".join(f' {name}="{escape(value, _ATTRIBUTE_ENTITIES)}"' for name, value in pairs)
 
 
 def _font_family(stack: tuple[str, ...]) -> str:
@@ -938,12 +944,16 @@ def emit(
     the default, is the exact drawing.
 
     Raises:
-        EmitError: a primitive names a role the theme does not declare, or the
-            SVG failed its own embedding-safety check.
+        EmitError: a primitive names a role the theme does not declare, a link
+            is one a document's `link` may not be, or the SVG failed its own
+            embedding-safety check.
         ValueError: `profile` is not one of `PROFILES`.
     """
     if profile not in PROFILES:
         raise ValueError(f"unknown profile {profile!r}; expected one of {', '.join(PROFILES)}")
+    for key, link in (links or {}).items():
+        if link is not None and (refusal := link_refusal(link)):
+            raise EmitError(f"link for {key!r}: {refusal}")
     resolved_theme = theme if isinstance(theme, Theme) else load_theme(theme)
 
     undeclared = sorted(role for role in scene.roles() if not resolved_theme.declares(role))
@@ -1019,14 +1029,20 @@ def emit(
         body.append("<defs>" + "".join(definitions) + "</defs>")
 
     if sketch is None:
-        body += [
-            _element(primitive, prefix, resolved_theme, profile, patterns, items=items, links=links)
+        drawn = [
+            (
+                primitive.item,
+                _element(
+                    primitive, prefix, resolved_theme, profile, patterns, items=items, links=links
+                ),
+            )
             for primitive in scene.primitives
         ]
     else:
-        body += _sketch_layers(
+        drawn = _sketch_layers(
             scene, prefix, resolved_theme, profile, patterns, sketch, items, links
         )
+    body += _grouped(drawn, data_ids(scene))
 
     svg = f"<svg{_attributes(root)}>" + "".join(body) + "</svg>"
 
@@ -1037,6 +1053,53 @@ def emit(
             + "; ".join(str(violation) for violation in violations)
         )
     return svg
+
+
+def data_ids(scene: Scene) -> dict[str, str]:
+    """Each item's `data-id`, by item key: unique in the drawing.
+
+    The id is the item's own (`Item.id`). When two items would share one, as two
+    edges between the same pair of nodes do, the later ones take `#2`, `#3`, … in
+    drawing order, so a script can still tell them apart.
+    """
+    found: dict[str, str] = {}
+    used: set[str] = set()
+    for primitive in scene.primitives:
+        item = primitive.item
+        if item is None or not item.id or item.key in found:
+            continue
+        data_id, count = item.id, 1
+        while data_id in used:
+            count += 1
+            data_id = f"{item.id}#{count}"
+        found[item.key] = data_id
+        used.add(data_id)
+    return found
+
+
+def _grouped(drawn: Sequence[tuple[Item | None, str]], ids: Mapping[str, str]) -> list[str]:
+    """Each run of elements drawn for one item, wrapped in `<g data-id>`.
+
+    Only consecutive elements share a group, so the paint order is the scene's.
+    An item drawn in more than one stretch (an edge's label over the nodes, a
+    sketch's fills under its lines) has one group per stretch, all with its id.
+    """
+    out: list[str] = []
+    run: list[str] = []
+    current: str | None = None
+    for item, element in drawn:
+        data_id = ids.get(item.key) if item is not None and item.id else None
+        if data_id != current and run:
+            out.append(f"<g{_attributes([('data-id', current or '')])}>{''.join(run)}</g>")
+            run = []
+        current = data_id
+        if data_id is None:
+            out.append(element)
+        else:
+            run.append(element)
+    if run:
+        out.append(f"<g{_attributes([('data-id', current or '')])}>{''.join(run)}</g>")
+    return out
 
 
 def _hand_text(scene: Scene, theme: Theme) -> dict[tuple[str, str], list[str]]:
@@ -1066,7 +1129,7 @@ def _sketch_layers(
     config: SketchConfig,
     items: bool,
     links: Mapping[str, str] | None,
-) -> list[str]:
+) -> list[tuple[Item | None, str]]:
     """The scene drawn by hand, in three layers: fills, then strokes, then text.
 
     As if coloured in before the lines were drawn: no fill hides a line, a
@@ -1075,20 +1138,25 @@ def _sketch_layers(
     """
     solid = _solid_sides(scene, theme, namespace, profile, patterns)
     drawn = _Sides()
-    fills: list[str] = []
-    inks: list[str] = []
-    texts: list[str] = []
+    fills: list[tuple[Item | None, str]] = []
+    inks: list[tuple[Item | None, str]] = []
+    texts: list[tuple[Item | None, str]] = []
     for primitive in scene.primitives:
         if isinstance(primitive, TextRun | TextLine):
             texts.append(
-                _element(primitive, namespace, theme, profile, patterns, items=items, links=links)
+                (
+                    primitive.item,
+                    _element(
+                        primitive, namespace, theme, profile, patterns, items=items, links=links
+                    ),
+                )
             )
             continue
         under, over = _sketched(
             primitive, namespace, theme, profile, patterns, config, solid, drawn
         )
-        fills += [_tagged(element, primitive, items, links) for element in under]
-        inks += [_tagged(element, primitive, items, links) for element in over]
+        fills += [(primitive.item, _tagged(element, primitive, items, links)) for element in under]
+        inks += [(primitive.item, _tagged(element, primitive, items, links)) for element in over]
     return [*fills, *inks, *texts]
 
 
@@ -1137,7 +1205,9 @@ def check_embedding_safety(
     # An item's link is the one reference out of the drawing allowed, and only
     # to where a document's `link` may point; its value is data from then on.
     for link in _LINK_ANCHOR.findall(svg):
-        refusal = link_refusal(unescape(link, {"&quot;": '"'}))
+        # Every character reference decoded, numeric ones included, as a browser
+        # would: `java&#9;script:` is `javascript:` once the tab is dropped.
+        refusal = link_refusal(html.unescape(link))
         if refusal:
             violations.append(Violation("safe-links", refusal))
     svg = _LINK_ANCHOR.sub("<a>", svg)

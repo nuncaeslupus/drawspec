@@ -638,7 +638,7 @@ class _Layout:
         label_boxes: list[tuple[float, float, float, float] | None] = []
         rights: list[float] = []
         said = [
-            Item.edge(row, message.source, message.target)
+            Item.edge(row, message.source, message.target, message.id)
             for row, message in enumerate(document.messages)
         ]
         for row, message in enumerate(document.messages):

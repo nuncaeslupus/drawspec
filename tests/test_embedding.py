@@ -105,7 +105,7 @@ def test_two_fixtures_in_one_html_page_have_no_id_or_selector_collision() -> Non
     second = render(fixture("chart-complaints"))
     page = f"<html><body><h1>Two</h1>{first}<p>and</p>{second}</body></html>"
 
-    identifiers = re.findall(r'\bid="([^"]*)"', page)
+    identifiers = re.findall(r'(?<![\w-])id="([^"]*)"', page)
     assert identifiers
     assert len(identifiers) == len(set(identifiers))
     assert "<style" not in page
@@ -124,11 +124,11 @@ def test_the_same_diagram_twice_on_one_page_is_disambiguated_by_a_namespace() ->
     """
     built = scene_for(load_document(REFERENCE_DIR / "stack-decisions.json"), THEME, MEASURER)
     twice = emit(built, THEME) + emit(built, THEME)
-    identifiers = re.findall(r'\bid="([^"]*)"', twice)
+    identifiers = re.findall(r'(?<![\w-])id="([^"]*)"', twice)
     assert len(identifiers) != len(set(identifiers)), "expected the duplicate this test is about"
 
     apart = emit(built, THEME, namespace="dsone") + emit(built, THEME, namespace="dstwo")
-    identifiers = re.findall(r'\bid="([^"]*)"', apart)
+    identifiers = re.findall(r'(?<![\w-])id="([^"]*)"', apart)
     assert len(identifiers) == len(set(identifiers))
     assert check_embedding_safety(apart[: len(apart) // 2], THEME, namespace="dsone") == ()
 

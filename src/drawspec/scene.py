@@ -41,25 +41,53 @@ class Item:
     further nodes one stroke joins (a family tree's line from a couple to a child).
     `touches` names other items, by key, that light with this one: a group's
     members, a span's entries, a brace's parts. The relation goes both ways.
+    `id` is what the emitter writes as the item's `data-id`: the id the document
+    gave it (an edge's is `<from>-><to>` unless it has its own), or None when the
+    item is known only by position, which gets no `data-id`.
     """
 
     key: str
     ends: tuple[str, str] | None = None
     more: tuple[str, ...] = ()
     touches: tuple[str, ...] = ()
+    id: str | None = None
 
     @classmethod
-    def entry(cls, what: str, name: str | int, touches: tuple[str, ...] = ()) -> Item:
-        """An entry of a list kind: `<what>:<id>`, or its index when it has no id."""
-        return cls(f"{what}:{name}", touches=touches)
+    def entry(
+        cls,
+        what: str,
+        name: str | int,
+        touches: tuple[str, ...] = (),
+        *,
+        named: bool | None = None,
+    ) -> Item:
+        """An entry of a list kind: `<what>:<id>`, or its index when it has no id.
+
+        `named` says whether `name` is an id the document wrote; by default a
+        string is and an index is not. Pass False for a string built from indexes.
+        """
+        named = isinstance(name, str) if named is None else named
+        return cls(f"{what}:{name}", touches=touches, id=str(name) if named else None)
 
     @classmethod
     def node(cls, node_id: str) -> Item:
-        return cls(f"node:{node_id}")
+        return cls(f"node:{node_id}", id=_written(node_id))
 
     @classmethod
-    def edge(cls, index: int, source: str, target: str) -> Item:
-        return cls(f"edge:{index}", (source, target))
+    def edge(cls, index: int, source: str, target: str, edge_id: str = "") -> Item:
+        return cls(f"edge:{index}", (source, target), id=edge_id or link_id(source, target))
+
+
+def _written(key: str) -> str | None:
+    """`key` when the document wrote it; None for a JSON pointer standing in for an id."""
+    return None if key.startswith("/") else key
+
+
+def link_id(source: str, target: str) -> str | None:
+    """The `data-id` of a connector between two items: `<from>-><to>`."""
+    if _written(source) is None or _written(target) is None:
+        return None
+    return f"{source}->{target}"
 
 
 @dataclass(frozen=True)
