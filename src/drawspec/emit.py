@@ -32,6 +32,7 @@ returning SVG that would fail it.
 from __future__ import annotations
 
 import dataclasses
+import html
 import json
 import math
 import random
@@ -40,7 +41,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from hashlib import blake2b
 from typing import Final
-from xml.sax.saxutils import escape, unescape
+from xml.sax.saxutils import escape
 
 from drawspec import sketch
 from drawspec.errors import EmitError
@@ -943,12 +944,16 @@ def emit(
     the default, is the exact drawing.
 
     Raises:
-        EmitError: a primitive names a role the theme does not declare, or the
-            SVG failed its own embedding-safety check.
+        EmitError: a primitive names a role the theme does not declare, a link
+            is one a document's `link` may not be, or the SVG failed its own
+            embedding-safety check.
         ValueError: `profile` is not one of `PROFILES`.
     """
     if profile not in PROFILES:
         raise ValueError(f"unknown profile {profile!r}; expected one of {', '.join(PROFILES)}")
+    for key, link in (links or {}).items():
+        if link is not None and (refusal := link_refusal(link)):
+            raise EmitError(f"link for {key!r}: {refusal}")
     resolved_theme = theme if isinstance(theme, Theme) else load_theme(theme)
 
     undeclared = sorted(role for role in scene.roles() if not resolved_theme.declares(role))
@@ -1200,7 +1205,9 @@ def check_embedding_safety(
     # An item's link is the one reference out of the drawing allowed, and only
     # to where a document's `link` may point; its value is data from then on.
     for link in _LINK_ANCHOR.findall(svg):
-        refusal = link_refusal(unescape(link, {"&quot;": '"'}))
+        # Every character reference decoded, numeric ones included, as a browser
+        # would: `java&#9;script:` is `javascript:` once the tab is dropped.
+        refusal = link_refusal(html.unescape(link))
         if refusal:
             violations.append(Violation("safe-links", refusal))
     svg = _LINK_ANCHOR.sub("<a>", svg)

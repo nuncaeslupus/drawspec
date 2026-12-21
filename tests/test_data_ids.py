@@ -16,6 +16,7 @@ from xml.etree import ElementTree
 import pytest
 
 from drawspec.emit import check_embedding_safety, emit
+from drawspec.errors import EmitError
 from drawspec.render import render
 from drawspec.scene import Item, Path, Rect, Scene, TextRun
 from drawspec.theme import load_theme
@@ -197,3 +198,30 @@ def test_a_gantt_dependency_is_grouped_by_its_tasks() -> None:
         "edges": [{"from": "a", "to": "b"}],
     }
     assert "a->b" in _ids(render(document))
+
+
+def test_a_link_split_by_a_tab_is_refused() -> None:
+    rect = Rect("step", x=0.0, y=0.0, width=40.0, height=20.0, item=Item.node("a"))
+    scene = Scene(width=40.0, height=20.0, primitives=(rect,))
+    with pytest.raises(EmitError):
+        emit(scene, links={"node:a": "java\tscript:alert(1)"})
+
+
+def test_the_safety_check_decodes_numeric_references_in_links() -> None:
+    link = '<a href="java&#9;script:alert(1)"><rect/></a>'
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg">{link}</svg>'
+    assert any(v.rule == "safe-links" for v in check_embedding_safety(svg, load_theme(), "inline"))
+
+
+def test_a_gantt_dependency_keeps_a_task_id_that_starts_with_a_slash() -> None:
+    document = {
+        "version": 1,
+        "kind": "gantt",
+        "axis": {"label": "Week", "min": 0, "max": 4},
+        "tasks": [
+            {"id": "/a", "text": "A", "start": 0, "end": 2},
+            {"id": "b", "text": "B", "start": 2, "end": 4},
+        ],
+        "edges": [{"from": "/a", "to": "b"}],
+    }
+    assert "/a->b" in _ids(render(document))
