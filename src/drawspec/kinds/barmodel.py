@@ -270,7 +270,9 @@ def barmodel_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
 
     def part_item(row: int, column: int) -> Item:
         part = bars[row].parts[column]
-        return Item.entry("part", part.id or f"{row}.{column}", (bar_item(row).key,))
+        return Item.entry(
+            "part", part.id or f"{row}.{column}", (bar_item(row).key,), named=bool(part.id)
+        )
 
     def brace_item(index: int) -> Item:
         side, row, spanned = sides[index]

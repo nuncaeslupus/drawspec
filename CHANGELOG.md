@@ -10,6 +10,22 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Added
+
+- Every SVG groups what the document names under its name: the elements drawn for a
+  node sit in `<g data-id="<id>">`, an edge's in `<g data-id="<from>-><to>">` (a
+  `sequence` message's own `id` where it has one; a repeated pair takes `#2`, `#3`), a
+  list entry's under its `id`. Positional items (no `id`) get no group. Nothing drawn
+  moves and the paint order holds, so an item painted in two stretches (an edge label
+  over the nodes, a sketch's fills under its lines) has a group per stretch. For a tool
+  that reveals or targets parts of a diagram; unlike `--items` it is always on.
+
+### Changed
+
+- The default SVG is no longer byte for byte the same whether or not `--items` tags
+  exist: it now carries the `data-id` groups above. The embedding-safety check treats a
+  `data-id` value as data, like `data-ds-item`.
+
 ## [0.6.0] — 2026-12-18
 
 ### Added

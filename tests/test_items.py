@@ -1,7 +1,8 @@
 """Item attributes: opt-in `data-ds-*` on elements drawn for a node or an edge.
 
 Contract: `arsenal/project/INTERACT/spec.md` § 5. Without the switch the SVG is
-the same bytes whether or not primitives carry an item.
+the same bytes whether or not primitives carry an item, but for the always-on
+`<g data-id>` groups (`tests/test_data_ids.py`).
 """
 
 from __future__ import annotations
@@ -57,8 +58,10 @@ def test_item_attributes_only_when_asked() -> None:
 
 
 def test_default_svg_unchanged_by_item_field() -> None:
-    # Same bytes, ids included: the item takes no part in the id digest.
-    assert emit(_scene(tagged=True)) == emit(_scene(tagged=False))
+    # Same bytes but for the `<g data-id>` groups, ids included: the item takes
+    # no part in the id digest.
+    grouped = re.sub(r'<g data-id="[^"]*">', "", emit(_scene(tagged=True))).replace("</g>", "")
+    assert grouped == emit(_scene(tagged=False))
     assert emit(_scene(tagged=False), items=True) == emit(_scene(tagged=False))
 
 

@@ -185,7 +185,7 @@ def _namespaced(svg: str, key: str) -> str:
     `id="a"`. drawspec's own output is already namespaced by content digest, so
     this only ever touches the left-hand column.
     """
-    svg = re.sub(r'\bid="([^"]+)"', lambda match: f'id="{key}-{match.group(1)}"', svg)
+    svg = re.sub(r'(?<![\w-])id="([^"]+)"', lambda match: f'id="{key}-{match.group(1)}"', svg)
     return re.sub(r"url\(#([^)]+)\)", lambda match: f"url(#{key}-{match.group(1)})", svg)
 
 

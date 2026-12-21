@@ -56,6 +56,7 @@ from drawspec.scene import (
     TextLine,
     TextSpan,
     centred_lines,
+    link_id,
     tagged,
 )
 from drawspec.schema import Document, Edge, PertActivity
@@ -283,7 +284,9 @@ def pert_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
     waits = [
         (before, activity.id) for activity in document.pert_activities for before in activity.after
     ]
-    edge_items = {ends: Item(f"edge:{number}", ends) for number, ends in enumerate(waits)}
+    edge_items = {
+        ends: Item(f"edge:{number}", ends, id=link_id(*ends)) for number, ends in enumerate(waits)
+    }
     for route in drawing.routes:
         drawn = edge_primitives(route, theme)
         primitives.extend(tagged(drawn, edge_items.get((route.source, route.target))))

@@ -78,7 +78,7 @@ def test_emit_two_documents_on_one_page_produce_no_duplicate_ids() -> None:
     """The inline promise: two diagrams share a page without colliding."""
     first = emit(a_scene("First diagram"), THEME)
     second = emit(a_scene("Second diagram"), THEME)
-    identifiers = re.findall(r'\bid="([^"]*)"', first + second)
+    identifiers = re.findall(r'(?<![\w-])id="([^"]*)"', first + second)
     assert identifiers
     assert len(identifiers) == len(set(identifiers))
 
@@ -397,7 +397,7 @@ def test_emit_bold_run_carries_a_weight_and_a_normal_one_does_not() -> None:
 def test_emit_title_and_description_are_reachable_from_the_root() -> None:
     root = parse(emit(a_scene(), THEME))
     labelled = (root.get("aria-labelledby") or "").split()
-    identifiers = re.findall(r'\bid="([^"]*)"', emit(a_scene(), THEME))
+    identifiers = re.findall(r'(?<![\w-])id="([^"]*)"', emit(a_scene(), THEME))
     assert labelled and set(labelled) <= set(identifiers)
     assert root.get("role") == "img"
 

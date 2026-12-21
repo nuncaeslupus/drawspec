@@ -192,7 +192,7 @@ def _items(tree: tuple[Row, ...]) -> list[Item]:
         while parent is not None:
             folders.append(f"entry:{tree[parent].path}")
             parent = tree[parent].parent
-        items.append(Item(f"entry:{row.path}", touches=tuple(folders)))
+        items.append(Item(f"entry:{row.path}", touches=tuple(folders), id=row.path or None))
     return items
 
 
