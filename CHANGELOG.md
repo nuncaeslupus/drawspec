@@ -10,6 +10,8 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-21
+
 ### Added
 
 - Every SVG groups what the document names under its name: the elements drawn for a
@@ -25,6 +27,8 @@ against it would stop working. Everything below is about the *package*.
 - The default SVG is no longer byte for byte the same whether or not `--items` tags
   exist: it now carries the `data-id` groups above. The embedding-safety check treats a
   `data-id` value as data, like `data-ds-item`.
+- `emit()` raises `EmitError` on an unsafe link, and the link check decodes numeric
+  character references first. An id starting with `/` (a JSON pointer) gets no group.
 
 ## [0.6.0] — 2026-12-18
 
