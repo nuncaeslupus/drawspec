@@ -43,7 +43,7 @@ by name with a JSON pointer, so those mistakes cannot be expressed.
   one the command line makes. `drawspec render --items` tags each drawn node,
   edge or list entry with `data-ds-*` attributes (off by default), which the playground's
   `interact.js` uses to highlight an item and its edges on hover (every SVG also wraps
-  each named node, edge and entry in `<g data-id>`: its id, or `<from>-><to>` for an edge), and, for a
+  each named node, edge and entry in `<g data-id>`: its id, or `<from>-><to>` for an edge without one, with `#2`, `#3` on a repeat), and, for a
   `sequence`, `gitgraph`, `cycle`, `timeline` or `journey`, to step through it in order (Step, Previous, or the
   arrow keys); in a `flow` or `lanes`, it can fold a `decision`'s branch into one `…` note. An item's `link` (https, http, relative or `#fragment`; on graph nodes and
   edges and on most list entries) is drawn as

@@ -11,6 +11,7 @@ import re
 from dataclasses import replace
 from html import unescape
 from typing import Any
+from xml.etree import ElementTree
 
 import pytest
 
@@ -42,7 +43,30 @@ def _ids(svg: str) -> list[str]:
 
 
 def _ungrouped(svg: str) -> str:
-    return re.sub(r'<g data-id="[^"]*">', "", svg).replace("</g>", "")
+    """`svg` without its `<g data-id>` wrappers, each removed with its own `</g>`.
+
+    The SVG must parse and every group must close, so a stray `</g>` fails here
+    rather than vanishing.
+    """
+    ElementTree.fromstring(svg)
+    out: list[str] = []
+    stack: list[bool] = []
+    last = 0
+    for tag in re.finditer(r"<g\b[^>]*>|</g>", svg):
+        out.append(svg[last : tag.start()])
+        last = tag.end()
+        if tag.group() == "</g>":
+            assert stack, "unbalanced </g>"
+            if not stack.pop():
+                out.append(tag.group())
+        else:
+            wrapper = tag.group().startswith('<g data-id="')
+            stack.append(wrapper)
+            if not wrapper:
+                out.append(tag.group())
+    assert not stack, "unclosed <g>"
+    out.append(svg[last:])
+    return "".join(out)
 
 
 def test_every_node_and_edge_of_a_flow_has_exactly_one_group() -> None:
@@ -139,3 +163,37 @@ def test_a_sketch_keeps_the_ids() -> None:
         "check->done",
         "start->done",
     }
+
+
+def test_a_whitespace_id_survives_parsing() -> None:
+    rects = tuple(
+        Rect("step", x=0.0, y=0.0, width=40.0, height=20.0, item=Item.node(node_id))
+        for node_id in ("a\tb", "a\nb", "a b")
+    )
+    root = ElementTree.fromstring(emit(Scene(width=40.0, height=20.0, primitives=rects)))
+    groups = [g.get("data-id") for g in root.iter("{http://www.w3.org/2000/svg}g")]
+    assert [g for g in groups if g] == ["a\tb", "a\nb", "a b"]
+
+
+def test_an_unnamed_barmodel_part_does_not_borrow_a_named_ones_id() -> None:
+    document = {
+        "version": 1,
+        "kind": "barmodel",
+        "bars": [{"parts": [{"id": "0.1", "amount": 1}, {"amount": 1}]}],
+    }
+    groups = re.findall(r'<g data-id="0.1">(.*?)</g>', render(document))
+    assert sum(group.count("<polygon") for group in groups) == 1
+
+
+def test_a_gantt_dependency_is_grouped_by_its_tasks() -> None:
+    document = {
+        "version": 1,
+        "kind": "gantt",
+        "axis": {"label": "Week", "min": 0, "max": 4},
+        "tasks": [
+            {"id": "a", "text": "A", "start": 0, "end": 2},
+            {"id": "b", "text": "B", "start": 2, "end": 4},
+        ],
+        "edges": [{"from": "a", "to": "b"}],
+    }
+    assert "a->b" in _ids(render(document))

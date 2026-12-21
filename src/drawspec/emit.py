@@ -125,8 +125,13 @@ def _path_data(points: tuple[tuple[float, float], ...], *, closed: bool) -> str:
     return " ".join(parts)
 
 
+# A parser normalises a literal tab, newline or carriage return in an attribute
+# to a space, so they are written as character references to survive.
+_ATTRIBUTE_ENTITIES: Final = {'"': "&quot;", "\t": "&#9;", "\n": "&#10;", "\r": "&#13;"}
+
+
 def _attributes(pairs: list[tuple[str, str]]) -> str:
-    return "".join(f' {name}="{escape(value, {chr(34): "&quot;"})}"' for name, value in pairs)
+    return "".join(f' {name}="{escape(value, _ATTRIBUTE_ENTITIES)}"' for name, value in pairs)
 
 
 def _font_family(stack: tuple[str, ...]) -> str:
@@ -1078,7 +1083,7 @@ def _grouped(drawn: Sequence[tuple[Item | None, str]], ids: Mapping[str, str]) -
     run: list[str] = []
     current: str | None = None
     for item, element in drawn:
-        data_id = ids.get(item.key) if item is not None else None
+        data_id = ids.get(item.key) if item is not None and item.id else None
         if data_id != current and run:
             out.append(f"<g{_attributes([('data-id', current or '')])}>{''.join(run)}</g>")
             run = []

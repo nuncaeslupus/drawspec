@@ -15,6 +15,7 @@ from dataclasses import replace
 from typing import Any
 
 import pytest
+from test_data_ids import _ungrouped
 
 from drawspec.browser import handle
 from drawspec.emit import emit
@@ -60,7 +61,7 @@ def test_item_attributes_only_when_asked() -> None:
 def test_default_svg_unchanged_by_item_field() -> None:
     # Same bytes but for the `<g data-id>` groups, ids included: the item takes
     # no part in the id digest.
-    grouped = re.sub(r'<g data-id="[^"]*">', "", emit(_scene(tagged=True))).replace("</g>", "")
+    grouped = _ungrouped(emit(_scene(tagged=True)))
     assert grouped == emit(_scene(tagged=False))
     assert emit(_scene(tagged=False), items=True) == emit(_scene(tagged=False))
 

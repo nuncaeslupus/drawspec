@@ -22,9 +22,11 @@ the place it was written, so one pass over its output is one edit.
 
 In the SVG, what a document names is grouped under its name: the elements
 drawn for a node sit in `<g data-id="<id>">`, an edge's in
-`<g data-id="<from>-><to>">` (its own `id`, where it has one; a second edge
-between the same two nodes is `<from>-><to>#2`), and a list entry's under its
-`id`. Something known only by its position gets no group. The groups change
+`<g data-id="<from>-><to>">` (or its own `id`, such as a `sequence` message's,
+where it has one), and a list entry's under its `id`, or its `name` where that
+names it (a `railroad` rule). When two would share a group id, the later ones
+take `#2`, `#3`, … in drawing order. Something known only by its position gets
+no group. The groups change
 nothing drawn; an item painted in two stretches, such as an edge whose label
 sits over the nodes, has a group for each.
 

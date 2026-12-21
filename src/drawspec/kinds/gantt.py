@@ -54,6 +54,7 @@ from drawspec.scene import (
     Scene,
     TextLine,
     TextSpan,
+    link_id,
     tagged,
 )
 from drawspec.schema import Axis, Document, Task, _figure
@@ -435,7 +436,11 @@ def gantt_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
         primitives.extend(
             tagged(
                 edge_primitives(Route(edge.source, edge.target, edge.role, points), theme),
-                Item(f"edge:{number}", touches=joined),
+                Item(
+                    f"edge:{number}",
+                    touches=joined,
+                    id=link_id(edge.source, edge.target),
+                ),
             )
         )
 
