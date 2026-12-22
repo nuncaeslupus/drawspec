@@ -63,15 +63,14 @@ def _sequence_violations(document: Mapping[str, Any]) -> list[Violation]:
                         f"{identifier!r} is already the id of a participant",
                     )
                 )
-            elif identifier in message_ids:
+            if identifier in message_ids:
                 found.append(
                     Violation(
                         _pointer("messages", index, "id"),
                         f"duplicate message id {identifier!r}",
                     )
                 )
-            else:
-                message_ids[identifier] = index
+            message_ids.setdefault(identifier, index)
 
     for identifier, index in participants.items():
         if identifier not in talking:

@@ -244,9 +244,14 @@ def test_a_sequence_participant_that_starts_with_a_slash_keeps_its_id() -> None:
 
 
 def test_a_message_may_not_take_a_participants_id() -> None:
-    document = {**SEQUENCE, "messages": [{"from": "/a", "to": "b", "text": "hi", "id": "b"}]}
+    document = {
+        **SEQUENCE,
+        "messages": [{"from": "/a", "to": "b", "text": "hi", "id": "b"}],
+        "fragments": [{"operator": "opt", "from": "b", "to": "b", "text": "maybe"}],
+    }
     messages = [str(violation) for violation in validate_document(document)]
-    assert any("already the id of a participant" in message for message in messages)
+    assert sum("already the id of a participant" in message for message in messages) == 1
+    assert not any("not the id of any message" in message for message in messages)
 
 
 def test_a_named_bar_encloses_its_parts() -> None:
