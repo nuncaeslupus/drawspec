@@ -1,0 +1,13 @@
+{"version": 1, "kind": "flow", "title": "Nightly import",
+ "nodes": [
+  {"id": "fetch", "text": "Fetch the export", "role": "start"},
+  {"id": "check", "text": "Do the rows match?", "role": "decision"},
+  {"id": "load", "text": "Load into staging"},
+  {"id": "page", "text": "Page the data owner", "role": "terminal"},
+  {"id": "swap", "text": "Swap into live", "role": "terminal"}],
+ "edges": [
+  {"from": "fetch", "to": "fetch", "label": "timed out: retry"},
+  {"from": "fetch", "to": "check"},
+  {"from": "check", "to": "load", "label": "yes"},
+  {"from": "check", "to": "page", "label": "no"},
+  {"from": "load", "to": "swap"}]}

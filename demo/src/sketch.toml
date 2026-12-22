@@ -1,0 +1,53 @@
+# The bundled sketch theme, drawn looser and with felt-tip fills, so that it reads as
+# drawn by hand at the size of a thumbnail in the promo.
+version = 1
+name = "promo-sketch"
+
+[font]
+sans = ["Shantell Sans", "DejaVu Sans", "sans-serif"]
+serif = ["Shantell Sans", "DejaVu Serif", "serif"]
+mono = ["Comic Mono", "DejaVu Sans Mono", "monospace"]
+
+[scale]
+title = 17.0
+heading = 15.0
+body = 13.0
+label = 12.0
+
+[fit]
+scale_min = 0.719
+
+[role.start]
+stroke = "#2A6FC0"
+fill = "#A9CDF2"
+fill_pattern = "solid"
+stroke_width = 2.5
+
+[role.decision]
+stroke = "#C77F0A"
+fill = "#FFD98A"
+fill_pattern = "solid"
+stroke_width = 2.5
+
+[role.terminal]
+stroke = "#3E7A4A"
+fill = "#B4E0BC"
+fill_pattern = "solid"
+stroke_width = 3.5
+
+[role.step]
+fill = "#F5C3BB"
+fill_pattern = "solid"
+stroke = "#B8423B"
+stroke_width = 2.5
+
+[edge_role.flow]
+stroke_width = 2.2
+
+[sketch]
+on = true
+roughness = 1.7
+line = "ink"
+repass = 1.0
+fill = "hachure"
+hachure_gap = 6.0

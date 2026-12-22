@@ -1,151 +1,214 @@
+# README promo: one request, the wrong way and then with drawspec.
+# demo/prep.sh first draws the pictures in demo/build/ with this repo's own drawspec.
 version: 1
-title: drawspec in 30 seconds
+title: "drawspec: correct diagrams from a simple JSON specification"
 description: >-
-  What drawspec does, a sequence diagram growing row by row from its JSON, a coordinate
-  refused with the real error, the same diagram in three themes, and the three outputs.
-preset: readme-gif
+  Without drawspec an AI misplaces boxes and arrows. With drawspec it writes a JSON specification
+  of a nightly import and gets a correct diagram, without coordinates, in any of the themes, and
+  can draw more than 30 other kinds.
+preset: readme-mp4 # up to 60 s; readme-gif stops at 30
 theme: theme.yaml
-defaults: { transition: fade }
+defaults: { transition: fade, pace: hold }
 scenes:
-  # 1. What it does.
-  - dur: 3.2
-    title: { text: drawspec, sub: "Diagrams from a JSON description. No coordinates." }
-  # 2. Code comes alive: each block typed on the left draws its row on the right.
-  - dur: 8.6
-    pace: hold
+  # The name in the centre, then up to make room for what it does.
+  - id: why
+    dur: 6
     canvas:
+      size: [800, 450]
       elements:
-        - { id: ed, type: frame-window, skin: macos-dark, title: orders.json, at: [16, 30, 412, 390] }
-        - { id: pv, type: frame-window, skin: macos-light, title: orders.svg, at: [440, 30, 344, 390] }
-        - { id: j0, type: text, font: code, size: 13, color: "#f2f8ff", text: '{"version": 1, "kind": "sequence",', at: [32, 76, 390, 17] }
-        - { id: j1, type: text, font: code, size: 13, color: "#8fbbe6", text: ' "participants": [', at: [32, 98, 390, 17] }
-        - { id: j2, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"id": "web", "text": "Browser"},', at: [32, 117, 390, 17] }
-        - { id: j3, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"id": "api", "text": "API"},', at: [32, 135, 390, 17] }
-        - { id: j4, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"id": "db", "text": "Database"}],', at: [32, 153, 390, 17] }
-        - { id: j5, type: text, font: code, size: 13, color: "#8fbbe6", text: ' "messages": [', at: [32, 172, 390, 17] }
-        - { id: m1a, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"from": "web", "to": "api",', at: [32, 188, 390, 17] }
-        - { id: m1b, type: text, font: code, size: 13, color: "#f2f8ff", text: '   "text": "GET /orders"},', at: [32, 205, 390, 17] }
-        - { id: m2a, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"from": "api", "to": "db",', at: [32, 223, 390, 17] }
-        - { id: m2b, type: text, font: code, size: 13, color: "#f2f8ff", text: '   "text": "SELECT"},', at: [32, 240, 390, 17] }
-        - { id: m3a, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"from": "db", "to": "api",', at: [32, 258, 390, 17] }
-        - { id: m3b, type: text, font: code, size: 13, color: "#f2f8ff", text: '   "text": "12 rows", "role": "weak"},', at: [32, 275, 390, 17] }
-        - { id: m4a, type: text, font: code, size: 13, color: "#f2f8ff", text: '  {"from": "api", "to": "web",', at: [32, 296, 390, 17] }
-        - { id: m4b, type: text, font: code, size: 13, color: "#f2f8ff", text: '   "text": "200 OK", "role": "weak"}', at: [32, 313, 390, 17] }
-        - { id: j9, type: text, font: code, size: 13, color: "#f2f8ff", text: ' ]}', at: [32, 332, 390, 17] }
-        - { id: b0, type: image, src: band0.png, at: [450, 108, 323, 78] }
-        - { id: b1, type: image, src: band1.png, at: [450, 186, 323, 35] }
-        - { id: b2, type: image, src: band2.png, at: [450, 221, 323, 35] }
-        - { id: b3, type: image, src: band3.png, at: [450, 256, 323, 35] }
-        - { id: b4, type: image, src: band4.png, at: [450, 291, 323, 51] }
+        - { id: mark, type: image, src: build/logo.svg, at: [352, 177, 96, 96] }
+        - { id: name, type: html, src: { html: '<div style="font:800 64px/96px Inter,sans-serif;letter-spacing:-1.5px;color:#f2f8ff;white-space:nowrap">draw<span style="color:#ffb547">spec</span></div>' }, at: [312, 177, 330, 96] }
+        - { id: big, type: text, text: "Generate correct diagrams\nfrom a simple JSON specification", font: heading, size: 34, weight: 700, align: center, at: [60, 236, 680, 96] }
       timeline:
-        - { at: 0.2, target: j0, action: typewriter, dur: 0.4 }
-        - { at: +0, target: j1, action: typewriter, dur: 0.25 }
-        - { at: +0, target: j2, action: typewriter, dur: 0.35 }
-        - { at: +0, target: j3, action: typewriter, dur: 0.3 }
+        - { at: 0.1, target: mark, action: pop-in, dur: 0.5 }
+        - { at: 0.9, target: mark, action: animate, to: { at: [196, 177] }, dur: 0.5, ease: in-out }
+        - { at: 1.2, target: name, action: wipe-in, from: left, dur: 0.5, ease: in-out }
+        - { at: 2.1, target: mark, action: animate, to: { at: [196, 96] }, dur: 0.5, ease: in-out }
+        - { at: 2.1, target: name, action: animate, to: { at: [312, 96] }, dur: 0.5, ease: in-out }
+        - { at: 2.6, target: big, action: slide-in, from: bottom, by: 30, dur: 0.5 }
+
+  # The wrong way, marked as wrong before anything is drawn.
+  - id: without
+    dur: 6
+    canvas:
+      size: [800, 450]
+      elements:
+        - { id: xb, type: shape, kind: ellipse, fill: "#d93a3a", at: [122, 28, 52, 52] }
+        - { id: xi, type: icon, name: x, color: "#ffffff", at: [132, 38, 32, 32] }
+        - { id: x, type: group, items: [xb, xi] }
+        - { id: h, type: text, text: "Without drawspec, AI fails", font: heading, size: 36, weight: 800, at: [190, 29, 560, 50] }
+        - { id: panel, type: shape, kind: rect, radius: 14, fill: "#3a1720", stroke: "#d93a3a", stroke-width: 3, at: [50, 104, 700, 316] }
+        - { id: a, type: shape, kind: rect, radius: 8, fill: none, stroke: ink, stroke-width: 2, at: [100, 200, 160, 66] }
+        - { id: at, type: text, text: Fetch the export, size: 22, weight: 600, at: [122, 218, 200, 30] }
+        - { id: l1, type: arrow, from: [290, 280], to: [440, 306], color: ink }
+        - { id: b, type: shape, kind: rect, radius: 8, fill: none, stroke: ink, stroke-width: 2, at: [450, 196, 136, 66] }
+        - { id: bt, type: text, text: "Do the rows match?", size: 22, weight: 600, at: [462, 212, 220, 30] }
+        - { id: c, type: shape, kind: rect, radius: 8, fill: "#3a1720", stroke: ink, stroke-width: 2, at: [546, 244, 160, 66] }
+        - { id: ct, type: text, text: Load, size: 22, weight: 600, align: center, at: [546, 262, 160, 30] }
+        - { id: e1, type: badge, text: "✗ text spills out", color: "#ff6b6b", at: [118, 152] }
+        - { id: e2, type: badge, text: "✗ arrow misses the box", color: "#ff6b6b", at: [246, 338] }
+        - { id: e3, type: badge, text: "✗ boxes overlap", color: "#ff6b6b", at: [558, 338] }
+      timeline:
+        - { at: 0.1, target: x, action: pop-in, dur: 0.4 }
+        - { at: 0.3, target: h, action: fade-in, dur: 0.4 }
+        - { at: 0.9, target: panel, action: fade-in, dur: 0.4 }
+        - { at: 1.3, target: a, action: fade-in, dur: 0.3 }
+        - { at: 1.3, target: at, action: fade-in, dur: 0.3 }
+        - { at: 1.6, target: l1, action: draw, dur: 0.4 }
+        - { at: 1.9, target: b, action: fade-in, dur: 0.3 }
+        - { at: 1.9, target: bt, action: fade-in, dur: 0.3 }
+        - { at: 2.2, target: c, action: fade-in, dur: 0.3 }
+        - { at: 2.2, target: ct, action: fade-in, dur: 0.3 }
+        - { at: 2.8, target: e1, action: pop-in, dur: 0.3 }
+        - { at: 3.3, target: e2, action: pop-in, dur: 0.3 }
+        - { at: 3.8, target: e3, action: pop-in, dur: 0.3 }
+
+  # The same request with drawspec: a prompt, the JSON, the diagram.
+  - id: with
+    dur: 11
+    canvas:
+      size: [800, 450]
+      elements:
+        - { id: okb, type: shape, kind: ellipse, fill: "#2fa866", at: [218, 20, 48, 48] }
+        - { id: oki, type: icon, name: check, color: "#ffffff", at: [227, 29, 30, 30] }
+        - { id: ok, type: group, items: [okb, oki] }
+        - { id: h, type: text, text: "With drawspec", font: heading, size: 36, weight: 800, at: [282, 19, 400, 50] }
+        - { id: ask, type: prompt-box, skin: macos-dark, placeholder: "Ask your agent…", at: [90, 180, 620, 76] }
+        - { id: win, type: frame-window, skin: macos-dark, title: nightly.json, at: [16, 122, 366, 306] }
+        - { id: s1, type: text, text: "The agent writes a JSON", size: 20, weight: 700, align: center, color: accent, at: [16, 86, 366, 28] }
+        - { id: j1, type: text, font: code, size: 12, text: '{"kind": "flow",', at: [28, 168, 350, 20] }
+        - { id: j2, type: text, font: code, size: 12, text: ' "nodes": [', at: [28, 190, 350, 20] }
+        - { id: j3, type: text, font: code, size: 12, text: '  {"id": "fetch", "text": "Fetch the export"},', at: [28, 212, 350, 20] }
+        - { id: j4, type: text, font: code, size: 12, text: '  {"id": "check", "text": "Do the rows match?"},', at: [28, 234, 350, 20] }
+        - { id: j5, type: text, font: code, size: 12, text: '  …],', at: [28, 256, 350, 20] }
+        - { id: j6, type: text, font: code, size: 12, text: ' "edges": [', at: [28, 288, 350, 20] }
+        - { id: j7, type: text, font: code, size: 12, text: '  {"from": "fetch", "to": "check"},', at: [28, 310, 350, 20] }
+        - { id: j8, type: text, font: code, size: 12, text: '  {"from": "check", "to": "load", …},', at: [28, 332, 350, 20] }
+        - { id: j9, type: text, font: code, size: 12, text: '  …]}', at: [28, 354, 350, 20] }
+        - { id: s2, type: text, text: "drawspec draws it", size: 20, weight: 700, align: center, color: accent, at: [398, 86, 386, 28] }
+        - { id: paper, type: shape, kind: rect, radius: 10, fill: "#ffffff", at: [398, 122, 386, 306] }
+        - { id: pic, type: image, src: build/theme-default.png, fit: contain, at: [414, 134, 354, 282] }
+      timeline:
+        - { at: 0.1, target: ok, action: pop-in, dur: 0.4 }
+        - { at: 0.3, target: h, action: fade-in, dur: 0.4 }
+        - { at: 0.6, target: ask, action: fade-in, dur: 0.3 }
+        - { at: 1.0, target: ask, action: type, text: "Draw how our nightly import works", dur: 1.4 }
+        - { at: 3.2, target: ask, action: fade-out, dur: 0.3 }
+        - { at: 3.6, target: win, action: slide-in, from: left, by: 60, dur: 0.4 }
+        - { at: 3.6, target: s1, action: fade-in, dur: 0.4 }
+        - { at: 4.0, target: j1, action: typewriter, dur: 0.25 }
+        - { at: +0, target: j2, action: typewriter, dur: 0.2 }
+        - { at: +0, target: j3, action: typewriter, dur: 0.35 }
         - { at: +0, target: j4, action: typewriter, dur: 0.35 }
-        - { at: 1.7, target: b0, action: wipe-in, from: top, dur: 0.5 }
-        - { at: 2.4, target: j5, action: typewriter, dur: 0.2 }
-        - { at: +0, target: m1a, action: typewriter, dur: 0.3 }
-        - { at: +0, target: m1b, action: typewriter, dur: 0.3 }
-        - { at: 3.2, target: b1, action: wipe-in, from: left, dur: 0.5 }
-        - { at: 3.8, target: m2a, action: typewriter, dur: 0.3 }
-        - { at: +0, target: m2b, action: typewriter, dur: 0.25 }
-        - { at: 4.35, target: b2, action: wipe-in, from: left, dur: 0.5 }
-        - { at: 4.95, target: m3a, action: typewriter, dur: 0.3 }
-        - { at: +0, target: m3b, action: typewriter, dur: 0.35 }
-        - { at: 5.6, target: b3, action: wipe-in, from: right, dur: 0.5 }
-        - { at: 6.2, target: m4a, action: typewriter, dur: 0.3 }
-        - { at: +0, target: m4b, action: typewriter, dur: 0.35 }
+        - { at: +0, target: j5, action: typewriter, dur: 0.1 }
+        - { at: +0, target: j6, action: typewriter, dur: 0.2 }
+        - { at: +0, target: j7, action: typewriter, dur: 0.3 }
+        - { at: +0, target: j8, action: typewriter, dur: 0.3 }
         - { at: +0, target: j9, action: typewriter, dur: 0.1 }
-        - { at: 6.85, target: b4, action: wipe-in, from: right, dur: 0.5 }
-  # 3. A coordinate is refused, with the real error pointing at the field.
-  - dur: 6.2
-    pace: hold
+        - { at: 6.4, target: paper, action: slide-in, from: right, by: 60, dur: 0.4 }
+        - { at: 6.4, target: s2, action: fade-in, dur: 0.4 }
+        - { at: 6.9, target: pic, action: wipe-in, from: top, dur: 1.6, ease: in-out }
+
+  # No coordinates to write; one written anyway comes back as an error.
+  - id: coordinates
+    dur: 6.5
     canvas:
+      size: [800, 450]
       elements:
-        - { id: ed, type: frame-window, skin: macos-dark, title: orders.json, at: [16, 60, 400, 330] }
-        - { id: k0, type: text, font: code, size: 14, color: "#f2f8ff", text: '{"version": 1, "kind": "sequence",', at: [34, 120, 370, 18] }
-        - { id: k1, type: text, font: code, size: 14, color: "#8fbbe6", text: ' "participants": [', at: [34, 146, 370, 18] }
-        - { id: k2, type: text, font: code, size: 14, color: "#f2f8ff", text: '  {"id": "web", "text": "Browser"},', at: [34, 172, 370, 18] }
-        - { id: k3, type: text, font: code, size: 14, color: "#f2f8ff", text: '  {"id": "api", "text": "API",', at: [34, 198, 370, 18] }
-        - { id: hl, type: shape, kind: rect, fill: "#6b2a14", radius: 4, at: [28, 220, 120, 26] }
-        - { id: kx, type: text, font: code, size: 14, color: "#ffb547", text: '   "x": 120},', at: [34, 224, 370, 18] }
-        - { id: k4, type: text, font: code, size: 14, color: "#f2f8ff", text: '  {"id": "db", "text": "Database"}],', at: [34, 250, 370, 18] }
-        - { id: k5, type: text, font: code, size: 14, color: "#8fbbe6", text: ' "messages": [ ... ]}', at: [34, 276, 370, 18] }
-        - { id: err, type: shape, kind: rect, fill: "#4a2210", stroke: "#e07a45", stroke-width: 2, radius: 12, at: [436, 172, 340, 128] }
-        - { id: e1, type: text, font: code, size: 17, weight: 700, color: "#ffb547", text: "/participants/1/x", at: [454, 186, 304, 24] }
-        - { id: e2, type: text, font: body, size: 17, color: "#f2f8ff", text: "'x' is not a field an author may write: coordinates are the tool's output, never its input.", at: [454, 216, 304, 78] }
-        - { id: ok, type: sticker, text: "valid ✓", at: [536, 210, 140, 52] }
+        - { id: h, type: text, text: "You don't need to write coordinates", font: heading, size: 34, weight: 800, align: center, at: [20, 40, 760, 48] }
+        - { id: win, type: frame-window, skin: macos-dark, title: nightly.json, at: [90, 118, 620, 122] }
+        - { id: l1, type: text, font: code, size: 18, text: '{"id": "load",', at: [116, 160, 560, 26] }
+        - { id: l2, type: text, font: code, size: 18, text: ' "text": "Load into staging"', at: [116, 188, 420, 26] }
+        - { id: x, type: text, font: code, size: 18, weight: 700, color: "#ff6b6b", text: ', "x": 120', at: [420, 188, 130, 26] }
+        - { id: l3, type: text, font: code, size: 18, text: '}', at: [420, 188, 20, 26] }
+        - { id: s, type: text, text: "If the AI adds one, the error tells it what to fix", size: 22, weight: 600, align: center, at: [40, 262, 720, 32] }
+        - { id: errb, type: shape, kind: rect, radius: 12, fill: "#3a1720", stroke: "#d93a3a", stroke-width: 2, at: [90, 310, 620, 84] }
+        - { id: errp, type: text, font: code, text: "/nodes/2/x", size: 18, weight: 700, color: "#ff8a8a", at: [112, 320, 576, 26] }
+        - { id: errt, type: text, text: "coordinates are the tool's output, never its input", size: 19, weight: 500, at: [112, 350, 576, 30] }
+        - { id: err, type: group, items: [errb, errp, errt] }
       timeline:
-        - { at: 0.6, target: hl, action: fade-in, dur: 0.2 }
-        - { at: 0.6, target: kx, action: typewriter, dur: 0.6 }
-        - { at: 1.4, target: err, action: pop-in, dur: 0.4 }
-        - { at: 1.5, target: e1, action: fade-in, dur: 0.3 }
-        - { at: 1.5, target: e2, action: fade-in, dur: 0.3 }
-        - { at: 3.8, target: kx, action: fade-out, dur: 0.3 }
-        - { at: 3.8, target: hl, action: fade-out, dur: 0.3 }
-        - { at: 3.8, target: err, action: fade-out, dur: 0.3 }
-        - { at: 3.8, target: e1, action: fade-out, dur: 0.3 }
-        - { at: 3.8, target: e2, action: fade-out, dur: 0.3 }
-        - { at: 4.1, target: k3, action: set, text: '  {"id": "api", "text": "API"},' }
-        - { at: 4.1, target: k4, action: animate, to: { at: [34, 224] }, dur: 0.4 }
-        - { at: 4.1, target: k5, action: animate, to: { at: [34, 250] }, dur: 0.4 }
-        - { at: 4.6, target: ok, action: stick, dur: 0.6 }
-  # 4. The same diagram, one flag apart: default, sketch, blueprint.
-  - dur: 5.5
-    pace: hold
+        - { at: 0.1, target: h, action: fade-in, dur: 0.4 }
+        - { at: 0.4, target: win, action: fade-in, dur: 0.3 }
+        - { at: 0.4, target: l1, action: fade-in, dur: 0.3 }
+        - { at: 0.4, target: l2, action: fade-in, dur: 0.3 }
+        - { at: 0.4, target: l3, action: fade-in, dur: 0.3 }
+        - { at: 2.0, target: s, action: fade-in, dur: 0.4 }
+        - { at: 2.3, target: l3, action: animate, to: { at: [530, 188] }, dur: 0.4 }
+        - { at: 2.4, target: x, action: typewriter, dur: 0.5 }
+        - { at: 3.2, target: err, action: pop-in, dur: 0.35 }
+
+  # One diagram in two bundled themes and one of our own (demo/src/sketch.toml).
+  - id: themes
+    dur: 5
     canvas:
+      size: [800, 450]
       elements:
-        - { id: t1, type: image, src: theme-default.png, at: [0, 0, 800, 450] }
-        - { id: l1, type: text, font: code, size: 26, weight: 700, color: "#0b2d52", text: "--theme default", align: center, at: [0, 22, 800, 36] }
-        - { id: t2, type: image, src: theme-sketch.png, at: [0, 0, 800, 450] }
-        - { id: l2, type: text, font: code, size: 26, weight: 700, color: "#0b2d52", text: "--theme sketch", align: center, at: [0, 22, 800, 36] }
-        - { id: t3, type: image, src: theme-blueprint.png, at: [0, 0, 800, 450] }
-        - { id: l3, type: text, font: code, size: 26, weight: 700, color: "#f2f8ff", text: "--theme blueprint", align: center, at: [0, 22, 800, 36] }
+        - { id: h, type: text, text: "Pick a theme, or make your own", font: heading, size: 36, weight: 800, align: center, at: [30, 26, 740, 50] }
+        - { id: p1, type: shape, kind: rect, radius: 10, fill: "#ffffff", at: [20, 98, 240, 270] }
+        - { id: i1, type: image, src: build/theme-default.png, fit: contain, at: [30, 106, 220, 254] }
+        - { id: t1, type: text, text: default, font: code, size: 20, weight: 700, align: center, at: [20, 384, 240, 30] }
+        - { id: p2, type: shape, kind: rect, radius: 10, fill: "#0b2d52", stroke: "#8fbbe6", stroke-width: 1, at: [280, 98, 240, 270] }
+        - { id: i2, type: image, src: build/theme-blueprint.png, fit: contain, at: [284, 102, 232, 262] }
+        - { id: t2, type: text, text: blueprint, font: code, size: 20, weight: 700, align: center, at: [280, 384, 240, 30] }
+        - { id: p3, type: shape, kind: rect, radius: 10, fill: "#ffffff", at: [540, 98, 240, 270] }
+        - { id: i3, type: image, src: build/theme-sketch.png, fit: contain, at: [550, 106, 220, 254] }
+        - { id: t3, type: text, text: sketch, font: code, size: 20, weight: 700, align: center, at: [540, 384, 240, 30] }
+        - { id: c1, type: group, items: [p1, i1, t1] }
+        - { id: c2, type: group, items: [p2, i2, t2] }
+        - { id: c3, type: group, items: [p3, i3, t3] }
       timeline:
-        - { at: 0, target: t1, action: pop-in, dur: 0.4 }
-        - { at: 0, target: l1, action: fade-in, dur: 0.3 }
-        - { at: 1.7, target: t2, action: wipe-in, from: left, dur: 0.6 }
-        - { at: 1.7, target: l2, action: wipe-in, from: left, dur: 0.6 }
-        - { at: 3.4, target: t3, action: wipe-in, from: radial, dur: 0.6 }
-        - { at: 3.4, target: l3, action: fade-in, dur: 0.4 }
-  # 5. One JSON, three outputs.
-  - dur: 4.5
-    pace: hold
+        - { at: 0.1, target: h, action: fade-in, dur: 0.4 }
+        - { at: 0.5, target: c1, action: pop-in, dur: 0.4 }
+        - { at: 1.2, target: c2, action: pop-in, dur: 0.4 }
+        - { at: 1.9, target: c3, action: pop-in, dur: 0.4 }
+
+  # Much more than flow charts.
+  - id: kinds
+    dur: 5
     canvas:
+      size: [800, 450]
       elements:
-        - { id: hd, type: text, text: "One JSON, three outputs", font: heading, size: 32, weight: 700, align: center, at: [0, 40, 800, 44] }
-        - { id: w1, type: frame-window, skin: macos-light, title: SVG, at: [16, 130, 200, 262] }
-        - { id: i1, type: image, src: seq-crop.png, at: [26, 210, 180, 131] }
-        - { id: w2, type: frame-window, skin: macos-dark, title: PNG, at: [224, 130, 200, 262] }
-        - { id: i2, type: image, src: seq-dark.png, at: [234, 210, 180, 131] }
-        - id: w3
-          type: frame-terminal
-          skin: terminal-dark
-          title: text
-          trim: none
-          at: [432, 130, 352, 262]
-          lines:
-            - "┌─────────┐      ┌─────┐  ┌──────────┐"
-            - "│ Browser │      │ API │  │ Database │"
-            - "└────┬────┘      └──┬──┘  └────┬─────┘"
-            - "     │ GET /orders  │          │"
-            - "     ├─────────────▶┃          │"
-            - "     │              ┃ SELECT   │"
-            - "     │              ┠─────────▶┃"
-            - "     │              ┃ 12 rows  ┃"
-            - "     │              ┃◁┄┄┄┄┄┄┄┄┄┤"
-            - "     │ 200 OK       ┃          │"
-            - "     │◁┄┄┄┄┄┄┄┄┄┄┄┄┄┤          │"
-        - { id: g1, type: group, items: [w1, i1] }
-        - { id: g2, type: group, items: [w2, i2] }
+        - { id: h, type: text, text: "More than 30 kinds of diagram", font: heading, size: 36, weight: 800, align: center, at: [30, 26, 740, 50] }
+        - { id: p1, type: shape, kind: rect, radius: 10, fill: "#0a1c33", at: [20, 98, 240, 156] }
+        - { id: i1, type: image, src: build/gantt-migration.svg, fit: contain, at: [30, 106, 220, 140] }
+        - { id: p2, type: shape, kind: rect, radius: 10, fill: "#0a1c33", at: [280, 98, 240, 156] }
+        - { id: i2, type: image, src: build/sankey-energy.svg, fit: contain, at: [290, 106, 220, 140] }
+        - { id: p3, type: shape, kind: rect, radius: 10, fill: "#0a1c33", at: [540, 98, 240, 156] }
+        - { id: i3, type: image, src: build/sequence-checkout.svg, fit: contain, at: [550, 106, 220, 140] }
+        - { id: p4, type: shape, kind: rect, radius: 10, fill: "#0a1c33", at: [20, 274, 240, 156] }
+        - { id: i4, type: image, src: build/entities-orders.svg, fit: contain, at: [30, 282, 220, 140] }
+        - { id: p5, type: shape, kind: rect, radius: 10, fill: "#0a1c33", at: [280, 274, 240, 156] }
+        - { id: i5, type: image, src: build/mindmap-offsite.svg, fit: contain, at: [290, 282, 220, 140] }
+        - { id: p6, type: shape, kind: rect, radius: 10, fill: "#0a1c33", at: [540, 274, 240, 156] }
+        - { id: i6, type: image, src: build/gitgraph-gitflow.svg, fit: contain, at: [550, 282, 220, 140] }
+        - { id: c1, type: group, items: [p1, i1] }
+        - { id: c2, type: group, items: [p2, i2] }
+        - { id: c3, type: group, items: [p3, i3] }
+        - { id: c4, type: group, items: [p4, i4] }
+        - { id: c5, type: group, items: [p5, i5] }
+        - { id: c6, type: group, items: [p6, i6] }
       timeline:
-        - { at: 0, target: hd, action: fade-in, dur: 0.4 }
-        - { at: 0.6, target: g1, action: pop-in, dur: 0.4 }
-        - { at: 1.6, target: g2, action: pop-in, dur: 0.4 }
-        - { at: 2.6, target: w3, action: pop-in, dur: 0.4 }
-  - dur: 2.5
-    outro:
-      text: drawspec
-      cmd: pip install drawspec
-      url: github.com/nuncaeslupus/drawspec
+        - { at: 0.1, target: h, action: fade-in, dur: 0.4 }
+        - { at: 0.5, target: c1, action: pop-in, dur: 0.35 }
+        - { at: 0.8, target: c2, action: pop-in, dur: 0.35 }
+        - { at: 1.1, target: c3, action: pop-in, dur: 0.35 }
+        - { at: 1.4, target: c4, action: pop-in, dur: 0.35 }
+        - { at: 1.7, target: c5, action: pop-in, dur: 0.35 }
+        - { at: 2.0, target: c6, action: pop-in, dur: 0.35 }
+
+  - id: try
+    dur: 4.5
+    canvas:
+      size: [800, 450]
+      elements:
+        - { id: mark, type: image, src: build/logo.svg, at: [196, 96, 96, 96] }
+        - { id: name, type: html, src: { html: '<div style="font:800 64px/96px Inter,sans-serif;letter-spacing:-1.5px;color:#f2f8ff;white-space:nowrap">draw<span style="color:#ffb547">spec</span></div>' }, at: [312, 96, 330, 96] }
+        - { id: pill, type: shape, kind: rect, radius: 27, fill: panel, at: [240, 232, 320, 54] }
+        - { id: cmd, type: text, font: code, size: 24, text: pip install drawspec, align: center, at: [240, 243, 320, 34] }
+        - { id: url, type: text, text: github.com/nuncaeslupus/drawspec, size: 20, color: dim, align: center, at: [100, 312, 600, 30] }
+      timeline:
+        - { at: 0.1, target: mark, action: fade-in, dur: 0.4 }
+        - { at: 0.1, target: name, action: fade-in, dur: 0.4 }
+        - { at: 0.6, target: pill, action: fade-in, dur: 0.4 }
+        - { at: 0.6, target: cmd, action: fade-in, dur: 0.4 }
+        - { at: 1.0, target: url, action: fade-in, dur: 0.4 }
