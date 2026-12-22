@@ -646,6 +646,7 @@ class _Layout:
                 f"edge:{row}",
                 (message.source, message.target),
                 id=message.id or f"{message.source}->{message.target}",
+                derived=not message.id,
             )
             for row, message in enumerate(document.messages)
         ]

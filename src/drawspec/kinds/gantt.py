@@ -439,6 +439,7 @@ def gantt_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> G
                     f"edge:{number}",
                     touches=joined,
                     id=f"{edge.source}->{edge.target}",  # task ids are all written, even `/a`
+                    derived=True,
                 ),
             )
         )

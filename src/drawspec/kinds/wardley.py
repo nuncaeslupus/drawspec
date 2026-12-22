@@ -367,7 +367,10 @@ def _drawing(
     for number, ((owner, need), (start, end)) in enumerate(zip(pairs, segments, strict=False)):
         link = Path(LINK_ROLE, points=(start, end))
         primitives.extend(
-            tagged((link,), Item(f"edge:{number}", (owner, need), id=link_id(owner, need)))
+            tagged(
+                (link,),
+                Item(f"edge:{number}", (owner, need), id=link_id(owner, need), derived=True),
+            )
         )
     for component in components.values():
         dot = dots[component.id]

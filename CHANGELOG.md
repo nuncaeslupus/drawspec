@@ -18,6 +18,8 @@ against it would stop working. Everything below is about the *package*.
   get their `data-id` group (those ids are written, not JSON pointers).
 - A `sequence` message `id` may no longer be a participant's id, so every `data-id` in
   the drawing names one thing.
+- A written id keeps its `data-id` when a derived `<from>-><to>` would take it; the
+  derived one takes the `#2`.
 
 ## [0.7.0] — 2026-12-21
 

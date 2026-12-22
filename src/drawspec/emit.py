@@ -1060,21 +1060,26 @@ def data_ids(scene: Scene) -> dict[str, str]:
 
     The id is the item's own (`Item.id`). When two items would share one, as two
     edges between the same pair of nodes do, the later ones take `#2`, `#3`, … in
-    drawing order, so a script can still tell them apart. An item another is drawn
-    within takes its id before that one, even when nothing is drawn for it alone.
+    drawing order, so a script can still tell them apart; a written id is served
+    before a derived one (`Item.derived`), so it keeps its name. An item another is
+    drawn within takes its id before that one, even when nothing is drawn for it alone.
     """
-    found: dict[str, str] = {}
-    used: set[str] = set()
+    items: dict[str, Item] = {}
     for primitive in scene.primitives:
         for item in primitive.item.chain() if primitive.item else ():
-            if not item.id or item.key in found:
-                continue
-            data_id, count = item.id, 1
-            while data_id in used:
-                count += 1
-                data_id = f"{item.id}#{count}"
-            found[item.key] = data_id
-            used.add(data_id)
+            if item.id:
+                items.setdefault(item.key, item)
+    found: dict[str, str] = {}
+    used: set[str] = set()
+    # Written ids first, so a derived `<from>-><to>` never takes a written name.
+    for item in sorted(items.values(), key=lambda each: each.derived):
+        base = item.id or ""
+        data_id, count = base, 1
+        while data_id in used:
+            count += 1
+            data_id = f"{base}#{count}"
+        found[item.key] = data_id
+        used.add(data_id)
     return found
 
 

@@ -455,6 +455,7 @@ def _drawing(
                         f"edge:{order[first.id]}",
                         (first.id, box.id),
                         id=link_id(first.id, box.id),
+                        derived=True,
                     )
                     lines[unit_start:] = tagged(lines[unit_start:], link)
                 connectors.append(

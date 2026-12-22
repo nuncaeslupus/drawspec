@@ -266,3 +266,18 @@ def test_a_named_bar_encloses_its_parts() -> None:
     polygons = [p for bar in bars for p in bar.iter(f"{SVG}polygon")]
     assert len(polygons) == 2
     assert any(g.get("data-id") == "one" for bar in bars for g in bar.iter(f"{SVG}g"))
+
+
+def test_a_written_message_id_keeps_its_name_over_a_derived_one() -> None:
+    document = {
+        **SEQUENCE,
+        "messages": [
+            {"from": "/a", "to": "b", "text": "first"},
+            {"from": "b", "to": "/a", "text": "named", "id": "/a->b"},
+        ],
+    }
+    svg = render(document)
+    named = "".join(re.findall(r'<g data-id="/a-&gt;b">(.*?)</g>', svg))
+    assert "named" in named
+    assert "first" not in named
+    assert "/a->b#2" in _ids(svg)

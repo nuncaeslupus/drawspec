@@ -46,6 +46,8 @@ class Item:
     item is known only by position, which gets no `data-id`.
     `within` is the item this one is drawn as part of (a bar model's bar for its
     parts): its group encloses this item's, so the whole bar can be selected.
+    `derived` marks an `id` built from others (an edge's `<from>-><to>`) rather
+    than written; a written id keeps its name when a derived one would take it.
     """
 
     key: str
@@ -54,6 +56,7 @@ class Item:
     touches: tuple[str, ...] = ()
     id: str | None = None
     within: Item | None = None
+    derived: bool = False
 
     def chain(self) -> tuple[Item, ...]:
         """This item and those it is drawn within, outermost first."""
@@ -84,7 +87,12 @@ class Item:
 
     @classmethod
     def edge(cls, index: int, source: str, target: str, edge_id: str = "") -> Item:
-        return cls(f"edge:{index}", (source, target), id=edge_id or link_id(source, target))
+        return cls(
+            f"edge:{index}",
+            (source, target),
+            id=edge_id or link_id(source, target),
+            derived=not edge_id,
+        )
 
 
 def _written(key: str) -> str | None:
