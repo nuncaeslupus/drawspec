@@ -137,13 +137,13 @@ scenes:
         - { at: 2.4, target: x, action: typewriter, dur: 0.5 }
         - { at: 3.2, target: err, action: pop-in, dur: 0.35 }
 
-  # One diagram, three of the themes.
+  # One diagram in two bundled themes and one of our own (demo/src/sketch.toml).
   - id: themes
     dur: 5
     canvas:
       size: [800, 450]
       elements:
-        - { id: h, type: text, text: "Pick a theme", font: heading, size: 36, weight: 800, align: center, at: [30, 26, 740, 50] }
+        - { id: h, type: text, text: "Pick a theme, or make your own", font: heading, size: 36, weight: 800, align: center, at: [30, 26, 740, 50] }
         - { id: p1, type: shape, kind: rect, radius: 10, fill: "#ffffff", at: [20, 98, 240, 270] }
         - { id: i1, type: image, src: build/theme-default.png, fit: contain, at: [30, 106, 220, 254] }
         - { id: t1, type: text, text: default, font: code, size: 20, weight: 700, align: center, at: [20, 384, 240, 30] }

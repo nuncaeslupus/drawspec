@@ -9,7 +9,7 @@ cp docs/logo.svg demo/build/logo.svg
 draw() { uv run --no-dev --extra png drawspec render demo/src/nightly.json --width 380 --scale 2 "$@"; }
 draw -o demo/build/theme-default.png
 draw --theme blueprint -o demo/build/theme-blueprint.png
-draw --sketch --seed 7 -o demo/build/theme-sketch.png
+draw --theme demo/src/sketch.toml --seed 7 -o demo/build/theme-sketch.png
 
 # The board quotes this error: stop if drawspec no longer says it.
 error="$(uv run --no-dev drawspec validate demo/src/mistake.json 2>&1 || true)"
