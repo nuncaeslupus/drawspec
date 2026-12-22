@@ -177,7 +177,13 @@ def lines_of(commits: list[_Commit], keys: list[str]) -> dict[tuple[int, int, bo
         if source is not None
     ]
     return {
-        pair: Item.edge(index, keys[pair[0]], keys[pair[1]]) for index, pair in enumerate(pairs)
+        pair: Item.edge(
+            index,
+            keys[pair[0]],
+            keys[pair[1]],
+            written=not (keys[pair[0]].startswith("/") or keys[pair[1]].startswith("/")),
+        )
+        for index, pair in enumerate(pairs)
     }
 
 
@@ -272,7 +278,7 @@ def gitgraph_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
     """
     commits = history(document)
     keys = [commit_key(document, commit.index) for commit in commits]
-    nodes = [Item.node(key) for key in keys]
+    nodes = [Item.node(key, written=not key.startswith("/")) for key in keys]
     edges = lines_of(commits, keys)
     branches = document.git_branches
     down = document.git_direction == "down"

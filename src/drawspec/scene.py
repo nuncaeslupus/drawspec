@@ -82,28 +82,23 @@ class Item:
         return cls(f"{what}:{name}", touches=touches, id=identifier, within=within)
 
     @classmethod
-    def node(cls, node_id: str) -> Item:
-        return cls(f"node:{node_id}", id=_written(node_id))
+    def node(cls, node_id: str, *, written: bool = True) -> Item:
+        """A node by its id; `written=False` for a key the document did not write
+        (a gitgraph step's JSON pointer), which gets no `data-id`."""
+        return cls(f"node:{node_id}", id=node_id if written else None)
 
     @classmethod
-    def edge(cls, index: int, source: str, target: str, edge_id: str = "") -> Item:
-        return cls(
-            f"edge:{index}",
-            (source, target),
-            id=edge_id or link_id(source, target),
-            derived=not edge_id,
-        )
+    def edge(
+        cls, index: int, source: str, target: str, edge_id: str = "", *, written: bool = True
+    ) -> Item:
+        """An edge by its index; `written=False` when an end is a key the document did
+        not write, so the edge has no `<from>-><to>` to be named by."""
+        derived = link_id(source, target) if written else None
+        return cls(f"edge:{index}", (source, target), id=edge_id or derived, derived=not edge_id)
 
 
-def _written(key: str) -> str | None:
-    """`key` when the document wrote it; None for a JSON pointer standing in for an id."""
-    return None if key.startswith("/") else key
-
-
-def link_id(source: str, target: str) -> str | None:
+def link_id(source: str, target: str) -> str:
     """The `data-id` of a connector between two items: `<from>-><to>`."""
-    if _written(source) is None or _written(target) is None:
-        return None
     return f"{source}->{target}"
 
 

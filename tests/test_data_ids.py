@@ -139,7 +139,9 @@ def test_ids_are_escaped_and_pass_the_safety_check(node_id: str) -> None:
 
 def test_an_item_known_only_by_position_gets_no_id() -> None:
     rect = Rect("step", x=0.0, y=0.0, width=40.0, height=20.0, item=Item.entry("row", 0))
-    pointer = Rect("step", x=0.0, y=0.0, width=40.0, height=20.0, item=Item.node("/centre"))
+    pointer = Rect(
+        "step", x=0.0, y=0.0, width=40.0, height=20.0, item=Item.node("/centre", written=False)
+    )
     scene = Scene(width=40.0, height=20.0, primitives=(rect, pointer))
     assert "data-id" not in emit(scene)
 
@@ -281,3 +283,27 @@ def test_a_written_message_id_keeps_its_name_over_a_derived_one() -> None:
     assert "named" in named
     assert "first" not in named
     assert "/a->b#2" in _ids(svg)
+
+
+def test_a_network_id_that_starts_with_a_slash_keeps_its_groups() -> None:
+    document = {
+        "version": 1,
+        "kind": "network",
+        "networks": [{"id": "/bus"}],
+        "hosts": [{"id": "h", "networks": [{"network": "/bus"}]}],
+    }
+    ids = _ids(render(document))
+    assert "/bus" in ids
+    assert "h->/bus" in ids
+
+
+def test_a_gitgraph_step_without_an_id_still_gets_no_group() -> None:
+    document = {
+        "version": 1,
+        "kind": "gitgraph",
+        "branches": [{"name": "main"}],
+        "steps": [{"on": "main", "text": "first"}, {"on": "main", "text": "second", "id": "two"}],
+    }
+    ids = _ids(render(document))
+    assert "two" in ids
+    assert not any(each.startswith("/") for each in ids)
