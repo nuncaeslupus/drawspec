@@ -4,7 +4,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p demo/build
 cp docs/logo.svg demo/build/logo.svg
-uv run --no-dev drawspec render demo/src/nightly.json --width 380 -o demo/build/nightly.svg
+
+# The same diagram in the three themes the board shows.
+draw() { uv run --no-dev --extra png drawspec render demo/src/nightly.json --width 380 --scale 2 "$@"; }
+draw -o demo/build/theme-default.png
+draw --theme blueprint -o demo/build/theme-blueprint.png
+draw --sketch --seed 7 -o demo/build/theme-sketch.png
 
 # The board quotes this error: stop if drawspec no longer says it.
 error="$(uv run --no-dev drawspec validate demo/src/mistake.json 2>&1 || true)"

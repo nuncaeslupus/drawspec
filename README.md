@@ -25,7 +25,7 @@ You say what the diagram *means*: the boxes, the arrows, the labels, and a role
 for each. drawspec decides every position, size, route and colour, and draws a
 clean SVG, PNG or plain-text diagram.
 
-<p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/demo/demo.gif" alt="Promo video: drawn by hand, an AI's boxes overlap and its arrows miss; asked for a nightly import, the agent writes what it means as JSON and drawspec draws it, refuses a coordinate with the real error, and draws many other kinds of diagram" width="820"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/demo/demo.gif" alt="Promo video: without drawspec, an AI's boxes overlap and its arrows miss; with drawspec, the agent answers a prompt with a JSON specification that has no coordinates, and drawspec draws it correctly, in several themes and more than 30 kinds of diagram" width="820"></p>
 
 It is built for language models first. An LLM that writes SVG by hand gets the
 content right and the placement wrong — arrows that miss their boxes, text that
