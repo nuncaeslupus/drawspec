@@ -10,6 +10,15 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Changed
+
+- A `barmodel` part's `<g data-id>` group now sits inside its bar's, so selecting a
+  named bar takes its body, not only its caption.
+- A `sequence` participant whose id starts with `/`, and a message to or from it, now
+  get their `data-id` group (those ids are written, not JSON pointers).
+- A `sequence` message `id` may no longer be a participant's id, so every `data-id` in
+  the drawing names one thing.
+
 ## [0.7.0] — 2026-12-21
 
 ### Added

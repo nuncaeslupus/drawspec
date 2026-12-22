@@ -264,14 +264,16 @@ def barmodel_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
     parts: dict[tuple[int, int], tuple[Box, ...]] = {}
 
     # A bar is `bar:<id or row>`, a part `part:<id or row.column>` naming its bar,
-    # and a brace `brace:<index>` naming the parts (or, at the right, the bars) it spans.
+    # drawn within it, and a brace `brace:<index>` naming the parts (or, at the right,
+    # the bars) it spans.
     def bar_item(row: int) -> Item:
         return Item.entry("bar", bars[row].id or row)
 
     def part_item(row: int, column: int) -> Item:
         part = bars[row].parts[column]
+        bar = bar_item(row)
         return Item.entry(
-            "part", part.id or f"{row}.{column}", (bar_item(row).key,), named=bool(part.id)
+            "part", part.id or f"{row}.{column}", (bar.key,), named=bool(part.id), within=bar
         )
 
     def brace_item(index: int) -> Item:

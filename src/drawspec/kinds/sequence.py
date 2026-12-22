@@ -516,7 +516,11 @@ class _Layout:
         # A participant is its head, its lifeline and the bars on it; a message is
         # its arrow, its words and its note. Fragments and groups span several of
         # either, so they belong to none.
-        heads = [Item.node(participant.id) for participant in document.participants]
+        # A participant's id is always written, even one that starts with `/`.
+        heads = [
+            Item(f"node:{participant.id}", id=participant.id)
+            for participant in document.participants
+        ]
         for position, box in enumerate(self.boxes):
             placed: Box = box.moved_to(xs[position] - box.width / 2, heads_bottom - box.height)
             primitives.extend(tagged(box_primitives(placed, theme, self.measurer), heads[position]))
@@ -638,7 +642,11 @@ class _Layout:
         label_boxes: list[tuple[float, float, float, float] | None] = []
         rights: list[float] = []
         said = [
-            Item.edge(row, message.source, message.target, message.id)
+            Item(
+                f"edge:{row}",
+                (message.source, message.target),
+                id=message.id or f"{message.source}->{message.target}",
+            )
             for row, message in enumerate(document.messages)
         ]
         for row, message in enumerate(document.messages):

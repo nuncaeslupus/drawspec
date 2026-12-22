@@ -19,8 +19,10 @@ from drawspec.emit import check_embedding_safety, emit
 from drawspec.errors import EmitError
 from drawspec.render import render
 from drawspec.scene import Item, Path, Rect, Scene, TextRun
+from drawspec.schema import validate_document
 from drawspec.theme import load_theme
 
+SVG = "{http://www.w3.org/2000/svg}"
 GROUP = re.compile(r'<g data-id="([^"]*)">')
 
 FLOW: dict[str, Any] = {
@@ -225,3 +227,37 @@ def test_a_gantt_dependency_keeps_a_task_id_that_starts_with_a_slash() -> None:
         "edges": [{"from": "/a", "to": "b"}],
     }
     assert "/a->b" in _ids(render(document))
+
+
+SEQUENCE: dict[str, Any] = {
+    "version": 1,
+    "kind": "sequence",
+    "participants": [{"id": "/a", "text": "A"}, {"id": "b", "text": "B"}],
+    "messages": [{"from": "/a", "to": "b", "text": "hi"}],
+}
+
+
+def test_a_sequence_participant_that_starts_with_a_slash_keeps_its_id() -> None:
+    ids = _ids(render(SEQUENCE))
+    assert "/a" in ids
+    assert "/a->b" in ids
+
+
+def test_a_message_may_not_take_a_participants_id() -> None:
+    document = {**SEQUENCE, "messages": [{"from": "/a", "to": "b", "text": "hi", "id": "b"}]}
+    messages = [str(violation) for violation in validate_document(document)]
+    assert any("already the id of a participant" in message for message in messages)
+
+
+def test_a_named_bar_encloses_its_parts() -> None:
+    document = {
+        "version": 1,
+        "kind": "barmodel",
+        "bars": [{"id": "red", "parts": [{"id": "one", "amount": 1}, {"amount": 1}]}],
+    }
+    svg = render(document)
+    root = ElementTree.fromstring(svg)
+    bars = [g for g in root.iter(f"{SVG}g") if g.get("data-id") == "red"]
+    polygons = [p for bar in bars for p in bar.iter(f"{SVG}polygon")]
+    assert len(polygons) == 2
+    assert any(g.get("data-id") == "one" for bar in bars for g in bar.iter(f"{SVG}g"))

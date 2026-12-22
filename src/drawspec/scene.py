@@ -44,6 +44,8 @@ class Item:
     `id` is what the emitter writes as the item's `data-id`: the id the document
     gave it (an edge's is `<from>-><to>` unless it has its own), or None when the
     item is known only by position, which gets no `data-id`.
+    `within` is the item this one is drawn as part of (a bar model's bar for its
+    parts): its group encloses this item's, so the whole bar can be selected.
     """
 
     key: str
@@ -51,6 +53,11 @@ class Item:
     more: tuple[str, ...] = ()
     touches: tuple[str, ...] = ()
     id: str | None = None
+    within: Item | None = None
+
+    def chain(self) -> tuple[Item, ...]:
+        """This item and those it is drawn within, outermost first."""
+        return (*self.within.chain(), self) if self.within else (self,)
 
     @classmethod
     def entry(
@@ -60,6 +67,7 @@ class Item:
         touches: tuple[str, ...] = (),
         *,
         named: bool | None = None,
+        within: Item | None = None,
     ) -> Item:
         """An entry of a list kind: `<what>:<id>`, or its index when it has no id.
 
@@ -67,7 +75,8 @@ class Item:
         string is and an index is not. Pass False for a string built from indexes.
         """
         named = isinstance(name, str) if named is None else named
-        return cls(f"{what}:{name}", touches=touches, id=str(name) if named else None)
+        identifier = str(name) if named else None
+        return cls(f"{what}:{name}", touches=touches, id=identifier, within=within)
 
     @classmethod
     def node(cls, node_id: str) -> Item:

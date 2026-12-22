@@ -26,7 +26,8 @@ drawn for a node sit in `<g data-id="<id>">`, an edge's in
 where it has one), and a list entry's under its `id`, or its `name` where that
 names it (a `railroad` rule). When two would share a group id, the later ones
 take `#2`, `#3`, … in drawing order. Something known only by its position gets
-no group. The groups change
+no group. A part of a `barmodel` bar sits inside its bar's group, so
+selecting the bar takes its whole body. The groups change
 nothing drawn; an item painted in two stretches, such as an edge whose label
 sits over the nodes, has a group for each.
 
@@ -684,7 +685,7 @@ name, so a misspelt key is an error at the point it was written.
 
 | Field | Type | Required | What it is |
 |---|---|---|---|
-| `id` | string | no | Optional, and only needed to name this message from a fragment. Unique among the messages. |
+| `id` | string | no | Optional, and only needed to name this message from a fragment. Unique among the messages, and not a participant's id: it is also the message's `data-id` in the SVG. |
 | `from` | string | **yes** | The participant that sends it. |
 | `to` | string | **yes** | The participant that receives it. The same id as `from` is a message to itself, drawn as a hook on the right of its lifeline. |
 | `text` | string | no | What is said, written above the arrow. May carry inline spans. Omit for a bare arrow. |
