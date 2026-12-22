@@ -73,7 +73,8 @@ update-skills:  ## vendor claude-arsenal skills into .claude/skills (for CC web)
 	bash $$tmp/scripts/vendor-skills.sh --src $$tmp --dest .claude/skills --plugins $(ARSENAL_PLUGINS)
 
 # reelspec, run by `make demo`; pinned to a reelspec commit; keep in step with .github/workflows/demo.yml.
-REELSPEC ?= git+https://github.com/nuncaeslupus/reelspec@ecc65557f4f78568dca6b1252bad55f1a3199ff2
+REELSPEC ?= git+https://github.com/nuncaeslupus/reelspec@3da0c16242bc60a531b0af1030430c82e207499b
 
 demo:  ## render the README promo video, demo/demo.gif + demo/demo.mp4, from demo/board.yaml (needs uv, Chromium, ffmpeg)
+	bash demo/prep.sh
 	uvx --from "$(REELSPEC)" reelspec render demo/board.yaml --format gif,mp4 -o demo/demo

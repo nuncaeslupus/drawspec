@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Draws the pictures demo/board.yaml shows, with this repo's own drawspec, into demo/build/.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p demo/build
+cp docs/logo.svg demo/build/logo.svg
+uv run --no-dev drawspec render demo/src/nightly.json --width 380 -o demo/build/nightly.svg
+
+# The board quotes this error: stop if drawspec no longer says it.
+error="$(uv run --no-dev drawspec validate demo/src/mistake.json 2>&1 || true)"
+want="/nodes/2/x: 'x' is not a field an author may write: coordinates are the tool's output, never its input."
+if [[ "$error" != *"$want"* ]]; then
+  printf 'demo/board.yaml quotes an error drawspec no longer gives. It now says:\n%s\n' "$error" >&2
+  exit 1
+fi
+
+for name in gantt-migration sankey-energy sequence-checkout entities-orders mindmap-offsite \
+  gitgraph-gitflow; do
+  cp "docs/gallery/$name.svg" "demo/build/$name.svg"
+done
