@@ -44,6 +44,10 @@ class Item:
     `id` is what the emitter writes as the item's `data-id`: the id the document
     gave it (an edge's is `<from>-><to>` unless it has its own), or None when the
     item is known only by position, which gets no `data-id`.
+    `within` is the item this one is drawn as part of (a bar model's bar for its
+    parts): its group encloses this item's, so the whole bar can be selected.
+    `derived` marks an `id` built from others (an edge's `<from>-><to>`) rather
+    than written; a written id keeps its name when a derived one would take it.
     """
 
     key: str
@@ -51,6 +55,12 @@ class Item:
     more: tuple[str, ...] = ()
     touches: tuple[str, ...] = ()
     id: str | None = None
+    within: Item | None = None
+    derived: bool = False
+
+    def chain(self) -> tuple[Item, ...]:
+        """This item and those it is drawn within, outermost first."""
+        return (*self.within.chain(), self) if self.within else (self,)
 
     @classmethod
     def entry(
@@ -60,6 +70,7 @@ class Item:
         touches: tuple[str, ...] = (),
         *,
         named: bool | None = None,
+        within: Item | None = None,
     ) -> Item:
         """An entry of a list kind: `<what>:<id>`, or its index when it has no id.
 
@@ -67,26 +78,27 @@ class Item:
         string is and an index is not. Pass False for a string built from indexes.
         """
         named = isinstance(name, str) if named is None else named
-        return cls(f"{what}:{name}", touches=touches, id=str(name) if named else None)
+        identifier = str(name) if named else None
+        return cls(f"{what}:{name}", touches=touches, id=identifier, within=within)
 
     @classmethod
-    def node(cls, node_id: str) -> Item:
-        return cls(f"node:{node_id}", id=_written(node_id))
+    def node(cls, node_id: str, *, written: bool = True) -> Item:
+        """A node by its id; `written=False` for a key the document did not write
+        (a gitgraph step's JSON pointer), which gets no `data-id`."""
+        return cls(f"node:{node_id}", id=node_id if written else None)
 
     @classmethod
-    def edge(cls, index: int, source: str, target: str, edge_id: str = "") -> Item:
-        return cls(f"edge:{index}", (source, target), id=edge_id or link_id(source, target))
+    def edge(
+        cls, index: int, source: str, target: str, edge_id: str = "", *, written: bool = True
+    ) -> Item:
+        """An edge by its index; `written=False` when an end is a key the document did
+        not write, so the edge has no `<from>-><to>` to be named by."""
+        derived = link_id(source, target) if written else None
+        return cls(f"edge:{index}", (source, target), id=edge_id or derived, derived=not edge_id)
 
 
-def _written(key: str) -> str | None:
-    """`key` when the document wrote it; None for a JSON pointer standing in for an id."""
-    return None if key.startswith("/") else key
-
-
-def link_id(source: str, target: str) -> str | None:
+def link_id(source: str, target: str) -> str:
     """The `data-id` of a connector between two items: `<from>-><to>`."""
-    if _written(source) is None or _written(target) is None:
-        return None
     return f"{source}->{target}"
 
 

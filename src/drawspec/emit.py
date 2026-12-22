@@ -1060,18 +1060,24 @@ def data_ids(scene: Scene) -> dict[str, str]:
 
     The id is the item's own (`Item.id`). When two items would share one, as two
     edges between the same pair of nodes do, the later ones take `#2`, `#3`, … in
-    drawing order, so a script can still tell them apart.
+    drawing order, so a script can still tell them apart; a written id is served
+    before a derived one (`Item.derived`), so it keeps its name. An item another is
+    drawn within takes its id before that one, even when nothing is drawn for it alone.
     """
+    items: dict[str, Item] = {}
+    for primitive in scene.primitives:
+        for item in primitive.item.chain() if primitive.item else ():
+            if item.id:
+                items.setdefault(item.key, item)
     found: dict[str, str] = {}
     used: set[str] = set()
-    for primitive in scene.primitives:
-        item = primitive.item
-        if item is None or not item.id or item.key in found:
-            continue
-        data_id, count = item.id, 1
+    # Written ids first, so a derived `<from>-><to>` never takes a written name.
+    for item in sorted(items.values(), key=lambda each: each.derived):
+        base = item.id or ""
+        data_id, count = base, 1
         while data_id in used:
             count += 1
-            data_id = f"{item.id}#{count}"
+            data_id = f"{base}#{count}"
         found[item.key] = data_id
         used.add(data_id)
     return found
@@ -1083,22 +1089,24 @@ def _grouped(drawn: Sequence[tuple[Item | None, str]], ids: Mapping[str, str]) -
     Only consecutive elements share a group, so the paint order is the scene's.
     An item drawn in more than one stretch (an edge's label over the nodes, a
     sketch's fills under its lines) has one group per stretch, all with its id.
+    An item drawn within another (`Item.within`) has its group inside that one's.
     """
     out: list[str] = []
-    run: list[str] = []
-    current: str | None = None
+    open_ids: list[str] = []
     for item, element in drawn:
-        data_id = ids.get(item.key) if item is not None and item.id else None
-        if data_id != current and run:
-            out.append(f"<g{_attributes([('data-id', current or '')])}>{''.join(run)}</g>")
-            run = []
-        current = data_id
-        if data_id is None:
-            out.append(element)
-        else:
-            run.append(element)
-    if run:
-        out.append(f"<g{_attributes([('data-id', current or '')])}>{''.join(run)}</g>")
+        path = (
+            [ids[each.key] for each in item.chain() if each.id and each.key in ids]
+            if item is not None
+            else []
+        )
+        shared = 0
+        while shared < min(len(open_ids), len(path)) and open_ids[shared] == path[shared]:
+            shared += 1
+        out.extend("</g>" for _ in open_ids[shared:])
+        out.extend(f"<g{_attributes([('data-id', data_id)])}>" for data_id in path[shared:])
+        open_ids = path
+        out.append(element)
+    out.extend("</g>" for _ in open_ids)
     return out
 
 

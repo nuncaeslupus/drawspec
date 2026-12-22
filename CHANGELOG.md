@@ -10,6 +10,18 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Changed
+
+- A `barmodel` part's `<g data-id>` group now sits inside its bar's, so selecting a
+  named bar takes its body, not only its caption.
+- A written id that starts with `/` (a `sequence` participant, a `network`, any node)
+  now gets its `data-id` group, and so does an edge to or from it. Only a key the
+  document did not write, such as a `gitgraph` step's JSON pointer, goes without.
+- A `sequence` message `id` may no longer be a participant's id, so every `data-id` in
+  the drawing names one thing.
+- A written id keeps its `data-id` when a derived `<from>-><to>` would take it; the
+  derived one takes the next free suffix (`#2`, `#3`, …).
+
 ## [0.7.0] — 2026-12-21
 
 ### Added

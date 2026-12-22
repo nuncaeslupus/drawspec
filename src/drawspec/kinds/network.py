@@ -425,7 +425,10 @@ def _drawn(
         for network_id in host.networks:
             at = next(n for n, network in enumerate(networks) if network.id == network_id)
             attached[(position, at)] = Item(
-                f"edge:{number}", (host.id, network_id), id=link_id(host.id, network_id)
+                f"edge:{number}",
+                (host.id, network_id),
+                id=link_id(host.id, network_id),
+                derived=True,
             )
             number += 1
     for position, host in enumerate(hosts):

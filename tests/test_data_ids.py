@@ -19,8 +19,10 @@ from drawspec.emit import check_embedding_safety, emit
 from drawspec.errors import EmitError
 from drawspec.render import render
 from drawspec.scene import Item, Path, Rect, Scene, TextRun
+from drawspec.schema import validate_document
 from drawspec.theme import load_theme
 
+SVG = "{http://www.w3.org/2000/svg}"
 GROUP = re.compile(r'<g data-id="([^"]*)">')
 
 FLOW: dict[str, Any] = {
@@ -137,7 +139,9 @@ def test_ids_are_escaped_and_pass_the_safety_check(node_id: str) -> None:
 
 def test_an_item_known_only_by_position_gets_no_id() -> None:
     rect = Rect("step", x=0.0, y=0.0, width=40.0, height=20.0, item=Item.entry("row", 0))
-    pointer = Rect("step", x=0.0, y=0.0, width=40.0, height=20.0, item=Item.node("/centre"))
+    pointer = Rect(
+        "step", x=0.0, y=0.0, width=40.0, height=20.0, item=Item.node("/centre", written=False)
+    )
     scene = Scene(width=40.0, height=20.0, primitives=(rect, pointer))
     assert "data-id" not in emit(scene)
 
@@ -225,3 +229,98 @@ def test_a_gantt_dependency_keeps_a_task_id_that_starts_with_a_slash() -> None:
         "edges": [{"from": "/a", "to": "b"}],
     }
     assert "/a->b" in _ids(render(document))
+
+
+SEQUENCE: dict[str, Any] = {
+    "version": 1,
+    "kind": "sequence",
+    "participants": [{"id": "/a", "text": "A"}, {"id": "b", "text": "B"}],
+    "messages": [{"from": "/a", "to": "b", "text": "hi"}],
+}
+
+
+def test_a_sequence_participant_that_starts_with_a_slash_keeps_its_id() -> None:
+    ids = _ids(render(SEQUENCE))
+    assert "/a" in ids
+    assert "/a->b" in ids
+
+
+def test_a_message_may_not_take_a_participants_id() -> None:
+    document = {
+        **SEQUENCE,
+        "messages": [{"from": "/a", "to": "b", "text": "hi", "id": "b"}],
+        "fragments": [{"operator": "opt", "from": "b", "to": "b", "text": "maybe"}],
+    }
+    messages = [str(violation) for violation in validate_document(document)]
+    assert sum("already the id of a participant" in message for message in messages) == 1
+    assert not any("not the id of any message" in message for message in messages)
+
+
+def test_a_named_bar_encloses_its_parts() -> None:
+    document = {
+        "version": 1,
+        "kind": "barmodel",
+        "bars": [{"id": "red", "parts": [{"id": "one", "amount": 1}, {"amount": 1}]}],
+    }
+    svg = render(document)
+    root = ElementTree.fromstring(svg)
+    bars = [g for g in root.iter(f"{SVG}g") if g.get("data-id") == "red"]
+    polygons = [p for bar in bars for p in bar.iter(f"{SVG}polygon")]
+    assert len(polygons) == 2
+    assert any(g.get("data-id") == "one" for bar in bars for g in bar.iter(f"{SVG}g"))
+
+
+def test_a_written_message_id_keeps_its_name_over_a_derived_one() -> None:
+    document = {
+        **SEQUENCE,
+        "messages": [
+            {"from": "/a", "to": "b", "text": "first"},
+            {"from": "b", "to": "/a", "text": "named", "id": "/a->b"},
+        ],
+    }
+    svg = render(document)
+    named = "".join(re.findall(r'<g data-id="/a-&gt;b">(.*?)</g>', svg))
+    assert "named" in named
+    assert "first" not in named
+    assert "/a->b#2" in _ids(svg)
+
+
+def test_a_network_id_that_starts_with_a_slash_keeps_its_groups() -> None:
+    document = {
+        "version": 1,
+        "kind": "network",
+        "networks": [{"id": "/bus"}],
+        "hosts": [{"id": "h", "networks": [{"network": "/bus"}]}],
+    }
+    ids = _ids(render(document))
+    assert "/bus" in ids
+    assert "h->/bus" in ids
+
+
+def test_a_gitgraph_step_without_an_id_still_gets_no_group() -> None:
+    document = {
+        "version": 1,
+        "kind": "gitgraph",
+        "branches": [{"name": "main"}],
+        "steps": [{"on": "main", "text": "first"}, {"on": "main", "text": "second", "id": "two"}],
+    }
+    ids = _ids(render(document))
+    assert "two" in ids
+    assert not any(each.startswith("/") for each in ids)
+
+
+def test_a_gitgraph_step_id_that_starts_with_a_slash_keeps_its_name() -> None:
+    document = {
+        "version": 1,
+        "kind": "gitgraph",
+        "branches": [{"name": "main"}],
+        "direction": "down",
+        "steps": [
+            {"on": "main", "text": "first", "id": "/x"},
+            {"on": "main", "text": "2nd", "id": "y"},
+        ],
+    }
+    ids = _ids(render(document))
+    assert "/x" in ids
+    assert "/x->y" in ids
+    assert not any(each.startswith("/steps") for each in ids)

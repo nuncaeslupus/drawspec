@@ -623,7 +623,8 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             "string",
             description=(
                 "Optional, and only needed to name this message from a fragment. Unique "
-                "among the messages."
+                "among the messages, and not a participant's id: it is also the "
+                "message's `data-id` in the SVG."
             ),
         ),
         FieldSpec(

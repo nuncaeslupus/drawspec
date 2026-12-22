@@ -54,6 +54,15 @@ def _sequence_violations(document: Mapping[str, Any]) -> list[Violation]:
             talking.add(target)
         identifier = message.get("id")
         if isinstance(identifier, str):
+            # One drawing, one set of names: a message's `data-id` must not be a
+            # participant's too.
+            if identifier in participants:
+                found.append(
+                    Violation(
+                        _pointer("messages", index, "id"),
+                        f"{identifier!r} is already the id of a participant",
+                    )
+                )
             if identifier in message_ids:
                 found.append(
                     Violation(
@@ -61,8 +70,7 @@ def _sequence_violations(document: Mapping[str, Any]) -> list[Violation]:
                         f"duplicate message id {identifier!r}",
                     )
                 )
-            else:
-                message_ids[identifier] = index
+            message_ids.setdefault(identifier, index)
 
     for identifier, index in participants.items():
         if identifier not in talking:

@@ -285,7 +285,8 @@ def pert_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
         (before, activity.id) for activity in document.pert_activities for before in activity.after
     ]
     edge_items = {
-        ends: Item(f"edge:{number}", ends, id=link_id(*ends)) for number, ends in enumerate(waits)
+        ends: Item(f"edge:{number}", ends, id=link_id(*ends), derived=True)
+        for number, ends in enumerate(waits)
     }
     for route in drawing.routes:
         drawn = edge_primitives(route, theme)
