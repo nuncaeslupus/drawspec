@@ -41,6 +41,7 @@ from drawspec.scene import (
     Scene,
     TextLine,
     TextSpan,
+    link_id,
     tagged,
 )
 from drawspec.schema import Document
@@ -163,12 +164,16 @@ def commit_key(document: Document, index: int) -> str:
     return handle if handle and not handle.startswith("/") else f"/steps/{index}"
 
 
-def lines_of(commits: list[_Commit], keys: list[str]) -> dict[tuple[int, int, bool], Item]:
+def lines_of(
+    commits: list[_Commit], keys: list[str], names: list[str | None]
+) -> dict[tuple[int, int, bool], Item]:
     """Every line between two commits as an edge item, numbered in commit order.
 
     Keyed by (source step, target step, whether it is a merge's line). A commit's
     line from its first parent — along its lane, or the fork into a new one —
     comes first, then a merge's line, so the edges step through the history.
+    `names` holds each step's written id, or None: a line is named `<from>-><to>`
+    only when both its steps have one.
     """
     pairs = [
         (source, commit.index, merge)
@@ -177,11 +182,13 @@ def lines_of(commits: list[_Commit], keys: list[str]) -> dict[tuple[int, int, bo
         if source is not None
     ]
     return {
-        pair: Item.edge(
-            index,
-            keys[pair[0]],
-            keys[pair[1]],
-            written=not (keys[pair[0]].startswith("/") or keys[pair[1]].startswith("/")),
+        pair: Item(
+            f"edge:{index}",
+            (keys[pair[0]], keys[pair[1]]),
+            id=link_id(source, target)
+            if (source := names[pair[0]]) and (target := names[pair[1]])
+            else None,
+            derived=True,
         )
         for index, pair in enumerate(pairs)
     }
@@ -278,8 +285,11 @@ def gitgraph_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
     """
     commits = history(document)
     keys = [commit_key(document, commit.index) for commit in commits]
-    nodes = [Item.node(key, written=not key.startswith("/")) for key in keys]
-    edges = lines_of(commits, keys)
+    # A step's key is its pointer when its id starts with `/`, but the id is still
+    # the one the document wrote, so it names the step's group.
+    names = [document.git_steps[commit.index].id or None for commit in commits]
+    nodes = [Item(f"node:{key}", id=name) for key, name in zip(keys, names, strict=True)]
+    edges = lines_of(commits, keys, names)
     branches = document.git_branches
     down = document.git_direction == "down"
     width = document.width if document.width else theme.canvas.width

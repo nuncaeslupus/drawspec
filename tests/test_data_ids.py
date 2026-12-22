@@ -307,3 +307,20 @@ def test_a_gitgraph_step_without_an_id_still_gets_no_group() -> None:
     ids = _ids(render(document))
     assert "two" in ids
     assert not any(each.startswith("/") for each in ids)
+
+
+def test_a_gitgraph_step_id_that_starts_with_a_slash_keeps_its_name() -> None:
+    document = {
+        "version": 1,
+        "kind": "gitgraph",
+        "branches": [{"name": "main"}],
+        "direction": "down",
+        "steps": [
+            {"on": "main", "text": "first", "id": "/x"},
+            {"on": "main", "text": "2nd", "id": "y"},
+        ],
+    }
+    ids = _ids(render(document))
+    assert "/x" in ids
+    assert "/x->y" in ids
+    assert not any(each.startswith("/steps") for each in ids)
