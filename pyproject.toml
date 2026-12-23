@@ -117,6 +117,12 @@ drawspec = "drawspec.markdown:DrawspecExtension"
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.uv]
+# Sphinx 9.1, the last series for Python 3.12, caps docutils below 0.23, and the
+# fixes for CVE-2026-144963 and CVE-2026-144966 are only in 0.23.1. This affects
+# our lock, not what users install. Drop it once 3.12 is no longer supported.
+override-dependencies = ["docutils>=0.23.1"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/drawspec"]
 
