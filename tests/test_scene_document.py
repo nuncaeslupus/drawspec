@@ -89,6 +89,13 @@ def _bars(document: dict[str, Any]) -> list[Polygon]:
     return [p for p in fitted.value.primitives if isinstance(p, Polygon) and p.grows_from]
 
 
+def test_outline_narrow_box_limits_each_radius_to_its_own_half_side() -> None:
+    """SVG clamps `rx` and `ry` apart, so a tall pill has elliptical corners."""
+    points, _ = outline(Rect("terminal", x=0, y=0, width=20, height=100), load_theme(None))
+    assert max(x for x, _ in points) == pytest.approx(20)
+    assert all(y == pytest.approx(50) for x, y in points if x > 19.999)
+
+
 def _on_outline(bar: Polygon) -> bool:
     return all(
         any(math.dist(point, corner) < 1e-6 for corner in bar.points) for point in bar.grows_from
@@ -119,19 +126,25 @@ def test_grows_from_stacked_segment_is_the_segment_below() -> None:
     assert second.grows_from[0][1] == pytest.approx(min(y for _, y in first.points))
 
 
-def test_grows_from_across_bar_is_its_left_side() -> None:
+def test_grows_from_across_bar_is_its_side_on_the_axis() -> None:
     document = json.loads((REFERENCE / "chart-across.json").read_text(encoding="utf-8"))
+    document["series"][0]["data"][1][0] *= -1
     bars = _bars(document)
-    assert bars
-    for bar in bars:
+    assert len(bars) == 6
+    for i, bar in enumerate(bars):
         assert _on_outline(bar)
-        assert bar.grows_from[0][0] == bar.grows_from[1][0]
+        edge = (max if i == 1 else min)(x for x, _ in bar.points)
+        assert [x for x, _ in bar.grows_from] == [edge, edge]
 
 
 def test_grows_from_waterfall_bar_is_where_it_starts() -> None:
     bars = _bars(dict(EXAMPLES["waterfall"]))
     assert len(bars) == len(EXAMPLES["waterfall"]["bars"])
     assert all(_on_outline(bar) for bar in bars)
+    for bar, row in zip(bars, EXAMPLES["waterfall"]["bars"], strict=True):
+        falls = row.get("amount", 0) < 0
+        edge = (min if falls else max)(y for _, y in bar.points)
+        assert [y for _, y in bar.grows_from] == [edge, edge]
 
 
 @pytest.mark.parametrize("kind", ["pie", "sunburst"])

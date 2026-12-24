@@ -14,8 +14,8 @@ against it would stop working. Everything below is about the *package*.
 
 - `scene_document(document, theme)` returns the drawing as pieces instead of SVG, for a
   tool that draws or animates it itself, with the theme it fitted at. `outline(piece,
-  theme)` gives any shape's border as points, and `Polygon.grows_from` where a bar or a
-  sector starts. `Item` and `TextLine` are exported too. No SVG changes.
+  theme)` gives any shape's border as points, and `Polygon.grows_from` where a chart or
+  waterfall bar, or a sector, starts. `Item` and `TextLine` are exported too. No SVG changes.
 
 ### Changed
 
