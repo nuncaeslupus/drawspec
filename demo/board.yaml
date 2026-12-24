@@ -5,7 +5,10 @@ title: "drawspec: correct diagrams from a simple JSON specification"
 description: >-
   Without drawspec an AI misplaces boxes and arrows. With drawspec it writes a JSON specification
   of a nightly import and gets a correct diagram, without coordinates, in any of the themes, and
-  can draw more than 30 other kinds.
+  can draw {{kinds}} kinds of diagram.
+# demo/prep.sh counts the kinds in the code, so the video never shows an old number.
+vars:
+  kinds: { from: 'json:build/facts.json#/kinds' }
 preset: readme-mp4 # up to 60 s; readme-gif stops at 30
 theme: theme.yaml
 defaults: { transition: fade, pace: hold }
@@ -169,10 +172,10 @@ scenes:
     canvas:
       size: [800, 450]
       elements:
-        - { id: h, type: text, text: "More than 30 kinds of diagram", font: heading, size: 36, weight: 800, align: center, at: [30, 26, 740, 50] }
+        - { id: h, type: text, text: "{{kinds}} kinds of diagram", font: heading, size: 36, weight: 800, align: center, at: [30, 26, 740, 50] }
         - { id: d1, type: diagram, src: build/sankey-energy.json, reveal: steps, start: 0.6, dur: 1.8, at: [60, 96, 680, 330] }
-        - { id: d2, type: diagram, src: build/cycle-review.json, reveal: steps, start: 3.6, dur: 1.8, at: [60, 96, 680, 330] }
-        - { id: d3, type: diagram, src: build/network-office.json, reveal: steps, start: 6.6, dur: 1.8, at: [60, 96, 680, 330] }
+        - { id: d2, type: diagram, src: build/cycle-review.json, reveal: edges, order: [draft->review, review->revise, revise->merge, merge->learn, learn->draft, revise->review], start: 3.6, dur: 1.8, at: [60, 96, 680, 330] }
+        - { id: d3, type: diagram, src: build/tree-decisions.json, reveal: steps, order: [root, author, meaning, role, theme, shape, type, tool, coords, breaks, fit], start: 6.6, dur: 1.8, at: [60, 96, 680, 330] }
         - { id: p1, type: shape, kind: rect, radius: 10, fill: "#0a1c33", at: [20, 98, 240, 156] }
         - { id: i1, type: image, src: build/gantt-migration.svg, fit: contain, at: [30, 106, 220, 140] }
         - { id: p2, type: shape, kind: rect, radius: 10, fill: "#0a1c33", at: [280, 98, 240, 156] }

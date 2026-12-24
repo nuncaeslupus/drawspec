@@ -215,6 +215,12 @@ def test_each_readme_example_is_the_render_of_the_document_beside_it() -> None:
 # --------------------------------------------------------------------------
 
 
+def test_the_readme_gives_the_real_number_of_kinds() -> None:
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    counts = re.findall(r"(\d+) kinds", readme)
+    assert counts and set(counts) == {str(len(KINDS))}, counts
+
+
 def test_agents_md_names_every_kind_in_the_vocabulary() -> None:
     """A brief that silently omits a kind is worse than one that omits the list.
 
