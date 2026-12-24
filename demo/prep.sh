@@ -19,6 +19,11 @@ if [[ "$error" != *"$want"* ]]; then
   exit 1
 fi
 
+# Specs the board draws by itself, one step at a time.
+for name in sankey-energy cycle-review network-office; do
+  cp "docs/reference/$name.json" "demo/build/$name.json"
+done
+
 for name in gantt-migration sankey-energy sequence-checkout entities-orders mindmap-offsite \
   gitgraph-gitflow; do
   cp "docs/gallery/$name.svg" "demo/build/$name.svg"
