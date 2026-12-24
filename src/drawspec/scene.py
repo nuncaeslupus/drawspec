@@ -201,6 +201,13 @@ class Polygon(Primitive):
     by whatever produced the region, so no data is lost by not outlining it.
     """
 
+    grows_from: tuple[tuple[float, float], ...] = field(default=(), repr=False, compare=False)
+    """Where a figure that stands for an amount starts: two points, a bar's side on
+    its baseline, or one, the centre of a pie's or sunburst's disc. Empty for any
+    other figure. A fact about the geometry for whoever draws or animates the scene
+    (`render.scene_document`); the emitter never reads it, and it is kept out of the
+    repr the id digest reads."""
+
 
 @dataclass(frozen=True)
 class Path(Primitive):
@@ -412,7 +419,13 @@ def moved(primitive: Primitive, dx: float, dy: float) -> Primitive:
         return replace(primitive, x=primitive.x + dx, y=primitive.y + dy)
     if isinstance(primitive, Ellipse):
         return replace(primitive, cx=primitive.cx + dx, cy=primitive.cy + dy)
-    if isinstance(primitive, Polygon | Path):
+    if isinstance(primitive, Polygon):
+        return replace(
+            primitive,
+            points=tuple((x + dx, y + dy) for x, y in primitive.points),
+            grows_from=tuple((x + dx, y + dy) for x, y in primitive.grows_from),
+        )
+    if isinstance(primitive, Path):
         return replace(primitive, points=tuple((x + dx, y + dy) for x, y in primitive.points))
     if isinstance(primitive, TextRun | TextLine):
         return replace(primitive, x=primitive.x + dx, y=primitive.y + dy)

@@ -798,6 +798,7 @@ def _filled_marks(
                 tops[(item.stack, x)] = floor - (baseline - y)
                 low, high = sorted((floor, floor - (baseline - y)))
             else:
+                floor = baseline
                 low, high = sorted((baseline, y))
             left, right = x + offset, x + offset + width
             # A polygon rather than a rect, because a rect takes the theme's
@@ -811,6 +812,7 @@ def _filled_marks(
                     fill=fills[id(item)],
                     fill_colour=inks[id(item)],
                     item=_point_item(number_of[id(item)], at),
+                    grows_from=((left, floor), (right, floor)),
                 )
             )
             # `low` and `high` are sorted by y, and y grows downwards — so `low`
@@ -2162,6 +2164,7 @@ def _across_bars(document: Document, theme: Theme, measurer: TextMeasurer) -> Sc
                     fill=fills[id(item)],
                     fill_colour=inks[id(item)],
                     item=_point_item(number, at),
+                    grows_from=((start, upper), (start, lower)),
                 )
             )
             numbers.append((item, amount, (low, upper, high, lower)))

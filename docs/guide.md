@@ -1152,6 +1152,37 @@ else:
 `drawspec.render_png(document)` returns the same drawing as PNG bytes — see
 [Exporting an image](#exporting-an-image).
 
+### The drawing as pieces
+
+A tool that draws or animates a diagram itself needs its pieces, not an SVG.
+`scene_document` returns them, laid out and fitted, in the order they are drawn:
+
+```python
+import drawspec
+
+placed = drawspec.scene_document(drawspec.load_document("diagram.json"))
+for piece in placed.value.primitives:
+    name = piece.item.key if piece.item else None  # node:api, edge:0, part:2, ...
+    if isinstance(piece, drawspec.TextRun | drawspec.TextLine):
+        # text: a place, words and a type size
+        size = getattr(piece, "size", 0) or placed.theme.scale[piece.level]
+    else:
+        points, closed = drawspec.outline(piece, placed.theme)
+```
+
+- `placed.value` is a `Scene`: its `width`, `height` and `primitives` — `Rect`,
+  `Ellipse`, `Polygon`, `Path`, `TextRun`, `TextLine` — with a role each and no styling.
+- `placed.theme` is the theme it fitted at, with the type sizes and corners used.
+- `outline(piece, theme)` gives any shape's border as points and whether it closes, so
+  a tool can trace, fill or reshape a shape without knowing its type.
+- `Polygon.grows_from` says where an amount starts: the two ends of the side a
+  chart or waterfall bar grows from (the axis, the bar stacked below, or the running
+  total before it), or the centre of a pie's or a sunburst's disc. It is empty on every
+  other shape.
+
+drawspec says what each piece is; how it moves is up to the tool. A hand-drawn
+document comes as its clean geometry, and a theme's sheet is left out.
+
 ## Saying who performs a step
 
 `role` says what kind of step a box is. `actor` says whose it is, and the two are

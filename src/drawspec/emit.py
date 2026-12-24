@@ -509,31 +509,58 @@ def _path(data: str, *paint: tuple[str, str]) -> str:
     return f"<path{_attributes([('d', data), *paint])}/>"
 
 
-def _rounded(x: float, y: float, w: float, h: float, radius: float) -> list[sketch.Point]:
+def _rounded(x: float, y: float, w: float, h: float, rx: float, ry: float) -> list[sketch.Point]:
     """A rounded rectangle's outline, its corners as short arcs."""
-    radius = min(radius, w / 2, h / 2)
     corners = (
-        (x + w - radius, y + radius, -90),
-        (x + w - radius, y + h - radius, 0),
-        (x + radius, y + h - radius, 90),
-        (x + radius, y + radius, 180),
+        (x + w - rx, y + ry, -90),
+        (x + w - rx, y + h - ry, 0),
+        (x + rx, y + h - ry, 90),
+        (x + rx, y + ry, 180),
     )
     points: list[sketch.Point] = []
     for cx, cy, start in corners:
         for step in range(5):
             angle = math.radians(start + 22.5 * step)
-            points.append((cx + radius * math.cos(angle), cy + radius * math.sin(angle)))
+            points.append((cx + rx * math.cos(angle), cy + ry * math.sin(angle)))
     return points
 
 
-def _outline(primitive: Primitive, role: NodeRole | EdgeRole, theme: Theme) -> list[sketch.Point]:
-    """The exact outline a primitive's ink follows, as points."""
+def outline(primitive: Primitive, theme: Theme) -> tuple[list[tuple[float, float]], bool]:
+    """A shape's border as points, and whether it closes back to the first one.
+
+    What a tool needs to trace, fill, grow or reshape any shape of a scene without
+    knowing which kind of primitive it is, one added later included. A box has the
+    theme's corners. `theme` is the fitted one, `scene_document(...).theme`.
+
+    Raises:
+        TypeError: text, which has no outline.
+    """
+    if isinstance(primitive, TextRun | TextLine):
+        raise TypeError(f"a {type(primitive).__name__} is text and has no outline")
+    points = _outline(primitive, theme.role_for(primitive.role), theme, exact=True)
+    return points, _closed(primitive)
+
+
+def _outline(
+    primitive: Primitive,
+    role: NodeRole | EdgeRole,
+    theme: Theme,
+    exact: bool = False,
+) -> list[sketch.Point]:
+    """The outline a primitive's ink follows, as points.
+
+    A hand squares a small corner and keeps the others circular; `exact` gives the
+    corners an SVG renderer draws, which limits each radius to its own half side.
+    """
     if isinstance(primitive, Rect):
         shape = role.shape if isinstance(role, NodeRole) else "rect"
         radius = primitive.height / 2 if shape == "pill" else theme.box.corner_radius
         x, y, w, h = primitive.x, primitive.y, primitive.width, primitive.height
-        if radius >= SKETCH_ROUND or shape == "pill":
-            return _rounded(x, y, w, h, radius)
+        if exact and radius > 0:
+            return _rounded(x, y, w, h, min(radius, w / 2), min(radius, h / 2))
+        if radius > 0 and (radius >= SKETCH_ROUND or shape == "pill"):
+            radius = min(radius, w / 2, h / 2)
+            return _rounded(x, y, w, h, radius, radius)
         return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
     if isinstance(primitive, Ellipse):
         count = max(16, math.ceil(math.tau * max(primitive.rx, primitive.ry) / sketch.STEP))
@@ -1344,4 +1371,5 @@ __all__ = [
     "ink_inset",
     "namespace_for",
     "ordinal_patterns",
+    "outline",
 ]

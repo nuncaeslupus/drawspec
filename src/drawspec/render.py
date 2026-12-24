@@ -37,7 +37,7 @@ from typing import Any, Final
 from drawspec.clearance import cleared
 from drawspec.emit import check_embedding_safety, emit, namespace_for
 from drawspec.errors import DrawspecError, EmitError, FitError, ThemeError
-from drawspec.geometry import fit
+from drawspec.geometry import Fitted, fit
 from drawspec.kinds import TEXT_KINDS, scene_for, text_for
 from drawspec.scene import Scene, moved
 from drawspec.schema import FILES_KINDS, Document, Sketch, parse_document
@@ -98,7 +98,8 @@ def render_document(
     """Render an already-parsed `Document`. See `render`."""
     if variants:
         check_names(list(variants))
-    drawing, fitted, sheet = _drawn(document, theme, profile)
+    placed, sheet = _drawn(document, theme, profile)
+    drawing, fitted = placed.value, placed.theme
     links = dict(document.links)
     sketch = sketch_config(fitted, document)
     if not variants:
@@ -125,7 +126,8 @@ def render_document(
         )
     ]
     for name, source in variants.items():
-        other, other_theme, other_sheet = _drawn(document, source, profile)
+        other_placed, other_sheet = _drawn(document, source, profile)
+        other, other_theme = other_placed.value, other_placed.theme
         if other_theme.sketch != fitted.sketch or other_theme.font != fitted.font:
             raise ThemeError(
                 f"variant {name!r}: its [sketch] or [font] differs from the base theme's. "
@@ -153,6 +155,18 @@ def render_document(
             + "; ".join(str(violation) for violation in violations)
         )
     return svg
+
+
+def scene_document(document: Document, theme: Theme | str | Path | None = None) -> Fitted[Scene]:
+    """The drawing as pieces instead of SVG, for a tool that draws or animates it itself.
+
+    `value` is the scene `render_document` emits inline: every primitive in final
+    coordinates, with its role and the `item` it was drawn for. `theme` is the one it
+    fitted at, whose type scale gives each text run its size and which
+    `drawspec.emit.outline` needs. A hand-drawn document comes as its clean geometry:
+    the pen is the emitter's.
+    """
+    return _drawn(document, theme, "inline")[0]
 
 
 def with_sketch(document: Document, on: bool | None = None, seed: int | None = None) -> Document:
@@ -214,8 +228,8 @@ def sketch_config(theme: Theme, document: Document) -> SketchConfig | None:
 
 def _drawn(
     document: Document, theme: Theme | str | Path | None, profile: str
-) -> tuple[Scene, Theme, Sheet | None]:
-    """The finished drawing, the theme it fitted at, and its sheet, if any."""
+) -> tuple[Fitted[Scene], Sheet | None]:
+    """The finished drawing with the theme it fitted at, and its sheet, if any."""
     resolved = sketched(
         load_theme(theme if theme is not None else (document.theme or None)), document
     )
@@ -240,8 +254,8 @@ def _drawn(
         # The sheet is the standalone canvas's furniture; inline, the page is
         # the canvas and the theme's sheet is ignored like its `ink` is.
         drawing, sheet = around(drawing, fitted.theme, document, measurer)
-        return drawing, fitted.theme, sheet
-    return drawing, fitted.theme, None
+        return replace(fitted, value=drawing), sheet
+    return replace(fitted, value=drawing), None
 
 
 def _placed(scene: Scene, theme: Theme, document: Document) -> Scene:
@@ -516,4 +530,12 @@ def render_file(
     return render_document(load_document(path), theme, profile)
 
 
-__all__ = ["centred", "framed", "render", "render_document", "render_file", "render_text"]
+__all__ = [
+    "centred",
+    "framed",
+    "render",
+    "render_document",
+    "render_file",
+    "render_text",
+    "scene_document",
+]
