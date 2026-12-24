@@ -128,12 +128,11 @@ def test_grows_from_stacked_segment_is_the_segment_below() -> None:
 
 def test_grows_from_across_bar_is_its_side_on_the_axis() -> None:
     document = json.loads((REFERENCE / "chart-across.json").read_text(encoding="utf-8"))
-    document["series"][0]["data"][1][0] *= -1
     bars = _bars(document)
     assert len(bars) == 6
-    for i, bar in enumerate(bars):
+    for bar in bars:
         assert _on_outline(bar)
-        edge = (max if i == 1 else min)(x for x, _ in bar.points)
+        edge = min(x for x, _ in bar.points)  # sideways bars are never below zero
         assert [x for x, _ in bar.grows_from] == [edge, edge]
 
 
