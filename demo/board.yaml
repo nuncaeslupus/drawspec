@@ -5,7 +5,10 @@ title: "drawspec: correct diagrams from a simple JSON specification"
 description: >-
   Without drawspec an AI misplaces boxes and arrows. With drawspec it writes a JSON specification
   of a nightly import and gets a correct diagram, without coordinates, in any of the themes, and
-  can draw more than 30 other kinds.
+  can draw {{kinds}} kinds of diagram.
+# demo/prep.sh counts the kinds in the code, so the video never shows an old number.
+vars:
+  kinds: { from: 'json:build/facts.json#/kinds' }
 preset: readme-mp4 # up to 60 s; readme-gif stops at 30
 theme: theme.yaml
 defaults: { transition: fade, pace: hold }
@@ -163,12 +166,16 @@ scenes:
         - { at: 1.9, target: c3, action: pop-in, dur: 0.4 }
 
   # Much more than flow charts.
+  # Three kinds draw themselves, then the wall of kinds.
   - id: kinds
-    dur: 5
+    dur: 12.5
     canvas:
       size: [800, 450]
       elements:
-        - { id: h, type: text, text: "More than 30 kinds of diagram", font: heading, size: 36, weight: 800, align: center, at: [30, 26, 740, 50] }
+        - { id: h, type: text, text: "{{kinds}} kinds of diagram", font: heading, size: 36, weight: 800, align: center, at: [30, 26, 740, 50] }
+        - { id: d1, type: diagram, src: build/sankey-energy.json, reveal: steps, start: 0.6, dur: 1.8, at: [60, 96, 680, 330] }
+        - { id: d2, type: diagram, src: build/cycle-review.json, reveal: edges, order: [draft->review, review->revise, revise->merge, merge->learn, learn->draft, revise->review], start: 3.6, dur: 1.8, at: [60, 96, 680, 330] }
+        - { id: d3, type: diagram, src: build/tree-decisions.json, reveal: steps, order: [root, author, meaning, role, theme, shape, type, tool, coords, breaks, fit], start: 6.6, dur: 1.8, at: [60, 96, 680, 330] }
         - { id: p1, type: shape, kind: rect, radius: 10, fill: "#0a1c33", at: [20, 98, 240, 156] }
         - { id: i1, type: image, src: build/gantt-migration.svg, fit: contain, at: [30, 106, 220, 140] }
         - { id: p2, type: shape, kind: rect, radius: 10, fill: "#0a1c33", at: [280, 98, 240, 156] }
@@ -189,26 +196,44 @@ scenes:
         - { id: c6, type: group, items: [p6, i6] }
       timeline:
         - { at: 0.1, target: h, action: fade-in, dur: 0.4 }
-        - { at: 0.5, target: c1, action: pop-in, dur: 0.35 }
-        - { at: 0.8, target: c2, action: pop-in, dur: 0.35 }
-        - { at: 1.1, target: c3, action: pop-in, dur: 0.35 }
-        - { at: 1.4, target: c4, action: pop-in, dur: 0.35 }
-        - { at: 1.7, target: c5, action: pop-in, dur: 0.35 }
-        - { at: 2.0, target: c6, action: pop-in, dur: 0.35 }
+        - { at: 0.5, target: d1, action: fade-in, dur: 0.2 }
+        - { at: 3.2, target: d1, action: fade-out, dur: 0.3 }
+        - { at: 3.5, target: d2, action: fade-in, dur: 0.2 }
+        - { at: 6.2, target: d2, action: fade-out, dur: 0.3 }
+        - { at: 6.5, target: d3, action: fade-in, dur: 0.2 }
+        - { at: 9.2, target: d3, action: fade-out, dur: 0.3 }
+        - { at: 9.50, target: c1, action: pop-in, dur: 0.35 }
+        - { at: 9.65, target: c2, action: pop-in, dur: 0.35 }
+        - { at: 9.80, target: c3, action: pop-in, dur: 0.35 }
+        - { at: 9.95, target: c4, action: pop-in, dur: 0.35 }
+        - { at: 10.10, target: c5, action: pop-in, dur: 0.35 }
+        - { at: 10.25, target: c6, action: pop-in, dur: 0.35 }
 
   - id: try
-    dur: 4.5
+    dur: 7.8
     canvas:
       size: [800, 450]
       elements:
-        - { id: mark, type: image, src: build/logo.svg, at: [196, 96, 96, 96] }
-        - { id: name, type: html, src: { html: '<div style="font:800 64px/96px Inter,sans-serif;letter-spacing:-1.5px;color:#f2f8ff;white-space:nowrap">draw<span style="color:#ffb547">spec</span></div>' }, at: [312, 96, 330, 96] }
-        - { id: pill, type: shape, kind: rect, radius: 27, fill: panel, at: [240, 232, 320, 54] }
-        - { id: cmd, type: text, font: code, size: 24, text: pip install drawspec, align: center, at: [240, 243, 320, 34] }
-        - { id: url, type: text, text: github.com/nuncaeslupus/drawspec, size: 20, color: dim, align: center, at: [100, 312, 600, 30] }
+        - { id: mark, type: image, src: build/logo.svg, at: [196, 20, 96, 96] }
+        - { id: name, type: html, src: { html: '<div style="font:800 64px/96px Inter,sans-serif;letter-spacing:-1.5px;color:#f2f8ff;white-space:nowrap">draw<span style="color:#ffb547">spec</span></div>' }, at: [312, 20, 330, 96] }
+        - { id: pill, type: shape, kind: rect, radius: 27, fill: panel, at: [240, 134, 320, 54] }
+        - { id: cmd, type: text, font: code, size: 24, text: pip install drawspec, align: center, at: [240, 144, 320, 34] }
+        - { id: url, type: text, text: github.com/nuncaeslupus/drawspec, size: 20, color: dim, align: center, at: [100, 370, 600, 30] }
+        # Or let the agent do it.
+        - { id: or, type: text, text: "or", size: 22, weight: 600, align: center, at: [350, 202, 100, 32] }
+        - { id: box, type: shape, kind: rect, radius: 30, fill: "#ffffff", stroke: accent, stroke-width: 2, at: [90, 244, 620, 60] }
+        - { id: chat, type: text, text: "Let's use drawspec to draw our architecture", size: 23, weight: 600, color: "#1f1b2e", at: [118, 258, 530, 32] }
+        - { id: go, type: icon, name: send, color: "#3a4bd0", at: [660, 260, 28, 28] }
+        - { id: free, type: text, text: "Free and open source", size: 22, weight: 700, align: center, at: [50, 328, 700, 32] }
       timeline:
         - { at: 0.1, target: mark, action: fade-in, dur: 0.4 }
         - { at: 0.1, target: name, action: fade-in, dur: 0.4 }
         - { at: 0.6, target: pill, action: fade-in, dur: 0.4 }
         - { at: 0.6, target: cmd, action: fade-in, dur: 0.4 }
-        - { at: 1.0, target: url, action: fade-in, dur: 0.4 }
+        - { at: 1.9, target: or, action: fade-in, dur: 0.3 }
+        - { at: 2.3, target: box, action: pop-in, dur: 0.4 }
+        - { at: 2.3, target: go, action: fade-in, dur: 0.4 }
+        - { at: 2.8, target: chat, action: typewriter, dur: 1.5 }
+        - { at: 4.4, target: go, action: pulse, dur: 0.5 }
+        - { at: 4.8, target: free, action: fade-in, dur: 0.4 }
+        - { at: 4.8, target: url, action: fade-in, dur: 0.4 }

@@ -19,6 +19,15 @@ if [[ "$error" != *"$want"* ]]; then
   exit 1
 fi
 
+# How many kinds there are, for the board's {{kinds}}.
+uv run --no-dev python -c 'import json; from drawspec.schema import KINDS; print(json.dumps({"kinds": str(len(KINDS))}))' \
+  > demo/build/facts.json
+
+# Specs the board draws by itself, one step at a time.
+for name in sankey-energy cycle-review tree-decisions; do
+  cp "docs/reference/$name.json" "demo/build/$name.json"
+done
+
 for name in gantt-migration sankey-energy sequence-checkout entities-orders mindmap-offsite \
   gitgraph-gitflow; do
   cp "docs/gallery/$name.svg" "demo/build/$name.svg"
