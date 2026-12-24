@@ -24,13 +24,13 @@ their labels always outside, since a ring has no room for words.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Final
 
 from drawspec.charts import FURNITURE_ROLE
 from drawspec.errors import FitError
 from drawspec.kinds.treemap import format_value
-from drawspec.scene import Item, Path, Polygon, Primitive, Scene, TextLine, TextSpan, tagged
+from drawspec.scene import Item, Path, Polygon, Primitive, Scene, TextLine, TextSpan, moved, tagged
 from drawspec.schema import Document, PiePart
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, bold_lines, wrap
@@ -234,7 +234,9 @@ def pie_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> Pie
         low, high = angles[position]
         points = _sector(cx, cy, radius, hole, low, high)
         if part.role == "note":
-            primitives.append(Polygon("note", points=points, item=item[position]))
+            primitives.append(
+                Polygon("note", points=points, item=item[position], grows_from=((cx, cy),))
+            )
         else:
             primitives.append(
                 Polygon(
@@ -243,6 +245,7 @@ def pie_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> Pie
                     points=points,
                     fill=fills[position],
                     fill_colour=theme.mark.colour_for(theme.mark.fills.index(fills[position])),
+                    grows_from=((cx, cy),),
                 )
             )
     for index, points in leaders.items():
@@ -461,11 +464,8 @@ def _lines(block: TextBlock, x: float, top: float, anchor: str) -> list[TextLine
 
 def _moved(primitive: Primitive, shift: float) -> Primitive:
     """A primitive moved down by `shift`."""
-    if isinstance(primitive, Polygon | Path):
-        points = tuple((x, y + shift) for x, y in primitive.points)
-        return replace(primitive, points=points)
-    if isinstance(primitive, TextLine):
-        return replace(primitive, y=primitive.y + shift)
+    if isinstance(primitive, Polygon | Path | TextLine):
+        return moved(primitive, 0.0, shift)
     return primitive
 
 

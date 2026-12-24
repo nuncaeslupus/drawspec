@@ -526,13 +526,35 @@ def _rounded(x: float, y: float, w: float, h: float, radius: float) -> list[sket
     return points
 
 
-def _outline(primitive: Primitive, role: NodeRole | EdgeRole, theme: Theme) -> list[sketch.Point]:
-    """The exact outline a primitive's ink follows, as points."""
+def outline(primitive: Primitive, theme: Theme) -> tuple[list[tuple[float, float]], bool]:
+    """A shape's border as points, and whether it closes back to the first one.
+
+    What a tool needs to trace, fill, grow or reshape any shape of a scene without
+    knowing which kind of primitive it is, one added later included. A box has the
+    theme's corners. `theme` is the fitted one, `scene_document(...).theme`.
+
+    Raises:
+        TypeError: text, which has no outline.
+    """
+    if isinstance(primitive, TextRun | TextLine):
+        raise TypeError(f"a {type(primitive).__name__} is text and has no outline")
+    points = _outline(primitive, theme.role_for(primitive.role), theme, round_from=0.0)
+    return points, _closed(primitive)
+
+
+def _outline(
+    primitive: Primitive,
+    role: NodeRole | EdgeRole,
+    theme: Theme,
+    round_from: float = SKETCH_ROUND,
+) -> list[sketch.Point]:
+    """The outline a primitive's ink follows, as points; a corner radius under
+    `round_from` is drawn as a square corner."""
     if isinstance(primitive, Rect):
         shape = role.shape if isinstance(role, NodeRole) else "rect"
         radius = primitive.height / 2 if shape == "pill" else theme.box.corner_radius
         x, y, w, h = primitive.x, primitive.y, primitive.width, primitive.height
-        if radius >= SKETCH_ROUND or shape == "pill":
+        if radius > 0 and (radius >= round_from or shape == "pill"):
             return _rounded(x, y, w, h, radius)
         return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
     if isinstance(primitive, Ellipse):
@@ -1344,4 +1366,5 @@ __all__ = [
     "ink_inset",
     "namespace_for",
     "ordinal_patterns",
+    "outline",
 ]

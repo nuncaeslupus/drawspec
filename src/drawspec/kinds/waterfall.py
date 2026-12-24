@@ -195,6 +195,7 @@ def waterfall_drawing(document: Document, theme: Theme, measurer: TextMeasurer) 
                 points=((left, top), (right, top), (right, bottom), (left, bottom)),
                 fill=theme.mark.fill_for(fill),
                 fill_colour=theme.mark.colour_for(fill),
+                grows_from=((left, y_of(start)), (right, y_of(start))),
             )
         )
         text = numbers[index]

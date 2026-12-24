@@ -272,6 +272,7 @@ def sunburst_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -
                 fill_opacity=0.5,
                 region=True,
                 item=_item(segment),
+                grows_from=((cx, cy),),
             )
         )
 
