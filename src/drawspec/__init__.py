@@ -20,7 +20,7 @@ from drawspec.scene import Ellipse, Item, Path, Polygon, Rect, Scene, TextLine, 
 from drawspec.schema import Document, load_document, parse_document, validate_document
 from drawspec.theme import Theme, load_theme
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "Box",

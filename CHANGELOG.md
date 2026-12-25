@@ -10,6 +10,8 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-25
+
 ### Added
 
 - `scene_document(document, theme)` returns the drawing as pieces instead of SVG, for a
@@ -1498,7 +1500,9 @@ renderer, and a CLI.
      against. `main...HEAD` compares the default branch with itself, and a
      link to an unpushed tag is a 404: both show a reader nothing. -->
 
-[Unreleased]: https://github.com/nuncaeslupus/drawspec/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/nuncaeslupus/drawspec/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/nuncaeslupus/drawspec/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/nuncaeslupus/drawspec/compare/v0.5.0...v0.5.1
