@@ -207,8 +207,7 @@
           "description": "What connects to what. A `tree` takes one edge per child.",
           "items": {
             "$ref": "#/$defs/edge"
-          },
-          "maxItems": 16
+          }
         },
         "groups": {
           "type": "array",

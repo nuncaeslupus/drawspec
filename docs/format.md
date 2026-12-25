@@ -567,7 +567,7 @@ largest reference document of its kind, so nothing in the gallery is refused.
 | `chat` | 30 `messages`, 8 `people` |
 
 A `tree` with `"style": "bracket"` counts its leaves instead: 16
-leaves, a sixteen-team knockout, in place of its 15 nodes.
+leaves, a sixteen-team knockout, in place of its 15 nodes and 16 edges.
 
 ## Emphasis
 

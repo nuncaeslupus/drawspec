@@ -752,6 +752,7 @@ def test_the_published_schema_states_the_top_level_readability_budgets() -> None
     assert flow["properties"]["edges"]["maxItems"] == 16
     tree = next(v for t, v in variants.items() if "tree" in t.split(" / "))
     assert "maxItems" not in tree["properties"]["nodes"]
+    assert "maxItems" not in tree["properties"]["edges"]
 
 
 def test_a_misspelt_kind_or_field_names_the_nearest_match() -> None:

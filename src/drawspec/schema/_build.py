@@ -96,15 +96,15 @@ def _object_schema(specs: Sequence[FieldSpec], *, title: str = "") -> dict[str, 
 def _published_budgets(kinds: Sequence[str]) -> dict[str, int]:
     """The readability budgets a JSON Schema can state: one top-level array, one limit.
 
-    Nested, per-cell, deep and per-role budgets, and `tree` nodes (a bracket counts
-    its leaves instead), are left to the validator. Kinds sharing a variant may
+    Nested, per-cell, deep and per-role budgets, and `tree` nodes and edges (a bracket
+    counts its leaves instead), are left to the validator. Kinds sharing a variant may
     differ, so the loosest limit is published and only when every kind has one:
     the schema may pass what the validator refuses, never the reverse.
     """
     limits: dict[str, list[int]] = {}
     for kind in kinds:
         for name, limit in READABILITY_BUDGET.get(kind, ()):
-            if name.isidentifier() and not (kind == "tree" and name == "nodes"):
+            if name.isidentifier() and not (kind == "tree" and name in ("nodes", "edges")):
                 limits.setdefault(name, []).append(limit)
     return {name: max(found) for name, found in limits.items() if len(found) == len(kinds)}
 

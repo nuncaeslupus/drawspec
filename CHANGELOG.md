@@ -34,7 +34,8 @@ against it would stop working. Everything below is about the *package*.
   `theme` setting still take any path.
 - A `matrix` cell past the last of its `rows` or `columns` is refused; without headings
   the grid may reach 25 rows and columns.
-- A `tree` or `cycle` may have 16 edges, and not the same edge twice.
+- A `tree` or `cycle` may have 16 edges, and not the same edge twice. A bracket still
+  counts only its leaves.
 - A number other than 0 must be at least 1e-12 in size, a document may nest 40 levels
   deep and hold 20,000 values and 100,000 characters of text, and every number in a
   theme has a range. Each was a crash, a hang or a broken drawing before.

@@ -364,7 +364,7 @@ def format_markdown() -> str:
         ),
         "",
         f'A `tree` with `"style": "bracket"` counts its leaves instead: {BRACKET_LEAVES_MAX}',
-        "leaves, a sixteen-team knockout, in place of its 15 nodes.",
+        "leaves, a sixteen-team knockout, in place of its 15 nodes and 16 edges.",
         "",
         "## Emphasis",
         "",
