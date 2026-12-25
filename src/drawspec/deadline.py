@@ -23,11 +23,13 @@ def within(seconds: float) -> Iterator[None]:
     """Refuse, with `DeadlineError`, any drawing in this block still going after `seconds`.
 
     Checked before each attempt to fit the drawing and each label wrapped, not by
-    interrupting: a render ends shortly after the limit rather than exactly at it.
+    interrupting: a render ends shortly after the limit rather than exactly at it. Checked
+    once more at the end, for a drawing that does neither (plain text).
     """
     token = _ends.set((time.monotonic() + seconds, seconds))
     try:
         yield
+        check()
     finally:
         _ends.reset(token)
 

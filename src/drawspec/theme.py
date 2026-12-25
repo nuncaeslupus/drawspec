@@ -1489,7 +1489,7 @@ MAX_ROUGHNESS: Final = 2.0
 
 
 def _bounded(value: object, where: str, low: float, high: float) -> float:
-    number = _number(value, where, positive=False)
+    number = _number(value, where, positive=False, low=low, high=high)
     if not low <= number <= high:
         raise ThemeError(f"{where}: expected a number from {low:g} to {high:g}, got {number:g}")
     return number

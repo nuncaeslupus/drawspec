@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import json
 import math
+import tracemalloc
 from pathlib import Path
 from typing import Any
 
@@ -17,13 +18,15 @@ from mutations import paths
 from drawspec import EmitError, FitError, ThemeError, load_theme, render
 from drawspec.browser import handle
 from drawspec.build import build
+from drawspec.charts import _scale_for
 from drawspec.deadline import check, within
 from drawspec.emit import format_number
 from drawspec.errors import DeadlineError, DrawspecError
 from drawspec.examples import EXAMPLES
 from drawspec.fence import FenceError, draw_fence
-from drawspec.schema import validate_document
-from drawspec.schema._limits import MAX_DEPTH, MAX_TOTAL_TEXT, MAX_VALUES
+from drawspec.render import render_text
+from drawspec.schema import Axis, parse_document, validate_document
+from drawspec.schema._limits import MAX_DEPTH, MAX_TOTAL_TEXT, MAX_VALUES, limit_violation
 
 WORDS = {"text", "label", "title", "name", "caption", "detail", "note", "address"}
 FLOW = {"version": 1, "kind": "flow", "nodes": [{"id": "a", "text": "A"}], "edges": []}
@@ -150,6 +153,25 @@ def test_the_whole_document_has_a_size() -> None:
         assert violation.pointer == "" and what in violation.message
 
 
+def test_measuring_a_document_costs_no_more_memory_than_the_document() -> None:
+    document = {**FLOW, "k" * 10_000: [None] * 2000}
+    tracemalloc.start()
+    assert limit_violation(document) is None
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert peak < 100_000  # one pointer per pending value took 20 MB
+
+
+@pytest.mark.parametrize(("pinned", "kept"), [("minimum", "low"), ("maximum", "high")])
+def test_a_flat_series_keeps_the_bound_the_author_pinned(pinned: str, kept: str) -> None:
+    scale = _scale_for(Axis(label="Load", **{pinned: 1e11}), [1e11, 1e11])  # type: ignore[arg-type]
+    assert getattr(scale, kept) == 1e11 and scale.high - scale.low == 1
+
+
+def test_a_sketch_number_keeps_its_own_range() -> None:
+    assert load_theme({"version": 1, "sketch": {"repass_min": 2000, "roughness": 1e-4}})
+
+
 @pytest.mark.parametrize(
     ("section", "key", "value"),
     [
@@ -173,8 +195,10 @@ def test_a_role_line_width_out_of_range_names_its_key() -> None:
 
 
 def test_a_deadline_stops_a_drawing_and_only_inside_its_block() -> None:
-    with within(0), pytest.raises(DeadlineError):
+    with pytest.raises(DeadlineError), within(0):
         render(FLOW)
+    with pytest.raises(DeadlineError), within(0):
+        render_text(parse_document(FLOW))
     check()
     assert render(FLOW)
     assert not issubclass(DeadlineError, FitError)  # the fit loop must not retry past it

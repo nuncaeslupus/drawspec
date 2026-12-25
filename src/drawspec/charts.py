@@ -424,8 +424,14 @@ def _scale_for(
                 f"axis {axis.label!r} runs from {low!r} to {high!r}, too close together to put "
                 f"ticks between. Plot the difference from {low:g} instead."
             )
-        # A flat series still has to be drawn somewhere: give it a unit of room.
-        low, high = low - 0.5, high + 0.5
+        # A flat series still has to be drawn somewhere: give it a unit of room, on the
+        # side the author left open when they pinned the other.
+        if (axis.minimum is None) == (axis.maximum is None):
+            low, high = low - 0.5, high + 0.5
+        elif axis.maximum is None:
+            high = low + 1.0
+        else:
+            low = high - 1.0
     return Scale(low, high, 0.0, 1.0)
 
 
