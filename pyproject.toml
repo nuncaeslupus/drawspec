@@ -164,7 +164,7 @@ select = [
 python_version = "3.12"
 # `tools/` is not shipped, but the spike test imports it, so it is held to the
 # same standard as everything else.
-files = ["src", "tests", "tools"]
+files = ["src", "tests", "tools", "fuzz/mutations.py"]
 # `files` only matters when mypy is given no path argument. Both `make lint`
 # and CI invoke `mypy .`, which scans the whole tree regardless — matching
 # ruff's `extend-exclude` here for the same reason: vendored build output,
@@ -202,7 +202,7 @@ ignore_missing_imports = true
 testpaths = ["tests"]
 # `tools/` holds the T7 spike harness, which the spike test asserts against.
 # Not shipped, so it is not on the package path — put it on the test path.
-pythonpath = ["tools"]
+pythonpath = ["tools", "fuzz"]
 
 [tool.mutmut]
 # Starting scope: mutate routing.py and charts.py only (everything else is in

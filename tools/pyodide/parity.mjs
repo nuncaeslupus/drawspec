@@ -50,12 +50,13 @@ const names = readdirSync(REFERENCE)
   .filter((n) => n.endsWith(".json"))
   .sort();
 const mismatches = [];
-let errors = 0;
+const errors = [];
 for (const name of names) {
   const document = readFileSync(join(REFERENCE, name), "utf8");
   const got = handle(JSON.stringify({ document, output: "svg" }));
   const want = native[name];
-  if (JSON.parse(got).error) errors++;
+  const error = JSON.parse(got).error;
+  if (error) errors.push(`${name}: ${error.type}`);
   if (got !== want) mismatches.push({ name, got, want });
 }
 
@@ -76,7 +77,8 @@ if (mismatches.length) {
 }
 
 const sec = (ms) => (ms / 1000).toFixed(1);
-console.log(`documents: ${names.length} (${errors} answered with an error)`);
+console.log(`documents: ${names.length} (${errors.length} answered with an error)`);
+if (errors.length) console.log(errors.join("\n"));
 console.log(`pyodide_svg_mismatches: ${mismatches.length}`);
 if (mismatches.length) {
   const m = mismatches[0];
@@ -86,4 +88,5 @@ if (mismatches.length) {
 console.log(
   `timing: boot+install ${sec(tReady - t0)}s, render ${sec(performance.now() - tReady)}s, total ${sec(performance.now() - t0)}s`,
 );
-process.exit(mismatches.length || !names.length ? 1 : 0);
+// The same refusal on both sides is no drawing at all, so it proves nothing.
+process.exit(mismatches.length || errors.length || !names.length ? 1 : 0);

@@ -14,6 +14,7 @@ from typing import Any
 from drawspec.errors import DocumentError, DrawspecError
 from drawspec.render import pinned, render_document
 from drawspec.schema import parse_document
+from drawspec.theme import confined_theme
 
 __all__ = ["FenceError", "draw_fence", "fence_options", "render_fence"]
 
@@ -61,25 +62,29 @@ def draw_fence(
 ) -> str:
     """The SVG for one fence's body, or `FenceError`.
 
-    `theme` and `items` are the defaults; the fence's own options win.
+    `theme` and `items` are the defaults; the fence's own options win. A theme the
+    fence or its document names is a bundled one or a file in the project (see
+    `drawspec.theme.confined_theme`); the default may be any path.
     `where` (such as "docs/index.md:12") leads the error message. `profile` is
     "inline" for a drawing inside an HTML page, "standalone" for a file.
     """
     prefix = f"{where}: " if where else ""
     try:
-        options = {"theme": theme, "items": items, **fence_options(info)}
+        options = {"items": items, **fence_options(info)}
         document = json.loads(source)
         if not isinstance(document, dict):
             raise ValueError("a drawspec fence holds one JSON object")
         # A page is committed or published, so a sketch on it keeps one seed.
         parsed = pinned(parse_document(document))
-        return render_document(parsed, options["theme"], profile, items=bool(options["items"]))
+        # What the page says is confined; the site's own default is its owner's word.
+        named = confined_theme(options.get("theme")) or theme or confined_theme(parsed.theme)
+        return render_document(parsed, named, profile, items=bool(options["items"]))
     except json.JSONDecodeError as error:
         raise FenceError(
             f"{prefix}the fence is not JSON: {error.msg}"
             f" (fence line {error.lineno}, column {error.colno})"
         ) from error
-    except (DrawspecError, ValueError, OSError) as error:
+    except (DrawspecError, ValueError, OSError, RecursionError) as error:
         raise FenceError(f"{prefix}{_reason(error)}") from error
 
 

@@ -56,6 +56,7 @@ from drawspec.schema import (
     SCHEMA_ID,
     FieldSpec,
 )
+from drawspec.schema._limits import MAX_DEPTH, MAX_TOTAL_TEXT, MAX_VALUES
 from drawspec.theme import (
     ARGUMENT_FILLS,
     CYCLE_CONNECTORS,
@@ -323,7 +324,8 @@ def format_markdown() -> str:
     lines += [
         "## Numbers and text a document may hold",
         "",
-        "Every number must be finite and no larger than 1e12 in size: `NaN`, `Infinity` and",
+        "Every number must be finite, no larger than 1e12 in size and, unless it is 0, no",
+        "smaller than 1e-12: `NaN`, `Infinity` and",
         "`1e400` (which JSON reads as infinity) are refused at the field, as is a value too",
         "large to draw. Every string must be made of characters XML 1.0 can carry, so a",
         "control character other than tab and newline, or half an emoji (a lone surrogate),",
@@ -331,6 +333,9 @@ def format_markdown() -> str:
         "than 2000 characters: fitting a label costs time per word, so the length is capped",
         "and refused at the field. Text of a label may say anything else, markup-looking",
         "words included.",
+        "",
+        f"Whatever its kind, a document may nest at most {MAX_DEPTH} levels deep and hold at most",
+        f"{MAX_VALUES:,} values and {MAX_TOTAL_TEXT:,} characters of text in all.",
         "",
         "## The readability budget",
         "",
@@ -359,7 +364,7 @@ def format_markdown() -> str:
         ),
         "",
         f'A `tree` with `"style": "bracket"` counts its leaves instead: {BRACKET_LEAVES_MAX}',
-        "leaves, a sixteen-team knockout, in place of its 15 nodes.",
+        "leaves, a sixteen-team knockout, in place of its 15 nodes and 16 edges.",
         "",
         "## Emphasis",
         "",

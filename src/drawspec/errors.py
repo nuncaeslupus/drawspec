@@ -37,6 +37,10 @@ class LayoutError(DrawspecError):
     """
 
 
+class DeadlineError(DrawspecError):
+    """Drawing took longer than the host allowed. See `drawspec.deadline`."""
+
+
 class ThemeError(DrawspecError):
     """A theme is malformed, or two of its roles are distinguishable only by
     colour.
@@ -94,6 +98,7 @@ class FontSubstitutionWarning(UserWarning):
 
 
 __all__ = [
+    "DeadlineError",
     "DocumentError",
     "DrawspecError",
     "EmitError",

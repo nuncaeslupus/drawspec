@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from drawspec.emit import check_embedding_safety, emit, outline
 from drawspec.errors import (
+    DeadlineError,
     DocumentError,
     DrawspecError,
     EmitError,
@@ -23,6 +24,7 @@ __version__ = "0.7.0"
 
 __all__ = [
     "Box",
+    "DeadlineError",
     "Document",
     "DocumentError",
     "DrawspecError",

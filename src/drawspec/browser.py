@@ -16,9 +16,10 @@ from __future__ import annotations
 import json
 import tomllib
 import warnings
-from typing import Any
+from typing import Any, Final
 
 from drawspec.collapse import branches, collapse
+from drawspec.deadline import within
 from drawspec.emit import PROFILES
 from drawspec.errors import DrawspecError
 from drawspec.render import render, render_text
@@ -26,6 +27,9 @@ from drawspec.schema import parse_document
 from drawspec.theme import Theme, load_theme
 
 OUTPUTS = ("svg", "text")
+
+#: How long one drawing may take. The page cannot be used while Python runs on it.
+RENDER_SECONDS: Final = 15.0
 
 
 class RequestError(DrawspecError):
@@ -48,7 +52,8 @@ def handle(request_json: str) -> str:
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         try:
-            body = _render(_parse_request(request_json))
+            with within(RENDER_SECONDS):
+                body = _render(_parse_request(request_json))
         except DrawspecError as error:
             body = {"error": _error(error)}
     body["warnings"] = [str(w.message) for w in caught]
@@ -58,7 +63,7 @@ def handle(request_json: str) -> str:
 def _parse_request(request_json: str) -> dict[str, Any]:
     try:
         request = json.loads(request_json)
-    except ValueError as error:  # JSONDecodeError, or an integer too long to convert
+    except (ValueError, RecursionError) as error:  # not JSON, too long a number, too deep
         raise RequestError(f"the request is not JSON: {error}") from None
     if not isinstance(request, dict) or "document" not in request:
         raise RequestError("the request must be an object with a `document`")
@@ -73,7 +78,7 @@ def _parse_request(request_json: str) -> dict[str, Any]:
             raise RequestError(
                 f"the document is not JSON: {error.msg} (line {error.lineno}, column {error.colno})"
             ) from None
-        except ValueError as error:
+        except (ValueError, RecursionError) as error:
             raise RequestError(f"the document is not JSON: {error}") from None
     if not isinstance(request.get("items", False), bool):
         raise RequestError("`items` must be true or false")

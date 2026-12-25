@@ -59,6 +59,7 @@ from drawspec.schema._constants import (
     SUNBURST_KINDS,
 )
 from drawspec.schema._fields import _VERSION_REQUIRED, fields_for
+from drawspec.schema._limits import limit_violation
 from drawspec.schema._model import (
     Band,
     CausalLoop,
@@ -115,8 +116,9 @@ def validate_document(document: Mapping[str, Any]) -> tuple[Violation, ...]:
         return tuple(found)
 
     if kind in SUNBURST_KINDS:
-        # `sunburst-node` is self-referential, so cap the depth before the
-        # recursive structural pass can overflow on pathologically deep input.
+        # `sunburst-node` is self-referential, so its depth is capped before the
+        # recursive structural pass, and before the general limit below, whose
+        # message knows nothing of rings.
         too_deep = _sunburst_too_deep(document)
         if too_deep is not None:
             found.append(too_deep)
@@ -128,6 +130,10 @@ def validate_document(document: Mapping[str, Any]) -> tuple[Violation, ...]:
         if nested is not None:
             found.append(nested)
             return tuple(found)
+
+    limit = limit_violation(document)
+    if limit is not None:
+        return (limit,)
 
     _check_object(document, fields_for(kind), "", found)
     found += _sketch_violations(document.get("sketch"))
@@ -600,7 +606,7 @@ def _readability_violations(document: Mapping[str, Any], kind: str) -> list[Viol
     """
     found: list[Violation] = []
     for name, limit in READABILITY_BUDGET.get(kind, ()):
-        if kind == "tree" and name == "nodes" and document.get("style") == "bracket":
+        if kind == "tree" and name in ("nodes", "edges") and document.get("style") == "bracket":
             continue  # a bracket counts its leaves instead: see `BRACKET_LEAVES_MAX`
         if "/" in name:
             found.extend(_nested_budget(document, name, limit))
@@ -950,6 +956,7 @@ def _referential_violations(document: Mapping[str, Any], kind: str) -> list[Viol
         cells = document.get("cells")
         if not isinstance(cells, list):
             return found
+        found.extend(_outside_grid(document, cells))
         identified: set[str] = set()
         for index, cell in enumerate(cells):
             if not isinstance(cell, dict) or not isinstance(cell.get("id"), str) or not cell["id"]:
@@ -1130,6 +1137,8 @@ def _referential_violations(document: Mapping[str, Any], kind: str) -> list[Viol
                     )
                 )
         found.extend(_self_containment(edges, groups, endpoints))
+        if kind in ("tree", "cycle"):
+            found.extend(_repeated_edges(edges, kind))
         if kind in CONTAINER_KINDS + LANES_KINDS:
             found.extend(_loop_violations(edges, frozenset(containers), "edges"))
 
@@ -1194,6 +1203,64 @@ def _referential_violations(document: Mapping[str, Any], kind: str) -> list[Viol
                             f"{member!r} is not the id of any node in this document",
                         )
                     )
+    return found
+
+
+def _repeated_edges(edges: Sequence[Any], kind: str) -> list[Violation]:
+    """An edge written twice, where two boxes have one line between them at most."""
+    found: list[Violation] = []
+    drawn: dict[tuple[str, str], int] = {}
+    for index, edge in enumerate(edges):
+        if not isinstance(edge, dict):
+            continue
+        source, target = edge.get("from"), edge.get("to")
+        if not isinstance(source, str) or not isinstance(target, str) or source == target:
+            continue
+        first = drawn.setdefault((source, target), index)
+        if first != index:
+            found.append(
+                Violation(
+                    _pointer("edges", index),
+                    f"{source!r} to {target!r} is already an edge (/edges/{first}), and a {kind} "
+                    f"joins two boxes once. Drop this one, or put both labels on the first.",
+                )
+            )
+    return found
+
+
+#: How far a matrix without headings may reach: one row or column per cell it may hold.
+MATRIX_REACH_MAX: Final = 25
+
+
+def _outside_grid(document: Mapping[str, Any], cells: Sequence[Any]) -> list[Violation]:
+    """Cells past the last heading, or, where there are no headings, past any grid.
+
+    Without headings the cells set the grid's size, so only the reach is bounded.
+    """
+    found: list[Violation] = []
+    for start, span, headings in (("row", "down", "rows"), ("column", "across", "columns")):
+        named = len(_listed(document, headings))
+        size = named or MATRIX_REACH_MAX
+        for index, cell in enumerate(cells):
+            if not isinstance(cell, dict):
+                continue
+            at, covers = cell.get(start), cell.get(span, 1)
+            if not isinstance(at, int) or not isinstance(covers, int):
+                continue
+            reach = at + max(covers, 1)
+            if reach <= size:
+                continue
+            found.append(
+                Violation(
+                    _pointer("cells", index, start if at >= size else span),
+                    f"this cell reaches {start} {reach - 1}, counting from 0, and "
+                    + (
+                        f"the matrix has {named} {headings}. Correct it, or add the heading."
+                        if named
+                        else f"a matrix has at most {size} {headings}."
+                    ),
+                )
+            )
     return found
 
 

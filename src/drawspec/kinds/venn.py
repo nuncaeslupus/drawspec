@@ -162,7 +162,10 @@ def venn_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> Ve
     floor = min(width * RADIUS_FLOOR, ceiling)
     margin = MARGIN * unit
 
-    wraps = [(region, _wraps(region, ceiling * 2, theme, measurer)) for region in document.regions]
+    wraps = [
+        (region, _wraps(region, ceiling * 2, ceiling * 2, theme, measurer))
+        for region in document.regions
+    ]
 
     def placed(
         radius: float, *, best: bool = False
@@ -287,11 +290,13 @@ def _mask(region: Region, order: dict[str, int]) -> tuple[bool, ...]:
     return tuple(index in members for index in range(len(order)))
 
 
-def _wraps(region: Region, widest: float, theme: Theme, measurer: TextMeasurer) -> list[TextBlock]:
+def _wraps(
+    region: Region, widest: float, tallest: float, theme: Theme, measurer: TextMeasurer
+) -> list[TextBlock]:
     """The region's words wrapped at every width worth trying, widest first.
 
     Each is the narrowest block with its number of lines, so the list runs from
-    one line to as many as the words allow, with no two of the same height.
+    one line to as many as the words or `tallest` allow, with no two of the same height.
     """
     text = _bold(region.text) if region.role == "emphasis" else region.text
     natural = wrap(text, 1e6, measurer, theme=theme, level="body")
@@ -305,6 +310,8 @@ def _wraps(region: Region, widest: float, theme: Theme, measurer: TextMeasurer) 
             block = wrap(text, target, measurer, theme=theme, level="body")
         except FitError:
             break
+        if block.height > tallest:
+            break  # taller than any outline, and every narrower wrap is taller still
         if len(block.lines) > len(blocks[-1].lines):
             blocks.append(_balanced(text, block, theme, measurer))
         limit = block.width
@@ -808,7 +815,10 @@ def _four_drawing(document: Document, theme: Theme, measurer: TextMeasurer) -> V
     ceiling = width / (right - left)
     floor = min(width * RADIUS_FLOOR, ceiling)
     margin = MARGIN * unit
-    wraps = [(region, _wraps(region, ceiling, theme, measurer)) for region in document.regions]
+    wraps = [
+        (region, _wraps(region, ceiling, ceiling * 2, theme, measurer))
+        for region in document.regions
+    ]
 
     def placed(
         radius: float, *, best: bool = False

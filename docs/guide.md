@@ -589,7 +589,9 @@ plugins:
 
 The drawing is `render(document, profile="inline")` byte for byte, inside
 `<div class="drawspec">`. A fence's own `theme=` and `items=` win over the
-plugin's. A fence drawspec refuses stops the build and names the page, the
+plugin's. A theme named by a fence or its document is a bundled one or a `.toml` file
+in the project (under the directory the build runs in); the plugin's own `theme` may be
+any path. A fence drawspec refuses stops the build and names the page, the
 fence's line and every violation's pointer. `interact: true` turns the item tags
 on and adds the playground's `interact.js`, so hovering an item highlights what
 it touches.
@@ -1258,8 +1260,11 @@ message whether or not the file exists. To offer your own themes, start the serv
 `DRAWSPEC_THEME_DIR` set to a directory, and a caller may name a `.toml` file directly
 inside it. A refusal lists each violation once, in `violations`, and at most 50 of them
 (`message` says how many were left out). A bug in drawspec comes back as an
-`InternalError` result rather than a protocol error. A string over 2000 characters, or
-a PNG over 16 million pixels, is refused. These numbers are starting values.
+`InternalError` result rather than a protocol error. A string over 2000 characters, a
+PNG over 16 million pixels, or a drawing that takes more than 10 seconds
+(`DeadlineError`), is refused. These numbers are starting values. A Python host that
+draws documents it did not write can set the same limit with
+`drawspec.deadline.within(seconds)`.
 
 **`validate_document` is the one that earns the server.** Shelling out to the CLI works,
 and it hands a model prose on stderr that it has to read to discover that

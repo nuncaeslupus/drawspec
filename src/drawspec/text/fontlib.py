@@ -20,7 +20,7 @@ from __future__ import annotations
 import io
 import unicodedata
 from dataclasses import dataclass
-from functools import cache, lru_cache
+from functools import cache, cached_property, lru_cache
 from itertools import pairwise
 from pathlib import Path
 from typing import Final
@@ -172,13 +172,13 @@ class FontFile:
         """The family name from the font's own `name` table."""
         return read_family_name(self._font) or self.path.stem
 
-    @property
+    @cached_property
     def units_per_em(self) -> int:
         return int(self._font["head"].unitsPerEm)
 
     # -- vertical metrics -------------------------------------------------
 
-    @property
+    @cached_property
     def ascent(self) -> float:
         """Height above the baseline, in font units.
 
@@ -193,7 +193,7 @@ class FontFile:
             return float(self._font["OS/2"].sTypoAscender)
         return float(self._font["head"].yMax)
 
-    @property
+    @cached_property
     def descent(self) -> float:
         """Depth below the baseline, in font units, as a positive magnitude."""
         descent = float(self._font["hhea"].descent)

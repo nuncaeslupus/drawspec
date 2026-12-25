@@ -389,6 +389,11 @@ def _stacked_heights(series: tuple[Series, ...]) -> list[float]:
     return heights
 
 
+#: A range this small beside its own ends is flat: a float has no values between them
+#: to step through, so ticks along it would never reach the far end.
+FLAT: Final = 1e-12
+
+
 def _scale_for(
     axis: Axis, values: list[float], *, include_zero: bool = False, headroom: bool = False
 ) -> Scale:
@@ -413,9 +418,20 @@ def _scale_for(
         high += (high - low) * HEADROOM
     if high < low:
         raise DrawspecError(f"axis {axis.label!r} has a max below its min")
-    if high == low:
-        # A flat series still has to be drawn somewhere: give it a unit of room.
-        low, high = low - 0.5, high + 0.5
+    if high - low <= FLAT * max(abs(low), abs(high)):
+        if high > low and axis.minimum is not None and axis.maximum is not None:
+            raise DrawspecError(
+                f"axis {axis.label!r} runs from {low!r} to {high!r}, too close together to put "
+                f"ticks between. Plot the difference from {low:g} instead."
+            )
+        # A flat series still has to be drawn somewhere: give it a unit of room, on the
+        # side the author left open when they pinned the other.
+        if (axis.minimum is None) == (axis.maximum is None):
+            low, high = low - 0.5, high + 0.5
+        elif axis.maximum is None:
+            high = low + 1.0
+        else:
+            low = high - 1.0
     return Scale(low, high, 0.0, 1.0)
 
 

@@ -340,7 +340,8 @@
           "description": "What connects to what. A `tree` takes one edge per child.",
           "items": {
             "$ref": "#/$defs/edge"
-          }
+          },
+          "maxItems": 16
         },
         "groups": {
           "type": "array",
@@ -713,7 +714,7 @@
         },
         "columns": {
           "type": "array",
-          "description": "Column headings, left to right. Omit for a matrix with none.",
+          "description": "Column headings, left to right, one for every column a cell is in. Omit for a matrix with none.",
           "items": {
             "type": "string",
             "maxLength": 2000
@@ -721,7 +722,7 @@
         },
         "rows": {
           "type": "array",
-          "description": "Row headings, top to bottom.",
+          "description": "Row headings, top to bottom, one for every row a cell is in.",
           "items": {
             "type": "string",
             "maxLength": 2000

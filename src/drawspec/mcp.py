@@ -58,6 +58,7 @@ except ImportError as error:  # pragma: no cover - the extra is installed in CI
 
 from drawspec import __version__
 from drawspec import theme as _theme_module
+from drawspec.deadline import within
 from drawspec.emit import PROFILES
 from drawspec.errors import DrawspecError, ThemeError
 from drawspec.examples import EXAMPLES, PURPOSE
@@ -329,6 +330,9 @@ TOOLS: Final[tuple[types.Tool, ...]] = (
 #: a round of edits, small enough that a 4000-entry document with bad references does
 #: not answer with hundreds of kilobytes. The message says how many were left out.
 MAX_REFUSAL_VIOLATIONS: Final = 50
+
+#: How long one call may spend drawing. A tool call holds the server while it runs.
+RENDER_SECONDS: Final = 10.0
 
 #: Names a directory of `.toml` themes the server may load by file name, in addition to
 #: the bundled ones. Unset means bundled themes only.
@@ -638,9 +642,11 @@ async def _on_call_tool(
     arguments = dict(params.arguments or {})
     try:
         if params.name == "validate_document":
-            return _text(_validate(arguments))
+            with within(RENDER_SECONDS):
+                return _text(_validate(arguments))
         if params.name == "render_document":
-            rendered = _render(arguments)
+            with within(RENDER_SECONDS):
+                rendered = _render(arguments)
             return _image(rendered) if isinstance(rendered, bytes) else _text(rendered)
         if params.name == "list_kinds":
             return _text(_kinds())

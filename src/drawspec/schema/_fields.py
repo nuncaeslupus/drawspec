@@ -3871,9 +3871,17 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
             "columns",
             "array",
             item_kind="string",
-            description="Column headings, left to right. Omit for a matrix with none.",
+            description=(
+                "Column headings, left to right, one for every column a cell is in. Omit for a "
+                "matrix with none."
+            ),
         ),
-        FieldSpec("rows", "array", item_kind="string", description="Row headings, top to bottom."),
+        FieldSpec(
+            "rows",
+            "array",
+            item_kind="string",
+            description="Row headings, top to bottom, one for every row a cell is in.",
+        ),
         FieldSpec(
             "edges",
             "array",

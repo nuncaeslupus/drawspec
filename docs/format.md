@@ -112,8 +112,8 @@ ignored — a `chart` with `nodes` in it is a mistake worth hearing about.
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `cells` | array of [cell](#cell-object), at least 1 | **yes** | What is in the grid. A cell states where it starts, not where it is drawn. |
-| `columns` | array of string | no | Column headings, left to right. Omit for a matrix with none. |
-| `rows` | array of string | no | Row headings, top to bottom. |
+| `columns` | array of string | no | Column headings, left to right, one for every column a cell is in. Omit for a matrix with none. |
+| `rows` | array of string | no | Row headings, top to bottom, one for every row a cell is in. |
 | `edges` | array of [edge](#edge-object) | no | What connects to what, between cells that carry an `id`. The cells of a grid are not always only cells: one may produce another, or come before it. The grid places them; the relations are a separate thing, and without them a reader sees a table where the source drew a process. An edge between cells in neighbouring rows that share no column, such as a return from the last output to the first process, turns along the join between the rows, and its label is wrapped onto a stretch of that join no other edge crosses. |
 | `scale` | array of string, at least 2 | no | Says the groups are **ordered**, and in what order: 2 to 5 group names, **weakest first** — `["rare", "sometimes", "often"]`. For a heatmap, a risk matrix, a skills matrix: a grid whose cells say *how much*. The cells are then filled by tone, light to dark, from the theme's `[mark] ramp` instead of with unrelated patterns, and the key lists every step in this order (with `key` texts where given). Every cell `group` must be one of these; a cell with no `group` stays blank, for *not assessed*. Names, not numbers: the author buckets the values. |
 | `key` | array of [key](#key-object) | no | What each group of cells is called, for the key drawn under the grid. Without one, a group is announced to the reader under the name the cells use for it — which is fine when that name is a name, and is how an id-shaped key like `carrega` ends up as visible text. |
@@ -485,7 +485,8 @@ ignored — a `chart` with `nodes` in it is a mistake worth hearing about.
 
 ## Numbers and text a document may hold
 
-Every number must be finite and no larger than 1e12 in size: `NaN`, `Infinity` and
+Every number must be finite, no larger than 1e12 in size and, unless it is 0, no
+smaller than 1e-12: `NaN`, `Infinity` and
 `1e400` (which JSON reads as infinity) are refused at the field, as is a value too
 large to draw. Every string must be made of characters XML 1.0 can carry, so a
 control character other than tab and newline, or half an emoji (a lone surrogate),
@@ -493,6 +494,9 @@ is refused with the pointer of the string that holds it. No string may be longer
 than 2000 characters: fitting a label costs time per word, so the length is capped
 and refused at the field. Text of a label may say anything else, markup-looking
 words included.
+
+Whatever its kind, a document may nest at most 40 levels deep and hold at most
+20,000 values and 100,000 characters of text in all.
 
 ## The readability budget
 
@@ -512,8 +516,8 @@ largest reference document of its kind, so nothing in the gallery is refused.
 | Kind | At most |
 |---|---|
 | `flow` | 15 `nodes`, 16 `edges`, 6 `loops`, 4 `classes` |
-| `tree` | 15 `nodes`, 4 `classes` |
-| `cycle` | 8 `nodes` |
+| `tree` | 15 `nodes`, 16 `edges`, 4 `classes` |
+| `cycle` | 8 `nodes`, 16 `edges` |
 | `stack` | 10 `items` |
 | `timeline` | 10 `items` |
 | `columns` | 6 `items` |
@@ -563,7 +567,7 @@ largest reference document of its kind, so nothing in the gallery is refused.
 | `chat` | 30 `messages`, 8 `people` |
 
 A `tree` with `"style": "bracket"` counts its leaves instead: 16
-leaves, a sixteen-team knockout, in place of its 15 nodes.
+leaves, a sixteen-team knockout, in place of its 15 nodes and 16 edges.
 
 ## Emphasis
 

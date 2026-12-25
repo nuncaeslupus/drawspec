@@ -106,7 +106,16 @@ def format_number(value: float) -> str:
     Every coordinate in the output goes through this function, so `-0.0`, `2.0`
     and `2.0000001` cannot come out as three different strings on three
     different runs.
+
+    Raises:
+        EmitError: the number is not finite. No reader draws `inf`, so a layout that
+            overflowed is refused rather than written.
     """
+    if not math.isfinite(value):
+        raise EmitError(
+            f"a coordinate came out as {value}: the document's numbers are too far apart in "
+            f"size to draw. Change the unit so they are closer together."
+        )
     text = f"{value:.{PRECISION}f}".rstrip("0").rstrip(".")
     return "0" if text in ("", "-0") else text
 
