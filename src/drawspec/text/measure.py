@@ -16,10 +16,10 @@ Two invariants carry the design:
 from __future__ import annotations
 
 import warnings
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from drawspec.errors import FontSubstitutionWarning
 from drawspec.text.fontlib import (
@@ -110,6 +110,12 @@ class TextMeasurer:
         self._warned: set[str] = set()
         # Widths are cached in font units, so one entry serves every type size.
         self._widths: dict[tuple[str, str, str], float] = {}
+        # What `wrap` has worked out, kept here because a measurer lives for one
+        # render: a kind that searches for its width, and a fit that tries it again at
+        # the next factor, wrap the same label hundreds of times. `words` holds a
+        # paragraph's measured words, `blocks` the finished blocks.
+        self.words: dict[Hashable, Any] = {}
+        self.blocks: dict[Hashable, Any] = {}
         self._hits = 0
         self._misses = 0
 

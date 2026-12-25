@@ -88,8 +88,21 @@ MAX_NUMBER: Final = 1e12
 _NOT_XML_CHAR: Final = re.compile("[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
 
+#: The smallest a number other than zero may be. Smaller, and dividing by it overflows.
+MIN_NUMBER: Final = 1e-12
+
+
 def _check_number(value: Any, pointer: str, found: list[Violation]) -> None:
-    """Refuse `NaN`, `Infinity` and `1e400` (which JSON parses to inf), and the absurdly large."""
+    """Refuse `NaN`, `Infinity`, `1e400` (which JSON parses to inf), and the absurd sizes."""
+    if value != 0 and abs(value) < MIN_NUMBER:
+        found.append(
+            Violation(
+                pointer,
+                f"must be 0 or at least {MIN_NUMBER:g} in size. Change the unit, so the "
+                f"numbers are ones a reader would say",
+            )
+        )
+        return
     # Not `math.isfinite`: it raises OverflowError on an int past float range.
     if value != value or abs(value) > MAX_NUMBER:
         found.append(

@@ -222,14 +222,6 @@ def _attempt(
     cot = math.cos(angle) / math.sin(angle)
     overhang = OVERHANG * unit
 
-    try:
-        blocks = [
-            [_block(_words(cause), cap, theme, measurer) for cause in category.causes]
-            for category in document.categories
-        ]
-    except FitError:
-        return None
-
     # Every bone as long as the longest stack of causes, so the fish is
     # symmetric and a category with one cause is still a bone, not a stub.
     def stack(category_blocks: list[TextBlock]) -> float:
@@ -238,6 +230,28 @@ def _attempt(
             + sum(block.height + TEXT_GAP * unit for block in category_blocks)
             + (len(category_blocks) - 1) * CAUSE_GAP * unit
         )
+
+    try:
+        # Balancing a cause narrows it on the lines it has, so what those lines already
+        # rule out is refused before the search for the balance.
+        loose = [
+            [
+                (cause, wrap(_words(cause), cap, measurer, theme=theme, level="body"))
+                for cause in category.causes
+            ]
+            for category in document.categories
+        ]
+        for cause, block in (pair for pairs in loose for pair in pairs):
+            within = wrap(_words(cause), width, measurer, theme=theme, level="body")
+            if len(block.lines) < len(within.lines):
+                return None  # on this few lines it is wider than the canvas
+        if max(stack([block for _, block in pairs]) for pairs in loose) * cot > width:
+            return None  # so tall that a bone alone leans across the canvas
+        blocks = [
+            [_block(_words(cause), cap, theme, measurer) for cause, _ in pairs] for pairs in loose
+        ]
+    except FitError:
+        return None
 
     length = max(stack(category_blocks) for category_blocks in blocks)
     run = length * cot

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shlex
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -47,13 +48,21 @@ class DrawspecDirective(SphinxDirective):
 
     def run(self) -> list[nodes.Node]:
         config = self.env.config
-        theme = self.options.get("theme") or config.drawspec_theme or None
+        named = self.options.get("theme")
+        info = f"theme={shlex.quote(named)}" if named else ""
         items = "items" in self.options or bool(config.drawspec_items)
         where = f"{self.env.doc2path(self.env.docname)}:{self.lineno}"
         source = "\n".join(self.content)
         try:
             inline, standalone = (
-                draw_fence(source, theme=theme, items=items, where=where, profile=profile)
+                draw_fence(
+                    source,
+                    info,
+                    theme=config.drawspec_theme or None,
+                    items=items,
+                    where=where,
+                    profile=profile,
+                )
                 for profile in ("inline", "standalone")
             )
         except FenceError as error:

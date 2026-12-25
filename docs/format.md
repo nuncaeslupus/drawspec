@@ -485,7 +485,8 @@ ignored — a `chart` with `nodes` in it is a mistake worth hearing about.
 
 ## Numbers and text a document may hold
 
-Every number must be finite and no larger than 1e12 in size: `NaN`, `Infinity` and
+Every number must be finite, no larger than 1e12 in size and, unless it is 0, no
+smaller than 1e-12: `NaN`, `Infinity` and
 `1e400` (which JSON reads as infinity) are refused at the field, as is a value too
 large to draw. Every string must be made of characters XML 1.0 can carry, so a
 control character other than tab and newline, or half an emoji (a lone surrogate),
@@ -493,6 +494,9 @@ is refused with the pointer of the string that holds it. No string may be longer
 than 2000 characters: fitting a label costs time per word, so the length is capped
 and refused at the field. Text of a label may say anything else, markup-looking
 words included.
+
+Whatever its kind, a document may nest at most 40 levels deep and hold at most
+20,000 values and 100,000 characters of text in all.
 
 ## The readability budget
 
@@ -512,8 +516,8 @@ largest reference document of its kind, so nothing in the gallery is refused.
 | Kind | At most |
 |---|---|
 | `flow` | 15 `nodes`, 16 `edges`, 6 `loops`, 4 `classes` |
-| `tree` | 15 `nodes`, 4 `classes` |
-| `cycle` | 8 `nodes` |
+| `tree` | 15 `nodes`, 16 `edges`, 4 `classes` |
+| `cycle` | 8 `nodes`, 16 `edges` |
 | `stack` | 10 `items` |
 | `timeline` | 10 `items` |
 | `columns` | 6 `items` |

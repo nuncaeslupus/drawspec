@@ -28,6 +28,29 @@ against it would stop working. Everything below is about the *package*.
   the drawing names one thing.
 - A written id keeps its `data-id` when a derived `<from>-><to>` would take it; the
   derived one takes the next free suffix (`#2`, `#3`, …).
+- A theme that a document or a fence names is, in `drawspec build` and in the MkDocs,
+  Sphinx and pandoc integrations, a bundled one or a `.toml` file in the project (under
+  the working directory) or in the document's folder. `--theme` and a plugin's own
+  `theme` setting still take any path.
+- A `matrix` cell past the last of its `rows` or `columns` is refused; without headings
+  the grid may reach 25 rows and columns.
+- A `tree` or `cycle` may have 16 edges, and not the same edge twice.
+- A number other than 0 must be at least 1e-12 in size, a document may nest 40 levels
+  deep and hold 20,000 values and 100,000 characters of text, and every number in a
+  theme has a range. Each was a crash, a hang or a broken drawing before.
+- The MCP server refuses a drawing that takes more than 10 seconds, the playground one
+  that takes more than 15. `drawspec.deadline.within(seconds)` does the same for any
+  other host; it raises `DeadlineError`.
+
+### Fixed
+
+- A long label no longer takes minutes to lay out in `venn`, `treemap`, `fishbone`,
+  `network`, `mindmap` and others: a 2000-character one takes seconds at most. No
+  drawing changes.
+- A coordinate that is not finite is refused instead of written into the SVG as `inf`.
+- A `chart` or `scatter` whose axis covers almost nothing (1 to 1.0000000000000002) no
+  longer hangs.
+- A fence nested too deeply is reported with its file and line, not as a traceback.
 
 ## [0.7.0] — 2026-12-21
 

@@ -467,7 +467,11 @@ def _sizes(
     text = bold(part.text) if part.role == "emphasis" else part.text
     value = format_value(part.amount, document.unit) if document.values else None
     found: list[tuple[float, float]] = []
-    limit = 1e6
+    natural = _stacked(text, value, 1e6, theme, measurer)
+    if natural is None:
+        return ()
+    # No cell is wider than the canvas, so nothing between it and one line is worth a try.
+    limit = theme.canvas.width
     while limit > 0:
         label = _stacked(text, value, limit, theme, measurer)
         if label is None:
@@ -476,7 +480,8 @@ def _sizes(
         limit = label.words.width * 0.999
         if value is not None and limit < label.value.width:  # type: ignore[union-attr]
             break
-    return tuple(found)
+    # A label too wide for any cell still has a size, or it would count as fitting them all.
+    return tuple(found) or ((natural.width + 2 * inset, natural.height + 2 * inset),)
 
 
 def _sorted(entries: list[_Entry]) -> list[_Entry]:

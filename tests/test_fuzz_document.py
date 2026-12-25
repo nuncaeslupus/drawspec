@@ -15,10 +15,10 @@ from typing import Any
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from mutations import CHANGES, check, mutate, paths
 
-from drawspec.errors import DocumentError, DrawspecError
+from drawspec.errors import DocumentError
 from drawspec.examples import EXAMPLES
-from drawspec.render import render
 from drawspec.schema import parse_document, validate_document
 
 _SETTINGS = settings(max_examples=200, deadline=None)
@@ -41,32 +41,24 @@ _json = st.recursive(
 _KINDS = sorted(EXAMPLES)
 
 
-def _paths(node: Any, prefix: tuple[str | int, ...] = ()) -> list[tuple[str | int, ...]]:
-    found: list[tuple[str | int, ...]] = [prefix] if prefix else []
-    if isinstance(node, dict):
-        for key, value in node.items():
-            found += _paths(value, (*prefix, key))
-    elif isinstance(node, list):
-        for index, value in enumerate(node):
-            found += _paths(value, (*prefix, index))
-    return found
-
-
 @st.composite
 def _mutated(draw: st.DrawFn) -> dict[str, Any]:
     document = copy.deepcopy(dict(EXAMPLES[draw(st.sampled_from(_KINDS))]))
     for _ in range(draw(st.integers(min_value=1, max_value=3))):
-        paths = _paths(document)
-        if not paths:
+        places = paths(document)
+        if not places:
             break
-        path = draw(st.sampled_from(paths))
+        path = draw(st.sampled_from(places))
         parent: Any = document
         for step in path[:-1]:
             parent = parent[step]
         if draw(st.booleans()) and isinstance(parent, dict):
             del parent[path[-1]]
-        else:
-            parent[path[-1]] = draw(_json)
+            continue
+        change = draw(st.sampled_from(CHANGES))
+        mutate(document, path, change, draw(st.integers(0, 2**16)), draw(_json))
+        if change == "nest":
+            break
     return document
 
 
@@ -85,16 +77,10 @@ def test_validate_never_raises_on_an_arbitrary_mapping(value: dict[str, Any]) ->
 
 @_SETTINGS
 @given(_mutated())
-def test_a_mutated_example_is_validated_parsed_and_rendered_or_refused(
+def test_a_mutated_example_is_refused_or_drawn_soon_as_loadable_svg(
     document: dict[str, Any],
 ) -> None:
-    violations = validate_document(document)
-    try:
-        parse_document(document)
-        render(document)
-    except DrawspecError:
-        return
-    assert not violations
+    check(document)
 
 
 @_SETTINGS

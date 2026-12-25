@@ -21,7 +21,7 @@ from drawspec.errors import DocumentError, DrawspecError
 from drawspec.export import DARK_INK
 from drawspec.render import pinned, render_document
 from drawspec.schema import load_document
-from drawspec.theme import load_theme
+from drawspec.theme import confined_theme, load_theme
 
 __all__ = ["SUFFIX", "Outcome", "build", "documents", "drawings"]
 
@@ -60,7 +60,8 @@ def drawings(document: Path, theme: str | None = None, *, dark: bool = False) ->
     if not document.name.endswith(SUFFIX) or not stem:
         raise DocumentError(f"{document}: a built document is named <name>{SUFFIX}", ())
     parsed = pinned(load_document(document))
-    resolved = load_theme(theme if theme is not None else (parsed.theme or None))
+    named = theme if theme is not None else confined_theme(parsed.theme, document.parent)
+    resolved = load_theme(named)
     # Appended, not with_suffix: flow.v1 and flow.v2 must not both become flow.svg.
     out = {document.with_name(f"{stem}.svg"): render_document(parsed, resolved, "standalone")}
     if dark:
@@ -85,7 +86,7 @@ def build(
     for document in documents(paths):
         try:
             files = drawings(document, theme, dark=dark)
-        except (DrawspecError, OSError) as error:
+        except (DrawspecError, OSError, RecursionError) as error:
             outcomes.append(Outcome(document, error=str(error)))
             continue
         changed = tuple(

@@ -25,6 +25,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from typing import Final
 
+from drawspec.deadline import check
 from drawspec.errors import FitError
 from drawspec.text.measure import TextMeasurer
 from drawspec.theme import Theme
@@ -184,6 +185,8 @@ class _Word:
     text: str
     width: float
     glued: bool = False  # written against the word before it, as `**now**.` is
+    joined: float = 0.0
+    """What this word adds to a line it is not first on: itself, the space, the kerning."""
 
 
 def wrap(
@@ -228,6 +231,26 @@ def wrap(
     if max_width <= 0:
         raise ValueError(f"max_width must be positive, got {max_width!r}")
     size = theme.scale[level]
+    key = (text, max_width, size, theme.font.default, theme.box, lead, boxed, italic)
+    block = measurer.blocks.get(key)
+    if block is None:
+        check()
+        block = _wrapped(text, max_width, measurer, theme, size, lead, boxed, italic)
+        measurer.blocks[key] = block
+    return block
+
+
+def _wrapped(
+    text: str,
+    max_width: float,
+    measurer: TextMeasurer,
+    theme: Theme,
+    size: float,
+    lead: bool | None,
+    boxed: bool,
+    italic: bool,
+) -> TextBlock:
+    """`wrap`, worked out rather than remembered."""
     advance = theme.box.line_height * size
     default_font = theme.font.default
 
@@ -283,33 +306,51 @@ def _wrap_paragraph(
     bold: bool = False,
     italic: bool = False,
 ) -> list[Line]:
-    words = _words(paragraph, measurer, size, default_font, bold=bold, italic=italic)
+    key = (paragraph, size, default_font, bold, italic)
+    words = measurer.words.get(key)
+    if words is None:
+        words = _words(paragraph, measurer, size, default_font, bold=bold, italic=italic)
+        measurer.words[key] = words
     if not words:
         return [Line(spans=(Span("", font=default_font),), width=0.0)]
 
     lines: list[Line] = []
     current: list[_Word] = []
+    # The line's width is carried along rather than measured again for every word: a
+    # line re-measured whole each time makes a long label cost the square of its length.
+    running = 0.0
 
     for word in words:
-        candidate = [*current, word]
-        if current and _width(candidate, measurer, size) > max_width:
+        grown = running + word.joined if current else word.width
+        over = grown > max_width
+        if current and abs(grown - max_width) <= _CLOSE:
+            over = _width([*current, word], measurer, size) > max_width
+        if current and over:
             lines.append(_line(current, measurer, size))
-            current = [word]
+            current, running = [word], word.width
         else:
-            current = candidate
+            current.append(word)
+            running = grown
+            if len(current) > 1:
+                continue  # just checked, and it fits
         # A single word that does not fit on a line of its own has to be split,
         # or reported. Either way it never stays as it is.
-        while _width(current, measurer, size) > max_width:
-            head, tail = _split(current[-1], max_width, measurer, size, len(current) > 1)
+        while running > max_width:
+            head, tail = _split(current[-1], max_width, measurer, size)
             if head is None:
-                lines.append(_line(current[:-1], measurer, size)) if len(current) > 1 else None
                 raise _fit_error(current[-1], max_width, measurer, size)
-            lines.append(_line([*current[:-1], head], measurer, size))
-            current = [tail]
+            lines.append(_line([head], measurer, size))
+            current, running = [tail], tail.width
 
     if current:
         lines.append(_line(current, measurer, size))
     return [line for line in lines if line.spans]
+
+
+#: How close a carried width may come to the limit before the line is measured whole.
+#: Adding word by word rounds differently from measuring the finished line, and the
+#: finished line is the one that has to fit.
+_CLOSE: Final = 1e-6
 
 
 def _words(
@@ -333,31 +374,49 @@ def _words(
     for original in parse_spans(paragraph, font=default_font, italic=italic):
         span = replace(original, weight="bold") if bold else original
         for index, piece in enumerate(span.text.split()):
-            words.append(
-                _Word(
-                    span=span,
-                    text=piece,
-                    width=measurer.measure(piece, span.font, size, span.weight).width,
-                    glued=index == 0 and open_end and not span.text[:1].isspace(),
-                )
-            )
+            width = measurer.measure(piece, span.font, size, span.weight).width
+            glued = index == 0 and open_end and not span.text[:1].isspace()
+            word = _Word(span=span, text=piece, width=width, glued=glued)
+            if words:
+                word = replace(word, joined=width + _joint(words[-1], word, measurer, size))
+            words.append(word)
         if span.text:
             open_end = not span.text[-1].isspace()
     return words
+
+
+def _joint(before: _Word, word: _Word, measurer: TextMeasurer, size: float) -> float:
+    """What setting `word` after `before` costs besides the word: the space and the kerning.
+
+    Measured on the two characters that meet, since kerning is between neighbours.
+    Words of one span are drawn as one run and kern across the space; a span boundary
+    is a font change, and nothing kerns across that.
+    """
+    space = "" if word.glued else " "
+    first = word.text[0]
+
+    def width(text: str) -> float:
+        return measurer.measure(text, word.span.font, size, word.span.weight).width
+
+    if before.span != word.span:
+        return width(space + first) - width(first)
+    last = before.text[-1]
+    return width(last + space + first) - width(last) - width(first)
 
 
 def _line(words: list[_Word], measurer: TextMeasurer, size: float) -> Line:
     """Join words into a line, merging neighbours that share a span."""
     if not words:
         return Line(spans=(), width=0.0)
-    spans: list[Span] = []
-    for index, word in enumerate(words):
-        text = (" " if index and not word.glued else "") + word.text
-        if spans and words[index - 1].span == word.span:
-            spans[-1] = spans[-1].with_text(spans[-1].text + text)
+    runs: list[tuple[Span, list[str]]] = [(words[0].span, [words[0].text])]
+    for word in words[1:]:
+        text = word.text if word.glued else f" {word.text}"
+        if runs[-1][0] == word.span:
+            runs[-1][1].append(text)
         else:
-            spans.append(word.span.with_text(text.lstrip() if not spans else text))
-    return Line(spans=tuple(spans), width=_measure_spans(tuple(spans), measurer, size))
+            runs.append((word.span, [text]))
+    spans = tuple(span.with_text("".join(pieces)) for span, pieces in runs)
+    return Line(spans=spans, width=_measure_spans(spans, measurer, size))
 
 
 def _measure_spans(spans: tuple[Span, ...], measurer: TextMeasurer, size: float) -> float:
@@ -374,18 +433,14 @@ def _width(words: list[_Word], measurer: TextMeasurer, size: float) -> float:
 
 
 def _split(
-    word: _Word, max_width: float, measurer: TextMeasurer, size: float, has_company: bool
+    word: _Word, max_width: float, measurer: TextMeasurer, size: float
 ) -> tuple[_Word | None, _Word]:
     """Split `word` at the last break opportunity that fits, or report failure.
 
     Returns `(None, word)` when there is no split that helps, which is the
-    caller's cue to raise. A word that shares its line with others is not split
-    at all — it goes to the next line first, and is only split if it still does
-    not fit there.
+    caller's cue to raise. Only a word alone on its line comes here: one that
+    shares its line goes to the next line first.
     """
-    if has_company:
-        return None, word
-
     for position in range(len(word.text) - 1, 0, -1):
         if word.text[position - 1] not in BREAK_AFTER:
             continue

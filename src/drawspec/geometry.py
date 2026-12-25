@@ -36,6 +36,7 @@ from dataclasses import dataclass, field, replace
 from math import sqrt
 from typing import Final
 
+from drawspec.deadline import check
 from drawspec.errors import FitError
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
@@ -698,6 +699,7 @@ def fit[T](theme: Theme, attempt: Callable[[Theme], T]) -> Fitted[T]:
 
     last: FitError | None = None
     for factor in factors:
+        check()
         scaled = theme.with_scale(factor)
         # Generous boxes first, then plain ones, and only then a smaller type.
         # `[box] widen_steps` buys a box width past the aspect floor while width

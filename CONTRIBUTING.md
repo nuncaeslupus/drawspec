@@ -161,7 +161,8 @@ The workflow's environment is `pypi`.
 - `ruff` runs the bandit security rules (`S`); a `# noqa: S###` needs a reason beside it.
 - `mypy` is strict (`make lint`), and CI runs it on `src`, `tests` and `tools`.
 - `tests/test_fuzz_document.py` fuzzes the document loader and validator with
-  `hypothesis`; it must either build a model or raise `DocumentError`.
+  `hypothesis`; it must either build a model or raise `DocumentError`. The changes it
+  makes to a document are in `fuzz/mutations.py`, which the `atheris` harness shares.
 - GitGuardian scans every push for committed secrets, and Dependabot keeps
   dependencies and workflow actions current.
 - OpenSSF Scorecard runs on a schedule and grades the repository's practices.

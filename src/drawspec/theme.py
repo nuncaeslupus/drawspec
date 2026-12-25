@@ -213,15 +213,29 @@ def _dash(value: object, where: str) -> str:
             raise ThemeError(f"{where}: dash pattern {value!r} is not a list of numbers") from None
         if length <= 0:
             raise ThemeError(f"{where}: dash pattern {value!r} has a non-positive length")
+        if not 0.01 <= length <= 1000:
+            raise ThemeError(f"{where}: dash pattern {value!r} has a length nobody could see")
     return " ".join(parts)
 
 
-def _number(value: object, where: str, *, positive: bool = True) -> float:
+def _number(
+    value: object,
+    where: str,
+    *,
+    positive: bool = True,
+    low: float = 1e-3,
+    high: float = 1000.0,
+) -> float:
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise ThemeError(f"{where}: expected a number, got {value!r}")
     number = float(value)
     if positive and number <= 0:
         raise ThemeError(f"{where}: expected a positive number, got {number}")
+    if number != 0 and not low <= abs(number) <= high:
+        raise ThemeError(
+            f"{where}: expected a size from {low:g} to {high:g}, got {number:g}. Past that "
+            f"nothing can be laid out."
+        )
     return number
 
 
@@ -467,11 +481,13 @@ class Canvas:
                 "itself is a blank sheet. Name a colour, or 'none' for no ground."
             )
         return cls(
-            width=_number(mapping.get("width", 640.0), "[canvas] width"),
+            width=_number(mapping.get("width", 640.0), "[canvas] width", low=10, high=20_000),
             width_mode=_choice(
                 mapping.get("width_mode", "fixed"), WIDTH_MODES, "[canvas] width_mode"
             ),
-            margin=_margin(mapping, _number(mapping.get("width", 640.0), "[canvas] width")),
+            margin=_margin(
+                mapping, _number(mapping.get("width", 640.0), "[canvas] width", low=10, high=20_000)
+            ),
             min_legible_size=_number(
                 mapping.get("min_legible_size", 9.0), "[canvas] min_legible_size"
             ),
@@ -594,7 +610,12 @@ class TypeScale:
         defaults = cls()
         return cls(
             **{
-                level: _number(mapping.get(level, getattr(defaults, level)), f"[scale] {level}")
+                level: _number(
+                    mapping.get(level, getattr(defaults, level)),
+                    f"[scale] {level}",
+                    low=1,
+                    high=200,
+                )
                 for level in TYPE_LEVELS
             }
         )
@@ -621,8 +642,8 @@ class FitBand:
     def from_mapping(cls, mapping: Mapping[str, Any]) -> FitBand:
         _reject_unknown(mapping, ("scale_min", "scale_max"), "[fit]")
         band = cls(
-            scale_min=_number(mapping.get("scale_min", 0.85), "[fit] scale_min"),
-            scale_max=_number(mapping.get("scale_max", 1.0), "[fit] scale_max"),
+            scale_min=_number(mapping.get("scale_min", 0.85), "[fit] scale_min", low=0.1, high=4),
+            scale_max=_number(mapping.get("scale_max", 1.0), "[fit] scale_max", low=0.1, high=4),
         )
         if band.scale_min > band.scale_max:
             raise ThemeError(
@@ -751,14 +772,17 @@ class BoxStyle:
                     f"[top, right, bottom, left], got {values!r}"
                 )
             top, right, bottom, left = (
-                _number(value, f"[box] padding[{index}]", positive=False)
+                _number(value, f"[box] padding[{index}]", positive=False, high=200)
                 for index, value in enumerate(values)
             )
             padding = Padding(top=top, right=right, bottom=bottom, left=left)
         return cls(
             padding=padding,
             line_height=_number(
-                mapping.get("line_height", defaults.line_height), "[box] line_height"
+                mapping.get("line_height", defaults.line_height),
+                "[box] line_height",
+                low=0.5,
+                high=5,
             ),
             corner_radius=_number(
                 mapping.get("corner_radius", defaults.corner_radius),
@@ -835,6 +859,7 @@ class EdgeStyle:
                     # are a house style, if an unfortunate one. A stroke width or
                     # a head length of zero is not a style, it is an absence.
                     positive=key != "clearance",
+                    low=0.05,
                 )
                 for key in keys
             }
@@ -1609,7 +1634,7 @@ class MindmapStyle:
                 f"[mindmap] taper: expected {MINDMAP_LEVELS} widths, one per level below the "
                 f"centre, got {raw!r}"
             )
-        taper = tuple(_number(value, "[mindmap] taper") for value in raw)
+        taper = tuple(_number(value, "[mindmap] taper", high=20) for value in raw)
         if any(later > earlier for earlier, later in pairwise(taper)):
             raise ThemeError(
                 f"[mindmap] taper: {list(taper)!r} thickens outwards; a map thins from its "
@@ -1671,7 +1696,7 @@ class SunburstStyle:
                 f"[sunburst] weights: expected {SUNBURST_WEIGHTS} shares of the radius — a "
                 f"first-ring divider, a ring boundary, a deep division — got {raw!r}"
             )
-        weights = tuple(_number(value, "[sunburst] weights") for value in raw)
+        weights = tuple(_number(value, "[sunburst] weights", high=0.2) for value in raw)
         if any(not weight < float("inf") for weight in weights):
             raise ThemeError(
                 f"[sunburst] weights: expected finite shares of the radius, got {list(weights)!r}"
@@ -2525,7 +2550,10 @@ class NodeRole:
             ),
             dash=_dash(mapping.get("dash", base.dash), f"{where} dash"),
             stroke_width=_number(
-                mapping.get("stroke_width", base.stroke_width), f"{where} stroke_width"
+                mapping.get("stroke_width", base.stroke_width),
+                f"{where} stroke_width",
+                low=0.05,
+                high=50,
             ),
         )
 
@@ -2592,7 +2620,10 @@ class EdgeRole:
             stroke=_colour(mapping.get("stroke", base.stroke), f"{where} stroke"),
             dash=_dash(mapping.get("dash", base.dash), f"{where} dash"),
             stroke_width=_number(
-                mapping.get("stroke_width", base.stroke_width), f"{where} stroke_width"
+                mapping.get("stroke_width", base.stroke_width),
+                f"{where} stroke_width",
+                low=0.05,
+                high=50,
             ),
             routing=_choice(
                 mapping.get("routing", base.routing), EDGE_ROUTINGS, f"{where} routing"
@@ -3034,6 +3065,37 @@ def _resolve(source: str | Path) -> Path:
     return Path(source).expanduser()
 
 
+def confined_theme(name: str | None, beside: Path | None = None) -> str | None:
+    """A theme a document or a fence names, if a build may load it on its word.
+
+    A build draws documents its owner may not have written, so
+    a theme they name is a bundled one or a `.toml` file under the working directory or in
+    the document's own folder (`beside`), links followed. Anything else is refused in the
+    same words whether or not it exists. A path the owner gives does not come through here.
+    """
+    if not name:
+        return None
+    path = _resolve(name)
+    if path.parent == _THEMES_DIR:
+        return name
+    roots = [Path.cwd().resolve(), *([beside.resolve()] if beside is not None else [])]
+    try:
+        real = path.resolve()
+        allowed = (
+            real.suffix == ".toml"
+            and real.is_file()
+            and any(real.is_relative_to(root) for root in roots)
+        )
+    except (OSError, ValueError, RuntimeError):
+        allowed = False
+    if not allowed:
+        raise ThemeError(
+            f"theme {name[:60]!r} is not available here. A document may name a bundled theme or "
+            f"a .toml file in this project; to use any other, pass it to the build itself."
+        )
+    return str(real)
+
+
 def load_theme(source: Theme | str | Path | Mapping[str, Any] | None = None) -> Theme:
     """Load a theme, merged over the bundled default and validated.
 
@@ -3110,6 +3172,7 @@ __all__ = [
     "Theme",
     "TitleStyle",
     "TypeScale",
+    "confined_theme",
     "contrast",
     "hand_drawn",
     "load_theme",
