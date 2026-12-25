@@ -1,4 +1,4 @@
-config-acknowledged = "5.69.2"
+config-acknowledged = "5.73.0"
 # claude-arsenal host configuration.
 #
 # This file is yours. Upstream never rewrites it, so anything set here survives
@@ -46,6 +46,8 @@ review-bots = ["coderabbitai[bot]"]
 setup-interview = "2026-11-22"
 
 branch-protection = "off"
+
+merge-gate = true
 
 [models]
 orchestrator = ""
