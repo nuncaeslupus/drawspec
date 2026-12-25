@@ -8,5 +8,5 @@ authors:
 repository-code: "https://github.com/nuncaeslupus/drawspec"
 url: "https://nuncaeslupus.github.io/drawspec/"
 license: MIT
-version: 0.6.0
-date-released: "2026-12-18"
+version: 0.8.0
+date-released: "2026-12-25"
