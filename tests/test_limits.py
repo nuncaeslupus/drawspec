@@ -199,7 +199,7 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return root
 
 
-OUTSIDE = ["../outside.toml", "../missing.toml", "link.toml", "/etc/hostname", "~/x.toml"]
+OUTSIDE = ["../outside.toml", "../missing.toml", "link.toml", "/etc/hostname", "~nobody-here/x.toml"]
 
 
 def _built(project: Path, theme: str) -> str:

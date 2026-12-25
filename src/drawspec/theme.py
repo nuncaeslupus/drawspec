@@ -3068,18 +3068,18 @@ def _resolve(source: str | Path) -> Path:
 def confined_theme(name: str | None, beside: Path | None = None) -> str | None:
     """A theme a document or a fence names, if a build may load it on its word.
 
-    A build draws documents its owner may not have written, so
-    a theme they name is a bundled one or a `.toml` file under the working directory or in
-    the document's own folder (`beside`), links followed. Anything else is refused in the
-    same words whether or not it exists. A path the owner gives does not come through here.
+    A build draws documents its owner may not have written, so a theme they name is a
+    bundled one or a `.toml` file under the working directory or in the document's own folder
+    (`beside`), links followed. Anything else is refused in the same words whether or not it
+    exists. A path the owner gives does not come through here.
     """
     if not name:
         return None
-    path = _resolve(name)
-    if path.parent == _THEMES_DIR:
-        return name
     roots = [Path.cwd().resolve(), *([beside.resolve()] if beside is not None else [])]
     try:
+        path = _resolve(name)
+        if path.parent == _THEMES_DIR:
+            return name
         real = path.resolve()
         allowed = (
             real.suffix == ".toml"
