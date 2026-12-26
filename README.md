@@ -2,6 +2,12 @@
 
 <!-- mcp-name: io.github.nuncaeslupus/drawspec -->
 
+**Diagrams from a JSON description — no coordinates, so nothing to misplace.**
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/main/docs/hero.png" width="100%" alt="drawspec: a blueprint sheet with the wordmark, a JSON flow spec and the flow chart drawspec renders from it, with large faint venn and pie drawings behind the wordmark, a mind map and a project file tree drawn by drawspec, and beside them a small sequence diagram as drawspec's text output, once in box drawing and once in ASCII">
+</p>
+
 [![CI](https://github.com/nuncaeslupus/drawspec/actions/workflows/ci.yml/badge.svg)](https://github.com/nuncaeslupus/drawspec/actions/workflows/ci.yml)
 [![Mutation score](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/nuncaeslupus/drawspec/badges/mutation.json)](https://github.com/nuncaeslupus/drawspec/actions/workflows/mutation.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nuncaeslupus/drawspec/badge)](https://scorecard.dev/viewer/?uri=github.com/nuncaeslupus/drawspec)
@@ -16,16 +22,11 @@
 [![Built with claude-arsenal](https://img.shields.io/badge/built%20with-claude--arsenal-d97756)](https://github.com/nuncaeslupus/claude-arsenal)
 <!-- /claude-arsenal:attribution -->
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/main/docs/hero.png" width="100%" alt="drawspec: a blueprint sheet with the wordmark, a JSON flow spec and the flow chart drawspec renders from it, with large faint venn and pie drawings behind the wordmark, a mind map and a project file tree drawn by drawspec, and beside them a small sequence diagram as drawspec's text output, once in box drawing and once in ASCII">
-</p>
+<p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/demo/demo.gif" alt="Promo video: without drawspec, an AI's boxes overlap and its arrows miss; with drawspec, the agent answers a prompt with a JSON specification that has no coordinates, and drawspec draws it correctly, in several themes and 50 kinds of diagram" width="820"></p>
 
-**Diagrams from a JSON description — no coordinates, so nothing to misplace.**
 You say what the diagram *means*: the boxes, the arrows, the labels, and a role
 for each. drawspec decides every position, size, route and colour, and draws a
 clean SVG, PNG or plain-text diagram.
-
-<p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/demo/demo.gif" alt="Promo video: without drawspec, an AI's boxes overlap and its arrows miss; with drawspec, the agent answers a prompt with a JSON specification that has no coordinates, and drawspec draws it correctly, in several themes and 50 kinds of diagram" width="820"></p>
 
 It is built for language models first. An LLM that writes SVG by hand gets the
 content right and the placement wrong — arrows that miss their boxes, text that
