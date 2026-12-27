@@ -15,6 +15,9 @@ refused at its pointer, with the reason.
 from __future__ import annotations
 
 import json
+import re
+from html import unescape
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -155,7 +158,7 @@ def test_an_arrow_comes_into_each_input_and_leaves_each_output() -> None:
 def test_lines_end_on_the_circles() -> None:
     neurons, links, _, _, _ = neurons_drawing(parse_document(network(2, 2)), THEME, MEASURER)
     radius = neurons[0].r
-    for start, end in links:
+    for _, _, start, end in links:
         assert (
             min(
                 abs(((start[0] - n.cx) ** 2 + (start[1] - n.cy) ** 2) ** 0.5 - radius)
@@ -516,3 +519,81 @@ def test_branches_are_refused_in_neurons() -> None:
     document = network(2, 1)
     document["layers"][0]["branches"] = [{"layers": [{"text": "a"}]}, {"layers": [{"text": "b"}]}]
     assert pointers(document) == ["/layers/0/branches"]
+
+
+# -- pieces -------------------------------------------------------------------
+
+
+def _groups(svg: str) -> list[str]:
+    return [unescape(name) for name in re.findall(r'<g data-id="([^"]*)"', svg)]
+
+
+def _found(svg: str) -> set[str]:
+    return set(re.findall(r'data-ds-item="([^"]*)"', svg))
+
+
+def test_each_layer_and_each_gap_of_neurons_is_one_group() -> None:
+    document = network(3, 9, 2)
+    document["layers"][1]["id"] = "hidden"
+    svg = render(document)
+    assert _groups(svg) == [
+        "/layers/0->hidden",
+        "hidden->/layers/2",
+        "/layers/0",
+        "hidden",
+        "/layers/2",
+    ]
+    hidden = re.search(r'<g data-id="hidden">(.*?)</g>', svg)
+    assert hidden is not None
+    # Five neurons and three dots, and the count under them.
+    assert hidden.group(1).count("<ellipse") == 5 + 3
+    assert "9 neurons" in hidden.group(1)
+
+
+def test_neurons_and_their_lines_are_tagged() -> None:
+    document = network(2, 1)
+    document["layers"][0]["bias"] = True
+    svg = render(document, items=True)
+    assert _found(svg) >= {"neuron:0.0", "neuron:0.1", "neuron:0.bias", "neuron:1.0"}
+    assert {key for key in _found(svg) if key.startswith("link:")} == {
+        "link:0.0-1.0",
+        "link:0.1-1.0",
+        "link:0.bias-1.0",
+    }
+    ends = "[&quot;neuron:0.1&quot;, &quot;neuron:1.0&quot;]"
+    assert f'data-ds-item="link:0.1-1.0" data-ds-with="{ends}"' in svg
+
+
+def test_blocks_group_layers_arrows_and_skips() -> None:
+    document = reference("neuralnet-residual-block")
+    groups = _groups(render(document))
+    names = [layer.get("id") or f"/layers/{i}" for i, layer in enumerate(document["layers"])]
+    assert [name for name in dict.fromkeys(groups) if "->" not in name] == names
+    assert set(groups) - set(names) == {
+        *(f"{a}->{b}" for a, b in pairwise(names)),
+        *(f"{skip['from']}->{skip['to']}" for skip in document["skips"]),
+    }
+
+
+def test_a_set_of_branches_is_one_layer_in_its_place() -> None:
+    svg = render(reference("neuralnet-inception"), items=True)
+    layers = [name for name in _groups(svg) if "->" not in name]
+    assert layers == ["/layers/0", "/layers/1", "/layers/2"]
+    assert {"layer:1.0.0", "layer:1.1.0", "layer:1.1.1"} <= _found(svg)
+
+
+def test_a_written_id_that_reads_as_a_pointer_keeps_its_name() -> None:
+    document = network(2, 2)
+    document["layers"][1]["id"] = "/layers/0"
+    groups = _groups(render(document))
+    assert groups[-2:] == ["/layers/0#2", "/layers/0"]
+
+
+@pytest.mark.parametrize("path", REFERENCES, ids=lambda path: path.stem)
+def test_only_frames_and_the_key_carry_no_item(path: Path) -> None:
+    document = parse_document(json.loads(path.read_text(encoding="utf-8")))
+    scene = neuralnet_scene(document, THEME, MEASURER)
+    loose = [piece for piece in scene.primitives if piece.item is None]
+    marks = {piece.text for piece in loose if isinstance(piece, TextRun)}
+    assert all(piece.role != "flow" and piece.role != "link" for piece in loose)
+    assert not marks & {layer.text for layer in document.neural_layers}

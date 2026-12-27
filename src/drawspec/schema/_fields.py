@@ -2618,7 +2618,8 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             "string",
             description=(
                 "A handle for this layer, unique in the document, that a `blocks` network's "
-                "`skips` and `repeats` name: `conv1`, `add`. Needed only by a layer they name."
+                "`skips` and `repeats` name: `conv1`, `add`. Needed only by a layer they name. "
+                "It is also the layer's `data-id` in the SVG, `/layers/<n>` when left out."
             ),
         ),
         FieldSpec(

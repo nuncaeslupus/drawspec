@@ -1249,7 +1249,7 @@ name, so a misspelt key is an error at the point it was written.
 
 | Field | Type | Required | What it is |
 |---|---|---|---|
-| `id` | string | no | A handle for this layer, unique in the document, that a `blocks` network's `skips` and `repeats` name: `conv1`, `add`. Needed only by a layer they name. |
+| `id` | string | no | A handle for this layer, unique in the document, that a `blocks` network's `skips` and `repeats` name: `conv1`, `add`. Needed only by a layer they name. It is also the layer's `data-id` in the SVG, `/layers/<n>` when left out. |
 | `text` | string | no | The layer's name. In `neurons`, written under its column: `Input layer`, `Hidden 1`; may be left out. In `blocks`, required, and written in its box: `Conv 5x5, 6`, `Multi-head attention`. |
 | `size` | integer, greater than 0 | no | `neurons` only, and required there: how many neurons the layer holds. Up to 8 are drawn whole; a larger layer is drawn as its first three, a column of dots and its last two, with its size under it. |
 | `labels` | array of string | no | `neurons` only: a name inside each neuron, top to bottom — `x₁`, `x₂` — one per neuron, at most 4 characters each. Only on a layer drawn whole. |

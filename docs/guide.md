@@ -404,7 +404,9 @@ Whatever the switch, every element drawn for a named item sits in a
 list entry's `id` (or its `name`, for a `railroad` rule). When two would share a group
 id, the later ones take `#2`, `#3`, … in drawing order. A `barmodel` part's group sits
 inside its bar's, so `[data-id="<bar>"]` selects the whole bar.
-Items known only by position (`stage:0`, `/branches/1`) get none. A tool that reveals
+Items known only by position (`stage:0`, `/branches/1`) get none, but for a `neuralnet`
+layer: without an `id` its group is its pointer, `/layers/0`, so a network can always be
+revealed layer by layer. A tool that reveals
 a diagram part by part selects `[data-id="…"]`; an item drawn in two stretches, an
 edge's label over the nodes, has a group for each, so select them all.
 
@@ -458,7 +460,13 @@ a `gantt` `group:<id>` its tasks (`task:<id>`) and an `edge:<index>` its two tas
 `files` `entry:<path>` the folders above it (the root's own row is `entry:`); a `chart`
 `point:<series>.<index>` (a bar, or a line's marker) its `series:<index>` (a line or an
 area). `quadrant` and `scatter` tag each `position:<index>`, and `curve` each
-`curve:<index>` and `span:<index>`.
+`curve:<index>` and `span:<index>`. A `neuralnet` tags each `layer:<index>` (its name, its
+dots, its box), the neurons or a branch's boxes inside it (`neuron:<layer>.<index>`,
+`neuron:<layer>.bias`, `layer:<layer>.<branch>.<index>`) with their layer, each line between
+two neurons (`link:<from>-<to>`) with those two, and, in `blocks`, each arrow to the next
+layer (`edge:<index>`) and each `skip:<index>` with its two layers; a repeated block's frame
+carries nothing. A layer's group holds its neurons, and the lines from one layer to the next
+share one group, `<from>-><to>`.
 
 Axes, ticks, headers and captions carry nothing.
 

@@ -11,7 +11,8 @@
 
 17 of 48 kinds write `data-ds-item` tags (`--items`), so `interact.js` lights an item and
 its neighbours on hover, and the playground steps `sequence`, `gitgraph` and `cycle`.
-The other 30 draw as static pictures; `neuralnet` stays static by the owner's decision.
+The other 30 draw as static pictures; `neuralnet` stays static by the owner's decision
+(changed 2026-12-27: it is tagged too, so reelspec can reveal its layers; guide, "Highlighting items").
 The owner wants each kind's item agreed before anything is built (2026-12-05).
 
 Separately, the ROLES spec deferred collapsing a `decision`'s branches: hiding a branch in
