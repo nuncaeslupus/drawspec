@@ -376,6 +376,10 @@ def test_an_unknown_piece_is_refused_with_the_nearest() -> None:
         (house(layout=["living kitchen", "bed hall bath attic"]), "/layout/1"),
         (house(layout=["living kitchen", "bed hall"]), "/rooms/4/id"),
         (house(layout=["living"] * 9), "/layout/8"),
+        (house(layout=["(" * 500]), "/layout/0"),
+        (house(layout=["living " * 60]), "/layout/0"),
+        (house(area=1e-3), "/area"),
+        (house(across=1e6), "/rooms/0/area"),
         (with_room(0, id="living room"), "/rooms/0/id"),
         (with_room(0, id="outside"), "/rooms/0/id"),
         (with_room(1, id="living"), "/rooms/1/id"),
@@ -473,3 +477,14 @@ def test_a_sketch_and_a_height_draw_too() -> None:
     assert render(house(sketch={"seed": 1})).startswith("<svg")
     drawing = drawn(house(height=200))
     assert drawing.scene.height <= 203
+
+
+def test_two_outdoor_spaces_can_be_one_with_no_edge_between() -> None:
+    document = house(layout=["living kitchen", "bed hall bath", "terrace garden"])
+    document["rooms"] += [
+        {"id": "terrace", "type": "outdoor", "area": 12},
+        {"id": "garden", "type": "outdoor", "area": 12},
+    ]
+    fenced = plan_of(document)
+    document["doors"] = [{"from": "terrace", "to": "garden", "type": "open"}]
+    assert len(plan_of(document).edges) == len(fenced.edges) - 1

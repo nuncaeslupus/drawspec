@@ -25,6 +25,8 @@ from functools import lru_cache
 from itertools import pairwise
 from typing import Final
 
+from drawspec import deadline
+
 #: The four sides of a room, as they lie on the page.
 SIDES: Final = ("top", "right", "bottom", "left")
 OPPOSITE: Final = {"top": "bottom", "bottom": "top", "left": "right", "right": "left"}
@@ -65,6 +67,11 @@ WINDOW_MOST: Final = 2.4
 WINDOW_LEAST: Final = 0.4
 
 FEET: Final = 0.3048
+
+#: The most places in a layout, a room of several parts counting each, and how deep
+#: its parentheses may go. A house of sixteen rooms uses a fraction of either.
+PLACES_MOST: Final = 48
+NESTED_MOST: Final = 8
 
 EPSILON: Final = 1e-6
 
@@ -340,7 +347,13 @@ def _row(tokens: list[tuple[str, str]], index: int, row: str) -> Slot | Split:
             raise FloorError(where, f"{row!r} has a place with no room in it.")
         return parts[0] if len(parts) == 1 else Split(across=True, parts=tuple(parts))
 
+    depth = 0
+
     def stack() -> Slot | Split:
+        nonlocal depth
+        depth += 1
+        if depth > NESTED_MOST:
+            raise FloorError(where, f"parentheses go at most {NESTED_MOST} deep.")
         lines = [line(nested=True)]
         while rest and rest[-1][0] == "/":
             rest.pop()
@@ -348,6 +361,7 @@ def _row(tokens: list[tuple[str, str]], index: int, row: str) -> Slot | Split:
         if not rest:
             raise FloorError(where, f"{row!r} opens a parenthesis and does not close it.")
         rest.pop()
+        depth -= 1
         return lines[0] if len(lines) == 1 else Split(across=False, parts=tuple(lines))
 
     return line(nested=False)
@@ -402,7 +416,7 @@ def _narrowness(cells: Iterable[Cell]) -> float:
     cost = 0.0
     for cell in cells:
         left, top, right, bottom = cell.box
-        wide, deep = right - left, bottom - top
+        wide, deep = max(right - left, EPSILON), max(bottom - top, EPSILON)
         cost += max(0.0, max(wide / deep, deep / wide) - 1.5) + 4 * max(0.0, 1.3 - min(wide, deep))
     return cost
 
@@ -711,6 +725,11 @@ def work_out(
     """
     tree = parse_layout(layout)
     places = slots(tree)
+    if len(places) > PLACES_MOST:
+        raise FloorError(
+            f"/layout/{places[PLACES_MOST].row}",
+            f"the layout has {len(places)} places, and at most {PLACES_MOST} are drawn.",
+        )
     named = {room.id: room for room in rooms}
     length = FEET if units == "ft" else 1.0
     counted = sum(room.area for room in rooms if room.type == "room")
@@ -735,6 +754,12 @@ def work_out(
         for slot in places
     }
     whole = sum(sizes[slot] for slot in places)
+    if whole < ROOM_LEAST**2:
+        raise FloorError(
+            "/area" if total else "/rooms/0/area",
+            "the whole house comes out smaller than a cupboard. An `area` is in square metres, "
+            "or in square feet with `units` `ft`.",
+        )
 
     def tiled(wide: float) -> list[Cell]:
         return _solve(tree, (0.0, 0.0, wide, whole / wide), sizes, ([], []))
@@ -783,7 +808,11 @@ def work_out(
         inside = (kinds.get(run.one) == "room", kinds.get(run.two) == "room")
         if any(inside):
             walls.append(replace(run, one="in" if inside[0] else "", two="in" if inside[1] else ""))
-        elif "outdoor" in (kinds.get(run.one), kinds.get(run.two)):
+        elif "outdoor" in (kinds.get(run.one), kinds.get(run.two)) and not any(
+            hole.type == "open"
+            and (hole.across, hole.at, hole.start) == (run.across, run.at, run.start)
+            for hole in openings.placed
+        ):
             edges.append(replace(run, one="", two=""))
     return Plan(
         width=width,
@@ -825,9 +854,9 @@ def _in_one_piece(cells: Sequence[Cell]) -> bool:
 # Furniture
 # --------------------------------------------------------------------------
 
-#: How many partial arrangements are kept as each piece is added. A house's rooms
-#: hold a handful of pieces, and past this many the best one does not change.
-_KEPT: Final = 48
+#: How many partial arrangements are kept as each piece is added, shared among the
+#: pieces: a room with a few is searched widely, and one with eight takes no longer.
+_KEPT: Final = 160
 
 
 @dataclass(frozen=True)
@@ -946,13 +975,14 @@ def _arrangements(
     )
     states: list[tuple[float, tuple[Placed, ...]]] = [(0.0, ())]
     for index in order:
+        deadline.check()
         name, side = wanted[index]
         grown: list[tuple[float, tuple[Placed, ...]]] = []
         for cost, placed in states:
             for more, box, back in _candidates(parts, clear, name, side, placed):
                 grown.append((cost + more, (*placed, Placed(name, box, back, index))))
         grown.sort(key=lambda state: round(state[0], 6))
-        states = grown[:_KEPT]
+        states = grown[: _KEPT // len(wanted)]
     return tuple(states)
 
 

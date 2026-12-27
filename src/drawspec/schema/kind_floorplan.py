@@ -197,7 +197,7 @@ def _floorplan_violations(document: Mapping[str, Any]) -> list[Violation]:
         floors.check_furniture(plan, parsed.floor_rooms)
     except floors.FloorError as error:
         return [Violation(error.pointer, error.message)]
-    except (KeyError, TypeError, ValueError):
+    except (ArithmeticError, KeyError, TypeError, ValueError):
         return []  # The structural check has already said what is malformed.
     return []
 

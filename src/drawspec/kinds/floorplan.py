@@ -50,8 +50,10 @@ LEAF_ROLE: Final = "flow"
 #: What is overhead or shut away: an arch, a garage door.
 HIDDEN_ROLE: Final = "aside"
 
-#: The most a metre may be drawn, so a studio is not blown up into a poster.
+#: The most a metre may be drawn, so a studio is not blown up into a poster: this, or
+#: this many times the body type where a theme's is large.
 METRE_MOST: Final = 72.0
+METRE_MOST_TYPE: Final = 6.5
 
 #: Room beside the plan for the compass, in units, and the compass's half height.
 COMPASS_ROOM: Final = 64.0
@@ -409,7 +411,8 @@ def floorplan_drawing(document: Document, theme: Theme, measurer: TextMeasurer) 
     )
     width = document.width if document.width else theme.canvas.width
     beside = COMPASS_ROOM if document.floor_north else 0.0
-    metre = min((width - 2 * beside - 2.0) / (plan.width + OUTER_WALL), METRE_MOST)
+    most = max(METRE_MOST, METRE_MOST_TYPE * theme.scale["body"])
+    metre = min((width - 2 * beside - 2.0) / (plan.width + OUTER_WALL), most)
     if document.height:
         metre = min(metre, document.height / (plan.depth + OUTER_WALL))
     left = (width - plan.width * metre) / 2
