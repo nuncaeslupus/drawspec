@@ -414,7 +414,13 @@ def floorplan_drawing(document: Document, theme: Theme, measurer: TextMeasurer) 
     most = max(METRE_MOST, METRE_MOST_TYPE * theme.scale["body"])
     metre = min((width - 2 * beside - 2.0) / (plan.width + OUTER_WALL), most)
     if document.height:
-        metre = min(metre, document.height / (plan.depth + OUTER_WALL))
+        metre = min(metre, (document.height - 2.0) / (plan.depth + OUTER_WALL))
+    if metre <= 0:
+        raise FitError(
+            f"{width:.0f} units leave no room for a plan"
+            + (" beside its north arrow" if document.floor_north else "")
+            + ". Give the diagram more width."
+        )
     left = (width - plan.width * metre) / 2
     top = OUTER_WALL / 2 * metre + 1.0
 
@@ -486,6 +492,8 @@ def floorplan_drawing(document: Document, theme: Theme, measurer: TextMeasurer) 
             y -= block.height / 2
             primitives += centred_lines(block, x, y, WALL_ROLE, "body")
             names.append((x - block.width / 2, y, x + block.width / 2, y + block.height))
+        if len(primitives) == drawn and room.type != "void":
+            primitives += [_unseen(framed(box)) for box in floors.floor(plan, room.id)]
         tag_since(primitives, drawn, Item.entry("room", room.id))
     for hole in sorted((h for h in plan.openings if h.door >= 0), key=lambda h: h.door):
         drawn = len(primitives)
@@ -493,6 +501,12 @@ def floorplan_drawing(document: Document, theme: Theme, measurer: TextMeasurer) 
         primitives += [
             stroke(role, points, closed) for role, points, closed in _opening_shapes(hole)
         ]
+        if len(primitives) == drawn:
+            half = hole.thickness / 2
+            gap = (hole.start, hole.at - half, hole.end, hole.at + half)
+            primitives.append(
+                _unseen(framed(gap if hole.across else (gap[1], gap[0], gap[3], gap[2])))
+            )
         item = Item(
             f"door:{hole.door}",
             touches=tuple(
@@ -502,14 +516,17 @@ def floorplan_drawing(document: Document, theme: Theme, measurer: TextMeasurer) 
             derived=True,
         )
         tag_since(primitives, drawn, item)
+    height = (plan.depth + OUTER_WALL) * metre + 2.0
     if document.floor_north:
         x = left + (plan.width + OUTER_WALL / 2) * metre + COMPASS_ROOM / 2 + 4.0
-        primitives += _compass(document.floor_north, x, top + COMPASS_REACH + 14.0, theme, measurer)
+        y = top + COMPASS_REACH + 14.0
+        primitives += _compass(document.floor_north, x, y, theme, measurer)
+        height = max(height, y + COMPASS_REACH + 5.0 + 2 * theme.scale["label"])
 
     return FloorplanDrawing(
         scene=Scene(
             width=width,
-            height=(plan.depth + OUTER_WALL) * metre + 2.0,
+            height=height,
             primitives=tuple(primitives),
             title=document.title,
             description=document.description,
@@ -519,6 +536,11 @@ def floorplan_drawing(document: Document, theme: Theme, measurer: TextMeasurer) 
         names=tuple(names),
         furniture=tuple(furniture),
     )
+
+
+def _unseen(points: tuple[Point, ...]) -> Polygon:
+    """An extent with no ink, so that an item with nothing to draw still has its group."""
+    return Polygon(WALL_ROLE, points=points, fill="none", region=True)
 
 
 def _name(

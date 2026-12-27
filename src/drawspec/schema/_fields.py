@@ -2680,7 +2680,8 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
                 "`single-bed`, `wardrobe`, `desk`, `bookcase`, `sofa`, `armchair`, `tv`, "
                 "`fireplace`, `table`, `counter` (with a sink and a hob), `island`, `fridge`, "
                 "`washer`, `toilet`, `basin`, `shower`, `bath`, `stairs`, `plant`, `tree`, "
-                "`car`. A side after the name puts it against that wall: `bed left`."
+                "`car`. A side after the name puts it against that wall: `bed left` "
+                "(not a `table`, an `island` or a `car`, which stand clear of the walls)."
             ),
         ),
         FieldSpec(
@@ -2702,8 +2703,8 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             "string",
             required=True,
             description=(
-                "The room it opens into, or `outside`. The two must share a wall: the door "
-                "goes on it."
+                "The room it opens into, or `outside` (such a door still opens inwards). The "
+                "two must share a wall: the door goes on it."
             ),
         ),
         FieldSpec(

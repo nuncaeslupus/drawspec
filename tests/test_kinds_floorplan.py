@@ -34,6 +34,7 @@ from drawspec.floors import (
 )
 from drawspec.kinds.floorplan import _GLYPHS, FloorplanDrawing, floorplan_drawing
 from drawspec.render import fit
+from drawspec.scene import extents
 from drawspec.schema import (
     FLOORPLAN_DOOR_MAX,
     FLOORPLAN_DOOR_TYPES,
@@ -379,6 +380,7 @@ def test_an_unknown_piece_is_refused_with_the_nearest() -> None:
         (house(layout=["(" * 500]), "/layout/0"),
         (house(layout=["living " * 60]), "/layout/0"),
         (house(area=1e-3), "/area"),
+        (house(layout=["living (kitchen:5e-324 / bed)", "kitchen:1000 hall bath"]), "/layout/0"),
         (house(across=1e6), "/rooms/0/area"),
         (with_room(0, id="living room"), "/rooms/0/id"),
         (with_room(0, id="outside"), "/rooms/0/id"),
@@ -476,7 +478,7 @@ def test_a_door_lights_the_rooms_it_joins() -> None:
 def test_a_sketch_and_a_height_draw_too() -> None:
     assert render(house(sketch={"seed": 1})).startswith("<svg")
     drawing = drawn(house(height=200))
-    assert drawing.scene.height <= 203
+    assert drawing.scene.height <= 201
 
 
 def test_two_outdoor_spaces_can_be_one_with_no_edge_between() -> None:
@@ -488,3 +490,38 @@ def test_two_outdoor_spaces_can_be_one_with_no_edge_between() -> None:
     fenced = plan_of(document)
     document["doors"] = [{"from": "terrace", "to": "garden", "type": "open"}]
     assert len(plan_of(document).edges) == len(fenced.edges) - 1
+
+
+def test_a_room_and_a_door_with_nothing_to_draw_still_have_their_groups() -> None:
+    document = house(doors=[{"from": "living", "to": "kitchen", "type": "open"}])
+    for room in document["rooms"]:
+        del room["text"]
+    groups = re.findall(r'data-id="([^"]*)"', render(document))
+    assert groups == ["living", "kitchen", "bed", "hall", "bath", "living-&gt;kitchen"]
+
+
+def test_a_canvas_with_no_room_for_the_plan_is_a_fit_error() -> None:
+    document = house(width=130, north="top")
+    for room in document["rooms"]:
+        del room["text"]
+    with pytest.raises(FitError, match="no room for a plan beside its north arrow"):
+        render(document)
+
+
+def test_a_binding_height_is_kept() -> None:
+    assert drawn(house(height=400, height_binding=True)).scene.height <= 400
+
+
+@pytest.mark.parametrize("side", FLOORPLAN_SIDES)
+def test_the_arrow_is_inside_a_low_drawing(side: str) -> None:
+    document = house(height=30, north=side)
+    for room in document["rooms"]:
+        del room["text"]
+    scene = drawn(document).scene
+    assert extents(scene.primitives)[3] <= scene.height
+
+
+def test_a_door_to_the_outside_still_opens_inwards() -> None:
+    out = plan_of(house(doors=[{"from": "hall", "to": "outside"}])).openings[0]
+    into = plan_of(house(doors=[{"from": "outside", "to": "hall"}])).openings[0]
+    assert out.into == into.into

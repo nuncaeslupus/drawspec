@@ -6868,7 +6868,7 @@
         },
         "to": {
           "type": "string",
-          "description": "The room it opens into, or `outside`. The two must share a wall: the door goes on it.",
+          "description": "The room it opens into, or `outside` (such a door still opens inwards). The two must share a wall: the door goes on it.",
           "maxLength": 2000
         },
         "type": {
@@ -6952,7 +6952,7 @@
         },
         "furniture": {
           "type": "array",
-          "description": "What stands in the room, at most 8 pieces, each drawn at its real size and found a place clear of the doors: `bed`, `single-bed`, `wardrobe`, `desk`, `bookcase`, `sofa`, `armchair`, `tv`, `fireplace`, `table`, `counter` (with a sink and a hob), `island`, `fridge`, `washer`, `toilet`, `basin`, `shower`, `bath`, `stairs`, `plant`, `tree`, `car`. A side after the name puts it against that wall: `bed left`.",
+          "description": "What stands in the room, at most 8 pieces, each drawn at its real size and found a place clear of the doors: `bed`, `single-bed`, `wardrobe`, `desk`, `bookcase`, `sofa`, `armchair`, `tv`, `fireplace`, `table`, `counter` (with a sink and a hob), `island`, `fridge`, `washer`, `toilet`, `basin`, `shower`, `bath`, `stairs`, `plant`, `tree`, `car`. A side after the name puts it against that wall: `bed left` (not a `table`, an `island` or a `car`, which stand clear of the walls).",
           "items": {
             "type": "string",
             "maxLength": 2000

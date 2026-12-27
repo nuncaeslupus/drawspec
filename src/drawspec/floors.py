@@ -753,6 +753,14 @@ def work_out(
         slot: named[slot.room].area * factor * length * length * slot.share / shares[slot.room]
         for slot in places
     }
+    for slot in places:
+        if sizes[slot] < EPSILON and named[slot.room].area >= EPSILON:
+            raise FloorError(
+                f"/layout/{slot.row}",
+                f"this part of {slot.room!r} has next to none of the room's area. Give it a "
+                f"larger share after the colon, or leave the part out.",
+            )
+        sizes[slot] = max(sizes[slot], EPSILON)
     whole = sum(sizes[slot] for slot in places)
     if whole < ROOM_LEAST**2:
         raise FloorError(

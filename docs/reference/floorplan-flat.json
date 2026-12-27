@@ -3,7 +3,7 @@
   "version": 1,
   "kind": "floorplan",
   "title": "A two-bedroom flat",
-  "description": "A two-bedroom flat of 74 square metres: a living room open to the kitchen along the top, a hall across the middle, and two bedrooms and a bathroom below it.",
+  "description": "A two-bedroom flat of 77 square metres: a living room open to the kitchen along the top, a hall across the middle, and two bedrooms and a bathroom below it.",
   "layout": ["living kitchen", "hall", "bed-1 bath bed-2"],
   "areas": true,
   "rooms": [

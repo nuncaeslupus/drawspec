@@ -1268,7 +1268,7 @@ name, so a misspelt key is an error at the point it was written.
 | `area` | number, greater than 0 | **yes** | Roughly how big the room is, in square metres (square feet when `units` is `ft`): a double bedroom is about 12, a bathroom 5, a living room 20 to 30. With the document's `area` given, these are only shares of it, so percentages work. |
 | `type` | string — one of `room`, `outdoor`, `void` | no | `room` (the default), `outdoor` (a terrace, a garden: a thin edge and no walls of its own) or `void` (no part of the house: draws nothing, so the outline need not be a rectangle). |
 | `windows` | array of string | no | The sides of the room with a window, as the plan lies on the page: `top`, `right`, `bottom`, `left`. A side written twice has two. Each must have an outside wall. |
-| `furniture` | array of string | no | What stands in the room, at most 8 pieces, each drawn at its real size and found a place clear of the doors: `bed`, `single-bed`, `wardrobe`, `desk`, `bookcase`, `sofa`, `armchair`, `tv`, `fireplace`, `table`, `counter` (with a sink and a hob), `island`, `fridge`, `washer`, `toilet`, `basin`, `shower`, `bath`, `stairs`, `plant`, `tree`, `car`. A side after the name puts it against that wall: `bed left`. |
+| `furniture` | array of string | no | What stands in the room, at most 8 pieces, each drawn at its real size and found a place clear of the doors: `bed`, `single-bed`, `wardrobe`, `desk`, `bookcase`, `sofa`, `armchair`, `tv`, `fireplace`, `table`, `counter` (with a sink and a hob), `island`, `fridge`, `washer`, `toilet`, `basin`, `shower`, `bath`, `stairs`, `plant`, `tree`, `car`. A side after the name puts it against that wall: `bed left` (not a `table`, an `island` or a `car`, which stand clear of the walls). |
 | `role` | string — one of `step`, `emphasis` | no | `step` (the default) or `emphasis`: the room the page is about, shaded. |
 
 ### `floorplan-door` object
@@ -1276,7 +1276,7 @@ name, so a misspelt key is an error at the point it was written.
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `from` | string | **yes** | A room's `id`, or `outside`. |
-| `to` | string | **yes** | The room it opens into, or `outside`. The two must share a wall: the door goes on it. |
+| `to` | string | **yes** | The room it opens into, or `outside` (such a door still opens inwards). The two must share a wall: the door goes on it. |
 | `type` | string — one of `hinged`, `double`, `sliding`, `arch`, `open`, `garage` | no | `hinged` (the default), `double`, `sliding`, `arch` (a gap with no door), `open` (no wall between the two at all: an open-plan kitchen) or `garage`. |
 | `side` | string — one of `top`, `right`, `bottom`, `left` | no | Which side of the `to` room it is on (of the `from` room when `to` is `outside`), when the two meet on more than one. The longest by default. |
 | `at` | string — one of `start`, `middle`, `end` | no | Where along the shared wall, left to right or top to bottom: `start`, `middle` or `end`. By default, wherever it is least in the way. |

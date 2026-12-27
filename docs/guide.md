@@ -3827,7 +3827,8 @@ hinged at a corner; `at` (`start`, `middle`, `end`) and `side` overrule that.
 `bookcase`, `sofa`, `armchair`, `tv`, `fireplace`, `table`, `counter`, `island`, `fridge`,
 `washer`, `toilet`, `basin`, `shower`, `bath`, `stairs`, `plant`, `tree`, `car`. Each is
 drawn at its real size and found a place clear of the doors and of the room's name;
-`bed left` puts it against that wall.
+`bed left` puts it against that wall (a `table`, an `island` and a `car` stand clear of
+the walls and take no side).
 
 `north` names the side of the page that is north and draws an arrow.
 
