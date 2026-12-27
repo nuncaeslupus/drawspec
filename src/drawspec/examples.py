@@ -75,6 +75,7 @@ PURPOSE: Final[Mapping[str, str]] = {
     "pert": "a project network of activities, the schedule and critical path computed",
     "automaton": "a finite automaton (DFA, NFA, Mealy, Moore): circles, symbols on arcs",
     "coverage": "equal circles on a lattice with a declared overlap: Wi-Fi cells, tower ranges",
+    "floorplan": "a house's rooms with doors, windows and furniture, by area and arrangement",
     "neuralnet": "a neural network's layers: columns of neurons fully joined, or boxes with shapes",
     "balloons": "comic balloons with tails to named speakers: a dialogue, a thought, a shout",
     "chat": "a messaging-app conversation: bubbles mine right and theirs left, times and ticks",
@@ -477,6 +478,25 @@ EXAMPLES: Final[Mapping[str, Mapping[str, Any]]] = {
         "messages": [
             {"from": "ana", "time": "10:00", "text": "Coming tonight?"},
             {"from": "me", "time": "10:01", "text": "Yes!", "status": "read"},
+        ],
+    },
+    "floorplan": {
+        "version": 1,
+        "kind": "floorplan",
+        "layout": ["living kitchen", "bed hall bath"],
+        "rooms": [
+            {"id": "living", "text": "Living room", "area": 22, "windows": ["top"]},
+            {"id": "kitchen", "text": "Kitchen", "area": 12, "windows": ["top"]},
+            {"id": "bed", "text": "Bedroom", "area": 14, "windows": ["bottom"]},
+            {"id": "hall", "text": "Hall", "area": 8},
+            {"id": "bath", "text": "Bathroom", "area": 6},
+        ],
+        "doors": [
+            {"from": "outside", "to": "hall"},
+            {"from": "hall", "to": "living"},
+            {"from": "living", "to": "kitchen"},
+            {"from": "hall", "to": "bed"},
+            {"from": "hall", "to": "bath"},
         ],
     },
     "neuralnet": {

@@ -27,6 +27,7 @@ from drawspec.kinds.entities import entities_scene
 from drawspec.kinds.familytree import familytree_scene
 from drawspec.kinds.files import files_scene, files_text
 from drawspec.kinds.fishbone import fishbone_scene
+from drawspec.kinds.floorplan import floorplan_scene
 from drawspec.kinds.gantt import gantt_scene, gantt_text
 from drawspec.kinds.gitgraph import gitgraph_scene, gitgraph_text
 from drawspec.kinds.graph import DRAWN_KINDS, graph_scene
@@ -68,6 +69,7 @@ from drawspec.schema import (
     FAMILYTREE_KINDS,
     FILES_KINDS,
     FISHBONE_KINDS,
+    FLOORPLAN_KINDS,
     GANTT_KINDS,
     GITGRAPH_KINDS,
     GRID_KINDS,
@@ -136,6 +138,7 @@ IMPLEMENTED: tuple[str, ...] = (
     *PERT_KINDS,
     *AUTOMATON_KINDS,
     *NEURALNET_KINDS,
+    *FLOORPLAN_KINDS,
     *COVERAGE_KINDS,
     *BALLOONS_KINDS,
     *CHAT_KINDS,
@@ -223,6 +226,7 @@ for _kinds, _scene in (
     (BALLOONS_KINDS, balloons_scene),
     (CHAT_KINDS, chat_scene),
     (NEURALNET_KINDS, neuralnet_scene),
+    (FLOORPLAN_KINDS, floorplan_scene),
     # A cycle is a parametric template, not a graph layout — see D-1.
     (("cycle",), cycle_scene),
 ):
@@ -282,6 +286,7 @@ __all__ = [
     "familytree_scene",
     "files_scene",
     "fishbone_scene",
+    "floorplan_scene",
     "gantt_scene",
     "gitgraph_scene",
     "graph_scene",

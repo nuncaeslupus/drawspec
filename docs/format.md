@@ -9,7 +9,7 @@ and never its input. The [refused fields](#what-may-not-be-written) at
 the end of this page are that rule made mechanical.
 
 Every document declares `"version": 1` and one of the
-50 kinds. The machine-readable form of this page is the published
+51 kinds. The machine-readable form of this page is the published
 JSON Schema, `https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json` — point an editor at it with a `$schema` key and
 get completion and inline validation for free.
 
@@ -39,7 +39,7 @@ These fields are legal whatever the kind is.
 |---|---|---|---|
 | `$schema` | string | no | Optional, and only for editors: the URL of this schema. |
 | `version` | integer | **yes** | 'version' is required. Declare it so a future format change is a loud failure rather than a misread document. |
-| `kind` | string — one of `flow`, `tree`, `cycle`, `stack`, `timeline`, `columns`, `matrix`, `pyramid`, `rings`, `funnel`, `chart`, `quadrant`, `scatter`, `curve`, `files`, `states`, `sequence`, `lanes`, `entities`, `gantt`, `board`, `fishbone`, `venn`, `journey`, `treemap`, `sankey`, `numberline`, `barmodel`, `waterfall`, `pie`, `mindmap`, `argument`, `familytree`, `meter`, `rag`, `clock`, `sunburst`, `packet`, `network`, `timing`, `gitgraph`, `railroad`, `usecase`, `wardley`, `pert`, `automaton`, `neuralnet`, `coverage`, `balloons`, `chat` | **yes** | Which of the fifty diagrams this is. It selects the fields that are legal below, so it is the first thing to get right. |
+| `kind` | string — one of `flow`, `tree`, `cycle`, `stack`, `timeline`, `columns`, `matrix`, `pyramid`, `rings`, `funnel`, `chart`, `quadrant`, `scatter`, `curve`, `files`, `states`, `sequence`, `lanes`, `entities`, `gantt`, `board`, `fishbone`, `venn`, `journey`, `treemap`, `sankey`, `numberline`, `barmodel`, `waterfall`, `pie`, `mindmap`, `argument`, `familytree`, `meter`, `rag`, `clock`, `sunburst`, `packet`, `network`, `timing`, `gitgraph`, `railroad`, `usecase`, `wardley`, `pert`, `automaton`, `neuralnet`, `floorplan`, `coverage`, `balloons`, `chat` | **yes** | Which of the fifty-one diagrams this is. It selects the fields that are legal below, so it is the first thing to get right. |
 | `title` | string | no | The diagram's accessible name. |
 | `description` | string | no | The diagram's accessible description. |
 | `caption` | string | no | A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element. |
@@ -434,6 +434,19 @@ ignored — a `chart` with `nodes` in it is a mistake worth hearing about.
 | `transitions` | array of [automaton-transition](#automaton-transition-object) | no | The moves, each `from`, `to` and the symbol it reads `on` (or `epsilon`). Several between the same two states, in the same direction, are drawn as one arrow labelled `a, b`; a pair in opposite directions as two arcs bowed apart; a move from a state to itself as a loop on its circle. |
 | `deterministic` | boolean | no | `true` says this is a DFA, and has drawspec hold it to that: no ε-move, and no two moves from one state on the same symbol. A missing move is allowed — the textbooks leave the dead state out. |
 
+### `floorplan`
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `layout` | array of string, at least 1 | **yes** | Which rooms are beside which: up to 8 rows, top to bottom, each a string of room ids left to right. Parentheses put rows inside a row, `/` between them: `living (bath / study)`. An id written twice is one room of several parts, an L; `living:2` gives a part twice the share of one written plain. Sizes come from each room's `area`, so rows need not line up. |
+| `rooms` | array of [floorplan-room](#floorplan-room-object), at least 1 | **yes** | The rooms, 1 to 16, in any order. |
+| `doors` | array of [floorplan-door](#floorplan-door-object) | no | The ways between rooms and in from outside, at most 24. |
+| `across` | number, greater than 0 | no | How wide the whole plan is, in metres (feet with `units` `ft`). By default the width that gives the rooms the most comfortable proportions. |
+| `area` | number, greater than 0 | no | The whole indoor area. The rooms' areas are then shares of it, in percentages or any other measure. |
+| `units` | string — one of `m`, `ft` | no | `m` (the default: square metres) or `ft` (square feet). |
+| `areas` | boolean | no | Write each room's area under its name. |
+| `north` | string — one of `top`, `right`, `bottom`, `left` | no | The side of the page that is north: draws an arrow beside the plan. |
+
 ### `neuralnet`
 
 | Field | Type | Required | What it is |
@@ -562,6 +575,7 @@ largest reference document of its kind, so nothing in the gallery is refused.
 | `pert` | 20 `activities` |
 | `automaton` | 12 `states`, 36 `transitions` |
 | `neuralnet` | 16 `layers`, 6 `skips`, 3 `repeats` |
+| `floorplan` | 16 `rooms`, 24 `doors` |
 | `coverage` | 8 `cells` |
 | `balloons` | 12 `balloons`, 6 `speakers` |
 | `chat` | 30 `messages`, 8 `people` |
@@ -1244,6 +1258,28 @@ name, so a misspelt key is an error at the point it was written.
 | `on` | string | no | The input symbol the move reads: `0`, `a`, `coin`. One symbol per transition; two transitions between the same two states are drawn as one arrow labelled `a, b`. Leave it out of an empty move and write `epsilon` instead. |
 | `epsilon` | boolean | no | `true` makes this an empty move, taken without reading a symbol, labelled ε. Not with `on`, and never in a `deterministic` automaton. |
 | `output` | string | no | A Mealy machine's output on this move, drawn after its symbol as `a / 1`. Give it on every transition or none, and never with a state's `output`. |
+
+### `floorplan-room` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | **yes** | The room's name in `layout` and `doors`: one word, `bed-2`. Not `outside`, which is what a door calls the world beyond the walls. |
+| `text` | string | no | The name written in the room. Leave it out for a room with no name. |
+| `area` | number, greater than 0 | **yes** | Roughly how big the room is, in square metres (square feet when `units` is `ft`): a double bedroom is about 12, a bathroom 5, a living room 20 to 30. With the document's `area` given, these are only shares of it, so percentages work. |
+| `type` | string — one of `room`, `outdoor`, `void` | no | `room` (the default), `outdoor` (a terrace, a garden: a thin edge and no walls of its own) or `void` (no part of the house: draws nothing, so the outline need not be a rectangle). |
+| `windows` | array of string | no | The sides of the room with a window, as the plan lies on the page: `top`, `right`, `bottom`, `left`. A side written twice has two. Each must have an outside wall. |
+| `furniture` | array of string | no | What stands in the room, at most 8 pieces, each drawn at its real size and found a place clear of the doors: `bed`, `single-bed`, `wardrobe`, `desk`, `bookcase`, `sofa`, `armchair`, `tv`, `fireplace`, `table`, `counter` (with a sink and a hob), `island`, `fridge`, `washer`, `toilet`, `basin`, `shower`, `bath`, `stairs`, `plant`, `tree`, `car`. A side after the name puts it against that wall: `bed left` (not a `table`, an `island` or a `car`, which stand clear of the walls). |
+| `role` | string — one of `step`, `emphasis` | no | `step` (the default) or `emphasis`: the room the page is about, shaded. |
+
+### `floorplan-door` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `from` | string | **yes** | A room's `id`, or `outside`. |
+| `to` | string | **yes** | The room it opens into, or `outside` (such a door still opens inwards). The two must share a wall: the door goes on it. |
+| `type` | string — one of `hinged`, `double`, `sliding`, `arch`, `open`, `garage` | no | `hinged` (the default), `double`, `sliding`, `arch` (a gap with no door), `open` (no wall between the two at all: an open-plan kitchen) or `garage`. |
+| `side` | string — one of `top`, `right`, `bottom`, `left` | no | Which side of the `to` room it is on (of the `from` room when `to` is `outside`), when the two meet on more than one. The longest by default. |
+| `at` | string — one of `start`, `middle`, `end` | no | Where along the shared wall, left to right or top to bottom: `start`, `middle` or `end`. By default, wherever it is least in the way. |
 
 ### `neuralnet-layer` object
 

@@ -4713,6 +4713,146 @@
     },
     {
       "type": "object",
+      "title": "floorplan",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Optional, and only for editors: the URL of this schema.",
+          "maxLength": 2000
+        },
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "floorplan"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "The diagram's accessible name.",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "description": "The diagram's accessible description.",
+          "maxLength": 2000
+        },
+        "caption": {
+          "type": "string",
+          "description": "A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element.",
+          "maxLength": 2000
+        },
+        "width": {
+          "type": "number",
+          "description": "Overrides the theme's canvas width. Binding.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height": {
+          "type": "number",
+          "description": "Advisory unless height_binding is true.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height_binding": {
+          "type": "boolean",
+          "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
+          "maxLength": 2000
+        },
+        "layout": {
+          "type": "array",
+          "description": "Which rooms are beside which: up to 8 rows, top to bottom, each a string of room ids left to right. Parentheses put rows inside a row, `/` between them: `living (bath / study)`. An id written twice is one room of several parts, an L; `living:2` gives a part twice the share of one written plain. Sizes come from each room's `area`, so rows need not line up.",
+          "items": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "minItems": 1
+        },
+        "rooms": {
+          "type": "array",
+          "description": "The rooms, 1 to 16, in any order.",
+          "items": {
+            "$ref": "#/$defs/floorplan-room"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "doors": {
+          "type": "array",
+          "description": "The ways between rooms and in from outside, at most 24.",
+          "items": {
+            "$ref": "#/$defs/floorplan-door"
+          },
+          "maxItems": 24
+        },
+        "across": {
+          "type": "number",
+          "description": "How wide the whole plan is, in metres (feet with `units` `ft`). By default the width that gives the rooms the most comfortable proportions.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "area": {
+          "type": "number",
+          "description": "The whole indoor area. The rooms' areas are then shares of it, in percentages or any other measure.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "units": {
+          "type": "string",
+          "description": "`m` (the default: square metres) or `ft` (square feet).",
+          "enum": [
+            "m",
+            "ft"
+          ],
+          "maxLength": 2000
+        },
+        "areas": {
+          "type": "boolean",
+          "description": "Write each room's area under its name."
+        },
+        "north": {
+          "type": "string",
+          "description": "The side of the page that is north: draws an arrow beside the plan.",
+          "enum": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "layout",
+        "rooms"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
       "title": "coverage",
       "properties": {
         "$schema": {
@@ -6715,6 +6855,122 @@
       },
       "required": [
         "text"
+      ],
+      "additionalProperties": false
+    },
+    "floorplan-door": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "A room's `id`, or `outside`.",
+          "maxLength": 2000
+        },
+        "to": {
+          "type": "string",
+          "description": "The room it opens into, or `outside` (such a door still opens inwards). The two must share a wall: the door goes on it.",
+          "maxLength": 2000
+        },
+        "type": {
+          "type": "string",
+          "description": "`hinged` (the default), `double`, `sliding`, `arch` (a gap with no door), `open` (no wall between the two at all: an open-plan kitchen) or `garage`.",
+          "enum": [
+            "hinged",
+            "double",
+            "sliding",
+            "arch",
+            "open",
+            "garage"
+          ],
+          "maxLength": 2000
+        },
+        "side": {
+          "type": "string",
+          "description": "Which side of the `to` room it is on (of the `from` room when `to` is `outside`), when the two meet on more than one. The longest by default.",
+          "enum": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "maxLength": 2000
+        },
+        "at": {
+          "type": "string",
+          "description": "Where along the shared wall, left to right or top to bottom: `start`, `middle` or `end`. By default, wherever it is least in the way.",
+          "enum": [
+            "start",
+            "middle",
+            "end"
+          ],
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "floorplan-room": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The room's name in `layout` and `doors`: one word, `bed-2`. Not `outside`, which is what a door calls the world beyond the walls.",
+          "maxLength": 2000
+        },
+        "text": {
+          "type": "string",
+          "description": "The name written in the room. Leave it out for a room with no name.",
+          "maxLength": 2000
+        },
+        "area": {
+          "type": "number",
+          "description": "Roughly how big the room is, in square metres (square feet when `units` is `ft`): a double bedroom is about 12, a bathroom 5, a living room 20 to 30. With the document's `area` given, these are only shares of it, so percentages work.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "type": {
+          "type": "string",
+          "description": "`room` (the default), `outdoor` (a terrace, a garden: a thin edge and no walls of its own) or `void` (no part of the house: draws nothing, so the outline need not be a rectangle).",
+          "enum": [
+            "room",
+            "outdoor",
+            "void"
+          ],
+          "maxLength": 2000
+        },
+        "windows": {
+          "type": "array",
+          "description": "The sides of the room with a window, as the plan lies on the page: `top`, `right`, `bottom`, `left`. A side written twice has two. Each must have an outside wall.",
+          "items": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "furniture": {
+          "type": "array",
+          "description": "What stands in the room, at most 8 pieces, each drawn at its real size and found a place clear of the doors: `bed`, `single-bed`, `wardrobe`, `desk`, `bookcase`, `sofa`, `armchair`, `tv`, `fireplace`, `table`, `counter` (with a sink and a hob), `island`, `fridge`, `washer`, `toilet`, `basin`, `shower`, `bath`, `stairs`, `plant`, `tree`, `car`. A side after the name puts it against that wall: `bed left` (not a `table`, an `island` or a `car`, which stand clear of the walls).",
+          "items": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "role": {
+          "type": "string",
+          "description": "`step` (the default) or `emphasis`: the room the page is about, shaded.",
+          "enum": [
+            "step",
+            "emphasis"
+          ],
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "id",
+        "area"
       ],
       "additionalProperties": false
     },

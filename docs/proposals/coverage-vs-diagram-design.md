@@ -31,7 +31,7 @@ Four answers, the same ones `kinds-wanted.md` uses:
 |---|---|---|
 | architecture | covered | `flow` + `groups` (+ `bands` for cross-cutting concerns) |
 | architecture-delta | feature | `flow` + `status` on nodes and edges → [`flow-status.md`](flow-status.md). Two side-by-side panels refused: one drawing with marked changes says it |
-| axonometric-plan | out of scope | A floor plan: the point is where things are. Drawing program |
+| axonometric-plan | out of scope | A plan in three dimensions: drawing program. A flat one, seen from above, is `floorplan` |
 | bar | covered | `chart`, `mark: "bar"` (+ `stack`). Their dumbbell variant: out of scope (charting) |
 | data-flow | covered | `flow` + `actor`; or `lanes` once it exists |
 | db-schema | new kind | merged into `entities` → [`entities.md`](entities.md) |

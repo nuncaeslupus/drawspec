@@ -506,6 +506,14 @@ BUDGET_ADVICE: Final[Mapping[tuple[str, str], str]] = {
         "Past six names the base line is a crowd, and no tail reaches the right one: draw "
         "the speakers of one exchange together, and the others in another drawing."
     ),
+    ("floorplan", "rooms"): (
+        "Past sixteen rooms the small ones are narrower than their names. Draw a wing or a "
+        "floor to a drawing, or merge the cupboards into the rooms they open from."
+    ),
+    ("floorplan", "doors"): (
+        "Past twenty-four doors the plan is all doors. Leave out the cupboards', or draw a "
+        "wing or a floor to a drawing."
+    ),
     ("neuralnet", "layers"): (
         "Past sixteen layers a network is searched, not read. Draw its stages as one box "
         "each — `Stage 2: 4 residual blocks` — and a figure per stage carrying its layers."

@@ -1124,6 +1124,32 @@ AUTOMATON_EMPTY_SPELLINGS: Final = ("ε", "ϵ", "λ", "eps", "epsilon", "lambda"
 _AUTOMATON_EMPTY: Final = frozenset(word.casefold() for word in AUTOMATON_EMPTY_SPELLINGS)
 
 
+#: Floor plans: a house's rooms with their doors, windows and furniture, from which
+#: rooms are beside which and roughly how big each is. The nearest siblings give an
+#: area (`treemap`) or a place in a grid (`matrix`), and neither has a wall to put a
+#: door in.
+FLOORPLAN_KINDS: Final = ("floorplan",)
+
+#: `room` has walls; `outdoor` is a terrace or a garden, drawn with a thin edge;
+#: `void` is no part of the house, so its outline need not be a rectangle.
+FLOORPLAN_ROOM_TYPES: Final = ("room", "outdoor", "void")
+FLOORPLAN_ROOM_ROLES: Final = ("step", "emphasis")
+FLOORPLAN_DOOR_TYPES: Final = ("hinged", "double", "sliding", "arch", "open", "garage")
+FLOORPLAN_SIDES: Final = ("top", "right", "bottom", "left")
+FLOORPLAN_PLACES: Final = ("start", "middle", "end")
+FLOORPLAN_UNITS: Final = ("m", "ft")
+
+#: The published plans opened for the proposal have three to twelve spaces; a
+#: ten-room flat with its balcony and lobby is the largest. Past sixteen the smallest
+#: rooms are narrower than their names.
+FLOORPLAN_ROOM_MAX: Final = 16
+FLOORPLAN_DOOR_MAX: Final = 24
+FLOORPLAN_ROW_MAX: Final = 8
+
+#: To one room: the most a side can share, and what leaves space for its name.
+FLOORPLAN_WINDOW_MAX: Final = 6
+FLOORPLAN_FURNITURE_MAX: Final = 8
+
 #: Neural networks in the two notations most figures use: `neurons`, the
 #: textbook's fully connected figure (layers as columns of circles, every neuron
 #: joined to every neuron of the next layer), and `blocks`, a paper's architecture
@@ -1461,6 +1487,9 @@ AXIS_ORDER: Final = ("horizontal", "vertical")
 #: `sequence` has lifelines and messages, and nothing else says *how* a line is said.
 #: `chat` is the thirty-seventh: a messaging-app conversation, mine right and theirs
 #: left with times and ticks — `balloons` aims tails at speakers on a base line.
+#: `floorplan` is the thirty-eighth: a house's rooms tiled by area with walls, doors
+#: and windows — a `treemap` sizes boxes but chooses where they go, and a `matrix`
+#: places them but gives every one the same grid.
 KINDS: Final = (
     GRAPH_KINDS
     + GRID_KINDS
@@ -1499,6 +1528,7 @@ KINDS: Final = (
     + PERT_KINDS
     + AUTOMATON_KINDS
     + NEURALNET_KINDS
+    + FLOORPLAN_KINDS
     + COVERAGE_KINDS
     + BALLOONS_KINDS
     + CHAT_KINDS
@@ -1737,6 +1767,11 @@ READABILITY_BUDGET: Final[Mapping[str, tuple[tuple[str, int], ...]]] = {
     # Set by the survey of chat apps: a support flow is six to ten rows, a family group
     # four to six people. [10 rows, 4 people]
     "chat": (("messages", CHAT_ROW_MAX), ("people", CHAT_PEOPLE_MAX)),
+    # Set by the evidence: see `FLOORPLAN_ROOM_MAX`.
+    "floorplan": (
+        ("rooms", FLOORPLAN_ROOM_MAX),
+        ("doors", FLOORPLAN_DOOR_MAX),
+    ),  # [10 rooms, 11 doors]
     "neuralnet": (
         ("layers", NEURALNET_LAYER_MAX),
         ("skips", NEURALNET_SKIP_MAX),

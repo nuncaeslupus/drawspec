@@ -66,6 +66,7 @@ a laid-out SVG leaves a hole, so it needs a re-render.
 | timing | `signal`, `interval`, `marker` | an interval lights its signal | |
 | railroad | `rule` (`rule:<name>`) | the rules it refers to | ★ |
 | coverage | `cell` | none | ★ |
+| floorplan | `room`, `door` | a door lights its two rooms; a room its doors | |
 
 Text output (`--format text`) prints `<url>` after a linked entry's words, as the
 graph kinds already do.
