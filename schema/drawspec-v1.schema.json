@@ -7521,7 +7521,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "A handle for this layer, unique in the document, that a `blocks` network's `skips` and `repeats` name: `conv1`, `add`. Needed only by a layer they name.",
+          "description": "A handle for this layer, unique in the document, that a `blocks` network's `skips` and `repeats` name: `conv1`, `add`. Needed only by a layer they name. It is also the layer's `data-id` in the SVG, `/layers/<n>` when left out.",
           "maxLength": 2000
         },
         "text": {

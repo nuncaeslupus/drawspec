@@ -10,6 +10,15 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Added
+
+- A `neuralnet` is drawn in pieces, like every other kind: each layer in its own
+  `<g data-id>` (its `id`, or `/layers/<n>` when it has none), the lines or the arrow
+  from each layer to the next in `<from>-><to>`, and each skip in its own, so a tool can
+  reveal the network layer by layer. With `--items`, every layer, neuron, line, branch box,
+  arrow and skip carries its `data-ds-*` tags, and hovering a neuron lights its lines.
+  Nothing drawn changes.
+
 ## [0.8.0] — 2026-12-25
 
 ### Added

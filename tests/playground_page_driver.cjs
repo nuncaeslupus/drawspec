@@ -182,6 +182,23 @@ const marked = (page) =>
     await page.click("#interactive");
     await page.waitForSelector('#drawing svg [data-ds-item="node:b"]', { timeout: 20000 });
 
+    // A neuralnet has no node or edge arrays: its hints come from its layers.
+    const net = {
+      version: 1,
+      kind: "neuralnet",
+      layers: [{ text: "Input", size: 2, labels: ["x1", "x2"], bias: true }, { text: "Output", size: 1 }],
+    };
+    await page.fill("#source", JSON.stringify(net, null, 2));
+    await page.waitForSelector('#drawing svg [data-ds-item="neuron:0.1"]', { timeout: 20000 });
+    out.neuralHints = [];
+    for (const key of ["neuron:0.1", "neuron:0.bias", "neuron:1.0", "layer:1", "link:0.1-1.0"]) {
+      await page.$eval(`#drawing [data-ds-item="${key}"]`, (e) =>
+        e.dispatchEvent(new PointerEvent("pointerover", { bubbles: true })));
+      out.neuralHints.push(await page.innerText("#hint"));
+    }
+    await page.fill("#source", JSON.stringify(interactive, null, 2));
+    await page.waitForSelector('#drawing svg [data-ds-item="node:b"]', { timeout: 20000 });
+
     // 5. Stepping: Step and Previous show for a sequence, not for a flow; they
     //    reveal the messages in order, the arrow keys drive them while the
     //    drawing has focus, and an edit starts again from step 0.

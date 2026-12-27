@@ -38,7 +38,18 @@ from drawspec.geometry import Box, normalise, size_box
 from drawspec.kinds.common import box_primitives, painted
 from drawspec.legend import SWATCH_ROLE, Entry, height_of, primitives_for
 from drawspec.routing import Route, arrow_run, edge_primitives
-from drawspec.scene import Ellipse, Primitive, Rect, Scene, TextLine, TextRun, TextSpan
+from drawspec.scene import (
+    Ellipse,
+    Item,
+    Primitive,
+    Rect,
+    Scene,
+    TextLine,
+    TextRun,
+    TextSpan,
+    link_id,
+    tagged,
+)
 from drawspec.schema import NEURALNET_NEURONS_SHOWN, Document, NeuralLayer
 from drawspec.text.measure import TextMeasurer
 from drawspec.textgrid import Drawn, caption_lines, cells, finished, pad, spelt, widest
@@ -133,6 +144,29 @@ def repeat_mark(times: int, text: str) -> str:
     return f"{text} {mark}" if text else mark
 
 
+def layer_items(layers: Sequence[NeuralLayer]) -> tuple[Item, ...]:
+    """Each layer's item, keyed by its place, `layer:<index>`, so no written id can clash.
+
+    Its `data-id` is its `id`, or its JSON pointer when it has none: unlike an entry
+    known only by position elsewhere, a layer always has a group, since its neurons
+    are drawn inside it and it is the piece a reader follows.
+    """
+    return tuple(
+        Item(f"layer:{index}", id=layer.id or f"/layers/{index}", derived=not layer.id)
+        for index, layer in enumerate(layers)
+    )
+
+
+def _between(key: str, source: Item, target: Item, boxes: Sequence[str] = ()) -> Item:
+    """What joins two layers: `<from>-><to>`, lighting both, and the `boxes` of their branches."""
+    return Item(
+        key,
+        touches=(source.key, target.key, *boxes),
+        id=link_id(source.id or "", target.id or ""),
+        derived=True,
+    )
+
+
 def neuralnet_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
     """Render a `neuralnet` document to a `Scene`.
 
@@ -162,16 +196,23 @@ class Neuron:
     r: float
     label: str = ""
 
+    @property
+    def key(self) -> str:
+        """Its item's key: `neuron:<layer>.<index>`, a bias unit's `neuron:<layer>.bias`."""
+        return f"neuron:{self.layer}.{'bias' if self.index < 0 else self.index}"
+
 
 def neurons_drawing(
     document: Document, theme: Theme, measurer: TextMeasurer
-) -> tuple[list[Neuron], list[tuple[Point, Point]], list[Primitive], float, float]:
+) -> tuple[list[Neuron], list[tuple[Neuron, Neuron, Point, Point]], list[Primitive], float, float]:
     """The neurons, the lines between them and every other mark, in scene coordinates.
 
-    Returns the neurons, the connecting lines (border to border), the dots and
-    names, and the drawing's width and height.
+    Returns the neurons, the connecting lines (the two neurons, then border to
+    border), the dots, names and outer arrows, each tagged with the layer or neuron
+    it belongs to, and the drawing's width and height.
     """
     layers = document.neural_layers
+    items = layer_items(layers)
     unit = theme.scale["body"] / 11
     body = theme.scale["body"]
     small = theme.scale["label"]
@@ -245,6 +286,7 @@ def neurons_drawing(
                                 cy=cy + step * pitch / 4,
                                 rx=DOT * unit,
                                 ry=DOT * unit,
+                                item=items[position],
                             ),
                             "solid",
                             "currentColor",
@@ -256,7 +298,7 @@ def neurons_drawing(
         columns.append(column)
         neurons.extend(column)
 
-    links: list[tuple[Point, Point]] = []
+    links: list[tuple[Neuron, Neuron, Point, Point]] = []
     for sources, targets in pairwise(columns):
         for source in sources:
             for target in targets:
@@ -267,6 +309,8 @@ def neurons_drawing(
                 ux, uy = dx / length, dy / length
                 links.append(
                     (
+                        source,
+                        target,
                         (round(source.cx + ux * radius, 3), round(source.cy + uy * radius, 3)),
                         (round(target.cx - ux * radius, 3), round(target.cy - uy * radius, 3)),
                     )
@@ -279,10 +323,12 @@ def neurons_drawing(
         for neuron in columns[0]:
             if neuron.index >= 0:
                 stub = ((neuron.cx - reach, neuron.cy), (neuron.cx - radius, neuron.cy))
-                marks.extend(edge_primitives(Route("", "", FLOW_ROLE, stub), theme))
+                arrow = edge_primitives(Route("", "", FLOW_ROLE, stub), theme)
+                marks.extend(tagged(arrow, _neuron_item(neuron, items)))
         for neuron in columns[-1]:
             stub = ((neuron.cx + radius, neuron.cy), (neuron.cx + reach, neuron.cy))
-            marks.extend(edge_primitives(Route("", "", FLOW_ROLE, stub), theme))
+            arrow = edge_primitives(Route("", "", FLOW_ROLE, stub), theme)
+            marks.extend(tagged(arrow, _neuron_item(neuron, items)))
     height = tallest * pitch
     has_names = any(names)
     has_notes = any(notes)
@@ -295,12 +341,26 @@ def neurons_drawing(
         cx = left + gap * position
         if name:
             marks.append(
-                TextRun(NEURON_ROLE, x=cx, y=baseline, text=name, level="body", anchor="middle")
+                TextRun(
+                    NEURON_ROLE,
+                    x=cx,
+                    y=baseline,
+                    text=name,
+                    level="body",
+                    anchor="middle",
+                    item=items[position],
+                )
             )
         if note:
             marks.append(
                 TextRun(
-                    NEURON_ROLE, x=cx, y=note_baseline, text=note, level="label", anchor="middle"
+                    NEURON_ROLE,
+                    x=cx,
+                    y=note_baseline,
+                    text=note,
+                    level="label",
+                    anchor="middle",
+                    item=items[position],
                 )
             )
     if has_notes:
@@ -310,28 +370,53 @@ def neurons_drawing(
     return neurons, links, marks, width, height
 
 
+def _neuron_item(neuron: Neuron, items: Sequence[Item]) -> Item:
+    """A neuron's item, drawn within its layer's."""
+    layer = items[neuron.layer]
+    return Item(neuron.key, touches=(layer.key,), within=layer)
+
+
 def _neurons_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
     neurons, links, marks, width, height = neurons_drawing(document, theme, measurer)
     body = measurer.measure("", theme.font.default, theme.scale["body"])
+    items = layer_items(document.neural_layers)
+    # The lines of one gap are one piece, `<from>-><to>`, each line lighting its two neurons.
+    gaps = [
+        _between(f"edge:{index}", source, target)
+        for index, (source, target) in enumerate(pairwise(items))
+    ]
     primitives: list[Primitive] = []
-    for start, end in links:
-        primitives.extend(edge_primitives(Route("", "", LINK_ROLE, (start, end)), theme))
-    for neuron in neurons:
-        primitives.append(
-            Ellipse(NEURON_ROLE, cx=neuron.cx, cy=neuron.cy, rx=neuron.r, ry=neuron.r)
-        )
-        if neuron.label:
+    for source, target, start, end in links:
+        key = f"link:{source.key.partition(':')[2]}-{target.key.partition(':')[2]}"
+        line = Item(key, touches=(source.key, target.key), within=gaps[source.layer])
+        drawn = edge_primitives(Route("", "", LINK_ROLE, (start, end)), theme)
+        primitives.extend(tagged(drawn, line))
+    # Layer by layer, so each is one group: its neurons, then its dots, arrows and name.
+    for layer in items:
+        for neuron in neurons:
+            if items[neuron.layer] is not layer:
+                continue
+            item = _neuron_item(neuron, items)
             primitives.append(
-                TextLine(
-                    NEURON_ROLE,
-                    x=neuron.cx,
-                    y=neuron.cy + (body.ascent - body.descent) / 2,
-                    spans=(TextSpan(text=neuron.label, font=theme.font.default),),
-                    level="body",
-                    anchor="middle",
+                Ellipse(
+                    NEURON_ROLE, cx=neuron.cx, cy=neuron.cy, rx=neuron.r, ry=neuron.r, item=item
                 )
             )
-    primitives.extend(marks)
+            if neuron.label:
+                primitives.append(
+                    TextLine(
+                        NEURON_ROLE,
+                        x=neuron.cx,
+                        y=neuron.cy + (body.ascent - body.descent) / 2,
+                        spans=(TextSpan(text=neuron.label, font=theme.font.default),),
+                        level="body",
+                        anchor="middle",
+                        item=item,
+                    )
+                )
+        primitives.extend(
+            mark for mark in marks if mark.item is not None and mark.item.chain()[0] == layer
+        )
     return Scene(
         width=width,
         height=height,
@@ -361,6 +446,7 @@ class _Text:
     y: float
     anchor: str
     bounds: Bounds
+    item: Item | None = None
 
 
 def _blocks_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scene:
@@ -391,6 +477,7 @@ def _blocks_in(
     wrap: bool,
 ) -> Scene:
     layers = document.neural_layers
+    items = layer_items(layers)
     unit = theme.scale["body"] / 11
     sans = theme.font.default
     small = theme.scale["label"]
@@ -578,12 +665,12 @@ def _blocks_in(
         place = tower if across else count - 1 - tower  # down the page v runs right to left
         return -thick[index] / 2 + side / 2 + place * (side + TOWER_GAP * unit)
 
-    placed: list[tuple[NeuralLayer, Box]] = []
-    strokes: list[tuple[str, tuple[Point, ...]]] = []
+    placed: list[tuple[NeuralLayer, Box, Item]] = []
+    strokes: list[tuple[Item, tuple[Point, ...]]] = []
 
-    def arrow(*points: tuple[float, float]) -> None:
+    def arrow(item: Item, *points: tuple[float, float]) -> None:
         kept = [points[0], *(b for a, b in pairwise(points) if b != a)]
-        strokes.append((FLOW_ROLE, tuple(turned(u, v) for u, v in kept)))
+        strokes.append((item, tuple(turned(u, v) for u, v in kept)))
 
     for index, layer in enumerate(layers):
         if index not in towers:
@@ -594,38 +681,53 @@ def _blocks_in(
                 -thick[index] / 2,
                 thick[index] / 2,
             )
-            placed.append((layer, box.moved_to(left, top)))
+            placed.append((layer, box.moved_to(left, top), items[index]))
             continue
         for tower, stack in enumerate(towers[index]):
             v = middle_of(index, tower)
-            for (part, box, offset), after in zip(stack, [*stack[1:], None], strict=True):
+            for step, ((part, box, offset), after) in enumerate(
+                zip(stack, [*stack[1:], None], strict=True)
+            ):
                 u = positions[index] + offset
                 left, top, _, _ = rect(u, u + run(box), v - depth(box) / 2, v + depth(box) / 2)
-                placed.append((part, box.moved_to(left, top)))
+                block = Item(
+                    f"layer:{index}.{tower}.{step}",
+                    touches=(items[index].key,),
+                    within=items[index],
+                )
+                placed.append((part, box.moved_to(left, top), block))
                 if after is not None:
-                    arrow((u + run(box), v), (positions[index] + after[2], v))
+                    arrow(items[index], (u + run(box), v), (positions[index] + after[2], v))
 
     for index in range(1, len(layers)):
         out, into = positions[index - 1] + along[index - 1], positions[index]
+        boxes = [
+            item.key for _, _, item in placed if item.within in (items[index - 1], items[index])
+        ]
+        joint = _between(f"edge:{index - 1}", items[index - 1], items[index], boxes)
         if index in towers:
             turn = split(index)
             for tower in range(len(towers[index])):
                 v = middle_of(index, tower)
-                arrow((out, 0.0), (turn, 0.0), (turn, v), (into, v))
+                arrow(joint, (out, 0.0), (turn, 0.0), (turn, v), (into, v))
         elif index - 1 in towers:
             turn = join(index)
             for tower, stack in enumerate(towers[index - 1]):
                 v = middle_of(index - 1, tower)
                 end = positions[index - 1] + stack[-1][2] + run(stack[-1][1])
-                arrow((end, v), (turn, v), (turn, 0.0), (into, 0.0))
+                arrow(joint, (end, v), (turn, v), (turn, 0.0), (into, 0.0))
         else:
-            arrow((out, 0.0), (into, 0.0))
+            arrow(joint, (out, 0.0), (into, 0.0))
+    jumps = [
+        _between(f"skip:{index}", items[first], items[last])
+        for index, (first, last, _) in enumerate(skips)
+    ]
     for index, (_, last, _) in enumerate(skips):
         lane = lane_of[index]
         out, back = branches[index], ports[index]
         strokes.append(
             (
-                FLOW_ROLE,
+                jumps[index],
                 (
                     turned(out, 0.0),
                     turned(out, lane),
@@ -638,7 +740,7 @@ def _blocks_in(
     texts: list[_Text] = []
     gap = LABEL_GAP * unit
 
-    def label(text: str, u: float, v: float, side: int) -> None:
+    def label(text: str, u: float, v: float, side: int, item: Item | None = None) -> None:
         """Set `text` beside (u, v), on the positive side (`side` 1) or the negative (-1)."""
         wide = measurer.measure(text, sans, small).width
         x, y = turned(u, v)
@@ -652,6 +754,7 @@ def _blocks_in(
                     top + label_line.ascent,
                     "middle",
                     (x - wide / 2, top, x + wide / 2, top + label_height),
+                    item,
                 )
             )
             return
@@ -666,6 +769,7 @@ def _blocks_in(
                     middle + label_line.ascent,
                     "end",
                     (x - gap - wide, middle, x - gap, middle + label_height),
+                    item,
                 )
             )
         else:
@@ -677,16 +781,17 @@ def _blocks_in(
                     middle + label_line.ascent,
                     "start",
                     (x + gap, middle, x + gap + wide, middle + label_height),
+                    item,
                 )
             )
 
     for index, layer in enumerate(layers):
         if layer.shape:
-            label(layer.shape, centres[index], thick[index] / 2, 1)
+            label(layer.shape, centres[index], thick[index] / 2, 1, items[index])
     for index, (_, _, span) in enumerate(skips):
         if span.text:
             middle = (branches[index] + ports[index]) / 2
-            label(span.text, middle, lane_of[index], -1)
+            label(span.text, middle, lane_of[index], -1, jumps[index])
     frames: list[Bounds] = []
     for index, (first, last, span) in enumerate(repeats):
         low, high = frame_of[index]
@@ -709,7 +814,7 @@ def _blocks_in(
 
     xs: list[float] = []
     ys: list[float] = []
-    for _, box in placed:
+    for _, box, _ in placed:
         xs += [box.x, box.x + box.width]
         ys += [box.y, box.y + box.height]
     for bounds in [*frames, *(text.bounds for text in texts)]:
@@ -735,27 +840,38 @@ def _blocks_in(
         primitives.append(
             Rect(FRAME_ROLE, x=left + dx, y=top + dy, width=right - left, height=bottom - top)
         )
-    for role, points in strokes:
-        primitives.extend(
-            edge_primitives(Route("", "", role, tuple(moved(point) for point in points)), theme)
+
+    def drawn_text(text: _Text) -> TextRun:
+        return TextRun(
+            BLOCK_ROLE,
+            x=text.x + dx,
+            y=text.y + dy,
+            text=text.text,
+            level=text.level,
+            anchor=text.anchor,
+            item=text.item,
         )
-    for layer, box in placed:
-        box = box.moved_to(box.x + dx, box.y + dy)
-        parts = box_primitives(box, theme, measurer)
-        if layer.type:
-            parts = tuple(painted(part, *fills[layer.type]) for part in parts)
-        primitives.extend(parts)
-    for text in texts:
-        primitives.append(
-            TextRun(
-                BLOCK_ROLE,
-                x=text.x + dx,
-                y=text.y + dy,
-                text=text.text,
-                level=text.level,
-                anchor=text.anchor,
-            )
-        )
+
+    def drawn_strokes(wanted: Sequence[Item], *, inside: bool) -> None:
+        for item, points in strokes:
+            if (item in wanted) is inside:
+                route = Route("", "", FLOW_ROLE, tuple(moved(point) for point in points))
+                primitives.extend(tagged(edge_primitives(route, theme), item))
+
+    # What joins the layers, then layer by layer, so each is one group: a set of
+    # branches' own arrows, its boxes, its shape.
+    drawn_strokes(items, inside=False)
+    for whole in items:
+        drawn_strokes((whole,), inside=True)
+        for layer, box, item in placed:
+            if item.chain()[0] != whole:
+                continue
+            parts = box_primitives(box.moved_to(box.x + dx, box.y + dy), theme, measurer)
+            if layer.type:
+                parts = tuple(painted(part, *fills[layer.type]) for part in parts)
+            primitives.extend(tagged(parts, item))
+        primitives.extend(drawn_text(text) for text in texts if text.item == whole)
+    primitives.extend(drawn_text(text) for text in texts if text.item not in items)
     if len(types) > 1:
         key = tuple(Entry(kind, SWATCH_ROLE, *fills[kind]) for kind in types)
         primitives.extend(primitives_for(key, theme, measurer, 0.0, height, width))
