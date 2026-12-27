@@ -74,6 +74,17 @@ from drawspec.schema._constants import (
     FILES_KINDS,
     FILES_STYLES,
     FISHBONE_KINDS,
+    FLOORPLAN_DOOR_MAX,
+    FLOORPLAN_DOOR_TYPES,
+    FLOORPLAN_FURNITURE_MAX,
+    FLOORPLAN_KINDS,
+    FLOORPLAN_PLACES,
+    FLOORPLAN_ROOM_MAX,
+    FLOORPLAN_ROOM_ROLES,
+    FLOORPLAN_ROOM_TYPES,
+    FLOORPLAN_ROW_MAX,
+    FLOORPLAN_SIDES,
+    FLOORPLAN_UNITS,
     FRAGMENT_OPERATORS,
     GANTT_KINDS,
     GITGRAPH_DIRECTIONS,
@@ -2612,6 +2623,117 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             ),
         ),
     ),
+    "floorplan-room": (
+        FieldSpec(
+            "id",
+            "string",
+            required=True,
+            description=(
+                "The room's name in `layout` and `doors`: one word, `bed-2`. Not `outside`, "
+                "which is what a door calls the world beyond the walls."
+            ),
+        ),
+        FieldSpec(
+            "text",
+            "string",
+            description="The name written in the room. Leave it out for a room with no name.",
+        ),
+        FieldSpec(
+            "area",
+            "number",
+            required=True,
+            exclusive_minimum=0,
+            description=(
+                "Roughly how big the room is, in square metres (square feet when `units` is "
+                "`ft`): a double bedroom is about 12, a bathroom 5, a living room 20 to 30. "
+                "With the document's `area` given, these are only shares of it, so "
+                "percentages work."
+            ),
+        ),
+        FieldSpec(
+            "type",
+            "string",
+            enum=FLOORPLAN_ROOM_TYPES,
+            description=(
+                "`room` (the default), `outdoor` (a terrace, a garden: a thin edge and no "
+                "walls of its own) or `void` (no part of the house: draws nothing, so the "
+                "outline need not be a rectangle)."
+            ),
+        ),
+        FieldSpec(
+            "windows",
+            "array",
+            item_kind="string",
+            description=(
+                "The sides of the room with a window, as the plan lies on the page: `top`, "
+                "`right`, `bottom`, `left`. A side written twice has two. Each must have an "
+                "outside wall."
+            ),
+        ),
+        FieldSpec(
+            "furniture",
+            "array",
+            item_kind="string",
+            description=(
+                f"What stands in the room, at most {FLOORPLAN_FURNITURE_MAX} pieces, each "
+                "drawn at its real size and found a place clear of the doors: `bed`, "
+                "`single-bed`, `wardrobe`, `desk`, `bookcase`, `sofa`, `armchair`, `tv`, "
+                "`fireplace`, `table`, `counter` (with a sink and a hob), `island`, `fridge`, "
+                "`washer`, `toilet`, `basin`, `shower`, `bath`, `stairs`, `plant`, `tree`, "
+                "`car`. A side after the name puts it against that wall: `bed left`."
+            ),
+        ),
+        FieldSpec(
+            "role",
+            "string",
+            enum=FLOORPLAN_ROOM_ROLES,
+            description="`step` (the default) or `emphasis`: the room the page is about, shaded.",
+        ),
+    ),
+    "floorplan-door": (
+        FieldSpec(
+            "from",
+            "string",
+            required=True,
+            description="A room's `id`, or `outside`.",
+        ),
+        FieldSpec(
+            "to",
+            "string",
+            required=True,
+            description=(
+                "The room it opens into, or `outside`. The two must share a wall: the door "
+                "goes on it."
+            ),
+        ),
+        FieldSpec(
+            "type",
+            "string",
+            enum=FLOORPLAN_DOOR_TYPES,
+            description=(
+                "`hinged` (the default), `double`, `sliding`, `arch` (a gap with no door), "
+                "`open` (no wall between the two at all: an open-plan kitchen) or `garage`."
+            ),
+        ),
+        FieldSpec(
+            "side",
+            "string",
+            enum=FLOORPLAN_SIDES,
+            description=(
+                "Which side of the `to` room it is on (of the `from` room when `to` is "
+                "`outside`), when the two meet on more than one. The longest by default."
+            ),
+        ),
+        FieldSpec(
+            "at",
+            "string",
+            enum=FLOORPLAN_PLACES,
+            description=(
+                "Where along the shared wall, left to right or top to bottom: `start`, "
+                "`middle` or `end`. By default, wherever it is least in the way."
+            ),
+        ),
+    ),
     "neuralnet-layer": (
         FieldSpec(
             "id",
@@ -3636,7 +3758,7 @@ COMMON_FIELDS: Final = (
         required=True,
         enum=KINDS,
         description=(
-            "Which of the fifty diagrams this is. It selects the fields that are "
+            "Which of the fifty-one diagrams this is. It selects the fields that are "
             "legal below, so it is the first thing to get right."
         ),
     ),
@@ -5306,6 +5428,73 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
                 "no two moves from one state on the same symbol. A missing move is allowed — "
                 "the textbooks leave the dead state out."
             ),
+        ),
+    ),
+    FLOORPLAN_KINDS: (
+        FieldSpec(
+            "layout",
+            "array",
+            required=True,
+            item_kind="string",
+            min_items=1,
+            description=(
+                f"Which rooms are beside which: up to {FLOORPLAN_ROW_MAX} rows, top to bottom, "
+                "each a string of room ids left to right. Parentheses put rows inside a row, "
+                "`/` between them: `living (bath / study)`. An id written twice is one room "
+                "of several parts, an L; `living:2` gives a part twice the share of one "
+                "written plain. Sizes come from each room's `area`, so rows need not line up."
+            ),
+        ),
+        FieldSpec(
+            "rooms",
+            "array",
+            required=True,
+            item_ref="floorplan-room",
+            min_items=1,
+            description=f"The rooms, 1 to {FLOORPLAN_ROOM_MAX}, in any order.",
+        ),
+        FieldSpec(
+            "doors",
+            "array",
+            item_ref="floorplan-door",
+            description=(
+                f"The ways between rooms and in from outside, at most {FLOORPLAN_DOOR_MAX}."
+            ),
+        ),
+        FieldSpec(
+            "across",
+            "number",
+            exclusive_minimum=0,
+            description=(
+                "How wide the whole plan is, in metres (feet with `units` `ft`). By default "
+                "the width that gives the rooms the most comfortable proportions."
+            ),
+        ),
+        FieldSpec(
+            "area",
+            "number",
+            exclusive_minimum=0,
+            description=(
+                "The whole indoor area. The rooms' areas are then shares of it, in "
+                "percentages or any other measure."
+            ),
+        ),
+        FieldSpec(
+            "units",
+            "string",
+            enum=FLOORPLAN_UNITS,
+            description="`m` (the default: square metres) or `ft` (square feet).",
+        ),
+        FieldSpec(
+            "areas",
+            "boolean",
+            description="Write each room's area under its name.",
+        ),
+        FieldSpec(
+            "north",
+            "string",
+            enum=FLOORPLAN_SIDES,
+            description="The side of the page that is north: draws an arrow beside the plan.",
         ),
     ),
     NEURALNET_KINDS: (

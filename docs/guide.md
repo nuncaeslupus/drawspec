@@ -146,7 +146,7 @@ are typing it*, rather than after a render.
 ## Choosing a kind
 
 The `kind` is the first thing to get right, because it decides which other
-fields are legal. Fifty exist, and they fall into thirty-nine families:
+fields are legal. Fifty-one exist, and they fall into forty families:
 
 | Family | Kinds | What they are for |
 |---|---|---|
@@ -160,6 +160,7 @@ fields are legal. Fifty exist, and they fall into thirty-nine families:
 | Coverage | `coverage` | Equal circles on a lattice with a declared overlap: Wi-Fi cells, tower ranges. The centres are `2r(1 - overlap)` apart, so the drawing cannot contradict its label. |
 | Balloons | `balloons` | Who says what, and how: comic balloons in reading order with tails to named speakers (stick figures optional). Speech, thought, whisper, shout, radio, weak and caption are told by the outline alone; a script as text. |
 | Chat | `chat` | A messaging-app conversation: bubbles mine right and theirs left, grouped by sender, with names, initials avatars, times, ticks, date pills, notes, replies, reactions and quick replies; a flat team-chat look; colour schemes or black and white; a transcript as text. |
+| Floor plan | `floorplan` | A house's rooms with their walls, doors, windows and furniture, from which rooms are beside which and roughly how big each is. Nothing is placed by coordinates. |
 | Machine | `states` | Things that change state: the conditions something can be in, and the events that move it between them. |
 | Exchange | `sequence` | Things said in order: messages between a fixed set of participants, read down the page. |
 | Model | `entities` | Things with fields, and how they relate: an ER model, a database schema, a class diagram. |
@@ -206,8 +207,9 @@ and a table that routes from *what the reader must understand* to the kind.
   each column* is one party versus the other — a stacked proportion, not a
   matrix. Choosing `matrix` for it invents semantic rows the subject never had.
 * **Some diagrams are not drawspec's job**, and it is better to say so than to
-  approximate. Anything whose whole point is *where things are* — a floor plan,
-  a map, two overlapping Wi-Fi cells — has no declarative description.
+  approximate. Anything whose whole point is *exactly where things are* — a map,
+  a measured drawing — has no declarative description. (A house's rooms do: which are
+  beside which, and roughly how big, is a [`floorplan`](#a-floor-plan-a-house-with-some-rooms).)
   [`kinds-wanted.md`](kinds-wanted.md) is the inventory that decided which kinds
   exist and which requests were declined.
 
@@ -445,7 +447,9 @@ The list kinds tag each entry as `<what>:<id>`, or `<what>:<index>` when it has 
 id: `stack`, `columns` and `timeline` an `item`, `pyramid` a `level`, `rings` a `ring`,
 `funnel` and `journey` a `stage` (a funnel's gate line goes with the stage above it),
 `pie` a `part`, `waterfall` a `bar`, `meter` a `meter`, `rag` a `row`, `clock` a `clock`,
-`packet` a `field` (every row's piece of it), `coverage` a `cell` and `numberline` a
+`packet` a `field` (every row's piece of it), `floorplan` a `room` (its name and
+furniture; the walls and windows carry nothing) and a `door:<index>` that names its two
+rooms in `data-ds-with`, `coverage` a `cell` and `numberline` a
 `point` and a `range`. A timeline `span:<n>` names, in `data-ds-with`, the entries it
 runs between, so hovering it lights them and hovering one of them lights its spans.
 The kinds with structure name their relations in `data-ds-with`: a `board` `column:<id>`
@@ -3763,6 +3767,78 @@ status register, numbered from the right),
 [`reference/packet-riscv.json`](reference/packet-riscv.json) (a RISC-V instruction
 format) and [`reference/packet-vlan.json`](reference/packet-vlan.json) (an 802.1Q
 Ethernet header whose addresses are split across rows, in the blueprint theme).
+
+## A floor plan: a house with some rooms
+
+A plan looks like the one drawing that cannot do without coordinates, but people
+describe a house without any: *the kitchen is beside the living room, about twelve
+square metres, with a door to the hall*. `floorplan` takes exactly that:
+
+```json
+{
+  "version": 1,
+  "kind": "floorplan",
+  "layout": ["living kitchen", "hall", "bed (bath / wc)"],
+  "rooms": [
+    {"id": "living", "text": "Living room", "area": 24, "windows": ["top", "left"],
+     "furniture": ["sofa", "tv"]},
+    {"id": "kitchen", "text": "Kitchen", "area": 12, "windows": ["top"],
+     "furniture": ["counter", "fridge"]},
+    {"id": "hall", "text": "Hall", "area": 9},
+    {"id": "bed", "text": "Bedroom", "area": 15, "windows": ["bottom"],
+     "furniture": ["bed", "wardrobe"]},
+    {"id": "bath", "text": "Bathroom", "area": 6, "furniture": ["shower", "basin"]},
+    {"id": "wc", "text": "WC", "area": 3.5, "furniture": ["toilet"]}
+  ],
+  "doors": [
+    {"from": "outside", "to": "hall", "side": "left"},
+    {"from": "hall", "to": "living"},
+    {"from": "living", "to": "kitchen", "type": "open"},
+    {"from": "hall", "to": "bed"},
+    {"from": "hall", "to": "bath"},
+    {"from": "outside", "to": "wc"}
+  ]
+}
+```
+
+**`layout`** is the arrangement: up to 8 rows, top to bottom, each a string of room ids
+left to right. Parentheses hold rows of their own, with `/` between: `bed (bath / wc)`
+is a bedroom beside a bathroom above a WC. Rows need not line up. A room named twice is
+one room of several parts, an L; `living:2` gives a part twice the share of one written
+plain. The parts must touch.
+
+**`rooms`** (1 to 16) each have an `id`, an `area` and usually a `text`. The `area` is
+rough, in square metres, or square feet with `"units": "ft"`; with a document `area`, the
+rooms' are shares of it, so percentages work. Widths and depths follow, so the rooms
+always fill the house exactly, and walls that nearly line up are brought into line.
+`across` says how wide the plan is; left out, it gets the width that suits its rooms
+best. `"areas": true` writes each area under the name. A room's `type` may be `outdoor`
+(a terrace, a garden: a thin edge, no walls) or `void` (no part of the house, for an
+outline that is not a rectangle), and `"role": "emphasis"` shades the one the page is about.
+
+**`doors`** (at most 24) go `from` a room `to` the one they open into, on the wall the two
+share; `outside` is the world beyond. The `type` is `hinged`, `double`, `sliding`, `arch`
+(a gap), `open` (no wall at all) or `garage`. Each is put where it is least in the way,
+hinged at a corner; `at` (`start`, `middle`, `end`) and `side` overrule that.
+
+**`windows`** are sides of the room, as the plan lies on the page; one written twice is two.
+
+**`furniture`** is a list of names, at most 8: `bed`, `single-bed`, `wardrobe`, `desk`,
+`bookcase`, `sofa`, `armchair`, `tv`, `fireplace`, `table`, `counter`, `island`, `fridge`,
+`washer`, `toilet`, `basin`, `shower`, `bath`, `stairs`, `plant`, `tree`, `car`. Each is
+drawn at its real size and found a place clear of the doors and of the room's name;
+`bed left` puts it against that wall.
+
+`north` names the side of the page that is north and draws an arrow.
+
+What does not work out is refused where it is written: a door between rooms that share
+no wall, a window on an inside wall, a room too narrow to walk through, a bed with
+nowhere to stand. Measured lines are not drawn, because the sizes are approximate, and
+one drawing is one floor. See [`reference/floorplan-flat.json`](reference/floorplan-flat.json),
+[`reference/floorplan-house.json`](reference/floorplan-house.json) (an L-shaped room, a
+garage, a terrace), [`reference/floorplan-studio.json`](reference/floorplan-studio.json)
+(percentages) and [`reference/floorplan-cottage.json`](reference/floorplan-cottage.json)
+(square feet, not a rectangle).
 
 ## Asking for a wide drawing instead of a tall one
 

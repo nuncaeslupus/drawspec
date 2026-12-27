@@ -1,0 +1,29 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "floorplan",
+  "title": "The ground floor of a family house",
+  "description": "The ground floor of a house: an L-shaped living room round a kitchen, a study, stairs in the hall, a garage at the side and a terrace along the back.",
+  "layout": ["terrace garden", "(living kitchen / living:2 hall (wc / study)) garage"],
+  "north": "top",
+  "rooms": [
+    {"id": "terrace", "text": "Terrace", "type": "outdoor", "area": 26, "furniture": ["table", "plant"]},
+    {"id": "garden", "text": "Garden", "type": "outdoor", "area": 14, "furniture": ["tree"]},
+    {"id": "living", "text": "Living room", "role": "emphasis", "area": 38, "windows": ["left", "left", "bottom"], "furniture": ["sofa", "tv", "fireplace", "table"]},
+    {"id": "kitchen", "text": "Kitchen", "area": 17, "windows": ["top"], "furniture": ["counter", "fridge", "island"]},
+    {"id": "hall", "text": "Hall", "area": 13, "furniture": ["stairs"]},
+    {"id": "wc", "text": "WC", "area": 4, "furniture": ["toilet", "basin"]},
+    {"id": "study", "text": "Study", "area": 9, "windows": ["bottom"], "furniture": ["desk", "bookcase"]},
+    {"id": "garage", "text": "Garage", "area": 24, "furniture": ["car"]}
+  ],
+  "doors": [
+    {"from": "outside", "to": "hall", "side": "bottom"},
+    {"from": "living", "to": "terrace", "type": "sliding"},
+    {"from": "living", "to": "kitchen", "type": "arch"},
+    {"from": "hall", "to": "living"},
+    {"from": "hall", "to": "wc"},
+    {"from": "hall", "to": "study"},
+    {"from": "outside", "to": "garage", "type": "garage", "side": "bottom"},
+    {"from": "kitchen", "to": "garage"}
+  ]
+}

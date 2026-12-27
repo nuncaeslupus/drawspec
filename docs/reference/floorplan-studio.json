@@ -1,0 +1,22 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "floorplan",
+  "title": "A studio, in percentages",
+  "description": "A studio of 38 square metres, its rooms given as percentages of the whole: one main room, a kitchen, a bathroom and an entrance.",
+  "layout": ["main (kitchen / bath / entrance)"],
+  "area": 38,
+  "areas": true,
+  "rooms": [
+    {"id": "main", "text": "Living and sleeping", "area": 60, "windows": ["left", "bottom"], "furniture": ["bed", "sofa", "wardrobe", "tv"]},
+    {"id": "kitchen", "text": "Kitchen", "area": 16, "windows": ["top"], "furniture": ["counter"]},
+    {"id": "bath", "text": "Shower room", "area": 14, "furniture": ["shower", "toilet", "basin"]},
+    {"id": "entrance", "text": "Entrance", "area": 10}
+  ],
+  "doors": [
+    {"from": "outside", "to": "entrance"},
+    {"from": "entrance", "to": "main"},
+    {"from": "main", "to": "kitchen", "type": "arch"},
+    {"from": "main", "to": "bath"}
+  ]
+}

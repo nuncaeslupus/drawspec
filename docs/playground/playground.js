@@ -312,6 +312,14 @@ function itemText(key, text) {
     const node = nodes.find((n) => n && n.id === id);
     return node ? `${id}: ${node.text ?? id}` : "";
   }
+  if (doc.kind === "floorplan") {
+    if (kind === "door") {
+      const door = doc.doors?.[Number(id)];
+      return door ? `${door.from} → ${door.to}` : "";
+    }
+    const room = Array.isArray(doc.rooms) ? doc.rooms.find((r) => r && r.id === id) : null;
+    return room ? `${id}: ${room.text ?? id}` : "";
+  }
   if (doc.kind === "neuralnet") return neuralText(kind, id, doc);
   if (Array.isArray(doc.points)) {
     // An argument's connector: the point it rises from, by index.

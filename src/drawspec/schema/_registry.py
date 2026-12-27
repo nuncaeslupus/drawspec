@@ -23,6 +23,7 @@ from drawspec.schema._constants import (
     ENTITIES_KINDS,
     FAMILYTREE_KINDS,
     FISHBONE_KINDS,
+    FLOORPLAN_KINDS,
     GANTT_KINDS,
     GITGRAPH_KINDS,
     JOURNEY_KINDS,
@@ -89,6 +90,11 @@ from drawspec.schema.kind_familytree import (
     _familytree_violations,
 )
 from drawspec.schema.kind_fishbone import _fishbone_document, _fishbone_refusal
+from drawspec.schema.kind_floorplan import (
+    _floorplan_document,
+    _floorplan_refusal,
+    _floorplan_violations,
+)
 from drawspec.schema.kind_gantt import _gantt_document, _gantt_refusal, _gantt_violations
 from drawspec.schema.kind_gitgraph import (
     _gitgraph_document,
@@ -208,6 +214,7 @@ REFUSALS: Final[Mapping[str, Refusal]] = _registered(
         (BALLOONS_KINDS, _no_document(_balloons_refusal)),
         (CHAT_KINDS, _no_document(_chat_refusal)),
         (NEURALNET_KINDS, _no_document(_neuralnet_refusal)),
+        (FLOORPLAN_KINDS, _no_document(_floorplan_refusal)),
         (PACKET_KINDS, _no_document(_packet_refusal)),
         (WARDLEY_KINDS, _no_document(_wardley_refusal)),
         (("tree",), _tree_refusal),
@@ -247,6 +254,7 @@ VIOLATIONS: Final[Mapping[str, Callable[[Mapping[str, Any]], list[Violation]]]] 
         (BALLOONS_KINDS, _balloons_violations),
         (CHAT_KINDS, _chat_violations),
         (NEURALNET_KINDS, _neuralnet_violations),
+        (FLOORPLAN_KINDS, _floorplan_violations),
         (PACKET_KINDS, _packet_violations),
         (WARDLEY_KINDS, _wardley_violations),
         (USECASE_KINDS, _usecase_violations),
@@ -296,5 +304,6 @@ DOCUMENTS: Final[Mapping[str, Callable[[Mapping[str, Any]], Document]]] = _regis
         (BALLOONS_KINDS, _balloons_document),
         (CHAT_KINDS, _chat_document),
         (NEURALNET_KINDS, _neuralnet_document),
+        (FLOORPLAN_KINDS, _floorplan_document),
     )
 )

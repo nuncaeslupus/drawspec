@@ -122,6 +122,18 @@ from drawspec.schema._constants import (
     FISHBONE_CATEGORY_MAX,
     FISHBONE_CAUSE_MAX,
     FISHBONE_KINDS,
+    FLOORPLAN_DOOR_MAX,
+    FLOORPLAN_DOOR_TYPES,
+    FLOORPLAN_FURNITURE_MAX,
+    FLOORPLAN_KINDS,
+    FLOORPLAN_PLACES,
+    FLOORPLAN_ROOM_MAX,
+    FLOORPLAN_ROOM_ROLES,
+    FLOORPLAN_ROOM_TYPES,
+    FLOORPLAN_ROW_MAX,
+    FLOORPLAN_SIDES,
+    FLOORPLAN_UNITS,
+    FLOORPLAN_WINDOW_MAX,
     FRAGMENT_OPERATORS,
     GITGRAPH_BRANCH_MAX,
     GITGRAPH_DIRECTIONS,
@@ -403,6 +415,7 @@ from drawspec.schema.kind_clock import clock_minutes
 from drawspec.schema.kind_coverage import COVERAGE_REFUSED as COVERAGE_REFUSED
 from drawspec.schema.kind_familytree import FAMILYTREE_REFUSED as FAMILYTREE_REFUSED
 from drawspec.schema.kind_fishbone import FISHBONE_REFUSED as FISHBONE_REFUSED
+from drawspec.schema.kind_floorplan import FLOORPLAN_REFUSED as FLOORPLAN_REFUSED
 from drawspec.schema.kind_gantt import GANTT_NO_DATES as GANTT_NO_DATES
 from drawspec.schema.kind_gitgraph import GITGRAPH_REFUSED as GITGRAPH_REFUSED
 from drawspec.schema.kind_journey import JOURNEY_REFUSED as JOURNEY_REFUSED
@@ -527,6 +540,18 @@ __all__ = [
     "FISHBONE_CATEGORY_MAX",
     "FISHBONE_CAUSE_MAX",
     "FISHBONE_KINDS",
+    "FLOORPLAN_DOOR_MAX",
+    "FLOORPLAN_DOOR_TYPES",
+    "FLOORPLAN_FURNITURE_MAX",
+    "FLOORPLAN_KINDS",
+    "FLOORPLAN_PLACES",
+    "FLOORPLAN_ROOM_MAX",
+    "FLOORPLAN_ROOM_ROLES",
+    "FLOORPLAN_ROOM_TYPES",
+    "FLOORPLAN_ROW_MAX",
+    "FLOORPLAN_SIDES",
+    "FLOORPLAN_UNITS",
+    "FLOORPLAN_WINDOW_MAX",
     "FRAGMENT_OPERATORS",
     "GITGRAPH_BRANCH_MAX",
     "GITGRAPH_DIRECTIONS",

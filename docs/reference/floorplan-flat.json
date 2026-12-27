@@ -1,0 +1,26 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "floorplan",
+  "title": "A two-bedroom flat",
+  "description": "A two-bedroom flat of 74 square metres: a living room open to the kitchen along the top, a hall across the middle, and two bedrooms and a bathroom below it.",
+  "layout": ["living kitchen", "hall", "bed-1 bath bed-2"],
+  "areas": true,
+  "rooms": [
+    {"id": "living", "text": "Living room", "area": 22, "windows": ["top", "top", "left"], "furniture": ["sofa", "tv", "armchair", "plant"]},
+    {"id": "kitchen", "text": "Kitchen", "area": 14, "windows": ["top"], "furniture": ["counter", "fridge", "table"]},
+    {"id": "hall", "text": "Hall", "area": 11},
+    {"id": "bed-1", "text": "Main bedroom", "area": 14, "windows": ["bottom"], "furniture": ["bed", "wardrobe"]},
+    {"id": "bath", "text": "Bath", "area": 6, "windows": ["bottom"], "furniture": ["bath", "toilet", "basin"]},
+    {"id": "bed-2", "text": "Bedroom", "area": 10, "windows": ["bottom"], "furniture": ["single-bed", "desk"]}
+  ],
+  "doors": [
+    {"from": "outside", "to": "hall", "side": "left"},
+    {"from": "hall", "to": "living", "type": "double"},
+    {"from": "living", "to": "kitchen", "type": "open"},
+    {"from": "hall", "to": "kitchen"},
+    {"from": "hall", "to": "bed-1"},
+    {"from": "hall", "to": "bath"},
+    {"from": "hall", "to": "bed-2"}
+  ]
+}

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from drawspec.filetree import Entry
+from drawspec.floors import FloorDoor, FloorRoom
 from drawspec.schema._constants import (
     ARGUMENT_KINDS,
     AUTOMATON_KINDS,
@@ -22,6 +23,7 @@ from drawspec.schema._constants import (
     FIELD_PLACEHOLDERS,
     FILES_KINDS,
     FISHBONE_KINDS,
+    FLOORPLAN_KINDS,
     GANTT_KINDS,
     GITGRAPH_KINDS,
     GRAPH_KINDS,
@@ -1362,6 +1364,30 @@ class Document:
     neural_style: str = "neurons"
     """How a `neuralnet` is drawn: `neurons` or `blocks`."""
 
+    floor_layout: tuple[str, ...] = ()
+    """A `floorplan`'s rooms as they lie, a row of ids per entry."""
+
+    floor_rooms: tuple[FloorRoom, ...] = ()
+    """A `floorplan`'s rooms, in the order written."""
+
+    floor_doors: tuple[FloorDoor, ...] = ()
+    """The ways between a `floorplan`'s rooms, and in from outside."""
+
+    floor_across: float = 0.0
+    """How wide a `floorplan`'s house is, in its units; 0 picks a proportion."""
+
+    floor_area: float = 0.0
+    """A `floorplan`'s whole indoor area, which its rooms' areas are shares of."""
+
+    floor_units: str = "m"
+    """What a `floorplan`'s sizes are in: `m` or `ft`."""
+
+    floor_areas: bool = False
+    """Whether a `floorplan` writes each room's area under its name."""
+
+    floor_north: str = ""
+    """The side of the page that is north on a `floorplan`; empty draws no arrow."""
+
     neural_layers: tuple[NeuralLayer, ...] = ()
     """A `neuralnet`'s layers, input first."""
 
@@ -1488,6 +1514,7 @@ class Document:
             ("pert", PERT_KINDS),
             ("automaton", AUTOMATON_KINDS),
             ("neuralnet", NEURALNET_KINDS),
+            ("floorplan", FLOORPLAN_KINDS),
         ):
             if self.kind in kinds:
                 return name

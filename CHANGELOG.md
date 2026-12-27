@@ -12,6 +12,14 @@ against it would stop working. Everything below is about the *package*.
 
 ### Added
 
+- **`floorplan`**: a house's rooms with walls, doors, windows and furniture, with no
+  coordinates. `layout` says which rooms are beside which (`"living kitchen"`,
+  `"bed (bath / wc)"`), each room's rough `area` its size, and a door names the two rooms
+  it joins. L-shaped and open-plan rooms, terraces, outlines that are not rectangles;
+  square metres, square feet or percentages; 22 pieces of furniture that find their own
+  place. A door between rooms that do not touch, a window on an inside wall or a bed with
+  nowhere to stand is refused at its pointer. References: `floorplan-flat`, `-house`,
+  `-studio`, `-cottage`.
 - A `neuralnet` is drawn in pieces, like every other kind: each layer in its own
   `<g data-id>` (its `id`, or `/layers/<n>` when it has none), the lines or the arrow
   from each layer to the next in `<from>-><to>`, and each skip in its own, so a tool can

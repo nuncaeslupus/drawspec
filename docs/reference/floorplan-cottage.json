@@ -1,0 +1,30 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "floorplan",
+  "title": "A two-bedroom cottage, in square feet",
+  "description": "A cottage of about 800 square feet that is not a rectangle: a living room and kitchen behind a front porch, two bedrooms and a bathroom in a wing that stops short of the porch.",
+  "layout": ["(living / kitchen / porch) (bed-1 / hall bath / bed-2 / yard)"],
+  "units": "ft",
+  "areas": true,
+  "north": "left",
+  "caption": "Areas are approximate.",
+  "rooms": [
+    {"id": "living", "text": "Living room", "area": 232, "windows": ["top", "left"], "furniture": ["sofa", "fireplace", "armchair", "bookcase"]},
+    {"id": "kitchen", "text": "Kitchen", "area": 160, "windows": ["bottom"], "furniture": ["counter bottom", "fridge", "table"]},
+    {"id": "porch", "text": "Porch", "type": "outdoor", "area": 90},
+    {"id": "bed-1", "text": "Bedroom 1", "area": 174, "windows": ["top"], "furniture": ["bed", "wardrobe", "desk"]},
+    {"id": "hall", "text": "Hall", "area": 50},
+    {"id": "bath", "text": "Bath", "area": 60, "windows": ["right"], "furniture": ["bath", "toilet", "basin"]},
+    {"id": "bed-2", "text": "Bedroom 2", "area": 125, "windows": ["bottom"], "furniture": ["single-bed", "wardrobe"]},
+    {"id": "yard", "type": "void", "area": 88}
+  ],
+  "doors": [
+    {"from": "porch", "to": "kitchen", "at": "start"},
+    {"from": "living", "to": "kitchen", "type": "arch"},
+    {"from": "living", "to": "hall"},
+    {"from": "hall", "to": "bed-1"},
+    {"from": "hall", "to": "bath"},
+    {"from": "hall", "to": "bed-2"}
+  ]
+}

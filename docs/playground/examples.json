@@ -3529,6 +3529,169 @@
    }
   },
   {
+   "kind": "floorplan",
+   "purpose": "a house's rooms with doors, windows and furniture, by area and arrangement",
+   "document": {
+    "version": 1,
+    "kind": "floorplan",
+    "layout": [
+     "living kitchen",
+     "bed hall bath"
+    ],
+    "rooms": [
+     {
+      "id": "living",
+      "text": "Living room",
+      "area": 22,
+      "windows": [
+       "top"
+      ]
+     },
+     {
+      "id": "kitchen",
+      "text": "Kitchen",
+      "area": 12,
+      "windows": [
+       "top"
+      ]
+     },
+     {
+      "id": "bed",
+      "text": "Bedroom",
+      "area": 14,
+      "windows": [
+       "bottom"
+      ]
+     },
+     {
+      "id": "hall",
+      "text": "Hall",
+      "area": 8
+     },
+     {
+      "id": "bath",
+      "text": "Bathroom",
+      "area": 6
+     }
+    ],
+    "doors": [
+     {
+      "from": "outside",
+      "to": "hall"
+     },
+     {
+      "from": "hall",
+      "to": "living"
+     },
+     {
+      "from": "living",
+      "to": "kitchen"
+     },
+     {
+      "from": "hall",
+      "to": "bed"
+     },
+     {
+      "from": "hall",
+      "to": "bath"
+     }
+    ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "floorplan",
+    "layout": [
+     "living kitchen",
+     "bed hall bath"
+    ],
+    "rooms": [
+     {
+      "id": "living",
+      "text": "Living room",
+      "area": 22,
+      "windows": [
+       "top"
+      ]
+     },
+     {
+      "id": "kitchen",
+      "text": "Kitchen",
+      "area": 12,
+      "windows": [
+       "top"
+      ]
+     },
+     {
+      "id": "bed",
+      "text": "Bedroom",
+      "area": 14,
+      "windows": [
+       "bottom"
+      ]
+     },
+     {
+      "id": "hall",
+      "text": "Hall",
+      "area": 8
+     },
+     {
+      "id": "bath",
+      "text": "Bathroom",
+      "area": 6
+     }
+    ],
+    "rooms[].id": "living",
+    "rooms[].text": "Living room",
+    "rooms[].area": 22,
+    "rooms[].windows": [
+     "top"
+    ],
+    "doors": [
+     {
+      "from": "outside",
+      "to": "hall"
+     },
+     {
+      "from": "hall",
+      "to": "living"
+     },
+     {
+      "from": "living",
+      "to": "kitchen"
+     },
+     {
+      "from": "hall",
+      "to": "bed"
+     },
+     {
+      "from": "hall",
+      "to": "bath"
+     }
+    ],
+    "doors[].from": "outside",
+    "doors[].to": "hall",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "A two-bedroom cottage, in square feet",
+    "description": "A cottage of about 800 square feet that is not a rectangle: a living room and kitchen behind a front porch, two bedrooms and a bathroom in a wing that stops short of the porch.",
+    "units": "ft",
+    "areas": true,
+    "north": "left",
+    "caption": "Areas are approximate.",
+    "rooms[].furniture": [
+     "sofa",
+     "fireplace",
+     "armchair",
+     "bookcase"
+    ],
+    "rooms[].type": "outdoor",
+    "doors[].at": "start",
+    "doors[].type": "arch",
+    "doors[].side": "left",
+    "rooms[].role": "emphasis",
+    "area": 38
+   }
+  },
+  {
    "kind": "neuralnet",
    "purpose": "a neural network's layers: columns of neurons fully joined, or boxes with shapes",
    "document": {
