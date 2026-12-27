@@ -157,11 +157,11 @@ def layer_items(layers: Sequence[NeuralLayer]) -> tuple[Item, ...]:
     )
 
 
-def _between(key: str, source: Item, target: Item) -> Item:
-    """What joins two layers: `<from>-><to>`, lighting both."""
+def _between(key: str, source: Item, target: Item, boxes: Sequence[str] = ()) -> Item:
+    """What joins two layers: `<from>-><to>`, lighting both, and the `boxes` of their branches."""
     return Item(
         key,
-        touches=(source.key, target.key),
+        touches=(source.key, target.key, *boxes),
         id=link_id(source.id or "", target.id or ""),
         derived=True,
     )
@@ -701,7 +701,10 @@ def _blocks_in(
 
     for index in range(1, len(layers)):
         out, into = positions[index - 1] + along[index - 1], positions[index]
-        joint = _between(f"edge:{index - 1}", items[index - 1], items[index])
+        boxes = [
+            item.key for _, _, item in placed if item.within in (items[index - 1], items[index])
+        ]
+        joint = _between(f"edge:{index - 1}", items[index - 1], items[index], boxes)
         if index in towers:
             turn = split(index)
             for tower in range(len(towers[index])):

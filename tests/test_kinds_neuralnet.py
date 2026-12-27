@@ -579,7 +579,13 @@ def test_a_set_of_branches_is_one_layer_in_its_place() -> None:
     svg = render(reference("neuralnet-inception"), items=True)
     layers = [name for name in _groups(svg) if "->" not in name]
     assert layers == ["/layers/0", "/layers/1", "/layers/2"]
-    assert {"layer:1.0.0", "layer:1.1.0", "layer:1.1.1"} <= _found(svg)
+    boxes = {key for key in _found(svg) if re.fullmatch(r"layer:1\.\d\.\d", key)}
+    assert {"layer:1.0.0", "layer:1.1.0", "layer:1.1.1"} <= boxes
+    # The arrows into the branches and out of them light every box they reach.
+    for edge in ("edge:0", "edge:1"):
+        named = re.search(rf'data-ds-item="{edge}" data-ds-with="([^"]*)"', svg)
+        assert named is not None
+        assert boxes < set(json.loads(unescape(named.group(1))))
 
 
 def test_a_written_id_that_reads_as_a_pointer_keeps_its_name() -> None:

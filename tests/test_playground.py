@@ -551,6 +551,16 @@ def test_page_shortened_label_shows_full_text(page_results: dict[str, Any]) -> N
     assert interactive["hint"] == f"b: {interactive['longText']}"
 
 
+def test_page_neuralnet_hints_name_its_layers_and_neurons(page_results: dict[str, Any]) -> None:
+    assert page_results["neuralHints"] == [
+        "Input, x2",
+        "Input, bias",
+        "Output, 1",
+        "Output",
+        "Input, x2 → Output, 1",
+    ]
+
+
 def _edges(*indexes: int) -> list[str]:
     return sorted(f"edge:{n}" for n in indexes)
 

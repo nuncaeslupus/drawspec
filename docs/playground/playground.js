@@ -312,6 +312,7 @@ function itemText(key, text) {
     const node = nodes.find((n) => n && n.id === id);
     return node ? `${id}: ${node.text ?? id}` : "";
   }
+  if (doc.kind === "neuralnet") return neuralText(kind, id, doc);
   if (Array.isArray(doc.points)) {
     // An argument's connector: the point it rises from, by index.
     const point = doc.points[Number(id)];
@@ -322,12 +323,38 @@ function itemText(key, text) {
     // Numbered from what the document writes (a wardley's needs, a pert's after,
     // a network's attachments): the drawing says which two things it joins.
     const drawn = el.drawing.querySelector(`[data-ds-item="${CSS.escape(key)}"]`);
-    return drawn ? `${drawn.getAttribute("data-ds-from")} → ${drawn.getAttribute("data-ds-to")}` : "";
+    const from = drawn?.getAttribute("data-ds-from");
+    const to = drawn?.getAttribute("data-ds-to");
+    return from != null && to != null ? `${from} → ${to}` : "";
   }
   const edge = edges[Number(id)];
   if (!edge) return "";
   const words = edge.label ?? edge.event ?? edge.text ?? (doc.transitions ? edge.on : "") ?? "";
   return `${edge.from} → ${edge.to}${words ? `: ${words}` : ""}`;
+}
+
+// A neuralnet's piece, by its place: `layer:1`, a branch's box `layer:1.0.2`, `neuron:0.2`,
+// `neuron:0.bias`, `link:0.2-1.0`, `edge:0` (a layer to the next) or `skip:0`.
+function neuralText(kind, id, doc) {
+  const layers = Array.isArray(doc.layers) ? doc.layers : [];
+  const layerText = (index) => layers[index]?.text ?? layers[index]?.id ?? `layer ${Number(index) + 1}`;
+  const neuronText = (place) => {
+    const [layer, index] = place.split(".");
+    if (index === "bias") return `${layerText(layer)}, bias`;
+    return `${layerText(layer)}, ${layers[layer]?.labels?.[index] ?? Number(index) + 1}`;
+  };
+  if (kind === "layer") {
+    const [layer, tower, index] = id.split(".");
+    if (tower === undefined) return layerText(layer);
+    return layers[layer]?.branches?.[tower]?.layers?.[index]?.text ?? "";
+  }
+  if (kind === "neuron") return neuronText(id);
+  if (kind === "link") return id.split("-").map(neuronText).join(" → ");
+  if (kind === "edge") return `${layerText(id)} → ${layerText(Number(id) + 1)}`;
+  const skip = kind === "skip" ? doc.skips?.[id] : null;
+  if (!skip) return "";
+  const named = (name) => layers.find((layer) => layer?.id === name)?.text ?? name;
+  return `${named(skip.from)} → ${named(skip.to)}${skip.text ? `: ${skip.text}` : ""}`;
 }
 
 // Where each kind keeps the things a `node:` key names.
