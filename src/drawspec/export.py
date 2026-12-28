@@ -287,25 +287,23 @@ def _refuse_uncovered_text(svg: str, files: tuple[Path, ...]) -> None:
 def font_files(theme: Theme) -> tuple[Path, ...]:
     """Every font file the layout of a drawing in `theme` was measured against.
 
-    The bundled faces always, because a generic keyword at the end of a stack
-    names them; and whichever file each role and weight resolved to, which is
-    the same file unless the theme names a family the host has installed.
-    Substitution is not re-reported here: rendering the SVG already did.
+    The bundled faces always, because a generic keyword at the end of a stack names
+    them; whichever file each role and weight resolved to; and where a character that
+    file lacks is looked for. Substitution is not re-reported here: rendering the SVG
+    already did.
     """
     measurer = TextMeasurer(theme.font.stacks())
-    found: list[Path] = []
+    faces = [(role, weight) for role in FONT_ROLES for weight in FONT_WEIGHTS]
+    faces.append((MATH_ROLE, "normal"))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        for role in FONT_ROLES:
-            for weight in FONT_WEIGHTS:
-                for path in (bundled_font_path(role, weight), measurer.resolve(role, weight).path):
-                    if path not in found:
-                        found.append(path)
-        for path in (measurer.resolve(MATH_ROLE).path, bundled_font_path(MATH_ROLE)):
-            if path not in found:
-                found.append(path)
-    found.append(bundled_emoji_path())
-    return tuple(found)
+        found = [
+            path
+            for role, weight in faces
+            for path in (bundled_font_path(role, weight), measurer.resolve(role, weight).path)
+        ]
+        found += [path for face in faces for path in measurer.fallback(*face)]
+    return tuple(dict.fromkeys([*found, bundled_emoji_path()]))
 
 
 def _renderer() -> Callable[..., bytes]:

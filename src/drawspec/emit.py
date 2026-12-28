@@ -58,7 +58,7 @@ from drawspec.scene import (
     TextRun,
 )
 from drawspec.sheet import Palette, Sheet
-from drawspec.text.faces import EMBEDDED_FACES, FACE_STYLE, font_faces
+from drawspec.text.faces import EMBEDDED_FACES, FACE_STYLE, MATH_FAMILY, font_faces
 from drawspec.text.fontlib import MATH_ROLE
 from drawspec.text.maths import Piece, has_maths, pieces, plain_maths
 from drawspec.theme import EdgeRole, NodeRole, SketchConfig, SketchStyle, Theme, load_theme
@@ -800,16 +800,19 @@ def _maths_spans(
     size: float,
     theme: Theme,
     sunk: float,
+    *,
+    literal: bool = False,
 ) -> tuple[str, float]:
     """`text` with its `$...$` maths as spans of their own, in the maths face.
 
     `around` is what the plain runs carry. `dy` moves everything after it, so `sunk`,
     how far below the baseline the line stands, comes in and goes out: the next span
-    of the line is the one that climbs back.
+    of the line is the one that climbs back. `literal` text (code) has no maths of its
+    own, and comes here only to climb back.
     """
     family = _font_family(theme.font.stacks()[MATH_ROLE])
     out: list[str] = []
-    for piece in pieces(text, bold=weight == "bold"):
+    for piece in (Piece(text),) if literal else pieces(text, bold=weight == "bold"):
         attributes = [] if piece.maths else list(around)
         if piece.maths:
             attributes.append(("font-family", family))
@@ -870,7 +873,13 @@ def _text_line_element(line: TextLine, theme: Theme, profile: str) -> str:
             span_attributes.append(("font-style", span.style))
         if sunk or (span.font != "mono" and has_maths(span.text)):
             words, sunk = _maths_spans(
-                span.text, span_attributes, span.weight, theme.scale[line.level], theme, sunk
+                span.text,
+                span_attributes,
+                span.weight,
+                theme.scale[line.level],
+                theme,
+                sunk,
+                literal=span.font == "mono",
             )
             spans.append(words)
             continue
@@ -1208,6 +1217,9 @@ def _embedded_text(scene: Scene, theme: Theme) -> dict[tuple[str, str], list[str
             for run in runs:
                 stack = stacks[MATH_ROLE if run.maths else font]
                 face = (stack[0] if stack else "", "normal" if run.maths else weight)
+                if run.maths and MATH_FAMILY in stack:
+                    # Wherever it stands: a reader without the families before it needs it.
+                    face = (MATH_FAMILY, "normal")
                 if face in EMBEDDED_FACES:
                     used.setdefault(face, []).append(run.text)
     return used

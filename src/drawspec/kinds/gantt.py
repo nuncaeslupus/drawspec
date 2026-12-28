@@ -66,9 +66,9 @@ from drawspec.textgrid import (
     centred,
     finished,
     label_lines,
+    labelled,
     line_style,
     pad,
-    spelt,
     too_wide,
     widest,
     wrapped,
@@ -997,9 +997,10 @@ def gantt_text(document: Document, width: int, charset: str) -> str:
     )
     low, high = _range(document)
     ticks, names = _ticks_for(axis, low, high)
-    tick_texts = [spelt(text, charset, "/axis") for _, text in ticks]
+    tick_texts = [labelled(text, charset, "/axis") for _, text in ticks]
     period_names = [
-        spelt(name, charset, f"/axis/categories/{position}") for position, name in enumerate(names)
+        labelled(name, charset, f"/axis/categories/{position}")
+        for position, name in enumerate(names)
     ]
 
     # The plot's columns: as many as are left, and as many as its words need.
@@ -1113,7 +1114,7 @@ def gantt_text(document: Document, width: int, charset: str) -> str:
     header: list[list[str]] = []
     for mark_position, mark in enumerate(document.marks):
         at = x(mark.at)
-        name = spelt(mark.text, charset, f"/marks/{mark_position}/text")
+        name = labelled(mark.text, charset, f"/marks/{mark_position}/text")
         start = at if at + cells(name) <= width else at - cells(name) + 1
         lane = 0
         while lane < len(header) and any(
@@ -1145,7 +1146,7 @@ def gantt_text(document: Document, width: int, charset: str) -> str:
             rule[x(value)] = furniture["tick"]
             start = x(value) - (cells(text) - 1) // 2
             under[start : start + cells(text)] = _spread(text)
-    caption = spelt(_with_unit(axis).replace("**", ""), charset, "/axis/label")
+    caption = labelled(_with_unit(axis).replace("**", ""), charset, "/axis/label")
 
     drawn = [Drawn("".join(line)) for line in header]
     drawn += [
@@ -1225,7 +1226,7 @@ def _text_events(
     """
     pointer = f"/tasks/{position}/events"
     words = [
-        (event, spelt(event.text, charset, f"{pointer}/{number}/text"))
+        (event, labelled(event.text, charset, f"{pointer}/{number}/text"))
         for number, event in enumerate(task.events)
         if event.text
     ]

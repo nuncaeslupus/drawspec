@@ -118,6 +118,10 @@ def _check_number(value: Any, pointer: str, found: list[Violation]) -> None:
 MAX_TEXT_LENGTH: Final = 2000
 
 
+#: Fields that hold an id rather than words: a dollar there is part of a name.
+_NAMING: Final = frozenset({"id", "from", "to", "members", "group", "link"})
+
+
 def _check_string(value: str, pointer: str, found: list[Violation]) -> None:
     """Refuse a string past `MAX_TEXT_LENGTH`, and characters XML 1.0 cannot carry."""
     if len(value) > MAX_TEXT_LENGTH:
@@ -129,7 +133,8 @@ def _check_string(value: str, pointer: str, found: list[Violation]) -> None:
             )
         )
         return
-    formula = unsupported(value)
+    field = next((step for step in reversed(pointer.split("/")) if not step.isdigit()), "")
+    formula = None if field in _NAMING else unsupported(value)
     if formula is not None:
         found.append(
             Violation(

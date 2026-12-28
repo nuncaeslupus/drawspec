@@ -18,6 +18,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Final
 
+from drawspec.textgrid import unmathed
+
 #: What an entry may say happened to it, as a diff would. Closed.
 STATUSES: Final = ("added", "changed", "removed")
 
@@ -285,7 +287,8 @@ def text(rows: Sequence[Row], charset: str = "unicode") -> str:
         prefix = "".join(blank if last else pipe for last in row.lasts[:-1])
         if row.lasts:
             prefix += final if row.lasts[-1] else branch
-        name = row.name if charset == "unicode" else row.name.replace("…", "...")
+        said = unmathed(row.name) if row.kind == "more" else row.name  # a note, not a path
+        name = said if charset == "unicode" else said.replace("…", "...")
         if row.kind == "folder":
             name += "/"
         if row.kind == "link":
@@ -294,7 +297,7 @@ def text(rows: Sequence[Row], charset: str = "unicode") -> str:
         labels.append((mark if marked else "") + prefix + name)
     width = max(len(label) for label in labels)
     lines = [
-        f"{label.ljust(width)}  # {row.note}" if row.note else label
+        f"{label.ljust(width)}  # {unmathed(row.note)}" if row.note else label
         for label, row in zip(labels, rows, strict=True)
     ]
     return "\n".join(line.rstrip() for line in lines) + "\n"

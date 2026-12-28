@@ -25,6 +25,7 @@ this module holds what they share:
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -97,6 +98,9 @@ _NAMES: Final = {
 }
 
 
+_CODE: Final = re.compile(r"(`[^`]+`)")
+
+
 def cells(text: str) -> int:
     """How many terminal cells `text` takes: two for a wide character, none for a mark."""
     total = 0
@@ -120,7 +124,24 @@ def centred(text: str, width: int) -> str:
 
 def plain(text: str) -> str:
     """A label without its inline markup: `**bold**` and `code` spans are drawn, not spelt."""
-    return plain_maths(text).replace("**", "").replace("`", "")
+    return unmathed(text).replace("**", "").replace("`", "")
+
+
+def unmathed(text: str) -> str:
+    """`text` with its `$...$` maths written in Unicode, and its `code` left alone."""
+    if "$" not in text:
+        return text
+    pieces = _CODE.split(text)
+    return "".join(piece if piece.startswith("`") else plain_maths(piece) for piece in pieces)
+
+
+def labelled(text: str, charset: str, pointer: str = "") -> str:
+    """An author's `text`, its other markup kept, in the charset: `spelt`, maths first.
+
+    For a label that has not been through `plain`. One that has goes to `spelt`, since
+    what was code in it can no longer be told from maths.
+    """
+    return spelt(unmathed(text), charset, pointer)
 
 
 def spelt(text: str, charset: str, pointer: str = "") -> str:
@@ -129,7 +150,6 @@ def spelt(text: str, charset: str, pointer: str = "") -> str:
     Raises:
         DrawspecError: an `ascii` drawing meets a character with no ASCII spelling.
     """
-    text = plain_maths(text)
     if charset != "ascii" or text.isascii():
         return text
     out: list[str] = []
@@ -568,11 +588,13 @@ __all__ = [
     "finished",
     "head",
     "label_lines",
+    "labelled",
     "line_style",
     "pad",
     "plain",
     "spelt",
     "too_wide",
+    "unmathed",
     "widest",
     "words_fit",
     "wrapped",

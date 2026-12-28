@@ -15,6 +15,7 @@ from drawspec import render
 from drawspec.emit import check_embedding_safety
 from drawspec.errors import DocumentError, DrawspecError
 from drawspec.export import available, font_files, render_png
+from drawspec.kinds import TEXT_KINDS
 from drawspec.render import render_text
 from drawspec.schema import KINDS, parse_document
 from drawspec.text.fontlib import MATH_ROLE, bundled_font_path
@@ -30,7 +31,7 @@ from drawspec.text.maths import (
 )
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import wrap
-from drawspec.textgrid import spelt
+from drawspec.textgrid import plain, spelt
 from drawspec.theme import load_theme
 
 REFERENCE = Path(__file__).resolve().parents[1] / "docs" / "reference"
@@ -58,6 +59,8 @@ def _flow(*labels: str, **more: Any) -> dict[str, Any]:
         (r"$x \in \mathbb{R}^n$", "x ∈ ℝⁿ"),
         (r"$x_{\text{in}}$", "xᵢₙ"),
         ("$-1$", "−1"),
+        ("$x^{a^b c}$", "x^(a^bc)"),
+        ("$x^{a^{bc}}$", "x^(a^(bc))"),
         ("($n$), from $a$ to $b$.", "(n), from a to b."),
     ],
 )
@@ -134,6 +137,24 @@ def test_an_unsupported_command_is_refused_by_name() -> None:
         render(_flow(r"$\frac{a}{b}$"))
     assert caught.value.violations[0].pointer == "/nodes/0/text"
     render(_flow(r"run `$\frac$` now"))  # code is never maths
+
+
+def test_code_is_never_maths_whatever_is_beside_it() -> None:
+    svg = render(_flow("$x_1$ `$y$`"))
+    assert ">$y$<" in svg.replace("> $y$<", ">$y$<") and "𝑦" not in svg
+    assert plain("$x_1$ `$x_1$`") == "x₁ $x_1$"
+    text = render_text(parse_document(_flow("`$x_1$`")))
+    assert "$x_1$" in text
+
+
+def test_bold_maths_may_hold_an_asterisk() -> None:
+    assert "**" not in render(_flow("**$x*y$**"))
+    assert "**a*b**" in escape_free(render(_flow("**a*b**")))
+
+
+def test_an_id_is_a_name_and_not_a_label() -> None:
+    node = {"id": r"$\nope$", "text": "a"}
+    render({"version": 1, "kind": "flow", "nodes": [node]})
 
 
 def test_a_formula_is_never_broken_across_lines() -> None:
@@ -213,12 +234,33 @@ def test_every_kind_draws_maths_in_its_labels(kind: str) -> None:
             seen.add(shape)
             try:
                 svg = render(_put(document, path, r"$\sigma_1$"))
-            except DrawspecError:
+            except DocumentError:
                 continue  # a name something else refers to, or a field with its own rules
             texts = re.findall(r"<text\b[^>]*>.*?</text>", svg, flags=re.DOTALL)
             assert not [t for t in texts if "$" in t and "Mono" not in t], shape
             drawn += any("𝜎" in text or "𝝈" in text for text in texts)
     assert drawn, f"no field of {kind} took maths"
+
+
+@pytest.mark.parametrize("kind", TEXT_KINDS)
+def test_every_text_drawing_spells_maths_in_unicode(kind: str) -> None:
+    seen: set[tuple[Any, ...]] = set()
+    for file in sorted(REFERENCE.glob("*.json")):
+        document = json.loads(file.read_text(encoding="utf-8"))
+        if document["kind"] != kind:
+            continue
+        for path in _leaves(document):
+            shape = tuple(step for step in path if isinstance(step, str))
+            if shape in seen:
+                continue
+            seen.add(shape)
+            if (kind, shape) == ("railroad", ("rules", "name")):
+                continue  # code, as a grammar's names are
+            try:
+                text = render_text(parse_document(_put(document, path, r"$\sigma_1$")))
+            except DrawspecError:
+                continue  # no text form, no room, or a field with its own rules
+            assert "sigma" not in text, shape
 
 
 def test_a_kind_that_rewrites_its_words_leaves_the_maths_alone() -> None:
@@ -246,7 +288,7 @@ def test_titles_and_text_drawings_say_maths_in_unicode() -> None:
 
 
 def test_an_ascii_drawing_names_its_symbols() -> None:
-    assert spelt(r"$10^6 \leq \sigma^2$", "ascii") == "10^6 <= sigma^2"
+    assert spelt(plain(r"$10^6 \leq \sigma^2$"), "ascii") == "10^6 <= sigma^2"
     assert spelt("x₁ ∈ ℝ, 5 m²", "ascii") == "x1 in R, 5 m^2"
 
 
@@ -283,8 +325,9 @@ def test_a_png_keeps_the_text_around_maths_in_its_own_face(
 
 def test_a_theme_names_its_own_maths_face(tmp_path: Path) -> None:
     theme = tmp_path / "t.toml"
-    stack = '["Latin Modern Math", "STIX Two Math"]'
+    stack = '["No Such Math", "STIX Two Math"]'
     theme.write_text(f'version = 1\nname = "t"\n[font]\nmath = {stack}\n', encoding="utf-8")
-    with pytest.warns(match="Latin Modern Math"):
-        svg = render(_flow("$x$"), theme=load_theme(theme))
-    assert "'Latin Modern Math', 'STIX Two Math'" in svg
+    with pytest.warns(match="No Such Math"):
+        svg = render(_flow("$x$"), theme=load_theme(theme), profile="standalone")
+    assert "@font-face" in svg
+    assert "'No Such Math', 'STIX Two Math'" in svg

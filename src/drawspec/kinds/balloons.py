@@ -59,7 +59,7 @@ from drawspec.textgrid import (
     cells,
     finished,
     label_lines,
-    spelt,
+    labelled,
     too_wide,
     wrapped,
 )
@@ -2131,7 +2131,7 @@ def balloons_text(document: Document, width: int, charset: str) -> str:
         note = ""
         if balloon.label:
             note = " ".join(label_lines(balloon.label, charset, f"/balloons/{position}/label"))
-        entries.append((spelt(head, charset, pointer), text, note, pointer, ""))
+        entries.append((labelled(head, charset, pointer), text, note, pointer, ""))
     # Each balloon's longest word beside its own head; the widest of those names the width.
     needs = [
         (cells(word) + cells(head) + 1, word, pointer)

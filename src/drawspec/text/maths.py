@@ -546,12 +546,7 @@ def _spelt(atoms: tuple[_Atom, ...]) -> str:
             return
         up = run[0].shift < 0
         table = _SUPERSCRIPTS if up else _SUBSCRIPTS
-        said, level = "", 1
-        for atom in run:
-            if atom.level > level:
-                said += "^" if atom.shift < run[0].shift else "_"
-            said += atom.text
-            level = atom.level
+        said = _nested(run)
         if all(character in table for character in said):
             out.append("".join(table[character] for character in said))
         else:
@@ -571,6 +566,25 @@ def _spelt(atoms: tuple[_Atom, ...]) -> str:
         out.append(" " if after else "")
     close()
     return unicodedata.normalize("NFC", "".join(out).replace("\u00a0", " ").replace(_THIN, " "))
+
+
+def _nested(run: list[_Atom]) -> str:
+    """One script's symbols, with a script inside it marked and bracketed: `a^(bc)`."""
+    said = ""
+    index = 0
+    while index < len(run):
+        if run[index].level == 1:
+            said += run[index].text
+            index += 1
+            continue
+        end = index
+        while end < len(run) and run[end].level > 1 and run[end].shift == run[index].shift:
+            end += 1
+        inner = "".join(atom.text for atom in run[index:end])
+        mark = "^" if run[index].shift < run[0].shift else "_"
+        said += f"{mark}{inner}" if len(inner) == 1 else f"{mark}({inner})"
+        index = end
+    return said
 
 
 def _alphabet(text: str, style: str, bold: bool) -> str:

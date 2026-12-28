@@ -41,12 +41,14 @@ BREAK_AFTER: Final = "-/_.:,)]}>"
 #: `` `code` `` selects the monospace role and `**bold**` the bold weight. Both
 #: are semantic — a command is a command, and the main concept is the main
 #: concept — which is why an author may write them and may not write a font size.
-_SPAN_PATTERN: Final = re.compile(r"`([^`]+)`|\*\*([^*]+)\*\*")
+#: Maths may hold an asterisk of its own (`**$x*y$**`).
+_BOLD: Final = r"\*\*([^*]+|[^*$]*(?:\$[^$\n`]+\$[^*$]*)+)\*\*"
+_SPAN_PATTERN: Final = re.compile(r"`([^`]+)`|" + _BOLD)
 
 #: The same with `*italic*` as well, for the kinds that ask for it (`balloons`). Not
 #: the default: a lone asterisk in another kind's label is a character an author meant.
 _ITALIC_PATTERN: Final = re.compile(
-    r"`([^`]+)`|\*\*([^*]+)\*\*|(?<![*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])"
+    r"`([^`]+)`|" + _BOLD + r"|(?<![*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])"
 )
 
 
