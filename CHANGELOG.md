@@ -10,6 +10,21 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Added
+
+- **Simple maths in any label of any kind**, between dollars: `$x_1$`, `$\sigma^2$`,
+  `$x_{max} \leq 5$`, `$\bar{x}$`. It is set in a bundled maths face, STIX Two Math, which
+  a standalone SVG embeds and a PNG carries; a theme can name another with `[font] math`.
+  One line of symbols only: a fraction or a matrix is refused by name. `$5 to $10` is
+  still money.
+
+### Fixed
+
+- A character the text's font lacks (`θ` or `x₁` in a sketch, `ℝ` anywhere) is measured in
+  the font it is drawn from, and a PNG no longer sets the whole label in that font.
+- An ASCII text drawing writes a superscript as `10^6` (it was `106`), and names Greek
+  letters and common signs (`sigma`, `<=`) instead of refusing them.
+
 ## [0.10.0] — 2026-12-28
 
 ### Added

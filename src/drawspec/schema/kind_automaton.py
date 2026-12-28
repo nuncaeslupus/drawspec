@@ -9,6 +9,7 @@ from typing import Any, Final
 from drawspec.schema._checks import _listed, _optional_number, _pointer
 from drawspec.schema._constants import _AUTOMATON_EMPTY, AUTOMATON_NAME_MAX
 from drawspec.schema._model import AutomatonState, AutomatonTransition, Document, Violation
+from drawspec.text.maths import plain_maths
 
 #: Why an automaton has no place for a field an author may reach for.
 AUTOMATON_REFUSED: Final = {
@@ -117,12 +118,13 @@ def _automaton_violations(document: Mapping[str, Any]) -> list[Violation]:
                         "take a lead and a detail.",
                     )
                 )
-            elif len(name) > AUTOMATON_NAME_MAX:
+            elif len(plain_maths(name)) > AUTOMATON_NAME_MAX:
                 found.append(
                     Violation(
                         where,
-                        f"{name!r} is {len(name)} characters, past the {AUTOMATON_NAME_MAX} a "
-                        f"circle holds: every state is drawn the size of the widest. Shorten "
+                        f"{name!r} is {len(plain_maths(name))} characters, past "
+                        f"the {AUTOMATON_NAME_MAX} a circle holds: every state "
+                        f"is drawn the size of the widest. Shorten "
                         f"it to a handle (`q3`, `odd`) and say what it means in the caption, "
                         f"or draw a `states` diagram.",
                     )

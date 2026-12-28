@@ -47,8 +47,8 @@ from drawspec.textgrid import (
     centred,
     finished,
     label_lines,
+    labelled,
     pad,
-    spelt,
     too_wide,
     widest,
     wrapped,
@@ -408,7 +408,7 @@ def board_text(document: Document, width: int, charset: str) -> str:
     count = len(columns)
     headings = [
         (
-            spelt(
+            labelled(
                 heading_of(item, document.cards)[0].replace("**", ""),
                 charset,
                 f"/columns/{position}/text",

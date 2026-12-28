@@ -51,6 +51,7 @@ from drawspec.scene import (
     tag_since,
 )
 from drawspec.schema import Balloon, Document
+from drawspec.text.maths import around_maths
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
 from drawspec.textgrid import (
@@ -58,7 +59,7 @@ from drawspec.textgrid import (
     cells,
     finished,
     label_lines,
-    spelt,
+    labelled,
     too_wide,
     wrapped,
 )
@@ -567,7 +568,10 @@ def _arc(outline: list[Vertex], start: float, end: float) -> list[Point]:
 
 
 def _upper(text: str) -> str:
-    return "".join(piece if piece.startswith("`") else piece.upper() for piece in _CODE.split(text))
+    return "".join(
+        piece if piece.startswith("`") else around_maths(piece, str.upper)
+        for piece in _CODE.split(text)
+    )
 
 
 def _plain_italics(text: str) -> str:
@@ -2127,7 +2131,7 @@ def balloons_text(document: Document, width: int, charset: str) -> str:
         note = ""
         if balloon.label:
             note = " ".join(label_lines(balloon.label, charset, f"/balloons/{position}/label"))
-        entries.append((spelt(head, charset, pointer), text, note, pointer, ""))
+        entries.append((labelled(head, charset, pointer), text, note, pointer, ""))
     # Each balloon's longest word beside its own head; the widest of those names the width.
     needs = [
         (cells(word) + cells(head) + 1, word, pointer)

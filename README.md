@@ -262,6 +262,8 @@ A typical loop: the model picks a kind, writes the JSON, calls
   (as an RFC draws them).
 - **Themes**: change one TOML file and every diagram in a project follows.
   `drawspec theme from site.css` builds one from your CSS or design tokens.
+- **Maths in labels**: `$x_1$`, `$\sigma^2$`, `$x_{max} \leq 5$` in any label of any kind,
+  set in a bundled maths face (one line of symbols, not full formulas).
 - **Sketch**: a hand-drawn look for every kind (`"sketch": true`, `--sketch`, or
   `--theme sketch`): one rough line per stroke, fills painted a little off the lines,
   a bundled handwritten face. Random each render, or fixed with a seed; committed

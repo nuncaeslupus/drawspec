@@ -30,6 +30,10 @@ from fontTools.ttLib import TTFont, TTLibError
 #: Font roles drawspec knows. A theme names its stacks with these keys.
 FONT_ROLES: Final = ("sans", "serif", "mono")
 
+#: The role of `$...$` maths. Not one of `FONT_ROLES`: no text asks for it, and it has
+#: one weight, its bold being characters of its own.
+MATH_ROLE: Final = "math"
+
 #: The weights a span can be set in. Bold is a *measured* weight, not a rendering
 #: hint: a run drawn bold and measured regular is 3.8 units narrow in one
 #: eleven-point word, which puts the next run on top of it.
@@ -51,7 +55,12 @@ GENERIC_KEYWORDS: Final = {
 
 #: The generic keyword that names each role — used to report a stack with no
 #: entries at all, where there is no requested family to name.
-GENERIC_KEYWORDS_INVERSE: Final = {"sans": "sans-serif", "serif": "serif", "mono": "monospace"}
+GENERIC_KEYWORDS_INVERSE: Final = {
+    "sans": "sans-serif",
+    "serif": "serif",
+    "mono": "monospace",
+    "math": "math",
+}
 
 _FONTS_DIR: Final = Path(__file__).resolve().parent.parent / "fonts"
 
@@ -96,6 +105,8 @@ def bundled_font_path(role: str, weight: str = "normal") -> Path:
     Raises:
         KeyError: `role` or `weight` is not one drawspec knows.
     """
+    if role == MATH_ROLE:
+        return _FONTS_DIR / "math.ttf"
     if role not in FONT_ROLES:
         raise KeyError(f"unknown font role {role!r}; expected one of {', '.join(FONT_ROLES)}")
     if weight not in FONT_WEIGHTS:
@@ -267,6 +278,17 @@ class FontFile:
             return self.units_per_em
         return self.notdef_advance
 
+    def _fallback_advance(self, character: str, fallbacks: tuple[Path, ...]) -> float:
+        advance = self._uncovered_advance(character)
+        if advance == self.units_per_em:  # an emoji, or an East Asian character
+            return advance
+        for path in fallbacks:
+            font = load_font(path)
+            glyph = font.glyph_name(character)
+            if glyph is not None:
+                return font.glyph_advance(glyph) * self.units_per_em / font.units_per_em
+        return advance
+
     # -- kerning ----------------------------------------------------------
 
     @property
@@ -351,14 +373,20 @@ class FontFile:
 
     # -- text -------------------------------------------------------------
 
-    def text_advance(self, text: str) -> float:
-        """Advance width of `text` in font units, kerning included."""
+    def text_advance(self, text: str, fallbacks: tuple[Path, ...] = ()) -> float:
+        """Advance width of `text` in font units, kerning included.
+
+        A character this font lacks is measured in the first of `fallbacks` that has
+        it, which is where a renderer finds it too.
+        """
         if not text:
             return 0.0
         glyphs = [self._measured_glyph(character) for character in text]
         total = float(
             sum(
-                self._uncovered_advance(character) if glyph is None else self.glyph_advance(glyph)
+                self._fallback_advance(character, fallbacks)
+                if glyph is None
+                else self.glyph_advance(glyph)
                 for character, glyph in zip(text, glyphs, strict=True)
             )
         )
@@ -479,7 +507,10 @@ def resolve_stack(
     requested = stack[0] if stack else GENERIC_KEYWORDS_INVERSE[role]
 
     for position, entry in enumerate(stack):
-        path = _resolve_entry(entry, index, weight)
+        if role == MATH_ROLE and _same_family(entry, load_font(bundled).family):
+            path: Path | None = bundled  # whatever cut of it the host has
+        else:
+            path = _resolve_entry(entry, index, weight)
         if path is None:
             continue
         family = load_font(path).family
@@ -506,6 +537,20 @@ def resolve_stack(
         weight=weight,
         substituted=not _same_family(bundled_family, requested),
     )
+
+
+def fallback_paths(
+    role: str, stack: tuple[str, ...], search_paths: tuple[Path, ...], weight: str = "normal"
+) -> tuple[Path, ...]:
+    """Where a character the resolved font lacks is looked for, in order.
+
+    The rest of the stack, as a browser does, then the bundled faces: the role's own,
+    the sans, and the maths face, which has the signs DejaVu's subsets do not.
+    """
+    index = _index_for(search_paths)
+    named = [_resolve_entry(entry, index, weight) for entry in stack]
+    bundled = [bundled_font_path(each, weight) for each in (role, "sans", MATH_ROLE)]
+    return tuple(dict.fromkeys(path for path in (*named, *bundled) if path is not None))
 
 
 def _same_family(resolved: str, requested: str) -> bool:
@@ -535,12 +580,14 @@ __all__ = [
     "DEFAULT_SEARCH_PATHS",
     "FONT_ROLES",
     "FONT_WEIGHTS",
+    "MATH_ROLE",
     "FontFile",
     "FontIndex",
     "ResolvedFont",
     "bundled_font_family",
     "bundled_font_path",
     "default_search_paths",
+    "fallback_paths",
     "load_font",
     "resolve_stack",
 ]

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "flow",
+  "title": "Fitting a line by gradient descent",
+  "nodes": [
+    {
+      "id": "data",
+      "text": "Data\npairs $(x_i, y_i)$, $i = 1, \\dots, n$",
+      "role": "store"
+    },
+    {
+      "id": "model",
+      "text": "Model\n$\\hat{y}_i = \\beta_0 + \\beta_1 x_i$"
+    },
+    {
+      "id": "loss",
+      "text": "Loss\n$L(\\beta) = \\sum_i (y_i - \\hat{y}_i)^2$",
+      "role": "emphasis"
+    },
+    {
+      "id": "step",
+      "text": "Step\n$\\beta \\leftarrow \\beta - \\eta \\nabla L$"
+    },
+    {
+      "id": "done",
+      "text": "Fitted $\\beta$, residuals $\\sim N(0, \\sigma^2)$",
+      "role": "terminal"
+    }
+  ],
+  "edges": [
+    {
+      "from": "data",
+      "to": "model"
+    },
+    {
+      "from": "model",
+      "to": "loss"
+    },
+    {
+      "from": "loss",
+      "to": "step",
+      "label": "$|\\nabla L| > \\epsilon$"
+    },
+    {
+      "from": "step",
+      "to": "model",
+      "label": "again"
+    },
+    {
+      "from": "loss",
+      "to": "done",
+      "label": "$|\\nabla L| \\leq \\epsilon$"
+    }
+  ],
+  "caption": "The rate $\\eta$ and the tolerance $\\epsilon$ are chosen; everything else is worked out."
+}

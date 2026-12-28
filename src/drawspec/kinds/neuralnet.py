@@ -52,7 +52,7 @@ from drawspec.scene import (
 )
 from drawspec.schema import NEURALNET_NEURONS_SHOWN, Document, NeuralLayer
 from drawspec.text.measure import TextMeasurer
-from drawspec.textgrid import Drawn, caption_lines, cells, finished, pad, spelt, widest
+from drawspec.textgrid import Drawn, caption_lines, cells, finished, labelled, pad, widest
 from drawspec.theme import Theme
 
 #: The role a neuron's circle, its label and a block's box are drawn in.
@@ -913,7 +913,9 @@ def neuralnet_text(document: Document, width: int, charset: str) -> str:
     layers = document.neural_layers
     blocks = document.neural_style == "blocks"
     names = [
-        spelt(layer.text, charset, f"/layers/{index}/text") if layer.text else f"Layer {index + 1}"
+        labelled(layer.text, charset, f"/layers/{index}/text")
+        if layer.text
+        else f"Layer {index + 1}"
         for index, layer in enumerate(layers)
     ]
     rows: list[list[str]]
@@ -942,12 +944,12 @@ def neuralnet_text(document: Document, width: int, charset: str) -> str:
         rows = []
         where = []
         for mark, part, pointer in entries:
-            name = spelt(part.text, charset, f"{pointer}/text")
+            name = labelled(part.text, charset, f"{pointer}/text")
             row = [mark, name]
             if typed:
-                row.append(spelt(part.type, charset, f"{pointer}/type"))
+                row.append(labelled(part.type, charset, f"{pointer}/type"))
             if shaped:
-                row.append(spelt(part.shape, charset, f"{pointer}/shape"))
+                row.append(labelled(part.shape, charset, f"{pointer}/shape"))
             rows.append(row)
             where.append((pointer, name))
         right = {0}
@@ -991,10 +993,10 @@ def neuralnet_text(document: Document, width: int, charset: str) -> str:
         for index, span in enumerate(document.neural_skips):
             words = f"skip: {ids[span.source] + 1} {arrow} {ids[span.target] + 1}"
             if span.text:
-                words += f" ({spelt(span.text, charset, f'/skips/{index}/text')})"
+                words += f" ({labelled(span.text, charset, f'/skips/{index}/text')})"
             extra.append(Drawn(words, f"/skips/{index}", "the skip"))
         for index, span in enumerate(document.neural_repeats):
-            mark = spelt(repeat_mark(span.times, span.text), charset, f"/repeats/{index}/text")
+            mark = labelled(repeat_mark(span.times, span.text), charset, f"/repeats/{index}/text")
             first, last = ids[span.source] + 1, ids[span.target] + 1
             run = f"layer {first}" if first == last else f"layers {first}-{last}"
             extra.append(Drawn(f"{mark}: {run}", f"/repeats/{index}", "the repeat"))

@@ -461,7 +461,7 @@ def test_theme_font_stacks_reach_the_measurer_unchanged() -> None:
     """The theme's stacks are what T3 resolves — no second source of truth."""
     theme = load_theme()
     assert theme.font.stacks()["sans"] == theme.font.sans
-    assert set(theme.font.stacks()) == {"sans", "serif", "mono"}
+    assert set(theme.font.stacks()) == {"sans", "serif", "mono", "math"}
 
 
 def test_theme_title_is_off_by_default() -> None:

@@ -76,6 +76,7 @@ The families to measure and to name in the output, in preference order.
 | `sans` | `["DejaVu Sans", "sans-serif"]` | The families measured for ordinary text, in preference order. |
 | `serif` | `["DejaVu Serif", "serif"]` | The families for the serif role, in preference order. |
 | `mono` | `["DejaVu Sans Mono", "monospace"]` | The families for `code` spans, in preference order. |
+| `math` | `["STIX Two Math", "Cambria Math", "serif"]` | The families for `$x_1$` maths, in preference order. The first is bundled. |
 | `default` | `"sans"` | Which of the three roles text takes when it asks for none. One of `sans`, `serif`, `mono`. |
 
 ### `[scale]`

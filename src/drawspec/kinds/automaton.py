@@ -59,8 +59,8 @@ from drawspec.textgrid import (
     caption_lines,
     cells,
     finished,
+    labelled,
     pad,
-    spelt,
     widest,
 )
 from drawspec.theme import Theme
@@ -1296,7 +1296,7 @@ def automaton_text(document: Document, width: int, charset: str) -> str:
     states = document.automaton_states
     moves = document.automaton_transitions
     names = {
-        state.id: spelt(
+        state.id: labelled(
             state.text, charset, f"/states/{index}/{'text' if state.text != state.id else 'id'}"
         )
         for index, state in enumerate(states)
@@ -1306,7 +1306,7 @@ def automaton_text(document: Document, width: int, charset: str) -> str:
         if not move.epsilon and move.symbol not in symbols:
             symbols.append(move.symbol)
     columns = [
-        spelt(symbol, charset, f"/transitions/{_first(moves, symbol)}/on") for symbol in symbols
+        labelled(symbol, charset, f"/transitions/{_first(moves, symbol)}/on") for symbol in symbols
     ]
     has_empty = any(move.epsilon for move in moves)
     if has_empty:
@@ -1324,7 +1324,7 @@ def automaton_text(document: Document, width: int, charset: str) -> str:
         ]
         targets = [
             names[move.target]
-            + (f" / {spelt(move.output, charset, '/transitions')}" if move.output else "")
+            + (f" / {labelled(move.output, charset, '/transitions')}" if move.output else "")
             for move in found
         ]
         if sets:
@@ -1345,7 +1345,7 @@ def automaton_text(document: Document, width: int, charset: str) -> str:
         if has_empty:
             row.append(cell(state.id, None))
         if moore:
-            row.append(spelt(state.output, charset, f"/states/{index}/output"))
+            row.append(labelled(state.output, charset, f"/states/{index}/output"))
         rows.append(row)
     sizes = [max(cells(row[column]) for row in [heads, *rows]) for column in range(len(heads))]
     across, down, joint = TEXT_RULES[charset]

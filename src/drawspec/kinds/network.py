@@ -64,8 +64,8 @@ from drawspec.textgrid import (
     cells,
     finished,
     label_lines,
+    labelled,
     plain,
-    spelt,
     widest,
     wrapped,
 )
@@ -612,7 +612,7 @@ def network_text(document: Document, width: int, charset: str) -> str:
         for position, host in enumerate(hosts)
     ]
     addresses = [
-        [spelt(address, charset, f"/hosts/{position}/networks") for address in host.addresses]
+        [labelled(address, charset, f"/hosts/{position}/networks") for address in host.addresses]
         for position, host in enumerate(hosts)
     ]
     inner = max(cells(line) for lines in words for line in lines)
@@ -652,7 +652,7 @@ def network_text(document: Document, width: int, charset: str) -> str:
                 span[left] += 1
 
     bus_names = [
-        spelt(
+        labelled(
             plain(network.text).replace("\n", " ")
             + (f" {plain(network.address)}" if network.address else ""),
             charset,

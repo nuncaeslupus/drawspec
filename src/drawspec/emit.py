@@ -58,7 +58,9 @@ from drawspec.scene import (
     TextRun,
 )
 from drawspec.sheet import Palette, Sheet
-from drawspec.text.faces import FACE_STYLE, HAND_FACES, font_faces
+from drawspec.text.faces import EMBEDDED_FACES, FACE_STYLE, MATH_FAMILY, font_faces
+from drawspec.text.fontlib import MATH_ROLE
+from drawspec.text.maths import Piece, has_maths, pieces, plain_maths
 from drawspec.theme import EdgeRole, NodeRole, SketchConfig, SketchStyle, Theme, load_theme
 
 #: The two embedding profiles, per specification §1.
@@ -784,7 +786,47 @@ def _text_element(run: TextRun, theme: Theme, profile: str) -> str:
                 f"{format_number(run.x)} {format_number(run.y)})",
             )
         )
-    return f"<text{_attributes(attributes)}>{escape(run.text)}</text>"
+    words = escape(run.text)
+    if run.font != "mono" and has_maths(run.text):
+        size = run.size or theme.scale[run.level]
+        words, _ = _maths_spans(run.text, [], run.weight, size, theme, 0.0)
+    return f"<text{_attributes(attributes)}>{words}</text>"
+
+
+def _maths_spans(
+    text: str,
+    around: list[tuple[str, str]],
+    weight: str,
+    size: float,
+    theme: Theme,
+    sunk: float,
+    *,
+    literal: bool = False,
+) -> tuple[str, float]:
+    """`text` with its `$...$` maths as spans of their own, in the maths face.
+
+    `around` is what the plain runs carry. `dy` moves everything after it, so `sunk`,
+    how far below the baseline the line stands, comes in and goes out: the next span
+    of the line is the one that climbs back. `literal` text (code) has no maths of its
+    own, and comes here only to climb back.
+    """
+    family = _font_family(theme.font.stacks()[MATH_ROLE])
+    out: list[str] = []
+    for piece in (Piece(text),) if literal else pieces(text, bold=weight == "bold"):
+        attributes = [] if piece.maths else list(around)
+        if piece.maths:
+            attributes.append(("font-family", family))
+            if piece.scale != 1:
+                attributes.append(("font-size", format_number(piece.scale * size)))
+            # The bold and the slant are in the characters: asking again would fake them.
+            attributes += [("font-weight", "normal"), ("font-style", "normal")]
+        shift = piece.shift * size
+        if format_number(shift - sunk) != "0":
+            attributes.append(("dy", format_number(shift - sunk)))
+        sunk = shift
+        words = escape(piece.text)
+        out.append(f"<tspan{_attributes(attributes)}>{words}</tspan>" if attributes else words)
+    return "".join(out), sunk
 
 
 def _text_line_element(line: TextLine, theme: Theme, profile: str) -> str:
@@ -818,6 +860,7 @@ def _text_line_element(line: TextLine, theme: Theme, profile: str) -> str:
         )
 
     spans = []
+    sunk = 0.0  # how far below the baseline the last script left the line
     for span in line.spans:
         if not span.text:
             continue
@@ -828,6 +871,18 @@ def _text_line_element(line: TextLine, theme: Theme, profile: str) -> str:
             span_attributes.append(("font-weight", span.weight))
         if span.style != "normal":
             span_attributes.append(("font-style", span.style))
+        if sunk or (span.font != "mono" and has_maths(span.text)):
+            words, sunk = _maths_spans(
+                span.text,
+                span_attributes,
+                span.weight,
+                theme.scale[line.level],
+                theme,
+                sunk,
+                literal=span.font == "mono",
+            )
+            spans.append(words)
+            continue
         spans.append(f"<tspan{_attributes(span_attributes)}>{escape(span.text)}</tspan>")
     return f"<text{_attributes(attributes)}>{''.join(spans)}</text>"
 
@@ -1039,9 +1094,9 @@ def emit(
 
     body: list[str] = []
     if scene.title:
-        body.append(f'<title id="{prefix}-title">{escape(scene.title)}</title>')
+        body.append(f'<title id="{prefix}-title">{escape(plain_maths(scene.title))}</title>')
     if scene.description:
-        body.append(f'<desc id="{prefix}-desc">{escape(scene.description)}</desc>')
+        body.append(f'<desc id="{prefix}-desc">{escape(plain_maths(scene.description))}</desc>')
 
     if sheet is not None:
         canvas = resolved_theme.canvas
@@ -1056,8 +1111,8 @@ def emit(
         body.append(sheet.drawn(prefix, palette, family, bleed=inset))
 
     if profile == "standalone":
-        # A linked file cannot count on its reader having the hand faces.
-        body.append(font_faces(_hand_text(scene, resolved_theme)))
+        # A linked file cannot count on its reader having the hand or maths faces.
+        body.append(font_faces(_embedded_text(scene, resolved_theme)))
 
     patterns = ordinal_patterns(scene, resolved_theme, prefix) if ordinal else None
     definitions = _pattern_definitions(scene, prefix, resolved_theme, profile, patterns)
@@ -1146,21 +1201,27 @@ def _grouped(drawn: Sequence[tuple[Item | None, str]], ids: Mapping[str, str]) -
     return out
 
 
-def _hand_text(scene: Scene, theme: Theme) -> dict[tuple[str, str], list[str]]:
-    """The text set in each bundled hand face, by (family, weight)."""
+def _embedded_text(scene: Scene, theme: Theme) -> dict[tuple[str, str], list[str]]:
+    """The text set in each face a file carries with it, by (family, weight)."""
     stacks = theme.font.stacks()
     used: dict[tuple[str, str], list[str]] = {}
     for primitive in scene.primitives:
         if isinstance(primitive, TextRun):
-            pieces = [(primitive.font, primitive.weight, primitive.text)]
+            texts = [(primitive.font, primitive.weight, primitive.text)]
         elif isinstance(primitive, TextLine):
-            pieces = [(span.font, span.weight, span.text) for span in primitive.spans]
+            texts = [(span.font, span.weight, span.text) for span in primitive.spans]
         else:
             continue
-        for font, weight, text in pieces:
-            family = stacks[font][0] if stacks[font] else ""
-            if (family, weight) in HAND_FACES:
-                used.setdefault((family, weight), []).append(text)
+        for font, weight, text in texts:
+            runs = pieces(text, bold=weight == "bold") if font != "mono" else (Piece(text),)
+            for run in runs:
+                stack = stacks[MATH_ROLE if run.maths else font]
+                face = (stack[0] if stack else "", "normal" if run.maths else weight)
+                if run.maths and MATH_FAMILY in stack:
+                    # Wherever it stands: a reader without the families before it needs it.
+                    face = (MATH_FAMILY, "normal")
+                if face in EMBEDDED_FACES:
+                    used.setdefault(face, []).append(run.text)
     return used
 
 
@@ -1235,8 +1296,8 @@ def check_embedding_safety(
     """
     violations: list[Violation] = []
 
-    # The one font a drawing may carry: a standalone sketch's own subset of a
-    # bundled hand face, as `font_faces` writes it, and nothing else.
+    # The one font a drawing may carry: a standalone file's own subset of a
+    # bundled hand or maths face, as `font_faces` writes it, and nothing else.
     if profile == "standalone":
         svg = FACE_STYLE.sub("", svg, count=1)
 

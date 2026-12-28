@@ -55,10 +55,12 @@ from drawspec.textgrid import (
     cells,
     finished,
     label_lines,
+    labelled,
     pad,
     plain,
     spelt,
     too_wide,
+    unmathed,
     widest,
 )
 from drawspec.theme import Theme
@@ -985,9 +987,9 @@ def _readouts(document: Document, charset: str) -> list[list[str]]:
     style = document.meter_style
     return [
         [
-            spelt(line.replace("**", "").replace(MINUS, "-"), charset, f"/meters/{position}")
+            labelled(line.replace("**", "").replace(MINUS, "-"), charset, f"/meters/{position}")
             if charset == "ascii"
-            else line.replace("**", "")
+            else unmathed(line).replace("**", "")
             for line in readout(meter, style)
         ]
         for position, meter in enumerate(document.meters)
@@ -1154,7 +1156,7 @@ def _tube(meter: Meter, charset: str, position: int) -> tuple[list[str], int]:
     for value, text in reversed(_ticks(meter.max, TUBE_ROWS, 3, unit)):
         row = row_of(value)
         if row not in labels:
-            labels[row] = spelt(text.replace(MINUS, "-"), charset, f"/meters/{position}/unit")
+            labels[row] = labelled(text.replace(MINUS, "-"), charset, f"/meters/{position}/unit")
     # The labels right-aligned, a space, then the tick's stub into the wall.
     side = max(cells(text) for text in labels.values()) + 1
     # The fill reaches the row its amount's tick would sit on, the same scale
@@ -1298,7 +1300,7 @@ def _tick_row(meter: Meter, track: int, charset: str, position: int) -> str:
     """
     unit = tick_unit(meter.unit)
     texts = [
-        (value, spelt(text.replace(MINUS, "-"), charset, f"/meters/{position}/unit"))
+        (value, labelled(text.replace(MINUS, "-"), charset, f"/meters/{position}/unit"))
         for value, text in _ticks(meter.max, track, cells(number(meter.max, unit)) + 3, unit)
     ]
     placed: list[tuple[int, str]] = []
