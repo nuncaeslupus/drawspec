@@ -221,6 +221,14 @@ def test_every_kind_draws_maths_in_its_labels(kind: str) -> None:
     assert drawn, f"no field of {kind} took maths"
 
 
+def test_a_kind_that_rewrites_its_words_leaves_the_maths_alone() -> None:
+    from drawspec.kinds.balloons import _upper
+    from drawspec.kinds.treemap import bold
+
+    assert bold(r"rate $\alpha + b$, `x`") == r"**rate** **$\alpha + b$****,** `x`"
+    assert _upper(r"rate $\alpha + b$ now") == r"RATE $\alpha + b$ NOW"
+
+
 def test_standalone_embeds_the_maths_face_and_inline_names_it() -> None:
     document = _flow(r"Loss $\bar{x}_1$")
     inline, alone = render(document), render(document, profile="standalone")

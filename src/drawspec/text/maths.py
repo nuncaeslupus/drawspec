@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Final
@@ -326,6 +326,20 @@ def words(text: str) -> list[str]:
     return out
 
 
+def around_maths(text: str, change: Callable[[str], str], keep: Callable[[str], str] = str) -> str:
+    """`text` with `change` made to the words and only `keep` to each whole formula.
+
+    For a kind that rewrites its words, in capitals or in bold: `\\theta` in capitals is
+    another command, and asterisks inside the dollars break the maths.
+    """
+    out: list[str] = []
+    position = 0
+    for start, end, _ in _formulas(text) if "$" in text else ():
+        out += [change(text[position:start]), keep(text[start:end])]
+        position = end
+    return "".join([*out, change(text[position:])])
+
+
 def splits_maths(text: str, position: int) -> bool:
     """Whether breaking `text` before `position` would cut a formula in two."""
     return "$" in text and any(start < position < end for start, end, _ in _formulas(text))
@@ -603,6 +617,7 @@ def _double_struck(letter: str) -> str:
 __all__ = [
     "MathsError",
     "Piece",
+    "around_maths",
     "has_maths",
     "pieces",
     "plain_maths",

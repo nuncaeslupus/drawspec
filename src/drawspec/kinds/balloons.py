@@ -51,6 +51,7 @@ from drawspec.scene import (
     tag_since,
 )
 from drawspec.schema import Balloon, Document
+from drawspec.text.maths import around_maths
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
 from drawspec.textgrid import (
@@ -567,7 +568,10 @@ def _arc(outline: list[Vertex], start: float, end: float) -> list[Point]:
 
 
 def _upper(text: str) -> str:
-    return "".join(piece if piece.startswith("`") else piece.upper() for piece in _CODE.split(text))
+    return "".join(
+        piece if piece.startswith("`") else around_maths(piece, str.upper)
+        for piece in _CODE.split(text)
+    )
 
 
 def _plain_italics(text: str) -> str:

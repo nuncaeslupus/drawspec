@@ -42,6 +42,7 @@ from typing import Final
 from drawspec.errors import FitError
 from drawspec.scene import Item, Polygon, Primitive, Scene, TextLine, TextSpan, tagged
 from drawspec.schema import Document, TreemapPart
+from drawspec.text.maths import around_maths
 from drawspec.text.measure import TextMeasurer
 from drawspec.text.wrap import TextBlock, wrap
 from drawspec.theme import Theme
@@ -412,7 +413,10 @@ def bold(text: str) -> str:
     """
     pieces = _CODE.split(text.replace("**", ""))
     return "".join(
-        piece if piece.startswith("`") else _WORD.sub(r"**\1**", piece) for piece in pieces
+        piece
+        if piece.startswith("`")
+        else around_maths(piece, lambda words: _WORD.sub(r"**\1**", words), "**{}**".format)
+        for piece in pieces
     )
 
 
