@@ -22,7 +22,7 @@
 [![Built with claude-arsenal](https://img.shields.io/badge/built%20with-claude--arsenal-d97756)](https://github.com/nuncaeslupus/claude-arsenal)
 <!-- /claude-arsenal:attribution -->
 
-<p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/demo/demo.gif" alt="Promo video: without drawspec, an AI's boxes overlap and its arrows miss; with drawspec, the agent answers a prompt with a JSON specification that has no coordinates, and drawspec draws it correctly, in several themes and 51 kinds of diagram" width="820"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/nuncaeslupus/drawspec/demo/demo.gif" alt="Promo video: without drawspec, an AI's boxes overlap and its arrows miss; with drawspec, the agent answers a prompt with a JSON specification that has no coordinates, and drawspec draws it correctly, in several themes and 59 kinds of diagram" width="820"></p>
 
 You say what the diagram *means*: the boxes, the arrows, the labels, and a role
 for each. drawspec decides every position, size, route and colour, and draws a
@@ -39,7 +39,7 @@ pip install drawspec
 drawspec render diagram.json -o diagram.svg
 ```
 
-**[Browse the gallery: 51 kinds, drawn →](https://nuncaeslupus.github.io/drawspec/docs/gallery/)**
+**[Browse the gallery: 59 kinds, drawn →](https://nuncaeslupus.github.io/drawspec/docs/gallery/)**
 
 **[Try it in the browser, nothing to install: the playground →](https://nuncaeslupus.github.io/drawspec/docs/playground/)**
 
@@ -145,12 +145,12 @@ activation bars, arrows and spacing are worked out for you:
 </picture>
 </p>
 
-## 51 kinds of diagram
+## 59 kinds of diagram
 
 Flow charts, sequence diagrams, state machines, ER and class diagrams, Gantt
 charts, swimlanes, mind maps, timelines, Venn, Sankey, treemaps, pie and bar
 charts, kanban boards, fishbone, family trees, file trees, timing diagrams, network diagrams,
-tournament brackets, cladograms and more — one format
+tournament brackets, cladograms, the pictures of a maths or algorithms course and more — one format
 for all of them. Click a drawing to open it full size, or a kind's name for its
 source — the code is all here.
 
@@ -212,7 +212,8 @@ The full list: `flow` · `tree` · `cycle` · `stack` · `timeline` · `columns`
 `barmodel` · `waterfall` · `pie` · `mindmap` · `argument` · `familytree` ·
 `meter` · `rag` · `clock` · `sunburst` · `timing` · `gitgraph` · `network` · `railroad` · `usecase` ·
 `wardley` · `packet` · `pert` · `automaton` · `neuralnet` · `coverage` · `balloons` · `chat` ·
-`floorplan`. Each has an example in [`docs/reference`](https://github.com/nuncaeslupus/drawspec/tree/main/docs/reference),
+`floorplan` · `waves` · `distribution` · `vertices` · `contour` · `array` ·
+`transform` · `mesh` · `walk`. Each has an example in [`docs/reference`](https://github.com/nuncaeslupus/drawspec/tree/main/docs/reference),
 and [the gallery](https://nuncaeslupus.github.io/drawspec/docs/gallery/)
 (`docs/gallery/index.html`) draws every one.
 

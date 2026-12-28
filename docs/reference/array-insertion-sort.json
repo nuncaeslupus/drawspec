@@ -1,0 +1,14 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "array",
+  "title": "Insertion sort, pass by pass",
+  "description": "Five numbers sorted by insertion: the sorted part on the left grows by one each pass.",
+  "rows": [
+    {"id": "p0", "cells": ["5", "2", "4", "6", "1"], "marks": [{"at": 0, "to": 0, "role": "done"}, {"at": 1, "text": "next"}]},
+    {"id": "p1", "cells": ["2", "5", "4", "6", "1"], "marks": [{"at": 0, "to": 1, "role": "done"}, {"at": 2, "text": "next"}]},
+    {"id": "p2", "cells": ["2", "4", "5", "6", "1"], "marks": [{"at": 0, "to": 2, "role": "done"}, {"at": 3, "text": "next"}]},
+    {"id": "p3", "cells": ["2", "4", "5", "6", "1"], "marks": [{"at": 0, "to": 3, "role": "done"}, {"at": 4, "text": "next"}]},
+    {"id": "p4", "cells": ["1", "2", "4", "5", "6"], "marks": [{"at": 0, "to": 4, "text": "sorted", "role": "done"}]}
+  ]
+}

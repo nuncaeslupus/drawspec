@@ -41,7 +41,9 @@ UNICODES = ",".join(
         "U+02DC",  # small tilde
         "U+0374-03CE",  # Greek
         "U+0400-045F",  # Cyrillic
+        "U+1D40,U+1D62-1D65",  # Superscript T (a transpose), subscript i, r, u and v
         "U+2000-206F",  # General Punctuation
+        "U+2070-209F",  # Superscripts and Subscripts
         "U+20AC",  # euro
         "U+2122",  # trademark
         "U+2190-21FF",  # Arrows

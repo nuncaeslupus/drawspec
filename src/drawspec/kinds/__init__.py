@@ -13,6 +13,7 @@ from typing import Final
 from drawspec.charts import chart_scene
 from drawspec.errors import DrawspecError
 from drawspec.kinds.argument import argument_scene
+from drawspec.kinds.array import array_scene
 from drawspec.kinds.automaton import automaton_scene, automaton_text
 from drawspec.kinds.balloons import balloons_scene, balloons_text
 from drawspec.kinds.barmodel import barmodel_scene
@@ -21,8 +22,10 @@ from drawspec.kinds.bracket import bracket_scene
 from drawspec.kinds.chat import chat_scene, chat_text
 from drawspec.kinds.clock import clock_scene
 from drawspec.kinds.common import box_primitives, captioned, outline, text_runs
+from drawspec.kinds.contour import contour_scene
 from drawspec.kinds.coverage import coverage_scene
 from drawspec.kinds.cycle import cycle_scene
+from drawspec.kinds.distribution import distribution_scene
 from drawspec.kinds.entities import entities_scene
 from drawspec.kinds.familytree import familytree_scene
 from drawspec.kinds.files import files_scene, files_text
@@ -34,6 +37,7 @@ from drawspec.kinds.graph import DRAWN_KINDS, graph_scene
 from drawspec.kinds.graphtext import graph_text, tree_graph_text
 from drawspec.kinds.grid import grid_scene, stack_text, timeline_text
 from drawspec.kinds.journey import journey_scene
+from drawspec.kinds.mesh import mesh_scene
 from drawspec.kinds.meter import meter_scene, meter_text
 from drawspec.kinds.mindmap import mindmap_scene
 from drawspec.kinds.network import network_scene, network_text
@@ -49,14 +53,19 @@ from drawspec.kinds.sequence import sequence_scene, sequence_text
 from drawspec.kinds.shape import shape_scene
 from drawspec.kinds.sunburst import sunburst_scene
 from drawspec.kinds.timing import timing_scene, timing_text
+from drawspec.kinds.transform import transform_scene
 from drawspec.kinds.treemap import treemap_scene
 from drawspec.kinds.usecase import usecase_scene
 from drawspec.kinds.venn import venn_scene
+from drawspec.kinds.vertices import vertices_scene
+from drawspec.kinds.walk import walk_scene
 from drawspec.kinds.wardley import wardley_scene
 from drawspec.kinds.waterfall import waterfall_scene
+from drawspec.kinds.waves import waves_scene
 from drawspec.scene import Scene
 from drawspec.schema import (
     ARGUMENT_KINDS,
+    ARRAY_KINDS,
     AUTOMATON_KINDS,
     BALLOONS_KINDS,
     BARMODEL_KINDS,
@@ -64,7 +73,9 @@ from drawspec.schema import (
     CHART_KINDS,
     CHAT_KINDS,
     CLOCK_KINDS,
+    CONTOUR_KINDS,
     COVERAGE_KINDS,
+    DISTRIBUTION_KINDS,
     ENTITIES_KINDS,
     FAMILYTREE_KINDS,
     FILES_KINDS,
@@ -74,6 +85,7 @@ from drawspec.schema import (
     GITGRAPH_KINDS,
     GRID_KINDS,
     JOURNEY_KINDS,
+    MESH_KINDS,
     METER_KINDS,
     MINDMAP_KINDS,
     NETWORK_KINDS,
@@ -89,11 +101,15 @@ from drawspec.schema import (
     SHAPE_KINDS,
     SUNBURST_KINDS,
     TIMING_KINDS,
+    TRANSFORM_KINDS,
     TREEMAP_KINDS,
     USECASE_KINDS,
     VENN_KINDS,
+    VERTICES_KINDS,
+    WALK_KINDS,
     WARDLEY_KINDS,
     WATERFALL_KINDS,
+    WAVES_KINDS,
     Document,
 )
 from drawspec.text.measure import TextMeasurer
@@ -139,6 +155,14 @@ IMPLEMENTED: tuple[str, ...] = (
     *AUTOMATON_KINDS,
     *NEURALNET_KINDS,
     *FLOORPLAN_KINDS,
+    *WAVES_KINDS,
+    *DISTRIBUTION_KINDS,
+    *VERTICES_KINDS,
+    *CONTOUR_KINDS,
+    *ARRAY_KINDS,
+    *TRANSFORM_KINDS,
+    *MESH_KINDS,
+    *WALK_KINDS,
     *COVERAGE_KINDS,
     *BALLOONS_KINDS,
     *CHAT_KINDS,
@@ -227,6 +251,14 @@ for _kinds, _scene in (
     (CHAT_KINDS, chat_scene),
     (NEURALNET_KINDS, neuralnet_scene),
     (FLOORPLAN_KINDS, floorplan_scene),
+    (WAVES_KINDS, waves_scene),
+    (DISTRIBUTION_KINDS, distribution_scene),
+    (VERTICES_KINDS, vertices_scene),
+    (CONTOUR_KINDS, contour_scene),
+    (ARRAY_KINDS, array_scene),
+    (TRANSFORM_KINDS, transform_scene),
+    (MESH_KINDS, mesh_scene),
+    (WALK_KINDS, walk_scene),
     # A cycle is a parametric template, not a graph layout — see D-1.
     (("cycle",), cycle_scene),
 ):
@@ -270,6 +302,7 @@ __all__ = [
     "TEXT_FORMS",
     "TEXT_KINDS",
     "argument_scene",
+    "array_scene",
     "automaton_scene",
     "balloons_scene",
     "barmodel_scene",
@@ -280,8 +313,10 @@ __all__ = [
     "chat_scene",
     "chat_text",
     "clock_scene",
+    "contour_scene",
     "coverage_scene",
     "cycle_scene",
+    "distribution_scene",
     "entities_scene",
     "familytree_scene",
     "files_scene",
@@ -291,6 +326,7 @@ __all__ = [
     "gitgraph_scene",
     "graph_scene",
     "journey_scene",
+    "mesh_scene",
     "meter_scene",
     "mindmap_scene",
     "network_scene",
@@ -310,9 +346,13 @@ __all__ = [
     "text_for",
     "text_runs",
     "timing_scene",
+    "transform_scene",
     "treemap_scene",
     "usecase_scene",
     "venn_scene",
+    "vertices_scene",
+    "walk_scene",
     "wardley_scene",
     "waterfall_scene",
+    "waves_scene",
 ]

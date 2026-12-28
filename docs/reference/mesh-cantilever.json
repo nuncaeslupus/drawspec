@@ -1,0 +1,15 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "mesh",
+  "title": "Stress in a wing",
+  "description": "A tapered wing held at its root and cut into triangles, darkest at the root, where bending is greatest, and light at the tip.",
+  "taper": 0.45,
+  "columns": 12,
+  "rows": 4,
+  "fixed": "left",
+  "along": [1, 0.75, 0.45, 0.2, 0.05],
+  "across": [1, 0.55, 1],
+  "low": "Low",
+  "high": "High stress"
+}

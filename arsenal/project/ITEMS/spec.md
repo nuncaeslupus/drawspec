@@ -67,6 +67,14 @@ a laid-out SVG leaves a hole, so it needs a re-render.
 | railroad | `rule` (`rule:<name>`) | the rules it refers to | ★ |
 | coverage | `cell` | none | ★ |
 | floorplan | `room`, `door` | a door lights its two rooms; a room its doors | |
+| waves | `wave`, `relation` | none | |
+| distribution | `curve`, `region`, `mark` | none | |
+| vertices | vertices as nodes, edges, `group` | the graph's own | |
+| contour | `levels`, `minimum`, `path`, `step` | none | |
+| array | `row`, `mark`, arrows as edges | an arrow its two rows | |
+| transform | panels as nodes, arrows as edges | the graph's own | |
+| mesh | `fixed`, `column`, `outline`, `load`, `key` | none | |
+| walk | `spread`, `mean`, `path` | none | |
 
 Text output (`--format text`) prints `<url>` after a linked entry's words, as the
 graph kinds already do.

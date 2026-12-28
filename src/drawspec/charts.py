@@ -489,6 +489,8 @@ def _nice_step(raw: float) -> float:
 def _format_value(value: float, step: float) -> str:
     """A tick label with as many decimals as the step needs, and no more."""
     decimals = max(0, -math.floor(math.log10(step))) if step < 1 else 0
+    if abs(step * 10**decimals - round(step * 10**decimals)) > 1e-6:
+        decimals += 1  # a step of 2.5 or 0.25: one place short reads 2.5 as "2"
     text = f"{value:.{decimals}f}"
     return "0" if text in ("-0", f"-0.{'0' * decimals}") else text
 

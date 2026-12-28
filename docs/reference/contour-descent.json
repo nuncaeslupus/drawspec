@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "contour",
+  "title": "Gradient descent on a long valley",
+  "description": "Level curves of a stretched bowl seen from above and the zigzag of gradient descent from the lower left to the lowest point.",
+  "stretch": 2.6,
+  "tilt": 25,
+  "minimum": "Lowest point",
+  "paths": [
+    {"id": "gd", "text": "Start", "from": "lower left", "rate": 0.88, "steps": 16}
+  ]
+}

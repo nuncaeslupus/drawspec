@@ -320,6 +320,11 @@ function itemText(key, text) {
     const room = Array.isArray(doc.rooms) ? doc.rooms.find((r) => r && r.id === id) : null;
     return room ? `${id}: ${room.text ?? id}` : "";
   }
+  if (ENTRY_KINDS.includes(doc.kind) && ENTRY_ARRAYS[kind]) {
+    const list = Array.isArray(doc[ENTRY_ARRAYS[kind]]) ? doc[ENTRY_ARRAYS[kind]] : [];
+    const entry = list.find((e) => e && e.id === id) ?? list[Number(id)];
+    return entry?.text ?? "";
+  }
   if (doc.kind === "neuralnet") return neuralText(kind, id, doc);
   if (Array.isArray(doc.points)) {
     // An argument's connector: the point it rises from, by index.
@@ -366,6 +371,17 @@ function neuralText(kind, id, doc) {
 }
 
 // Where each kind keeps the things a `node:` key names.
+// The list behind each entry of the maths kinds, by the item's name.
+const ENTRY_ARRAYS = {
+  wave: "waves",
+  curve: "curves",
+  region: "regions",
+  mark: "marks",
+  path: "paths",
+  row: "rows",
+};
+const ENTRY_KINDS = ["waves", "distribution", "contour", "array", "walk"];
+
 const NODE_ARRAYS = [
   "nodes",
   "states",
@@ -379,6 +395,7 @@ const NODE_ARRAYS = [
   "networks",
   "hosts",
   "activities",
+  "vertices",
 ];
 
 function showHint(key, text) {

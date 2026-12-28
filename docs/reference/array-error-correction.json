@@ -1,0 +1,12 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "array",
+  "title": "One flipped bit, put right",
+  "description": "A three-bit code word received with its middle bit wrong, and the same word corrected by majority.",
+  "direction": "right",
+  "rows": [
+    {"id": "received", "text": "Received", "cells": ["1", "0", "1"], "marks": [{"id": "error", "at": 1, "text": "Error", "role": "wrong"}], "then": "majority"},
+    {"id": "corrected", "text": "Corrected", "cells": ["1", "1", "1"], "marks": [{"id": "fixed", "at": 1, "text": "Fixed", "role": "right"}]}
+  ]
+}

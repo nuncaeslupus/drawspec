@@ -4853,6 +4853,972 @@
     },
     {
       "type": "object",
+      "title": "waves",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Optional, and only for editors: the URL of this schema.",
+          "maxLength": 2000
+        },
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "waves"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "The diagram's accessible name.",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "description": "The diagram's accessible description.",
+          "maxLength": 2000
+        },
+        "caption": {
+          "type": "string",
+          "description": "A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element.",
+          "maxLength": 2000
+        },
+        "width": {
+          "type": "number",
+          "description": "Overrides the theme's canvas width. Binding.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height": {
+          "type": "number",
+          "description": "Advisory unless height_binding is true.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height_binding": {
+          "type": "boolean",
+          "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
+          "maxLength": 2000
+        },
+        "waves": {
+          "type": "array",
+          "description": "One to 8 waves, one lane each, top to bottom. All share one scale.",
+          "items": {
+            "$ref": "#/$defs/wave"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "relation": {
+          "type": "string",
+          "description": "What turns a `sum` into its parts, or the parts into it, written on the arrow between them: `Fourier transform`.",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "waves"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "distribution",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Optional, and only for editors: the URL of this schema.",
+          "maxLength": 2000
+        },
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "distribution"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "The diagram's accessible name.",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "description": "The diagram's accessible description.",
+          "maxLength": 2000
+        },
+        "caption": {
+          "type": "string",
+          "description": "A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element.",
+          "maxLength": 2000
+        },
+        "width": {
+          "type": "number",
+          "description": "Overrides the theme's canvas width. Binding.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height": {
+          "type": "number",
+          "description": "Advisory unless height_binding is true.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height_binding": {
+          "type": "boolean",
+          "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
+          "maxLength": 2000
+        },
+        "axis": {
+          "$ref": "#/$defs/density-axis",
+          "description": "The one axis: what is measured."
+        },
+        "curves": {
+          "type": "array",
+          "description": "One to 4 densities, drawn at one scale: a narrower one is taller.",
+          "items": {
+            "$ref": "#/$defs/density"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "regions": {
+          "type": "array",
+          "description": "Stretches shaded under a curve: a tail, a confidence interval. With any, the curves themselves are not filled.",
+          "items": {
+            "$ref": "#/$defs/density-region"
+          },
+          "maxItems": 4
+        },
+        "marks": {
+          "type": "array",
+          "description": "Values named by a line up from the axis: a critical value, an observation.",
+          "items": {
+            "$ref": "#/$defs/density-mark"
+          },
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "curves"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "vertices",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Optional, and only for editors: the URL of this schema.",
+          "maxLength": 2000
+        },
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "vertices"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "The diagram's accessible name.",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "description": "The diagram's accessible description.",
+          "maxLength": 2000
+        },
+        "caption": {
+          "type": "string",
+          "description": "A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element.",
+          "maxLength": 2000
+        },
+        "width": {
+          "type": "number",
+          "description": "Overrides the theme's canvas width. Binding.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height": {
+          "type": "number",
+          "description": "Advisory unless height_binding is true.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height_binding": {
+          "type": "boolean",
+          "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
+          "maxLength": 2000
+        },
+        "vertices": {
+          "type": "array",
+          "description": "One to 14 circles. No places: they are spread so that few lines cross.",
+          "items": {
+            "$ref": "#/$defs/vertex"
+          },
+          "minItems": 1,
+          "maxItems": 14
+        },
+        "edges": {
+          "type": "array",
+          "description": "The lines between them.",
+          "items": {
+            "$ref": "#/$defs/vertex-edge"
+          },
+          "maxItems": 30
+        },
+        "directed": {
+          "type": "boolean",
+          "description": "Whether each edge has an arrow. Default false."
+        },
+        "chain": {
+          "type": "boolean",
+          "description": "`true`: a Markov chain. Directed; every edge has its probability as `weight`, and those out of a vertex are checked to add up to 1."
+        },
+        "shortest": {
+          "$ref": "#/$defs/vertex-route",
+          "description": "Works out the lightest route between two vertices (no weight counts 1) and draws it heavy."
+        },
+        "layout": {
+          "type": "string",
+          "description": "`ring` puts them on a circle in the order written, `spread` near what they are joined to; `auto` (the default) is a ring when directed and up to six, else spread.",
+          "enum": [
+            "auto",
+            "ring",
+            "spread"
+          ],
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "vertices"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "contour",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Optional, and only for editors: the URL of this schema.",
+          "maxLength": 2000
+        },
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "contour"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "The diagram's accessible name.",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "description": "The diagram's accessible description.",
+          "maxLength": 2000
+        },
+        "caption": {
+          "type": "string",
+          "description": "A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element.",
+          "maxLength": 2000
+        },
+        "width": {
+          "type": "number",
+          "description": "Overrides the theme's canvas width. Binding.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height": {
+          "type": "number",
+          "description": "Advisory unless height_binding is true.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height_binding": {
+          "type": "boolean",
+          "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
+          "maxLength": 2000
+        },
+        "surface": {
+          "type": "string",
+          "description": "`bowl` (the default), `two-basins` (a deep one and a shallow one) or `saddle`.",
+          "enum": [
+            "bowl",
+            "two-basins",
+            "saddle"
+          ],
+          "maxLength": 2000
+        },
+        "stretch": {
+          "type": "number",
+          "description": "How much longer than wide a bowl is, 1 to 6. Default 2.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "tilt": {
+          "type": "number",
+          "description": "A bowl's turn, in degrees. Default 20.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "levels": {
+          "type": "integer",
+          "description": "How many level curves, 3 to 14. Default 7.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "paths": {
+          "type": "array",
+          "description": "Up to 3 descents, each computed from its start and rate.",
+          "items": {
+            "$ref": "#/$defs/contour-path"
+          },
+          "maxItems": 3
+        },
+        "minimum": {
+          "type": "string",
+          "description": "The name of the lowest point, which is marked with a dot either way.",
+          "maxLength": 2000
+        },
+        "horizontal": {
+          "type": "string",
+          "description": "The name of the axis across.",
+          "maxLength": 2000
+        },
+        "vertical": {
+          "type": "string",
+          "description": "The name of the axis up.",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "version",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "array",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Optional, and only for editors: the URL of this schema.",
+          "maxLength": 2000
+        },
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "array"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "The diagram's accessible name.",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "description": "The diagram's accessible description.",
+          "maxLength": 2000
+        },
+        "caption": {
+          "type": "string",
+          "description": "A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element.",
+          "maxLength": 2000
+        },
+        "width": {
+          "type": "number",
+          "description": "Overrides the theme's canvas width. Binding.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height": {
+          "type": "number",
+          "description": "Advisory unless height_binding is true.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height_binding": {
+          "type": "boolean",
+          "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
+          "maxLength": 2000
+        },
+        "rows": {
+          "type": "array",
+          "description": "One to 10 rows of cells: one array at several moments, or several arrays.",
+          "items": {
+            "$ref": "#/$defs/array-row"
+          },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "direction": {
+          "type": "string",
+          "description": "`down` (the default) puts each row under the last; `right` beside it, for short ones.",
+          "enum": [
+            "down",
+            "right"
+          ],
+          "maxLength": 2000
+        },
+        "indices": {
+          "type": "boolean",
+          "description": "Whether to number the cells from 0. Default false."
+        },
+        "arrows": {
+          "type": "boolean",
+          "description": "Whether an arrow runs from each row to the next. Default true; false for arrays that are not steps."
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "transform",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Optional, and only for editors: the URL of this schema.",
+          "maxLength": 2000
+        },
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "transform"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "The diagram's accessible name.",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "description": "The diagram's accessible description.",
+          "maxLength": 2000
+        },
+        "caption": {
+          "type": "string",
+          "description": "A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element.",
+          "maxLength": 2000
+        },
+        "width": {
+          "type": "number",
+          "description": "Overrides the theme's canvas width. Binding.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height": {
+          "type": "number",
+          "description": "Advisory unless height_binding is true.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height_binding": {
+          "type": "boolean",
+          "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
+          "maxLength": 2000
+        },
+        "matrix": {
+          "type": "array",
+          "description": "The map, two rows of two numbers: `[[3, 1], [1, 2]]`.",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -1000000000000.0,
+              "maximum": 1000000000000.0
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "shape": {
+          "type": "string",
+          "description": "What it is done to: the unit `circle` (the default), which shows the stretches; the unit `square`, which shows where the axes go; or a `grid`.",
+          "enum": [
+            "circle",
+            "square",
+            "grid"
+          ],
+          "maxLength": 2000
+        },
+        "style": {
+          "type": "string",
+          "description": "`map` (the default), before and after; `svd`, the same in three steps, a turn, a stretch and a turn.",
+          "enum": [
+            "map",
+            "svd"
+          ],
+          "maxLength": 2000
+        },
+        "name": {
+          "type": "string",
+          "description": "What the arrow says. Default `A`.",
+          "maxLength": 2000
+        },
+        "labels": {
+          "type": "boolean",
+          "description": "Whether the arrows in the shape are named. Default true."
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "matrix"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "mesh",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Optional, and only for editors: the URL of this schema.",
+          "maxLength": 2000
+        },
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "mesh"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "The diagram's accessible name.",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "description": "The diagram's accessible description.",
+          "maxLength": 2000
+        },
+        "caption": {
+          "type": "string",
+          "description": "A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element.",
+          "maxLength": 2000
+        },
+        "width": {
+          "type": "number",
+          "description": "Overrides the theme's canvas width. Binding.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height": {
+          "type": "number",
+          "description": "Advisory unless height_binding is true.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height_binding": {
+          "type": "boolean",
+          "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
+          "maxLength": 2000
+        },
+        "outline": {
+          "type": "string",
+          "description": "`beam` (the default) or `plate-hole`, a square plate with a round hole.",
+          "enum": [
+            "beam",
+            "plate-hole"
+          ],
+          "maxLength": 2000
+        },
+        "columns": {
+          "type": "integer",
+          "description": "Elements along a beam (default 8), or round a hole (default 16, a multiple of 8).",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "rows": {
+          "type": "integer",
+          "description": "Elements across a beam, or from the hole out. Default 4.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "elements": {
+          "type": "string",
+          "description": "`triangles` (the default) or `quads`.",
+          "enum": [
+            "triangles",
+            "quads"
+          ],
+          "maxLength": 2000
+        },
+        "taper": {
+          "type": "number",
+          "description": "A beam's height at its right end as a share of its left, 0.2 to 1. Default 1.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "along": {
+          "type": "array",
+          "description": "How the shaded amount changes along a beam, left to right, or round a hole from the right, counter-clockwise: a few numbers, evenly spaced. Multiplied by `across`.",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 16
+        },
+        "across": {
+          "type": "array",
+          "description": "How it changes from a beam's top to its bottom, or from the hole out: bending is `[1, 0, 1]`.",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 16
+        },
+        "low": {
+          "type": "string",
+          "description": "The key's word for the lightest shade.",
+          "maxLength": 2000
+        },
+        "high": {
+          "type": "string",
+          "description": "The key's word for the darkest.",
+          "maxLength": 2000
+        },
+        "fixed": {
+          "type": "string",
+          "description": "Which ends of a beam are held in a wall. Default `none`.",
+          "enum": [
+            "none",
+            "left",
+            "right",
+            "both"
+          ],
+          "maxLength": 2000
+        },
+        "load": {
+          "type": "string",
+          "description": "Where a force acts: `tip`, `top` or `pull`. Default `none`; a plate's is `pull`.",
+          "enum": [
+            "none",
+            "tip",
+            "top",
+            "pull"
+          ],
+          "maxLength": 2000
+        },
+        "load_text": {
+          "type": "string",
+          "description": "The force's name.",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "version",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "walk",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Optional, and only for editors: the URL of this schema.",
+          "maxLength": 2000
+        },
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "walk"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "The diagram's accessible name.",
+          "maxLength": 2000
+        },
+        "description": {
+          "type": "string",
+          "description": "The diagram's accessible description.",
+          "maxLength": 2000
+        },
+        "caption": {
+          "type": "string",
+          "description": "A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element.",
+          "maxLength": 2000
+        },
+        "width": {
+          "type": "number",
+          "description": "Overrides the theme's canvas width. Binding.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height": {
+          "type": "number",
+          "description": "Advisory unless height_binding is true.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "height_binding": {
+          "type": "boolean",
+          "description": "Makes height a constraint rather than a hint."
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/sketch"
+            }
+          ],
+          "description": "Draws the diagram by hand: one rough line per stroke, fills painted a little off the lines, a handwritten face, over whatever the theme is. `true`, or `{\"seed\": 7}` to draw the same lines every time. How rough, and what a fill becomes, are the theme's `[sketch]`."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A bundled theme name or the path of a theme file. A relative path is read from the document's own folder when the file is there, so a theme can sit beside the diagrams that use it.",
+          "maxLength": 2000
+        },
+        "paths": {
+          "type": "array",
+          "description": "One to 6 paths from one start. Each is made up by chance: an entry only names it.",
+          "items": {
+            "$ref": "#/$defs/walk-path"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "model": {
+          "type": "string",
+          "description": "`brownian` (the default), `geometric` (a price: it multiplies and stays above 0) or `coin` (one up or one down a step).",
+          "enum": [
+            "brownian",
+            "geometric",
+            "coin"
+          ],
+          "maxLength": 2000
+        },
+        "start": {
+          "type": "number",
+          "description": "Where every path starts. Default 0; 1 when `geometric`.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "drift": {
+          "type": "number",
+          "description": "How far the average path climbs over the whole drawing. Default 0.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "volatility": {
+          "type": "number",
+          "description": "How far the paths stray by the end, as a standard deviation. Default 1; 0.3 when `geometric`.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "steps": {
+          "type": "integer",
+          "description": "How many steps each takes, 4 to 400. Default 120; 40 for a `coin`.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "seed": {
+          "type": "integer",
+          "description": "Another whole number, another set of paths. The same one always draws the same.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "mean": {
+          "type": "string",
+          "description": "Draws the average path, dashed, and names it; `\"\"` leaves it unnamed.",
+          "maxLength": 2000
+        },
+        "spread": {
+          "type": "boolean",
+          "description": "Whether to shade where about two thirds of all such paths are at each moment: one standard deviation either side, of the logarithm when `geometric`. Default false."
+        },
+        "horizontal": {
+          "type": "string",
+          "description": "The name of the axis across.",
+          "maxLength": 2000
+        },
+        "vertical": {
+          "type": "string",
+          "description": "The name of the axis up.",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "paths"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
       "title": "coverage",
       "properties": {
         "$schema": {
@@ -5373,6 +6339,89 @@
         "text",
         "on",
         "stance"
+      ],
+      "additionalProperties": false
+    },
+    "array-mark": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Its name, for a figure that is animated or styled piece by piece: unique here.",
+          "maxLength": 2000
+        },
+        "at": {
+          "type": "integer",
+          "description": "The cell it points at, counted from 0.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "to": {
+          "type": "integer",
+          "description": "The last cell of a stretch that starts at `at`: a window, a sorted part.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "text": {
+          "type": "string",
+          "description": "Its name, over the cell: `i`, `Error`, `pivot`.",
+          "maxLength": 2000
+        },
+        "role": {
+          "type": "string",
+          "description": "`point` (the default) only points; `wrong`, `right`, `emphasis` and `done` fill the cells too, each its own way.",
+          "enum": [
+            "point",
+            "wrong",
+            "right",
+            "emphasis",
+            "done"
+          ],
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "array-row": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique among the rows and marks.",
+          "maxLength": 2000
+        },
+        "text": {
+          "type": "string",
+          "description": "The row's name: beside it, or under it when the rows run `right`.",
+          "maxLength": 2000
+        },
+        "cells": {
+          "type": "array",
+          "description": "What each cell holds, a few characters each; `\"\"` is an empty cell.",
+          "items": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "minItems": 1
+        },
+        "marks": {
+          "type": "array",
+          "description": "What is pointed out in the row.",
+          "items": {
+            "$ref": "#/$defs/array-mark"
+          }
+        },
+        "then": {
+          "type": "string",
+          "description": "What happens between this row and the next, written on the arrow.",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "cells"
       ],
       "additionalProperties": false
     },
@@ -6371,6 +7420,60 @@
       ],
       "additionalProperties": false
     },
+    "contour-path": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Its name, for a figure animated step by step: its steps are `<id>-1`, `<id>-2`, …",
+          "maxLength": 2000
+        },
+        "text": {
+          "type": "string",
+          "description": "Its name, written at its start.",
+          "maxLength": 2000
+        },
+        "from": {
+          "type": "string",
+          "description": "The side of the surface it starts on.",
+          "enum": [
+            "left",
+            "upper left",
+            "top",
+            "upper right",
+            "right",
+            "lower right",
+            "bottom",
+            "lower left"
+          ],
+          "maxLength": 2000
+        },
+        "rate": {
+          "type": "number",
+          "description": "The learning rate, as a share of the one at which the steps stop settling: 0.1 creeps, 0.5 goes straight down the steepest side, 0.9 zigzags. Default 0.3.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "momentum": {
+          "type": "number",
+          "description": "The share of each step carried into the next, 0 (the default) to 0.9.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "steps": {
+          "type": "integer",
+          "description": "The most steps drawn; it stops sooner once it arrives. Default 12.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        }
+      },
+      "required": [
+        "from"
+      ],
+      "additionalProperties": false
+    },
     "coverage-cell": {
       "type": "object",
       "properties": {
@@ -6438,6 +7541,151 @@
       "required": [
         "waypoints"
       ],
+      "additionalProperties": false
+    },
+    "density": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique among the curves; what a region's `of` names.",
+          "maxLength": 2000
+        },
+        "text": {
+          "type": "string",
+          "description": "Its name, written by the curve.",
+          "maxLength": 2000
+        },
+        "shape": {
+          "type": "string",
+          "description": "`normal` (the default; say `mean` and `sd`), `exponential` (`mean`), `uniform` (`from`, `to`) or `beta` (`a`, `b`: a belief about a share, 0 to 1).",
+          "enum": [
+            "normal",
+            "exponential",
+            "uniform",
+            "beta"
+          ],
+          "maxLength": 2000
+        },
+        "mean": {
+          "type": "number",
+          "description": "The mean.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "sd": {
+          "type": "number",
+          "description": "The standard deviation of a `normal`.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "from": {
+          "type": "number",
+          "description": "Where a `uniform` starts.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "to": {
+          "type": "number",
+          "description": "Where a `uniform` ends.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "a": {
+          "type": "number",
+          "description": "A `beta`'s first count, successes plus one.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "b": {
+          "type": "number",
+          "description": "A `beta`'s second count, failures plus one.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "density-axis": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "What is measured, with its unit.",
+          "maxLength": 2000
+        },
+        "min": {
+          "type": "number",
+          "description": "Where the axis starts. Left out: wide enough for every curve.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "max": {
+          "type": "number",
+          "description": "Where it ends.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "density-mark": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Its name, for a figure that is animated or styled piece by piece: unique here.",
+          "maxLength": 2000
+        },
+        "text": {
+          "type": "string",
+          "description": "Its name, over the line.",
+          "maxLength": 2000
+        },
+        "at": {
+          "type": "number",
+          "description": "The value it stands at.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "density-region": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Its name, for a figure that is animated or styled piece by piece: unique here.",
+          "maxLength": 2000
+        },
+        "text": {
+          "type": "string",
+          "description": "What the area is: `5 %`, `reject`.",
+          "maxLength": 2000
+        },
+        "of": {
+          "type": "string",
+          "description": "The curve it is under, by id; not needed when there is one curve.",
+          "maxLength": 2000
+        },
+        "from": {
+          "type": "number",
+          "description": "Where it starts. Left out: from the curve's left end, a left tail.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "to": {
+          "type": "number",
+          "description": "Where it ends. Left out: to the curve's right end, a right tail.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        }
+      },
       "additionalProperties": false
     },
     "dependency": {
@@ -9353,6 +10601,105 @@
       ],
       "additionalProperties": false
     },
+    "vertex": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique among the vertices; what an edge names.",
+          "maxLength": 2000
+        },
+        "text": {
+          "type": "string",
+          "description": "What the circle says, a few characters. Left out: the `id`.",
+          "maxLength": 2000
+        },
+        "group": {
+          "type": "string",
+          "description": "Vertices of one group share a fill, and a key names it: the two sides of a bipartite graph, the colours of a colouring.",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "vertex-edge": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Its name, for a figure animated piece by piece. Left out: `<from>-><to>`.",
+          "maxLength": 2000
+        },
+        "from": {
+          "type": "string",
+          "description": "A vertex's id.",
+          "maxLength": 2000
+        },
+        "to": {
+          "type": "string",
+          "description": "A vertex's id; the same one draws a loop.",
+          "maxLength": 2000
+        },
+        "weight": {
+          "type": "number",
+          "description": "A distance, a cost, a probability: written on the line. Never a length on the page.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "role": {
+          "type": "string",
+          "description": "`strong` draws it heavy: a spanning tree, a matching.",
+          "enum": [
+            "strong"
+          ],
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "vertex-route": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "Where the route starts.",
+          "maxLength": 2000
+        },
+        "to": {
+          "type": "string",
+          "description": "Where it ends.",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "walk-path": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique among the paths.",
+          "maxLength": 2000
+        },
+        "text": {
+          "type": "string",
+          "description": "Its name, written at its end.",
+          "maxLength": 2000
+        }
+      },
+      "additionalProperties": false
+    },
     "wardley-anchor": {
       "type": "object",
       "properties": {
@@ -9542,6 +10889,78 @@
       "required": [
         "text"
       ],
+      "additionalProperties": false
+    },
+    "wave": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique among the waves; what a `sum`'s `of` names.",
+          "maxLength": 2000
+        },
+        "text": {
+          "type": "string",
+          "description": "Its name, written to its left.",
+          "maxLength": 2000
+        },
+        "shape": {
+          "type": "string",
+          "description": "`sine` (the default), `square`, `triangle`, `sawtooth`; `wavelet`, a ripple that dies away on both sides; `sum`, the others added up.",
+          "enum": [
+            "sine",
+            "square",
+            "triangle",
+            "sawtooth",
+            "wavelet",
+            "sum"
+          ],
+          "maxLength": 2000
+        },
+        "cycles": {
+          "type": "number",
+          "description": "How many times it repeats across the drawing, 0.25 to 40. Default 1.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "amplitude": {
+          "type": "number",
+          "description": "How tall it is beside the others: a square wave's third harmonic is `0.33`. Default 1.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "phase": {
+          "type": "number",
+          "description": "How far along its cycle it starts, in degrees. Default 0.",
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "stretch": {
+          "type": "number",
+          "description": "A `wavelet`'s scale: 1 (the default) is the widest, 0.5 half as wide and twice as fast.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "at": {
+          "type": "number",
+          "description": "Where a `wavelet` stands, as a share of the width, 0.1 to 0.9. Default 0.5.",
+          "exclusiveMinimum": 0,
+          "minimum": -1000000000000.0,
+          "maximum": 1000000000000.0
+        },
+        "of": {
+          "type": "array",
+          "description": "The waves a `sum` adds, by id. Left out: every other wave.",
+          "items": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "minItems": 1
+        }
+      },
       "additionalProperties": false
     },
     "waypoint": {

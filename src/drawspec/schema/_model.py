@@ -9,6 +9,7 @@ from drawspec.filetree import Entry
 from drawspec.floors import FloorDoor, FloorRoom
 from drawspec.schema._constants import (
     ARGUMENT_KINDS,
+    ARRAY_KINDS,
     AUTOMATON_KINDS,
     BALLOONS_KINDS,
     BARMODEL_KINDS,
@@ -16,7 +17,9 @@ from drawspec.schema._constants import (
     CHART_KINDS,
     CHAT_KINDS,
     CLOCK_KINDS,
+    CONTOUR_KINDS,
     COVERAGE_KINDS,
+    DISTRIBUTION_KINDS,
     DOCUMENT_VERSION,
     ENTITIES_KINDS,
     FAMILYTREE_KINDS,
@@ -30,6 +33,7 @@ from drawspec.schema._constants import (
     GRID_KINDS,
     JOURNEY_KINDS,
     LANES_KINDS,
+    MESH_KINDS,
     METER_KINDS,
     MINDMAP_KINDS,
     NETWORK_KINDS,
@@ -46,11 +50,25 @@ from drawspec.schema._constants import (
     STATES_KINDS,
     SUNBURST_KINDS,
     TIMING_KINDS,
+    TRANSFORM_KINDS,
     TREEMAP_KINDS,
     USECASE_KINDS,
     VENN_KINDS,
+    VERTICES_KINDS,
+    WALK_KINDS,
     WARDLEY_KINDS,
     WATERFALL_KINDS,
+    WAVES_KINDS,
+)
+from drawspec.schema._maths import (
+    Array,
+    Contour,
+    Distribution,
+    Mesh,
+    Transform,
+    Vertices,
+    Walk,
+    Waves,
 )
 
 
@@ -1464,6 +1482,30 @@ class Document:
     git_direction: str = "right"
     """Which way a `gitgraph`'s time runs: `right` or `down`."""
 
+    waves: Waves | None = None
+    """What a `waves` says, whole."""
+
+    distribution: Distribution | None = None
+    """What a `distribution` says, whole."""
+
+    vertices: Vertices | None = None
+    """What a `vertices` says, whole."""
+
+    contour: Contour | None = None
+    """What a `contour` says, whole."""
+
+    array: Array | None = None
+    """What a `array` says, whole."""
+
+    transform: Transform | None = None
+    """What a `transform` says, whole."""
+
+    mesh: Mesh | None = None
+    """What a `mesh` says, whole."""
+
+    walk: Walk | None = None
+    """What a `walk` says, whole."""
+
     links: tuple[tuple[str, str], ...] = ()
     """Each linked item's key (`scene.Item.key`) and its `link`, in document order."""
 
@@ -1515,6 +1557,14 @@ class Document:
             ("automaton", AUTOMATON_KINDS),
             ("neuralnet", NEURALNET_KINDS),
             ("floorplan", FLOORPLAN_KINDS),
+            ("waves", WAVES_KINDS),
+            ("distribution", DISTRIBUTION_KINDS),
+            ("vertices", VERTICES_KINDS),
+            ("contour", CONTOUR_KINDS),
+            ("array", ARRAY_KINDS),
+            ("transform", TRANSFORM_KINDS),
+            ("mesh", MESH_KINDS),
+            ("walk", WALK_KINDS),
         ):
             if self.kind in kinds:
                 return name

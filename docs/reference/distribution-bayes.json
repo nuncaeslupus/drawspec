@@ -1,0 +1,12 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "distribution",
+  "title": "Evidence sharpens a belief",
+  "description": "Bayesian inference: a wide prior belief on the left and the posterior after the evidence, further right, narrower and taller.",
+  "axis": {"label": "Conversion rate (%)"},
+  "curves": [
+    {"id": "prior", "text": "Prior", "mean": 4, "sd": 1.6},
+    {"id": "posterior", "text": "Posterior", "mean": 6.5, "sd": 0.7}
+  ]
+}

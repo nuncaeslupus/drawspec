@@ -13,13 +13,16 @@ from typing import Any, Final
 
 from drawspec.schema._constants import (
     ARGUMENT_KINDS,
+    ARRAY_KINDS,
     AUTOMATON_KINDS,
     BALLOONS_KINDS,
     BARMODEL_KINDS,
     BOARD_KINDS,
     CHAT_KINDS,
     CLOCK_KINDS,
+    CONTOUR_KINDS,
     COVERAGE_KINDS,
+    DISTRIBUTION_KINDS,
     ENTITIES_KINDS,
     FAMILYTREE_KINDS,
     FISHBONE_KINDS,
@@ -28,6 +31,7 @@ from drawspec.schema._constants import (
     GITGRAPH_KINDS,
     JOURNEY_KINDS,
     LANES_KINDS,
+    MESH_KINDS,
     METER_KINDS,
     MINDMAP_KINDS,
     NETWORK_KINDS,
@@ -43,11 +47,15 @@ from drawspec.schema._constants import (
     STATES_KINDS,
     SUNBURST_KINDS,
     TIMING_KINDS,
+    TRANSFORM_KINDS,
     TREEMAP_KINDS,
     USECASE_KINDS,
     VENN_KINDS,
+    VERTICES_KINDS,
+    WALK_KINDS,
     WARDLEY_KINDS,
     WATERFALL_KINDS,
+    WAVES_KINDS,
 )
 from drawspec.schema._model import Document, Violation
 from drawspec.schema.kind_argument import (
@@ -55,6 +63,7 @@ from drawspec.schema.kind_argument import (
     _argument_refusal,
     _argument_violations,
 )
+from drawspec.schema.kind_array import _array_document, _array_refusal, _array_violations
 from drawspec.schema.kind_automaton import (
     _automaton_document,
     _automaton_refusal,
@@ -78,10 +87,16 @@ from drawspec.schema.kind_chat import (
     _chat_violations,
 )
 from drawspec.schema.kind_clock import _clock_document, _clock_refusal, _clock_violations
+from drawspec.schema.kind_contour import _contour_document, _contour_refusal, _contour_violations
 from drawspec.schema.kind_coverage import (
     _coverage_document,
     _coverage_refusal,
     _coverage_violations,
+)
+from drawspec.schema.kind_distribution import (
+    _distribution_document,
+    _distribution_refusal,
+    _distribution_violations,
 )
 from drawspec.schema.kind_entities import _entities_document, _entities_violations
 from drawspec.schema.kind_familytree import (
@@ -103,6 +118,7 @@ from drawspec.schema.kind_gitgraph import (
 )
 from drawspec.schema.kind_journey import _journey_document, _journey_refusal, _journey_violations
 from drawspec.schema.kind_lanes import _lanes_document, _lanes_refusal
+from drawspec.schema.kind_mesh import _mesh_document, _mesh_refusal, _mesh_violations
 from drawspec.schema.kind_meter import _meter_document, _meter_refusal, _meter_violations
 from drawspec.schema.kind_mindmap import _mindmap_document, _mindmap_refusal, _mindmap_violations
 from drawspec.schema.kind_network import _network_document, _network_refusal, _network_violations
@@ -139,15 +155,27 @@ from drawspec.schema.kind_sunburst import (
     _sunburst_violations,
 )
 from drawspec.schema.kind_timing import _timing_document, _timing_refusal, _timing_violations
+from drawspec.schema.kind_transform import (
+    _transform_document,
+    _transform_refusal,
+    _transform_violations,
+)
 from drawspec.schema.kind_treemap import _treemap_document, _treemap_refusal, _treemap_violations
 from drawspec.schema.kind_usecase import _usecase_document, _usecase_refusal, _usecase_violations
 from drawspec.schema.kind_venn import _venn_document, _venn_refusal, _venn_violations
+from drawspec.schema.kind_vertices import (
+    _vertices_document,
+    _vertices_refusal,
+    _vertices_violations,
+)
+from drawspec.schema.kind_walk import _walk_document, _walk_refusal, _walk_violations
 from drawspec.schema.kind_wardley import _wardley_document, _wardley_refusal, _wardley_violations
 from drawspec.schema.kind_waterfall import (
     _waterfall_document,
     _waterfall_refusal,
     _waterfall_violations,
 )
+from drawspec.schema.kind_waves import _waves_document, _waves_refusal, _waves_violations
 
 #: A refusal rewrites a structural violation into the kind's own advice.
 Refusal = Callable[[Violation, Mapping[str, Any]], Violation]
@@ -215,6 +243,14 @@ REFUSALS: Final[Mapping[str, Refusal]] = _registered(
         (CHAT_KINDS, _no_document(_chat_refusal)),
         (NEURALNET_KINDS, _no_document(_neuralnet_refusal)),
         (FLOORPLAN_KINDS, _no_document(_floorplan_refusal)),
+        (WAVES_KINDS, _no_document(_waves_refusal)),
+        (DISTRIBUTION_KINDS, _no_document(_distribution_refusal)),
+        (VERTICES_KINDS, _no_document(_vertices_refusal)),
+        (CONTOUR_KINDS, _no_document(_contour_refusal)),
+        (ARRAY_KINDS, _no_document(_array_refusal)),
+        (TRANSFORM_KINDS, _no_document(_transform_refusal)),
+        (MESH_KINDS, _no_document(_mesh_refusal)),
+        (WALK_KINDS, _no_document(_walk_refusal)),
         (PACKET_KINDS, _no_document(_packet_refusal)),
         (WARDLEY_KINDS, _no_document(_wardley_refusal)),
         (("tree",), _tree_refusal),
@@ -255,6 +291,14 @@ VIOLATIONS: Final[Mapping[str, Callable[[Mapping[str, Any]], list[Violation]]]] 
         (CHAT_KINDS, _chat_violations),
         (NEURALNET_KINDS, _neuralnet_violations),
         (FLOORPLAN_KINDS, _floorplan_violations),
+        (WAVES_KINDS, _waves_violations),
+        (DISTRIBUTION_KINDS, _distribution_violations),
+        (VERTICES_KINDS, _vertices_violations),
+        (CONTOUR_KINDS, _contour_violations),
+        (ARRAY_KINDS, _array_violations),
+        (TRANSFORM_KINDS, _transform_violations),
+        (MESH_KINDS, _mesh_violations),
+        (WALK_KINDS, _walk_violations),
         (PACKET_KINDS, _packet_violations),
         (WARDLEY_KINDS, _wardley_violations),
         (USECASE_KINDS, _usecase_violations),
@@ -305,5 +349,13 @@ DOCUMENTS: Final[Mapping[str, Callable[[Mapping[str, Any]], Document]]] = _regis
         (CHAT_KINDS, _chat_document),
         (NEURALNET_KINDS, _neuralnet_document),
         (FLOORPLAN_KINDS, _floorplan_document),
+        (WAVES_KINDS, _waves_document),
+        (DISTRIBUTION_KINDS, _distribution_document),
+        (VERTICES_KINDS, _vertices_document),
+        (CONTOUR_KINDS, _contour_document),
+        (ARRAY_KINDS, _array_document),
+        (TRANSFORM_KINDS, _transform_document),
+        (MESH_KINDS, _mesh_document),
+        (WALK_KINDS, _walk_document),
     )
 )

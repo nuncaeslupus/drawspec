@@ -1,0 +1,30 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "vertices",
+  "title": "A graph, G = (V, E)",
+  "description": "Seven vertices in two groups and the edges between them, in no order and with no direction.",
+  "vertices": [
+    {"id": "a", "group": "Hubs"},
+    {"id": "b", "group": "Stops"},
+    {"id": "c", "group": "Stops"},
+    {"id": "d", "group": "Hubs"},
+    {"id": "e", "group": "Stops"},
+    {"id": "f", "group": "Stops"},
+    {"id": "g", "group": "Hubs"}
+  ],
+  "edges": [
+    {"from": "a", "to": "b"},
+    {"from": "a", "to": "c"},
+    {"from": "a", "to": "d"},
+    {"from": "b", "to": "d"},
+    {"from": "b", "to": "e"},
+    {"from": "c", "to": "d"},
+    {"from": "c", "to": "f"},
+    {"from": "d", "to": "f"},
+    {"from": "d", "to": "g"},
+    {"from": "d", "to": "e"},
+    {"from": "e", "to": "g"},
+    {"from": "f", "to": "g"}
+  ]
+}

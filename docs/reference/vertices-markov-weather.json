@@ -1,0 +1,23 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "vertices",
+  "title": "Tomorrow's weather from today's",
+  "description": "A Markov chain of three states, sun, cloud and rain, each with the chance of staying and of moving to the others.",
+  "chain": true,
+  "vertices": [
+    {"id": "sun", "text": "Sun"},
+    {"id": "rain", "text": "Rain"},
+    {"id": "cloud", "text": "Cloud"}
+  ],
+  "edges": [
+    {"from": "sun", "to": "sun", "weight": 0.6},
+    {"from": "sun", "to": "cloud", "weight": 0.3},
+    {"from": "sun", "to": "rain", "weight": 0.1},
+    {"from": "cloud", "to": "cloud", "weight": 0.4},
+    {"from": "cloud", "to": "sun", "weight": 0.3},
+    {"from": "cloud", "to": "rain", "weight": 0.3},
+    {"from": "rain", "to": "rain", "weight": 0.5},
+    {"from": "rain", "to": "cloud", "weight": 0.5}
+  ]
+}

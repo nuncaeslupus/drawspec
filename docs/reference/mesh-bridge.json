@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "mesh",
+  "title": "A deck cut into quads",
+  "description": "A beam held at both ends under an even load, cut into quads before anything is computed.",
+  "columns": 14,
+  "rows": 3,
+  "elements": "quads",
+  "fixed": "both",
+  "load": "top",
+  "load_text": "even load"
+}

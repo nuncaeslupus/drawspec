@@ -1,0 +1,12 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "waves",
+  "title": "One wavelet at three scales",
+  "description": "The same ripple, stretched wide, half as wide and a quarter as wide: the wide one finds slow changes, the narrow one places quick ones.",
+  "waves": [
+    {"id": "wide", "text": "Wide: slow changes", "shape": "wavelet", "stretch": 1},
+    {"id": "half", "text": "Half as wide", "shape": "wavelet", "stretch": 0.5},
+    {"id": "narrow", "text": "A quarter: quick changes", "shape": "wavelet", "stretch": 0.25}
+  ]
+}

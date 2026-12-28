@@ -146,7 +146,7 @@ are typing it*, rather than after a render.
 ## Choosing a kind
 
 The `kind` is the first thing to get right, because it decides which other
-fields are legal. Fifty-one exist, and they fall into forty families:
+fields are legal. Fifty-nine exist, and they fall into forty-eight families:
 
 | Family | Kinds | What they are for |
 |---|---|---|
@@ -161,6 +161,14 @@ fields are legal. Fifty-one exist, and they fall into forty families:
 | Balloons | `balloons` | Who says what, and how: comic balloons in reading order with tails to named speakers (stick figures optional). Speech, thought, whisper, shout, radio, weak and caption are told by the outline alone; a script as text. |
 | Chat | `chat` | A messaging-app conversation: bubbles mine right and theirs left, grouped by sender, with names, initials avatars, times, ticks, date pills, notes, replies, reactions and quick replies; a flat team-chat look; colour schemes or black and white; a transcript as text. |
 | Floor plan | `floorplan` | A house's rooms with their walls, doors, windows and furniture, from which rooms are beside which and roughly how big each is. Nothing is placed by coordinates. |
+| Waves | `waves` | Curves that repeat, one lane each on one scale, and their sum: Fourier series, harmonics, a wavelet stretched and moved. |
+| Density | `distribution` | How likely each value is: named densities with area 1, shaded tails and marked values. |
+| Graph theory | `vertices` | Dots and lines: weighted graphs, the shortest route worked out, Markov chains whose probabilities are checked. |
+| Level curves | `contour` | How a search goes downhill: gradient descent with its step and momentum, on a bowl, two basins or a saddle. |
+| Array | `array` | Cells in a row and what happens to them: searches, sorts, sliding windows, a flipped bit corrected. |
+| Transform | `transform` | What a 2×2 matrix does to a circle, a square or a grid, or its singular value decomposition. |
+| Mesh | `mesh` | A beam or a plate with a hole cut into finite elements, shaded, held and loaded. |
+| Random walk | `walk` | Paths made by chance from one start, with their average and its spread. |
 | Machine | `states` | Things that change state: the conditions something can be in, and the events that move it between them. |
 | Exchange | `sequence` | Things said in order: messages between a fixed set of participants, read down the page. |
 | Model | `entities` | Things with fields, and how they relate: an ER model, a database schema, a class diagram. |
@@ -449,7 +457,10 @@ id: `stack`, `columns` and `timeline` an `item`, `pyramid` a `level`, `rings` a 
 `pie` a `part`, `waterfall` a `bar`, `meter` a `meter`, `rag` a `row`, `clock` a `clock`,
 `packet` a `field` (every row's piece of it), `floorplan` a `room` (its name and
 furniture; the walls and windows carry nothing) and a `door:<index>` that names its two
-rooms in `data-ds-with`, `coverage` a `cell` and `numberline` a
+rooms in `data-ds-with`, `waves` a `wave`, `distribution` a `curve`, a `region` and a
+`mark`, `contour` its `levels`, a `path` and each `step` of it, `array` a `row` and a
+`mark` (`mark:<row>-mark-<n>` without an id, counted from 1; a mark with neither
+text nor `point` is part of its row), `mesh` a `column:column-<n>` of elements, `walk` a `path`, `coverage` a `cell` and `numberline` a
 `point` and a `range`. A timeline `span:<n>` names, in `data-ds-with`, the entries it
 runs between, so hovering it lights them and hovering one of them lights its spans.
 The kinds with structure name their relations in `data-ds-with`: a `board` `column:<id>`
@@ -3840,6 +3851,463 @@ one drawing is one floor. See [`reference/floorplan-flat.json`](reference/floorp
 garage, a terrace), [`reference/floorplan-studio.json`](reference/floorplan-studio.json)
 (percentages) and [`reference/floorplan-cottage.json`](reference/floorplan-cottage.json)
 (square feet, not a rectangle).
+
+## Waves, and what they add up to
+
+*This signal is three sines on top of each other.* `waves` takes the sines and works out
+the sum, so the top line really is the other three added:
+
+```json
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "waves",
+  "title": "A signal taken apart",
+  "description": "The Fourier figure: a wavy signal on top, and under it the three sine waves that add up to it, each slower wave taller.",
+  "caption": "Added together, the three lower waves are exactly the upper one.",
+  "relation": "Fourier transform",
+  "waves": [
+    {
+      "id": "signal",
+      "text": "Signal",
+      "shape": "sum"
+    },
+    {
+      "id": "slow",
+      "text": "2 cycles",
+      "cycles": 2,
+      "amplitude": 1
+    },
+    {
+      "id": "middle",
+      "text": "5 cycles",
+      "cycles": 5,
+      "amplitude": 0.55
+    },
+    {
+      "id": "fast",
+      "text": "11 cycles",
+      "cycles": 11,
+      "amplitude": 0.35
+    }
+  ]
+}
+```
+
+Every lane shares one scale, so half the `amplitude` is half the height. A `sum` adds
+every other wave, or those its `of` names. A `wavelet` takes `stretch` and `at` instead
+of `cycles`. See [`reference/waves-square-harmonics.json`](reference/waves-square-harmonics.json), [`reference/waves-wavelets.json`](reference/waves-wavelets.json) and [`reference/waves-shapes.json`](reference/waves-shapes.json).
+Digital levels against a clock are a [`timing`](#a-timing-diagram-signals-against-one-time-axis).
+
+## A probability density
+
+*What we believed before the data, and after.* A `distribution` is said by its shape and
+its numbers, and every curve has the same area, so the surer one is taller:
+
+```json
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "distribution",
+  "title": "Evidence sharpens a belief",
+  "description": "Bayesian inference: a wide prior belief on the left and the posterior after the evidence, further right, narrower and taller.",
+  "axis": {
+    "label": "Conversion rate (%)"
+  },
+  "curves": [
+    {
+      "id": "prior",
+      "text": "Prior",
+      "mean": 4,
+      "sd": 1.6
+    },
+    {
+      "id": "posterior",
+      "text": "Posterior",
+      "mean": 6.5,
+      "sd": 0.7
+    }
+  ]
+}
+```
+
+`regions` shade a stretch under a curve and `marks` name a value: a test's two tails in
+[`reference/distribution-two-tails.json`](reference/distribution-two-tails.json), a waiting time in [`reference/distribution-waiting.json`](reference/distribution-waiting.json), a coin's
+bias after more and more throws in [`reference/distribution-coin.json`](reference/distribution-coin.json). A measured sample is a
+bar `chart`, drawn by something that counts.
+
+## A graph: shortest routes and Markov chains
+
+*The quickest way to work.* `vertices` places the dots and, asked for the `shortest`
+route, finds it:
+
+```json
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "vertices",
+  "title": "The quickest way across town",
+  "description": "A road network with minutes on each road and the quickest route from home to work drawn heavy.",
+  "caption": "Home, B, D, E, work: 11 minutes. The straight road through C takes 14.",
+  "shortest": {
+    "from": "home",
+    "to": "work"
+  },
+  "vertices": [
+    {
+      "id": "home",
+      "text": "Home"
+    },
+    {
+      "id": "A"
+    },
+    {
+      "id": "B"
+    },
+    {
+      "id": "C"
+    },
+    {
+      "id": "D"
+    },
+    {
+      "id": "E"
+    },
+    {
+      "id": "work",
+      "text": "Work"
+    }
+  ],
+  "edges": [
+    {
+      "from": "home",
+      "to": "A",
+      "weight": 6
+    },
+    {
+      "from": "home",
+      "to": "B",
+      "weight": 2
+    },
+    {
+      "from": "home",
+      "to": "C",
+      "weight": 5
+    },
+    {
+      "from": "A",
+      "to": "D",
+      "weight": 4
+    },
+    {
+      "from": "B",
+      "to": "D",
+      "weight": 3
+    },
+    {
+      "from": "B",
+      "to": "C",
+      "weight": 4
+    },
+    {
+      "from": "C",
+      "to": "E",
+      "weight": 7
+    },
+    {
+      "from": "D",
+      "to": "E",
+      "weight": 2
+    },
+    {
+      "from": "D",
+      "to": "work",
+      "weight": 8
+    },
+    {
+      "from": "E",
+      "to": "work",
+      "weight": 4
+    },
+    {
+      "from": "C",
+      "to": "work",
+      "weight": 9
+    }
+  ]
+}
+```
+
+`chain: true` says the weights are probabilities: those leaving each vertex are checked
+to add up to 1, and the message says which do not. See [`reference/vertices-markov-weather.json`](reference/vertices-markov-weather.json),
+[`reference/vertices-spanning-tree.json`](reference/vertices-spanning-tree.json) (heavy edges you choose, with `role: "strong"`) and
+[`reference/vertices-graph.json`](reference/vertices-graph.json) (groups). Boxes with words in them are a `flow`.
+
+## Going downhill: gradient descent on level curves
+
+*A small step creeps, a large one zigzags.* A `contour` computes each path from where it
+starts and its `rate`, where 1 is the step at which a bowl stops converging:
+
+```json
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "contour",
+  "title": "Too small a step, and one that zigzags",
+  "description": "Two gradient descents on one bowl: a small learning rate creeps along the valley, a large one jumps from side to side.",
+  "stretch": 3,
+  "tilt": 0,
+  "horizontal": "w1",
+  "vertical": "w2",
+  "paths": [
+    {
+      "id": "small",
+      "text": "rate 0.15",
+      "from": "upper left",
+      "rate": 0.15,
+      "steps": 14
+    },
+    {
+      "id": "large",
+      "text": "rate 0.93",
+      "from": "upper right",
+      "rate": 0.93,
+      "steps": 14
+    }
+  ]
+}
+```
+
+`momentum` keeps a share of the last step. `two-basins` has a shallow minimum to get
+stuck in ([`reference/contour-two-basins.json`](reference/contour-two-basins.json)) and a `saddle` lets a path fall away
+([`reference/contour-saddle.json`](reference/contour-saddle.json)); see also [`reference/contour-descent.json`](reference/contour-descent.json). The surfaces are named, not
+written as formulas.
+
+## An array, step by step
+
+*Where is 23?* An `array` is one or more rows of cells, with an arrow from each to the
+next, and `marks` under the cells they point at:
+
+```json
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "array",
+  "title": "Binary search for 23",
+  "description": "A sorted array of ten numbers searched for 23: at each step the half that cannot hold it is left out.",
+  "indices": true,
+  "rows": [
+    {
+      "id": "s1",
+      "text": "Step 1",
+      "cells": [
+        "2",
+        "5",
+        "8",
+        "12",
+        "16",
+        "23",
+        "38",
+        "56",
+        "72",
+        "91"
+      ],
+      "marks": [
+        {
+          "at": 0,
+          "text": "low"
+        },
+        {
+          "at": 4,
+          "text": "mid",
+          "role": "emphasis"
+        },
+        {
+          "at": 9,
+          "text": "high"
+        }
+      ],
+      "then": "16 < 23: go right"
+    },
+    {
+      "id": "s2",
+      "text": "Step 2",
+      "cells": [
+        "2",
+        "5",
+        "8",
+        "12",
+        "16",
+        "23",
+        "38",
+        "56",
+        "72",
+        "91"
+      ],
+      "marks": [
+        {
+          "at": 0,
+          "to": 4,
+          "role": "done"
+        },
+        {
+          "at": 5,
+          "text": "low"
+        },
+        {
+          "at": 7,
+          "text": "mid",
+          "role": "emphasis"
+        },
+        {
+          "at": 9,
+          "text": "high"
+        }
+      ],
+      "then": "56 > 23: go left"
+    },
+    {
+      "id": "s3",
+      "text": "Step 3",
+      "cells": [
+        "2",
+        "5",
+        "8",
+        "12",
+        "16",
+        "23",
+        "38",
+        "56",
+        "72",
+        "91"
+      ],
+      "marks": [
+        {
+          "at": 5,
+          "text": "found",
+          "role": "right"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Cells are numbered from 0. A mark with a `to` is a window, and its `role` says what the
+cells are: `wrong`, `right`, `emphasis`, `done`. See [`reference/array-insertion-sort.json`](reference/array-insertion-sort.json),
+[`reference/array-sliding-window.json`](reference/array-sliding-window.json) (`arrows: false`: two states side by side) and
+[`reference/array-error-correction.json`](reference/array-error-correction.json). Rows and columns with headings are a `matrix`.
+
+## What a matrix does
+
+*Every matrix turns, stretches and turns again.* `transform` takes the four numbers and
+works out the rest:
+
+```json
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "transform",
+  "title": "The singular value decomposition, step by step",
+  "description": "A matrix in three steps: a turn, a stretch along the axes, and another turn.",
+  "style": "svd",
+  "matrix": [
+    [
+      1.5,
+      0.9
+    ],
+    [
+      0.2,
+      1.1
+    ]
+  ]
+}
+```
+
+Without `style: "svd"` it is one arrow, before and after: [`reference/transform-circle.json`](reference/transform-circle.json),
+[`reference/transform-shear.json`](reference/transform-shear.json) and [`reference/transform-grid.json`](reference/transform-grid.json). Only maps of the plane are drawn.
+
+## A finite element mesh
+
+*A beam held at one end works hardest at the wall.* `mesh` cuts the part up; `along` and
+`across` say how the shading changes, and the two are multiplied:
+
+```json
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "mesh",
+  "title": "Stress in a wing",
+  "description": "A tapered wing held at its root and cut into triangles, darkest at the root, where bending is greatest, and light at the tip.",
+  "taper": 0.45,
+  "columns": 12,
+  "rows": 4,
+  "fixed": "left",
+  "along": [
+    1,
+    0.75,
+    0.45,
+    0.2,
+    0.05
+  ],
+  "across": [
+    1,
+    0.55,
+    1
+  ],
+  "low": "Low",
+  "high": "High stress"
+}
+```
+
+It illustrates a result you already know; nothing is solved. See [`reference/mesh-hole.json`](reference/mesh-hole.json) (the
+stress round a hole) and [`reference/mesh-bridge.json`](reference/mesh-bridge.json) (a load along the top).
+
+## A random walk
+
+*Nobody knows which path the price takes, but the spread is known.* A `walk` makes its
+paths by chance from the `model`, and the average and the shaded spread, where two thirds
+of all paths are at each moment, from its formula:
+
+```json
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "walk",
+  "title": "What a share price might do",
+  "description": "A price of 100 under geometric Brownian motion: four made-up years, with the range that holds about two thirds of such paths shaded.",
+  "model": "geometric",
+  "start": 100,
+  "drift": 0.08,
+  "volatility": 0.25,
+  "seed": 4,
+  "spread": true,
+  "mean": "average",
+  "horizontal": "One year",
+  "vertical": "Price",
+  "paths": [
+    {
+      "id": "a",
+      "text": "Year A"
+    },
+    {
+      "id": "b",
+      "text": "Year B"
+    },
+    {
+      "id": "c",
+      "text": "Year C"
+    },
+    {
+      "id": "d",
+      "text": "Year D"
+    }
+  ]
+}
+```
+
+The same `seed` always draws the same paths. See [`reference/walk-paths.json`](reference/walk-paths.json) (Brownian motion)
+and [`reference/walk-coin.json`](reference/walk-coin.json) (heads up, tails down). A series you measured is a `chart`.
 
 ## Asking for a wide drawing instead of a tall one
 

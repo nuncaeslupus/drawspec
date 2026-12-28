@@ -1,0 +1,8 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "transform",
+  "title": "A matrix turns a circle into an ellipse",
+  "description": "The unit circle and the ellipse the matrix makes of it; the two directions that stay at right angles become the ellipse's axes.",
+  "matrix": [[1.6, 0.7], [0.3, 1]]
+}
