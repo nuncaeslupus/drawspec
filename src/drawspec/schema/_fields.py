@@ -2701,7 +2701,7 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             "number",
             exclusive_minimum=0,
             description=(
-                "Where a `wavelet` stands, as a share of the width. Default 0.5, the middle."
+                "Where a `wavelet` stands, as a share of the width, 0.1 to 0.9. Default 0.5."
             ),
         ),
         FieldSpec(
@@ -6078,7 +6078,9 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
             "spread",
             "boolean",
             description=(
-                "Whether to shade one standard deviation either side of the average. Default false."
+                "Whether to shade where about two thirds of all such paths are at each moment: "
+                "one standard deviation either side, of the logarithm when `geometric`. "
+                "Default false."
             ),
         ),
         FieldSpec("horizontal", "string", description=("The name of the axis across.")),

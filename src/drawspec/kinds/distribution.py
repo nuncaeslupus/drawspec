@@ -184,9 +184,8 @@ def distribution_scene(document: Document, theme: Theme, measurer: TextMeasurer)
             page.keep_off([(x, base), (x, y)])
         if region.text:
             _region_name(page, region.text, line, item, index)
-    for index, (mark, stem) in enumerate(
-        zip([m for m in content.marks if low <= m.at <= high], stems, strict=True)
-    ):
+    held = [(i, m) for i, m in enumerate(content.marks) if low <= m.at <= high]
+    for (index, mark), stem in zip(held, stems, strict=True):
         item = Item.entry("mark", mark.id or index)
         page.add(Path("aside", points=stem), item=item)
         if mark.text:

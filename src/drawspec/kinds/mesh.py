@@ -95,7 +95,7 @@ def elements(mesh: Mesh) -> list[tuple[int, tuple[Point, ...], float]]:
 def steps(amounts: Sequence[float], count: int) -> list[int]:
     """Which of `count` even bands, lowest first, each amount falls in."""
     low, high = min(amounts), max(amounts)
-    if high - low < SAME * max(1.0, abs(high)):
+    if high - low <= SAME * max(abs(low), abs(high)):
         return [count // 2] * len(amounts)
     return [min(count - 1, int((a - low) / (high - low) * count + SAME)) for a in amounts]
 
@@ -126,7 +126,7 @@ def mesh_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
     _rims(page, mesh, scale)
     if mesh.load != "none":
         _load(page, mesh, scale)
-    if mesh.low:
+    if mesh.low or mesh.high:
         _key(page, mesh, scale)
     return page.scene()
 

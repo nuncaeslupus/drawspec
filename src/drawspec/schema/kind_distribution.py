@@ -40,6 +40,8 @@ DENSITY_FIELDS: Final = {
 def _distribution_violations(document: Mapping[str, Any]) -> list[Violation]:
     curves = _listed(document, "curves")
     found = repeated_ids(curves, "curves")
+    for name in ("regions", "marks"):
+        found += repeated_ids(_listed(document, name), name)
     names = named(curves)
     for index, curve in enumerate(curves):
         if not isinstance(curve, dict):

@@ -56,10 +56,9 @@ def array_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Sce
     content = document.array
     page = Page(document, theme, measurer)
     unit = page.unit
-    widest = max(
-        (page.block(cell, page.width, "body").width for row in content.rows for cell in row.cells),
-        default=0.0,
-    )
+    blocks = [page.block(cell, page.width, "body") for row in content.rows for cell in row.cells]
+    widest = max((block.width for block in blocks), default=0.0)
+    highest = max((block.height for block in blocks), default=0.0)
     side = max(CELL * unit, widest + 2 * CELL_PAD * unit)
     across = content.direction == "right"
     named = [
@@ -71,6 +70,7 @@ def array_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Sce
     top = 0.0
     names = [row.id or f"row:{index}" for index, row in enumerate(content.rows)]
     tall = max(CELL * unit, side if side < 1.3 * CELL * unit else 0.0)
+    tall = max(tall, highest + CELL_PAD * unit)
     for index, row in enumerate(content.rows):
         item = Item.entry("row", row.id or index)
         if not across:
@@ -168,11 +168,11 @@ def _cells(
 
 
 def _storeys(page: Page, row: ArrayRow, side: float) -> list[int]:
-    """How high each mark's name goes, in storeys, so that none meets another."""
+    """How high each pointed mark's name goes, in storeys, so that none meets another."""
     air = 3 * page.unit
     placed: list[tuple[int, Box]] = []
     found: list[int] = []
-    for mark in row.marks:
+    for mark in filter(_pointed, row.marks):
         block = page.block(mark.text, page.width * 0.25) if mark.text else None
         middle = (mark.at + mark.to + 1) / 2 * side
         half = (block.width / 2 if block else 0.0) + air / 2
@@ -216,12 +216,11 @@ def _headroom(page: Page, row: ArrayRow, side: float) -> float:
 def _marks(page: Page, row: ArrayRow, number: int, left: float, top: float, side: float) -> None:
     unit = page.unit
     line = page.block("0", page.width).height + 2 * unit
-    for index, (mark, storey) in enumerate(zip(row.marks, _storeys(page, row, side), strict=True)):
+    pointed = [(i, mark) for i, mark in enumerate(row.marks) if _pointed(mark)]
+    for (index, mark), storey in zip(pointed, _storeys(page, row, side), strict=True):
         item = Item.entry("mark", mark.id or f"{row.id or number}-mark-{index + 1}")
         x = left + (mark.at + mark.to + 1) / 2 * side
         tip = top - 2 * unit
-        if not _pointed(mark):
-            continue
         if mark.to > mark.at:
             first, last = left + mark.at * side + 2 * unit, left + (mark.to + 1) * side - 2 * unit
             bar = tip - BRACKET * unit - storey * line

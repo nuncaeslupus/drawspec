@@ -19,7 +19,7 @@ from typing import Final
 
 from drawspec.errors import FitError
 from drawspec.kinds.plotting import Page, Point, rounded
-from drawspec.scene import Ellipse, Item, Path, Scene, TextRun
+from drawspec.scene import Ellipse, Item, Path, Scene
 from drawspec.schema import Document
 from drawspec.schema._maths import Contour, Descent
 from drawspec.text.measure import TextMeasurer
@@ -317,7 +317,6 @@ def _axes(page: Page, content: Contour, scale: float, top: float, low: float) ->
     if not (content.across or content.up):
         return
     unit = page.unit
-    theme = page.theme
     left, bottom = -ACROSS * scale, low + GAP * unit
     page.add(
         Path("flow", points=rounded([(left, top), (left, bottom)])),
@@ -326,18 +325,5 @@ def _axes(page: Page, content: Contour, scale: float, top: float, low: float) ->
     if content.across:
         page.write(content.across, 0.0, bottom + GAP * unit, up="top", level="body")
     if content.up:
-        line = page.measurer.measure("0", theme.font.default, theme.scale["body"])
         taken = min([left, *(box[0] for box in page.words)])
-        x = taken - GAP * unit
-        page.add(
-            TextRun(
-                "step",
-                x=round(x - line.descent, 3),
-                y=round((top + low) / 2, 3),
-                text=content.up,
-                font=theme.font.default,
-                anchor="middle",
-                rotate=-90,
-            )
-        )
-        page.words.append((x - line.height, top, x, low))
+        page.upright(content.up, taken - GAP * unit, (top + low) / 2, bottom - top)

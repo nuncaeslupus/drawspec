@@ -18,7 +18,7 @@ import random
 from typing import Final
 
 from drawspec.kinds.plotting import LINE_ROLES, Page, Point, pushed_apart, rounded
-from drawspec.scene import Ellipse, Item, Path, Polygon, Scene, TextRun
+from drawspec.scene import Ellipse, Item, Path, Polygon, Scene
 from drawspec.schema import Document
 from drawspec.schema._maths import Walk
 from drawspec.text.measure import TextMeasurer
@@ -61,7 +61,11 @@ def paths(walk: Walk) -> list[list[float]]:
 
 
 def expected(walk: Walk, t: float) -> tuple[float, float, float]:
-    """The average at `t` (0 to 1), and one standard deviation under and over."""
+    """The average at `t` (0 to 1), and the ends of the band two thirds of the paths are in.
+
+    The band is one standard deviation either side: of the value, or for a geometric walk
+    of its logarithm, which keeps the band above 0 where the paths are.
+    """
     if walk.model == "coin":
         wide = math.sqrt(t * walk.steps)
         return walk.start, walk.start - wide, walk.start + wide
@@ -99,8 +103,9 @@ def walk_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
     if walk.spread:
         values += [value for _, low, top in average for value in (low, top)]
     low, top = min(values), max(values)
-    if top - low < 1e-9 * max(1.0, abs(top)):
-        low, top = low - 1, top + 1
+    if top - low <= 1e-9 * max(abs(low), abs(top)):
+        air = abs(top) or 1.0  # all on one level: a line through the middle
+        low, top = low - air, top + air
     scale = high / (top - low)
 
     def at(t: float, value: float) -> Point:
@@ -112,18 +117,7 @@ def walk_scene(document: Document, theme: Theme, measurer: TextMeasurer) -> Scen
     if walk.across:
         page.write(walk.across, (left + right) / 2, bottom + GAP * unit, up="top", level="body")
     if walk.up:
-        page.add(
-            TextRun(
-                "step",
-                x=round(line.ascent, 3),
-                y=round(bottom / 2, 3),
-                text=walk.up,
-                font=theme.font.default,
-                anchor="middle",
-                rotate=-90,
-            )
-        )
-        page.words.append((0.0, bottom / 2, line.height, bottom / 2))
+        page.upright(walk.up, line.height, bottom / 2, bottom + HEADROOM * unit)
     if walk.spread:
         item = Item.entry("spread", "spread")
         edge = [at(t, over) for t, (_, _, over) in zip(times, average, strict=True)]

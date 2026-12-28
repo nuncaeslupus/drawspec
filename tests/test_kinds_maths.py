@@ -14,6 +14,7 @@ import json
 import math
 import re
 import sys
+from dataclasses import replace
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
@@ -23,14 +24,16 @@ from fontTools.ttLib import TTFont
 
 from drawspec import render
 from drawspec.charts import _format_value
+from drawspec.errors import FitError
 from drawspec.examples import EXAMPLES
 from drawspec.kinds.contour import Surface, descend
 from drawspec.kinds.distribution import density, support
-from drawspec.kinds.mesh import elements
+from drawspec.kinds.mesh import elements, steps
 from drawspec.kinds.walk import expected, paths
 from drawspec.kinds.waves import height_at
 from drawspec.linear import svd, times, transposed
 from drawspec.schema import Document, parse_document, validate_document
+from drawspec.schema._maths import VertexEdge
 from drawspec.schema.kind_array import ARRAY_REFUSED
 from drawspec.schema.kind_contour import CONTOUR_REFUSED
 from drawspec.schema.kind_distribution import DISTRIBUTION_REFUSED
@@ -125,6 +128,7 @@ REFUSALS: list[tuple[str, dict[str, Any], str]] = [
     ("distribution", {"curves": [{"shape": "uniform", "from": 2, "to": 1}]}, "/curves/0/to"),
     ("distribution", {"regions": [{"from": 1}]}, "/regions/0/of"),
     ("distribution", {"axis": {"min": 3, "max": 1}}, "/axis/max"),
+    ("distribution", {"marks": [{"id": "x", "at": 3}, {"id": "x", "at": 4}]}, "/marks/1/id"),
     ("vertices", {"edges": [{"from": "a", "to": "z"}]}, "/edges/0/to"),
     ("vertices", {"edges": [{"from": "a", "to": "b"}, {"from": "b", "to": "a"}]}, "/edges/1"),
     ("vertices", {"edges": [{"from": "a", "to": "b"}]}, "/shortest"),
@@ -318,3 +322,66 @@ def test_the_bundled_fonts_have_the_marks_a_formula_needs(name: str) -> None:
     fonts = Path(__file__).parents[1] / "src/drawspec/fonts"
     known = TTFont(fonts / f"{name}.ttf").getBestCmap()
     assert {ord(mark) for mark in "\u2081\u2082\u1d40\u00b2\u03a3"} <= set(known)
+
+
+def test_every_arrow_has_a_head_with_an_area() -> None:
+    """Rain's arrow from the sun ended on a run of no length: its head was a dot."""
+    for path in REFERENCES:
+        for shape in re.findall(
+            r'<polygon[^>]* points="([^"]*)"', render(json.loads(path.read_text()))
+        ):
+            assert len(set(re.findall(r"[-\d.]+[ ,][-\d.]+", shape))) >= 3, path.stem
+
+
+def test_equal_routes_are_settled_by_the_edges_written_first() -> None:
+    def links(*edges: tuple[str, str, float]) -> list[VertexEdge]:
+        return [VertexEdge(*edge) for edge in edges]
+
+    equal = links(("s", "z", 1), ("s", "a", 1), ("z", "g", 1), ("a", "g", 1))
+    assert shortest_route(equal, True, "s", "g") == (0, 2)
+    tiny = links(("s", "g", 3e-12), ("s", "a", 1e-12), ("a", "g", 1.5e-12))
+    assert shortest_route(tiny, True, "s", "g") == (1, 2)
+    rounded = links(("s", "a", 0.1), ("a", "g", 0.2), ("s", "g", 0.3))
+    assert shortest_route(rounded, True, "s", "g") == (0, 1)
+
+
+def test_two_thirds_of_a_geometric_walks_paths_end_in_its_band() -> None:
+    walk = parsed("walk", model="geometric", volatility=0.8, drift=0.3, steps=20).walk
+    assert walk is not None
+    ends = [level[-1] for s in range(300) for level in paths(replace(walk, seed=s))]
+    _, low, high = expected(walk, 1.0)
+    assert sum(low <= end <= high for end in ends) / len(ends) == pytest.approx(0.68, abs=0.06)
+
+
+@pytest.mark.parametrize("start", [1e-12, 1e9])
+def test_a_walk_of_any_size_keeps_its_shape(start: float) -> None:
+    svg = render(doc("walk", model="geometric", start=start, drift=1, volatility=0, mean=None))
+    assert len(set(re.findall(r" L [\d.]+ ([\d.]+)", svg))) > 50
+
+
+@pytest.mark.parametrize("kind", ["walk", "contour"])
+def test_an_upright_name_too_long_for_its_axis_is_refused(kind: str) -> None:
+    with pytest.raises(FitError, match="its axis"):
+        render(doc(kind, vertical="the long name of an axis " * 8))
+
+
+def test_cells_are_as_tall_as_their_words() -> None:
+    svg = render(doc("array", rows=[{"cells": ["a\n\nb\n\nc", "d"]}]))
+    assert min(float(h) for h in re.findall(r'<rect[^>]* height="([\d.]+)"', svg)) > 50
+
+
+def test_marks_that_only_fill_take_no_room() -> None:
+    done = {"at": 0, "role": "done"}
+    render(doc("array", rows=[{"cells": ["1"], "marks": [done] * 6}]))
+
+
+def test_a_mark_keeps_its_number_when_another_is_off_the_axis() -> None:
+    fields = {"axis": {"min": 2, "max": 9}, "marks": [{"at": 40}, {"at": 5}]}
+    svg = render(doc("distribution", **fields), items=True)
+    assert 'data-ds-item="mark:1"' in svg and 'data-ds-item="mark:0"' not in svg
+
+
+def test_a_mesh_shades_small_amounts_and_names_one_end_of_its_key() -> None:
+    assert steps([0, 1e-12], 5) == [0, 4]
+    assert steps([3, 3], 5) == [2, 2]
+    assert "Only this" in render(doc("mesh", low="", high="Only this"))

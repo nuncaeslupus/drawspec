@@ -459,7 +459,8 @@ id: `stack`, `columns` and `timeline` an `item`, `pyramid` a `level`, `rings` a 
 furniture; the walls and windows carry nothing) and a `door:<index>` that names its two
 rooms in `data-ds-with`, `waves` a `wave`, `distribution` a `curve`, a `region` and a
 `mark`, `contour` its `levels`, a `path` and each `step` of it, `array` a `row` and a
-`mark`, `mesh` a `column` of elements, `walk` a `path`, `coverage` a `cell` and `numberline` a
+`mark` (`mark:<row>-mark-<n>` without an id, counted from 1; a mark with no text is part
+of its row), `mesh` a `column:column-<n>` of elements, `walk` a `path`, `coverage` a `cell` and `numberline` a
 `point` and a `range`. A timeline `span:<n>` names, in `data-ds-with`, the entries it
 runs between, so hovering it lights them and hovering one of them lights its spans.
 The kinds with structure name their relations in `data-ds-with`: a `board` `column:<id>`
@@ -4265,7 +4266,8 @@ stress round a hole) and [`reference/mesh-bridge.json`](reference/mesh-bridge.js
 ## A random walk
 
 *Nobody knows which path the price takes, but the spread is known.* A `walk` makes its
-paths by chance from the `model`, and the average and the shaded spread from its formula:
+paths by chance from the `model`, and the average and the shaded spread, where two thirds
+of all paths are at each moment, from its formula:
 
 ```json
 {

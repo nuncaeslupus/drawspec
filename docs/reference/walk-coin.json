@@ -3,7 +3,7 @@
   "version": 1,
   "kind": "walk",
   "title": "Heads one up, tails one down",
-  "description": "Two walks of fifty coin tosses, and the band most walks stay in.",
+  "description": "Two walks of fifty coin tosses, and the band two thirds of all walks are in after each toss.",
   "model": "coin",
   "steps": 50,
   "seed": 8,

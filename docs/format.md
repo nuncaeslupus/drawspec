@@ -522,7 +522,7 @@ ignored — a `chart` with `nodes` in it is a mistake worth hearing about.
 | `steps` | integer, greater than 0 | no | How many steps each takes, 4 to 400. Default 120; 40 for a `coin`. |
 | `seed` | integer | no | Another whole number, another set of paths. The same one always draws the same. |
 | `mean` | string | no | Draws the average path, dashed, and names it; `""` leaves it unnamed. |
-| `spread` | boolean | no | Whether to shade one standard deviation either side of the average. Default false. |
+| `spread` | boolean | no | Whether to shade where about two thirds of all such paths are at each moment: one standard deviation either side, of the logarithm when `geometric`. Default false. |
 | `horizontal` | string | no | The name of the axis across. |
 | `vertical` | string | no | The name of the axis up. |
 
@@ -1370,7 +1370,7 @@ name, so a misspelt key is an error at the point it was written.
 | `amplitude` | number, greater than 0 | no | How tall it is beside the others: a square wave's third harmonic is `0.33`. Default 1. |
 | `phase` | number | no | How far along its cycle it starts, in degrees. Default 0. |
 | `stretch` | number, greater than 0 | no | A `wavelet`'s scale: 1 (the default) is the widest, 0.5 half as wide and twice as fast. |
-| `at` | number, greater than 0 | no | Where a `wavelet` stands, as a share of the width. Default 0.5, the middle. |
+| `at` | number, greater than 0 | no | Where a `wavelet` stands, as a share of the width, 0.1 to 0.9. Default 0.5. |
 | `of` | array of string, at least 1 | no | The waves a `sum` adds, by id. Left out: every other wave. |
 
 ### `density-axis` object

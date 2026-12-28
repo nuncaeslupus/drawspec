@@ -51,7 +51,9 @@ numbers on the axes of made-up paths. Each refusal says what to use instead.
 ## For reelspec
 
 Every drawing comes in named pieces in the order a teacher would draw them: each wave,
-each step of a descent, each row and its marks, each edge as `from->to`.
+each step of a descent, each row and its marks, each edge as `from->to`, or its own `id`
+when it has one. A wave, a row or a path is named by its `id`, so give one to what you
+want to pick out by name.
 
 ## Not done
 

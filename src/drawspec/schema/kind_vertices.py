@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from collections.abc import Mapping
 from typing import Any, Final
@@ -136,25 +137,25 @@ def shortest_route(
         around[edge.source].append((edge.target, cost, index))
         if not directed:
             around[edge.target].append((edge.source, cost, index))
-    best: dict[str, float] = {start: 0.0}
-    came: dict[str, tuple[str, int]] = {}
+    best: dict[str, tuple[float, tuple[int, ...]]] = {start: (0.0, ())}
     waiting = {start}
     while waiting:
-        here = min(waiting, key=lambda name: (best[name], name))
+        here = min(waiting, key=lambda name: best[name])
         waiting.discard(here)
+        spent, way = best[here]
         for there, cost, index in around[here]:
-            if there not in best or best[here] + cost < best[there] - 1e-12:
-                best[there] = best[here] + cost
-                came[there] = (here, index)
+            found = (spent + cost, (*way, index))
+            if there not in best or _lighter(found, best[there]):
+                best[there] = found
                 waiting.add(there)
-    route: list[int] = []
-    here = goal
-    while here != start:
-        if here not in came:
-            return ()
-        here, index = came[here]
-        route.append(index)
-    return tuple(reversed(route))
+    return best[goal][1] if goal in best else ()
+
+
+def _lighter(one: tuple[float, tuple[int, ...]], other: tuple[float, tuple[int, ...]]) -> bool:
+    """Whether route `one` beats `other`: by weight, then by the edges written first."""
+    if math.isclose(one[0], other[0], rel_tol=1e-9):  # 0.1 + 0.2 weighs the same as 0.3
+        return one[1] < other[1]
+    return one[0] < other[0]
 
 
 def _vertices_document(document: Mapping[str, Any]) -> Document:

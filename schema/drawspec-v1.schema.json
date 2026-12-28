@@ -5797,7 +5797,7 @@
         },
         "spread": {
           "type": "boolean",
-          "description": "Whether to shade one standard deviation either side of the average. Default false."
+          "description": "Whether to shade where about two thirds of all such paths are at each moment: one standard deviation either side, of the logarithm when `geometric`. Default false."
         },
         "horizontal": {
           "type": "string",
@@ -10946,7 +10946,7 @@
         },
         "at": {
           "type": "number",
-          "description": "Where a `wavelet` stands, as a share of the width. Default 0.5, the middle.",
+          "description": "Where a `wavelet` stands, as a share of the width, 0.1 to 0.9. Default 0.5.",
           "exclusiveMinimum": 0,
           "minimum": -1000000000000.0,
           "maximum": 1000000000000.0

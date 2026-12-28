@@ -9,7 +9,7 @@ a kind offers, and frames the result at the origin.
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
-from itertools import pairwise
+from itertools import groupby, pairwise
 from typing import Final
 
 from drawspec.charts import _segment_meets_box
@@ -20,6 +20,7 @@ from drawspec.scene import (
     Primitive,
     Scene,
     TextLine,
+    TextRun,
     TextSpan,
     extents,
     moved,
@@ -70,8 +71,12 @@ class Page:
         self.lines.append(tuple(points))
 
     def arrow(self, points: Sequence[Point], role: str = "flow", item: Item | None = None) -> None:
-        self.add(*edge_primitives(Route("", "", role, rounded(points)), self.theme), item=item)
-        self.keep_off(points)
+        # A last run of no length has no direction, and its head would be a dot.
+        line = [point for point, _ in groupby(rounded(points))]
+        if len(line) < 2:
+            return
+        self.add(*edge_primitives(Route("", "", role, tuple(line)), self.theme), item=item)
+        self.keep_off(line)
 
     def block(self, text: str, limit: float, level: str = "label") -> TextBlock:
         return wrap(text, limit, self.measurer, theme=self.theme, level=level)
@@ -113,6 +118,33 @@ class Page:
                 )
         self.words.append(box)
         return box
+
+    def upright(self, text: str, right: float, middle: float, room: float) -> None:
+        """Write an axis's name reading upwards, its box ending at `right`.
+
+        Raises:
+            FitError: it is longer than `room`, the height of what it names.
+        """
+        font, size = self.theme.font.default, self.theme.scale["body"]
+        line = self.measurer.measure(text, font, size)
+        if line.width > room:
+            raise FitError(
+                f"the name {text!r} is {line.width:.0f} long and its axis {room:.0f} high. "
+                f"Shorten it, or give the document more `width`."
+            )
+        self.add(
+            TextRun(
+                "step",
+                x=round(right - line.descent, 3),
+                y=round(middle, 3),
+                text=text,
+                font=font,
+                anchor="middle",
+                rotate=-90,
+            )
+        )
+        half = line.width / 2
+        self.words.append((right - line.height, middle - half, right, middle + half))
 
     def clear(self, box: Box, air: float = AIR) -> bool:
         """Whether nothing drawn so far comes within `air` units of `box`."""
