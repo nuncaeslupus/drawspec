@@ -1,0 +1,22 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "walk",
+  "title": "What a share price might do",
+  "description": "A price of 100 under geometric Brownian motion: four made-up years, with one standard deviation either side of the average shaded.",
+  "model": "geometric",
+  "start": 100,
+  "drift": 0.08,
+  "volatility": 0.25,
+  "seed": 4,
+  "spread": true,
+  "mean": "average",
+  "horizontal": "One year",
+  "vertical": "Price",
+  "paths": [
+    {"id": "a", "text": "Year A"},
+    {"id": "b", "text": "Year B"},
+    {"id": "c", "text": "Year C"},
+    {"id": "d", "text": "Year D"}
+  ]
+}

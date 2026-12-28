@@ -1,0 +1,15 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "contour",
+  "title": "Too small a step, and one that zigzags",
+  "description": "Two gradient descents on one bowl: a small learning rate creeps along the valley, a large one jumps from side to side.",
+  "stretch": 3,
+  "tilt": 0,
+  "horizontal": "w1",
+  "vertical": "w2",
+  "paths": [
+    {"id": "small", "text": "rate 0.15", "from": "upper left", "rate": 0.15, "steps": 14},
+    {"id": "large", "text": "rate 0.93", "from": "upper right", "rate": 0.93, "steps": 14}
+  ]
+}

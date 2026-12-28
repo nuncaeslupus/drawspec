@@ -188,6 +188,11 @@ def _check_field(value: object, spec: FieldSpec, pointer: str, found: list[Viola
                 _check_string(element, where, found)
             elif spec.item_kind == "point":
                 _check_point(element, where, found)
+            elif spec.item_kind == "number":
+                if _is_number(element):
+                    _check_number(element, where, found)
+                else:
+                    found.append(Violation(where, f"expected number, got {type(element).__name__}"))
 
 
 def _check_point(element: object, pointer: str, found: list[Violation]) -> None:

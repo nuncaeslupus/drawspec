@@ -379,6 +379,12 @@ const NODE_ARRAYS = [
   "networks",
   "hosts",
   "activities",
+  "vertices",
+  "waves",
+  "curves",
+  "regions",
+  "marks",
+  "paths",
 ];
 
 function showHint(key, text) {

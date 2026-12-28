@@ -1,0 +1,27 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "vertices",
+  "title": "A minimum spanning tree",
+  "description": "A weighted graph with the edges of its minimum spanning tree drawn heavy: every vertex reached for the least total.",
+  "caption": "1 + 2 + 2 + 3 + 4 = 12.",
+  "vertices": [
+    {"id": "P"},
+    {"id": "Q"},
+    {"id": "R"},
+    {"id": "S"},
+    {"id": "T"},
+    {"id": "U"}
+  ],
+  "edges": [
+    {"from": "P", "to": "Q", "weight": 2, "role": "strong"},
+    {"from": "P", "to": "R", "weight": 5},
+    {"from": "Q", "to": "R", "weight": 4, "role": "strong"},
+    {"from": "Q", "to": "S", "weight": 6},
+    {"from": "R", "to": "S", "weight": 1, "role": "strong"},
+    {"from": "R", "to": "T", "weight": 3, "role": "strong"},
+    {"from": "S", "to": "T", "weight": 7},
+    {"from": "S", "to": "U", "weight": 8},
+    {"from": "T", "to": "U", "weight": 2, "role": "strong"}
+  ]
+}

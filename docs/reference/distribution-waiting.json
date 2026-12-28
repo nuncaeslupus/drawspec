@@ -1,0 +1,17 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "distribution",
+  "title": "How long until the next call",
+  "description": "An exponential density with a mean of four minutes; the shaded part is the chance of waiting more than ten.",
+  "axis": {"label": "Minutes"},
+  "curves": [
+    {"id": "wait", "shape": "exponential", "mean": 4}
+  ],
+  "regions": [
+    {"id": "long", "from": 10, "text": "over ten minutes: 8 %"}
+  ],
+  "marks": [
+    {"id": "mean", "at": 4, "text": "mean"}
+  ]
+}

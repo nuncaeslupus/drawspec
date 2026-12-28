@@ -1,0 +1,18 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "distribution",
+  "title": "Rejecting at 5 %, both tails",
+  "description": "A standard normal curve with the two rejection regions of a two-sided test shaded beyond 1.96 either side.",
+  "axis": {"label": "z"},
+  "curves": [
+    {"id": "null", "text": "If nothing changed", "mean": 0, "sd": 1}
+  ],
+  "regions": [
+    {"id": "low", "to": -1.96, "text": "2.5 %"},
+    {"id": "high", "from": 1.96, "text": "2.5 %"}
+  ],
+  "marks": [
+    {"id": "seen", "at": 2.4, "text": "observed"}
+  ]
+}

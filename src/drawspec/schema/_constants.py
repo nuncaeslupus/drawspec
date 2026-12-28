@@ -1124,6 +1124,71 @@ AUTOMATON_EMPTY_SPELLINGS: Final = ("ε", "ϵ", "λ", "eps", "epsilon", "lambda"
 _AUTOMATON_EMPTY: Final = frozenset(word.casefold() for word in AUTOMATON_EMPTY_SPELLINGS)
 
 
+#: The maths kinds: what a course's figures draw that no other kind computes. Each says
+#: the mathematics (a mean, a matrix, a learning rate) and the drawing is worked out.
+WAVES_KINDS: Final = ("waves",)
+WAVE_SHAPES: Final = ("sine", "square", "triangle", "sawtooth", "wavelet", "sum")
+#: A Fourier figure is one signal and three to five parts; eight lanes fill a page.
+WAVE_MAX: Final = 8
+
+DISTRIBUTION_KINDS: Final = ("distribution",)
+DENSITY_SHAPES: Final = ("normal", "exponential", "uniform", "beta")
+#: Prior, likelihood and posterior are three; past four the fills cannot be told apart.
+DENSITY_MAX: Final = 4
+DENSITY_REGION_MAX: Final = 4
+DENSITY_MARK_MAX: Final = 4
+
+VERTICES_KINDS: Final = ("vertices",)
+VERTICES_LAYOUTS: Final = ("auto", "ring", "spread")
+#: The textbook graphs hold five to ten vertices; past fourteen the lines are a weave.
+VERTEX_MAX: Final = 14
+VERTEX_EDGE_MAX: Final = 30
+VERTICES_GROUP_MAX: Final = 4
+
+CONTOUR_KINDS: Final = ("contour",)
+CONTOUR_SURFACES: Final = ("bowl", "two-basins", "saddle")
+CONTOUR_SIDES: Final = (
+    "left",
+    "upper left",
+    "top",
+    "upper right",
+    "right",
+    "lower right",
+    "bottom",
+    "lower left",
+)
+#: Two methods compared is the usual figure, three the most that stay apart.
+CONTOUR_PATH_MAX: Final = 3
+CONTOUR_STEP_MAX: Final = 40
+CONTOUR_LEVEL_MAX: Final = 14
+
+ARRAY_KINDS: Final = ("array",)
+ARRAY_DIRECTIONS: Final = ("down", "right")
+ARRAY_ROLES: Final = ("point", "wrong", "right", "emphasis", "done")
+#: A sort traced pass by pass is six to eight rows of up to a dozen numbers.
+ARRAY_ROW_MAX: Final = 10
+ARRAY_CELL_MAX: Final = 24
+ARRAY_MARK_MAX: Final = 8
+
+TRANSFORM_KINDS: Final = ("transform",)
+TRANSFORM_SHAPES: Final = ("circle", "square", "grid")
+TRANSFORM_STYLES: Final = ("map", "svd")
+
+MESH_KINDS: Final = ("mesh",)
+MESH_OUTLINES: Final = ("beam", "plate-hole")
+MESH_ELEMENTS: Final = ("triangles", "quads")
+MESH_FIXED: Final = ("none", "left", "right", "both")
+MESH_LOADS: Final = ("none", "tip", "top", "pull")
+MESH_COLUMN_MAX: Final = 32
+MESH_ROW_MAX: Final = 10
+MESH_VALUE_MAX: Final = 16
+
+WALK_KINDS: Final = ("walk",)
+WALK_MODELS: Final = ("brownian", "geometric", "coin")
+#: Three paths is the usual figure; six cross each other and can still be followed.
+WALK_PATH_MAX: Final = 6
+WALK_STEP_MAX: Final = 400
+
 #: Floor plans: a house's rooms with their doors, windows and furniture, from which
 #: rooms are beside which and roughly how big each is. The nearest siblings give an
 #: area (`treemap`) or a place in a grid (`matrix`), and neither has a wall to put a
@@ -1487,6 +1552,7 @@ AXIS_ORDER: Final = ("horizontal", "vertical")
 #: `sequence` has lifelines and messages, and nothing else says *how* a line is said.
 #: `chat` is the thirty-seventh: a messaging-app conversation, mine right and theirs
 #: left with times and ticks — `balloons` aims tails at speakers on a base line.
+#: The eight after `floorplan` are the maths kinds, each computed from its own numbers.
 #: `floorplan` is the thirty-eighth: a house's rooms tiled by area with walls, doors
 #: and windows — a `treemap` sizes boxes but chooses where they go, and a `matrix`
 #: places them but gives every one the same grid.
@@ -1529,6 +1595,14 @@ KINDS: Final = (
     + AUTOMATON_KINDS
     + NEURALNET_KINDS
     + FLOORPLAN_KINDS
+    + WAVES_KINDS
+    + DISTRIBUTION_KINDS
+    + VERTICES_KINDS
+    + CONTOUR_KINDS
+    + ARRAY_KINDS
+    + TRANSFORM_KINDS
+    + MESH_KINDS
+    + WALK_KINDS
     + COVERAGE_KINDS
     + BALLOONS_KINDS
     + CHAT_KINDS
@@ -1767,6 +1841,19 @@ READABILITY_BUDGET: Final[Mapping[str, tuple[tuple[str, int], ...]]] = {
     # Set by the survey of chat apps: a support flow is six to ten rows, a family group
     # four to six people. [10 rows, 4 people]
     "chat": (("messages", CHAT_ROW_MAX), ("people", CHAT_PEOPLE_MAX)),
+    # The maths kinds, set by what their originals hold: see the constants.
+    "waves": (("waves", WAVE_MAX),),  # [4 waves]
+    "distribution": (
+        ("curves", DENSITY_MAX),
+        ("regions", DENSITY_REGION_MAX),
+        ("marks", DENSITY_MARK_MAX),
+    ),  # [2 curves, 2 regions, 2 marks]
+    "vertices": (("vertices", VERTEX_MAX), ("edges", VERTEX_EDGE_MAX)),  # [8, 13]
+    "contour": (("paths", CONTOUR_PATH_MAX),),  # [2 paths]
+    "array": (("rows", ARRAY_ROW_MAX),),  # [5 rows]
+    "transform": (("matrix", 2),),
+    "mesh": (("along", MESH_VALUE_MAX), ("across", MESH_VALUE_MAX)),
+    "walk": (("paths", WALK_PATH_MAX),),  # [5 paths]
     # Set by the evidence: see `FLOORPLAN_ROOM_MAX`.
     "floorplan": (
         ("rooms", FLOORPLAN_ROOM_MAX),

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "contour",
+  "title": "Where you start decides where you end",
+  "description": "A surface with a deep basin on the left and a shallower one on the right; two descents from the top end in different ones.",
+  "surface": "two-basins",
+  "levels": 9,
+  "minimum": "The best answer",
+  "paths": [
+    {"id": "good", "text": "Lucky start", "from": "upper left", "rate": 0.3, "steps": 16},
+    {"id": "stuck", "text": "Stuck in the wrong one", "from": "upper right", "rate": 0.3, "steps": 16}
+  ]
+}

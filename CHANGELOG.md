@@ -10,6 +10,27 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+### Added
+
+- Eight kinds for mathematics and algorithms, each worked out from what the document
+  says, and each drawn in named pieces that a tool can reveal one by one:
+  - **`waves`**: sines, square waves and wavelets on one scale, and their computed sum.
+  - **`distribution`**: normal, exponential, uniform and beta densities, with shaded
+    regions and marked values.
+  - **`vertices`**: graphs with weights, the shortest route worked out, and Markov chains
+    whose probabilities are checked to add up to 1.
+  - **`contour`**: gradient descent on a bowl, two basins or a saddle, each step computed.
+  - **`array`**: rows of cells with pointers, windows and wrong or corrected cells.
+  - **`transform`**: what a 2×2 matrix does to a circle, a square or a grid, or its
+    singular value decomposition in three steps.
+  - **`mesh`**: a beam or a plate with a hole in finite elements, shaded and loaded.
+  - **`walk`**: random paths (Brownian, geometric, a coin) with their average and spread.
+
+### Fixed
+
+- A chart's axis with steps of 2.5 or 0.25 wrote its labels one decimal short, so 2.5
+  read as "2".
+
 ## [0.9.0] — 2026-12-27
 
 ### Added

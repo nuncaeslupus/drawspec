@@ -11,6 +11,10 @@ from drawspec.schema._constants import (
     ARGUMENT_KINDS,
     ARGUMENT_ROLES,
     ARGUMENT_STANCES,
+    ARRAY_DIRECTIONS,
+    ARRAY_KINDS,
+    ARRAY_ROLES,
+    ARRAY_ROW_MAX,
     AUTOMATON_KINDS,
     BALLOON_ASPECTS,
     BALLOON_BUTTS,
@@ -55,11 +59,19 @@ from drawspec.schema._constants import (
     CLOCK_KINDS,
     CLOCK_NUMERALS,
     CLOCK_READOUTS,
+    CONTOUR_KINDS,
+    CONTOUR_LEVEL_MAX,
+    CONTOUR_PATH_MAX,
+    CONTOUR_SIDES,
+    CONTOUR_SURFACES,
     COVERAGE_CELL_MAX,
     COVERAGE_KINDS,
     COVERAGE_LAYOUTS,
     COVERAGE_ROLES,
+    DENSITY_MAX,
+    DENSITY_SHAPES,
     DEPENDENCY_ROLES,
+    DISTRIBUTION_KINDS,
     ENTITIES_KINDS,
     ENTITY_EDGE_ROLES,
     ENTITY_ROLES,
@@ -103,6 +115,11 @@ from drawspec.schema._constants import (
     LANES_PHASES_MAX,
     LOOP_TYPES,
     MARKS,
+    MESH_ELEMENTS,
+    MESH_FIXED,
+    MESH_KINDS,
+    MESH_LOADS,
+    MESH_OUTLINES,
     MESSAGE_ROLES,
     METER_BAND_MIN,
     METER_KINDS,
@@ -147,6 +164,9 @@ from drawspec.schema._constants import (
     TASK_ROLES,
     TIMING_KINDS,
     TIMING_LANES,
+    TRANSFORM_KINDS,
+    TRANSFORM_SHAPES,
+    TRANSFORM_STYLES,
     TRANSITION_ROLES,
     TREE_STYLES,
     TREEMAP_KINDS,
@@ -155,10 +175,20 @@ from drawspec.schema._constants import (
     USECASE_KINDS,
     VENN_KINDS,
     VENN_SET_ROLES,
+    VERTEX_MAX,
+    VERTICES_KINDS,
+    VERTICES_LAYOUTS,
+    WALK_KINDS,
+    WALK_MODELS,
+    WALK_PATH_MAX,
+    WALK_STEP_MAX,
     WARDLEY_EVOLUTION,
     WARDLEY_KINDS,
     WATERFALL_KINDS,
     WATERFALL_ROLES,
+    WAVE_MAX,
+    WAVE_SHAPES,
+    WAVES_KINDS,
 )
 from drawspec.theme import NODE_ROLES, RAMP_STEPS
 
@@ -2623,6 +2653,284 @@ OBJECTS: Final[Mapping[str, tuple[FieldSpec, ...]]] = {
             ),
         ),
     ),
+    "wave": (
+        FieldSpec(
+            "id", "string", description=("Unique among the waves; what a `sum`'s `of` names.")
+        ),
+        FieldSpec("text", "string", description=("Its name, written to its left.")),
+        FieldSpec(
+            "shape",
+            "string",
+            enum=WAVE_SHAPES,
+            description=(
+                "`sine` (the default), `square`, `triangle`, `sawtooth`; `wavelet`, a ripple "
+                "that dies away on both sides; `sum`, the others added up."
+            ),
+        ),
+        FieldSpec(
+            "cycles",
+            "number",
+            exclusive_minimum=0,
+            description=("How many times it repeats across the drawing, 0.25 to 40. Default 1."),
+        ),
+        FieldSpec(
+            "amplitude",
+            "number",
+            exclusive_minimum=0,
+            description=(
+                "How tall it is beside the others: a square wave's third harmonic is `0.33`. "
+                "Default 1."
+            ),
+        ),
+        FieldSpec(
+            "phase",
+            "number",
+            description=("How far along its cycle it starts, in degrees. Default 0."),
+        ),
+        FieldSpec(
+            "stretch",
+            "number",
+            exclusive_minimum=0,
+            description=(
+                "A `wavelet`'s scale: 1 (the default) is the widest, 0.5 half as wide and twice "
+                "as fast."
+            ),
+        ),
+        FieldSpec(
+            "at",
+            "number",
+            exclusive_minimum=0,
+            description=(
+                "Where a `wavelet` stands, as a share of the width. Default 0.5, the middle."
+            ),
+        ),
+        FieldSpec(
+            "of",
+            "array",
+            item_kind="string",
+            min_items=1,
+            description=("The waves a `sum` adds, by id. Left out: every other wave."),
+        ),
+    ),
+    "density-axis": (
+        FieldSpec("label", "string", description=("What is measured, with its unit.")),
+        FieldSpec(
+            "min",
+            "number",
+            description=("Where the axis starts. Left out: wide enough for every curve."),
+        ),
+        FieldSpec("max", "number", description=("Where it ends.")),
+    ),
+    "density": (
+        FieldSpec(
+            "id", "string", description=("Unique among the curves; what a region's `of` names.")
+        ),
+        FieldSpec("text", "string", description=("Its name, written by the curve.")),
+        FieldSpec(
+            "shape",
+            "string",
+            enum=DENSITY_SHAPES,
+            description=(
+                "`normal` (the default; say `mean` and `sd`), `exponential` (`mean`), `uniform` "
+                "(`from`, `to`) or `beta` (`a`, `b`: a belief about a share, 0 to 1)."
+            ),
+        ),
+        FieldSpec("mean", "number", description=("The mean.")),
+        FieldSpec(
+            "sd",
+            "number",
+            exclusive_minimum=0,
+            description=("The standard deviation of a `normal`."),
+        ),
+        FieldSpec("from", "number", description=("Where a `uniform` starts.")),
+        FieldSpec("to", "number", description=("Where a `uniform` ends.")),
+        FieldSpec("a", "number", description=("A `beta`'s first count, successes plus one.")),
+        FieldSpec("b", "number", description=("A `beta`'s second count, failures plus one.")),
+    ),
+    "density-region": (
+        FieldSpec(
+            "id",
+            "string",
+            description=(
+                "Its name, for a figure that is animated or styled piece by piece: unique here."
+            ),
+        ),
+        FieldSpec("text", "string", description=("What the area is: `5 %`, `reject`.")),
+        FieldSpec(
+            "of",
+            "string",
+            description=("The curve it is under, by id; not needed when there is one curve."),
+        ),
+        FieldSpec(
+            "from",
+            "number",
+            description=("Where it starts. Left out: from the curve's left end, a left tail."),
+        ),
+        FieldSpec(
+            "to",
+            "number",
+            description=("Where it ends. Left out: to the curve's right end, a right tail."),
+        ),
+    ),
+    "density-mark": (
+        FieldSpec(
+            "id",
+            "string",
+            description=(
+                "Its name, for a figure that is animated or styled piece by piece: unique here."
+            ),
+        ),
+        FieldSpec("text", "string", description=("Its name, over the line.")),
+        FieldSpec("at", "number", required=True, description=("The value it stands at.")),
+    ),
+    "vertex": (
+        FieldSpec(
+            "id",
+            "string",
+            required=True,
+            description=("Unique among the vertices; what an edge names."),
+        ),
+        FieldSpec(
+            "text",
+            "string",
+            description=("What the circle says, a few characters. Left out: the `id`."),
+        ),
+        FieldSpec(
+            "group",
+            "string",
+            description=(
+                "Vertices of one group share a fill, and a key names it: the two sides of a "
+                "bipartite graph, the colours of a colouring."
+            ),
+        ),
+    ),
+    "vertex-edge": (
+        FieldSpec(
+            "id",
+            "string",
+            description=(
+                "Its name, for a figure animated piece by piece. Left out: `<from>-><to>`."
+            ),
+        ),
+        FieldSpec("from", "string", required=True, description=("A vertex's id.")),
+        FieldSpec(
+            "to", "string", required=True, description=("A vertex's id; the same one draws a loop.")
+        ),
+        FieldSpec(
+            "weight",
+            "number",
+            description=(
+                "A distance, a cost, a probability: written on the line. Never a length on the "
+                "page."
+            ),
+        ),
+        FieldSpec(
+            "role",
+            "string",
+            enum=("strong",),
+            description=("`strong` draws it heavy: a spanning tree, a matching."),
+        ),
+    ),
+    "vertex-route": (
+        FieldSpec("from", "string", required=True, description=("Where the route starts.")),
+        FieldSpec("to", "string", required=True, description=("Where it ends.")),
+    ),
+    "contour-path": (
+        FieldSpec(
+            "id",
+            "string",
+            description=(
+                "Its name, for a figure animated step by step: its steps are `<id>-1`, `<id>-2`, …"
+            ),
+        ),
+        FieldSpec("text", "string", description=("Its name, written at its start.")),
+        FieldSpec(
+            "from",
+            "string",
+            required=True,
+            enum=CONTOUR_SIDES,
+            description=("The side of the surface it starts on."),
+        ),
+        FieldSpec(
+            "rate",
+            "number",
+            exclusive_minimum=0,
+            description=(
+                "The learning rate, as a share of the one at which the steps stop settling: 0.1 "
+                "creeps, 0.5 goes straight down the steepest side, 0.9 zigzags. Default 0.3."
+            ),
+        ),
+        FieldSpec(
+            "momentum",
+            "number",
+            description=("The share of each step carried into the next, 0 (the default) to 0.9."),
+        ),
+        FieldSpec(
+            "steps",
+            "integer",
+            exclusive_minimum=0,
+            description=("The most steps drawn; it stops sooner once it arrives. Default 12."),
+        ),
+    ),
+    "array-mark": (
+        FieldSpec(
+            "id",
+            "string",
+            description=(
+                "Its name, for a figure that is animated or styled piece by piece: unique here."
+            ),
+        ),
+        FieldSpec(
+            "at", "integer", required=True, description=("The cell it points at, counted from 0.")
+        ),
+        FieldSpec(
+            "to",
+            "integer",
+            description=(
+                "The last cell of a stretch that starts at `at`: a window, a sorted part."
+            ),
+        ),
+        FieldSpec(
+            "text", "string", description=("Its name, over the cell: `i`, `Error`, `pivot`.")
+        ),
+        FieldSpec(
+            "role",
+            "string",
+            enum=ARRAY_ROLES,
+            description=(
+                "`point` (the default) only points; `wrong`, `right`, `emphasis` and `done` "
+                "fill the cells too, each its own way."
+            ),
+        ),
+    ),
+    "array-row": (
+        FieldSpec("id", "string", description=("Unique among the rows and marks.")),
+        FieldSpec(
+            "text",
+            "string",
+            description=("The row's name: beside it, or under it when the rows run `right`."),
+        ),
+        FieldSpec(
+            "cells",
+            "array",
+            required=True,
+            item_kind="string",
+            min_items=1,
+            description=('What each cell holds, a few characters each; `""` is an empty cell.'),
+        ),
+        FieldSpec(
+            "marks", "array", item_ref="array-mark", description=("What is pointed out in the row.")
+        ),
+        FieldSpec(
+            "then",
+            "string",
+            description=("What happens between this row and the next, written on the arrow."),
+        ),
+    ),
+    "walk-path": (
+        FieldSpec("id", "string", description=("Unique among the paths.")),
+        FieldSpec("text", "string", description=("Its name, written at its end.")),
+    ),
     "floorplan-room": (
         FieldSpec(
             "id",
@@ -3759,7 +4067,7 @@ COMMON_FIELDS: Final = (
         required=True,
         enum=KINDS,
         description=(
-            "Which of the fifty-one diagrams this is. It selects the fields that are "
+            "Which of the fifty-nine diagrams this is. It selects the fields that are "
             "legal below, so it is the first thing to get right."
         ),
     ),
@@ -5430,6 +5738,351 @@ KIND_PAYLOADS: Final[Mapping[tuple[str, ...], tuple[FieldSpec, ...]]] = {
                 "the textbooks leave the dead state out."
             ),
         ),
+    ),
+    WAVES_KINDS: (
+        FieldSpec(
+            "waves",
+            "array",
+            required=True,
+            item_ref="wave",
+            min_items=1,
+            description=(
+                f"One to {WAVE_MAX} waves, one lane each, top to bottom. All share one scale."
+            ),
+        ),
+        FieldSpec(
+            "relation",
+            "string",
+            description=(
+                "What turns a `sum` into its parts, or the parts into it, written on the arrow "
+                "between them: `Fourier transform`."
+            ),
+        ),
+    ),
+    DISTRIBUTION_KINDS: (
+        FieldSpec(
+            "axis", "object", ref="density-axis", description=("The one axis: what is measured.")
+        ),
+        FieldSpec(
+            "curves",
+            "array",
+            required=True,
+            item_ref="density",
+            min_items=1,
+            description=(
+                f"One to {DENSITY_MAX} densities, drawn at one scale: a narrower one is taller."
+            ),
+        ),
+        FieldSpec(
+            "regions",
+            "array",
+            item_ref="density-region",
+            description=(
+                "Stretches shaded under a curve: a tail, a confidence interval. With any, the "
+                "curves themselves are not filled."
+            ),
+        ),
+        FieldSpec(
+            "marks",
+            "array",
+            item_ref="density-mark",
+            description=(
+                "Values named by a line up from the axis: a critical value, an observation."
+            ),
+        ),
+    ),
+    VERTICES_KINDS: (
+        FieldSpec(
+            "vertices",
+            "array",
+            required=True,
+            item_ref="vertex",
+            min_items=1,
+            description=(
+                f"One to {VERTEX_MAX} circles. No places: they are spread so that few lines cross."
+            ),
+        ),
+        FieldSpec(
+            "edges", "array", item_ref="vertex-edge", description=("The lines between them.")
+        ),
+        FieldSpec(
+            "directed", "boolean", description=("Whether each edge has an arrow. Default false.")
+        ),
+        FieldSpec(
+            "chain",
+            "boolean",
+            description=(
+                "`true`: a Markov chain. Directed; every edge has its probability as `weight`, "
+                "and those out of a vertex are checked to add up to 1."
+            ),
+        ),
+        FieldSpec(
+            "shortest",
+            "object",
+            ref="vertex-route",
+            description=(
+                "Works out the lightest route between two vertices (no weight counts 1) and "
+                "draws it heavy."
+            ),
+        ),
+        FieldSpec(
+            "layout",
+            "string",
+            enum=VERTICES_LAYOUTS,
+            description=(
+                "`ring` puts them on a circle in the order written, `spread` near what they are "
+                "joined to; `auto` (the default) is a ring when directed and up to six, else "
+                "spread."
+            ),
+        ),
+    ),
+    CONTOUR_KINDS: (
+        FieldSpec(
+            "surface",
+            "string",
+            enum=CONTOUR_SURFACES,
+            description=(
+                "`bowl` (the default), `two-basins` (a deep one and a shallow one) or `saddle`."
+            ),
+        ),
+        FieldSpec(
+            "stretch",
+            "number",
+            exclusive_minimum=0,
+            description=("How much longer than wide a bowl is, 1 to 6. Default 2."),
+        ),
+        FieldSpec("tilt", "number", description=("A bowl's turn, in degrees. Default 20.")),
+        FieldSpec(
+            "levels",
+            "integer",
+            exclusive_minimum=0,
+            description=(f"How many level curves, 3 to {CONTOUR_LEVEL_MAX}. Default 7."),
+        ),
+        FieldSpec(
+            "paths",
+            "array",
+            item_ref="contour-path",
+            description=(
+                f"Up to {CONTOUR_PATH_MAX} descents, each computed from its start and rate."
+            ),
+        ),
+        FieldSpec(
+            "minimum",
+            "string",
+            description=("The name of the lowest point, which is marked with a dot either way."),
+        ),
+        FieldSpec("horizontal", "string", description=("The name of the axis across.")),
+        FieldSpec("vertical", "string", description=("The name of the axis up.")),
+    ),
+    ARRAY_KINDS: (
+        FieldSpec(
+            "rows",
+            "array",
+            required=True,
+            item_ref="array-row",
+            min_items=1,
+            description=(
+                f"One to {ARRAY_ROW_MAX} rows of cells: one array at several moments, or several "
+                "arrays."
+            ),
+        ),
+        FieldSpec(
+            "direction",
+            "string",
+            enum=ARRAY_DIRECTIONS,
+            description=(
+                "`down` (the default) puts each row under the last; `right` beside it, for "
+                "short ones."
+            ),
+        ),
+        FieldSpec(
+            "indices", "boolean", description=("Whether to number the cells from 0. Default false.")
+        ),
+        FieldSpec(
+            "arrows",
+            "boolean",
+            description=(
+                "Whether an arrow runs from each row to the next. Default true; false for "
+                "arrays that are not steps."
+            ),
+        ),
+    ),
+    TRANSFORM_KINDS: (
+        FieldSpec(
+            "matrix",
+            "array",
+            required=True,
+            item_kind="point",
+            min_items=2,
+            description=("The map, two rows of two numbers: `[[3, 1], [1, 2]]`."),
+        ),
+        FieldSpec(
+            "shape",
+            "string",
+            enum=TRANSFORM_SHAPES,
+            description=(
+                "What it is done to: the unit `circle` (the default), which shows the "
+                "stretches; the unit `square`, which shows where the axes go; or a `grid`."
+            ),
+        ),
+        FieldSpec(
+            "style",
+            "string",
+            enum=TRANSFORM_STYLES,
+            description=(
+                "`map` (the default), before and after; `svd`, the same in three steps, a turn, "
+                "a stretch and a turn."
+            ),
+        ),
+        FieldSpec("name", "string", description=("What the arrow says. Default `A`.")),
+        FieldSpec(
+            "labels",
+            "boolean",
+            description=("Whether the arrows in the shape are named. Default true."),
+        ),
+    ),
+    MESH_KINDS: (
+        FieldSpec(
+            "outline",
+            "string",
+            enum=MESH_OUTLINES,
+            description=("`beam` (the default) or `plate-hole`, a square plate with a round hole."),
+        ),
+        FieldSpec(
+            "columns",
+            "integer",
+            exclusive_minimum=0,
+            description=(
+                "Elements along a beam (default 8), or round a hole (default 16, a multiple of 8)."
+            ),
+        ),
+        FieldSpec(
+            "rows",
+            "integer",
+            exclusive_minimum=0,
+            description=("Elements across a beam, or from the hole out. Default 4."),
+        ),
+        FieldSpec(
+            "elements",
+            "string",
+            enum=MESH_ELEMENTS,
+            description=("`triangles` (the default) or `quads`."),
+        ),
+        FieldSpec(
+            "taper",
+            "number",
+            exclusive_minimum=0,
+            description=(
+                "A beam's height at its right end as a share of its left, 0.2 to 1. Default 1."
+            ),
+        ),
+        FieldSpec(
+            "along",
+            "array",
+            item_kind="number",
+            min_items=2,
+            description=(
+                "How the shaded amount changes along a beam, left to right, or round a hole "
+                "from the right, counter-clockwise: a few numbers, evenly spaced. Multiplied by "
+                "`across`."
+            ),
+        ),
+        FieldSpec(
+            "across",
+            "array",
+            item_kind="number",
+            min_items=2,
+            description=(
+                "How it changes from a beam's top to its bottom, or from the hole out: bending "
+                "is `[1, 0, 1]`."
+            ),
+        ),
+        FieldSpec("low", "string", description=("The key's word for the lightest shade.")),
+        FieldSpec("high", "string", description=("The key's word for the darkest.")),
+        FieldSpec(
+            "fixed",
+            "string",
+            enum=MESH_FIXED,
+            description=("Which ends of a beam are held in a wall. Default `none`."),
+        ),
+        FieldSpec(
+            "load",
+            "string",
+            enum=MESH_LOADS,
+            description=(
+                "Where a force acts: `tip`, `top` or `pull`. Default `none`; a plate's is `pull`."
+            ),
+        ),
+        FieldSpec("load_text", "string", description=("The force's name.")),
+    ),
+    WALK_KINDS: (
+        FieldSpec(
+            "paths",
+            "array",
+            required=True,
+            item_ref="walk-path",
+            min_items=1,
+            description=(
+                f"One to {WALK_PATH_MAX} paths from one start. Each is made up by chance: an "
+                "entry only names it."
+            ),
+        ),
+        FieldSpec(
+            "model",
+            "string",
+            enum=WALK_MODELS,
+            description=(
+                "`brownian` (the default), `geometric` (a price: it multiplies and stays above "
+                "0) or `coin` (one up or one down a step)."
+            ),
+        ),
+        FieldSpec(
+            "start",
+            "number",
+            description=("Where every path starts. Default 0; 1 when `geometric`."),
+        ),
+        FieldSpec(
+            "drift",
+            "number",
+            description=("How far the average path climbs over the whole drawing. Default 0."),
+        ),
+        FieldSpec(
+            "volatility",
+            "number",
+            description=(
+                "How far the paths stray by the end, as a standard deviation. Default 1; 0.3 "
+                "when `geometric`."
+            ),
+        ),
+        FieldSpec(
+            "steps",
+            "integer",
+            exclusive_minimum=0,
+            description=(
+                f"How many steps each takes, 4 to {WALK_STEP_MAX}. Default 120; 40 for a `coin`."
+            ),
+        ),
+        FieldSpec(
+            "seed",
+            "integer",
+            description=(
+                "Another whole number, another set of paths. The same one always draws the same."
+            ),
+        ),
+        FieldSpec(
+            "mean",
+            "string",
+            description=('Draws the average path, dashed, and names it; `""` leaves it unnamed.'),
+        ),
+        FieldSpec(
+            "spread",
+            "boolean",
+            description=(
+                "Whether to shade one standard deviation either side of the average. Default false."
+            ),
+        ),
+        FieldSpec("horizontal", "string", description=("The name of the axis across.")),
+        FieldSpec("vertical", "string", description=("The name of the axis up.")),
     ),
     FLOORPLAN_KINDS: (
         FieldSpec(

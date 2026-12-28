@@ -1,0 +1,15 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "waves",
+  "title": "A signal taken apart",
+  "description": "The Fourier figure: a wavy signal on top, and under it the three sine waves that add up to it, each slower wave taller.",
+  "caption": "Added together, the three lower waves are exactly the upper one.",
+  "relation": "Fourier transform",
+  "waves": [
+    {"id": "signal", "text": "Signal", "shape": "sum"},
+    {"id": "slow", "text": "2 cycles", "cycles": 2, "amplitude": 1},
+    {"id": "middle", "text": "5 cycles", "cycles": 5, "amplitude": 0.55},
+    {"id": "fast", "text": "11 cycles", "cycles": 11, "amplitude": 0.35}
+  ]
+}

@@ -9,7 +9,7 @@ and never its input. The [refused fields](#what-may-not-be-written) at
 the end of this page are that rule made mechanical.
 
 Every document declares `"version": 1` and one of the
-51 kinds. The machine-readable form of this page is the published
+59 kinds. The machine-readable form of this page is the published
 JSON Schema, `https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json` — point an editor at it with a `$schema` key and
 get completion and inline validation for free.
 
@@ -39,7 +39,7 @@ These fields are legal whatever the kind is.
 |---|---|---|---|
 | `$schema` | string | no | Optional, and only for editors: the URL of this schema. |
 | `version` | integer | **yes** | 'version' is required. Declare it so a future format change is a loud failure rather than a misread document. |
-| `kind` | string — one of `flow`, `tree`, `cycle`, `stack`, `timeline`, `columns`, `matrix`, `pyramid`, `rings`, `funnel`, `chart`, `quadrant`, `scatter`, `curve`, `files`, `states`, `sequence`, `lanes`, `entities`, `gantt`, `board`, `fishbone`, `venn`, `journey`, `treemap`, `sankey`, `numberline`, `barmodel`, `waterfall`, `pie`, `mindmap`, `argument`, `familytree`, `meter`, `rag`, `clock`, `sunburst`, `packet`, `network`, `timing`, `gitgraph`, `railroad`, `usecase`, `wardley`, `pert`, `automaton`, `neuralnet`, `floorplan`, `coverage`, `balloons`, `chat` | **yes** | Which of the fifty-one diagrams this is. It selects the fields that are legal below, so it is the first thing to get right. |
+| `kind` | string — one of `flow`, `tree`, `cycle`, `stack`, `timeline`, `columns`, `matrix`, `pyramid`, `rings`, `funnel`, `chart`, `quadrant`, `scatter`, `curve`, `files`, `states`, `sequence`, `lanes`, `entities`, `gantt`, `board`, `fishbone`, `venn`, `journey`, `treemap`, `sankey`, `numberline`, `barmodel`, `waterfall`, `pie`, `mindmap`, `argument`, `familytree`, `meter`, `rag`, `clock`, `sunburst`, `packet`, `network`, `timing`, `gitgraph`, `railroad`, `usecase`, `wardley`, `pert`, `automaton`, `neuralnet`, `floorplan`, `waves`, `distribution`, `vertices`, `contour`, `array`, `transform`, `mesh`, `walk`, `coverage`, `balloons`, `chat` | **yes** | Which of the fifty-nine diagrams this is. It selects the fields that are legal below, so it is the first thing to get right. |
 | `title` | string | no | The diagram's accessible name. |
 | `description` | string | no | The diagram's accessible description. |
 | `caption` | string | no | A line of text belonging to the whole diagram rather than to any one element — an axis's units, a condition that holds throughout, the sentence the original wrote alongside the figure. Drawn outside the drawing; the theme's `[canvas] caption` says above or below. Use a `note` for something attached to one element. |
@@ -434,6 +434,98 @@ ignored — a `chart` with `nodes` in it is a mistake worth hearing about.
 | `transitions` | array of [automaton-transition](#automaton-transition-object) | no | The moves, each `from`, `to` and the symbol it reads `on` (or `epsilon`). Several between the same two states, in the same direction, are drawn as one arrow labelled `a, b`; a pair in opposite directions as two arcs bowed apart; a move from a state to itself as a loop on its circle. |
 | `deterministic` | boolean | no | `true` says this is a DFA, and has drawspec hold it to that: no ε-move, and no two moves from one state on the same symbol. A missing move is allowed — the textbooks leave the dead state out. |
 
+### `waves`
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `waves` | array of [wave](#wave-object), at least 1 | **yes** | One to 8 waves, one lane each, top to bottom. All share one scale. |
+| `relation` | string | no | What turns a `sum` into its parts, or the parts into it, written on the arrow between them: `Fourier transform`. |
+
+### `distribution`
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `axis` | [density-axis object](#density-axis-object) | no | The one axis: what is measured. |
+| `curves` | array of [density](#density-object), at least 1 | **yes** | One to 4 densities, drawn at one scale: a narrower one is taller. |
+| `regions` | array of [density-region](#density-region-object) | no | Stretches shaded under a curve: a tail, a confidence interval. With any, the curves themselves are not filled. |
+| `marks` | array of [density-mark](#density-mark-object) | no | Values named by a line up from the axis: a critical value, an observation. |
+
+### `vertices`
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `vertices` | array of [vertex](#vertex-object), at least 1 | **yes** | One to 14 circles. No places: they are spread so that few lines cross. |
+| `edges` | array of [vertex-edge](#vertex-edge-object) | no | The lines between them. |
+| `directed` | boolean | no | Whether each edge has an arrow. Default false. |
+| `chain` | boolean | no | `true`: a Markov chain. Directed; every edge has its probability as `weight`, and those out of a vertex are checked to add up to 1. |
+| `shortest` | [vertex-route object](#vertex-route-object) | no | Works out the lightest route between two vertices (no weight counts 1) and draws it heavy. |
+| `layout` | string — one of `auto`, `ring`, `spread` | no | `ring` puts them on a circle in the order written, `spread` near what they are joined to; `auto` (the default) is a ring when directed and up to six, else spread. |
+
+### `contour`
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `surface` | string — one of `bowl`, `two-basins`, `saddle` | no | `bowl` (the default), `two-basins` (a deep one and a shallow one) or `saddle`. |
+| `stretch` | number, greater than 0 | no | How much longer than wide a bowl is, 1 to 6. Default 2. |
+| `tilt` | number | no | A bowl's turn, in degrees. Default 20. |
+| `levels` | integer, greater than 0 | no | How many level curves, 3 to 14. Default 7. |
+| `paths` | array of [contour-path](#contour-path-object) | no | Up to 3 descents, each computed from its start and rate. |
+| `minimum` | string | no | The name of the lowest point, which is marked with a dot either way. |
+| `horizontal` | string | no | The name of the axis across. |
+| `vertical` | string | no | The name of the axis up. |
+
+### `array`
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `rows` | array of [array-row](#array-row-object), at least 1 | **yes** | One to 10 rows of cells: one array at several moments, or several arrays. |
+| `direction` | string — one of `down`, `right` | no | `down` (the default) puts each row under the last; `right` beside it, for short ones. |
+| `indices` | boolean | no | Whether to number the cells from 0. Default false. |
+| `arrows` | boolean | no | Whether an arrow runs from each row to the next. Default true; false for arrays that are not steps. |
+
+### `transform`
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `matrix` | array of `[x, y]` pairs, at least 2 | **yes** | The map, two rows of two numbers: `[[3, 1], [1, 2]]`. |
+| `shape` | string — one of `circle`, `square`, `grid` | no | What it is done to: the unit `circle` (the default), which shows the stretches; the unit `square`, which shows where the axes go; or a `grid`. |
+| `style` | string — one of `map`, `svd` | no | `map` (the default), before and after; `svd`, the same in three steps, a turn, a stretch and a turn. |
+| `name` | string | no | What the arrow says. Default `A`. |
+| `labels` | boolean | no | Whether the arrows in the shape are named. Default true. |
+
+### `mesh`
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `outline` | string — one of `beam`, `plate-hole` | no | `beam` (the default) or `plate-hole`, a square plate with a round hole. |
+| `columns` | integer, greater than 0 | no | Elements along a beam (default 8), or round a hole (default 16, a multiple of 8). |
+| `rows` | integer, greater than 0 | no | Elements across a beam, or from the hole out. Default 4. |
+| `elements` | string — one of `triangles`, `quads` | no | `triangles` (the default) or `quads`. |
+| `taper` | number, greater than 0 | no | A beam's height at its right end as a share of its left, 0.2 to 1. Default 1. |
+| `along` | array of number, at least 2 | no | How the shaded amount changes along a beam, left to right, or round a hole from the right, counter-clockwise: a few numbers, evenly spaced. Multiplied by `across`. |
+| `across` | array of number, at least 2 | no | How it changes from a beam's top to its bottom, or from the hole out: bending is `[1, 0, 1]`. |
+| `low` | string | no | The key's word for the lightest shade. |
+| `high` | string | no | The key's word for the darkest. |
+| `fixed` | string — one of `none`, `left`, `right`, `both` | no | Which ends of a beam are held in a wall. Default `none`. |
+| `load` | string — one of `none`, `tip`, `top`, `pull` | no | Where a force acts: `tip`, `top` or `pull`. Default `none`; a plate's is `pull`. |
+| `load_text` | string | no | The force's name. |
+
+### `walk`
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `paths` | array of [walk-path](#walk-path-object), at least 1 | **yes** | One to 6 paths from one start. Each is made up by chance: an entry only names it. |
+| `model` | string — one of `brownian`, `geometric`, `coin` | no | `brownian` (the default), `geometric` (a price: it multiplies and stays above 0) or `coin` (one up or one down a step). |
+| `start` | number | no | Where every path starts. Default 0; 1 when `geometric`. |
+| `drift` | number | no | How far the average path climbs over the whole drawing. Default 0. |
+| `volatility` | number | no | How far the paths stray by the end, as a standard deviation. Default 1; 0.3 when `geometric`. |
+| `steps` | integer, greater than 0 | no | How many steps each takes, 4 to 400. Default 120; 40 for a `coin`. |
+| `seed` | integer | no | Another whole number, another set of paths. The same one always draws the same. |
+| `mean` | string | no | Draws the average path, dashed, and names it; `""` leaves it unnamed. |
+| `spread` | boolean | no | Whether to shade one standard deviation either side of the average. Default false. |
+| `horizontal` | string | no | The name of the axis across. |
+| `vertical` | string | no | The name of the axis up. |
+
 ### `floorplan`
 
 | Field | Type | Required | What it is |
@@ -576,6 +668,14 @@ largest reference document of its kind, so nothing in the gallery is refused.
 | `automaton` | 12 `states`, 36 `transitions` |
 | `neuralnet` | 16 `layers`, 6 `skips`, 3 `repeats` |
 | `floorplan` | 16 `rooms`, 24 `doors` |
+| `waves` | 8 `waves` |
+| `distribution` | 4 `curves`, 4 `regions`, 4 `marks` |
+| `vertices` | 14 `vertices`, 30 `edges` |
+| `contour` | 3 `paths` |
+| `array` | 10 `rows` |
+| `transform` | 2 `matrix` |
+| `mesh` | 16 `along`, 16 `across` |
+| `walk` | 6 `paths` |
 | `coverage` | 8 `cells` |
 | `balloons` | 12 `balloons`, 6 `speakers` |
 | `chat` | 30 `messages`, 8 `people` |
@@ -1258,6 +1358,123 @@ name, so a misspelt key is an error at the point it was written.
 | `on` | string | no | The input symbol the move reads: `0`, `a`, `coin`. One symbol per transition; two transitions between the same two states are drawn as one arrow labelled `a, b`. Leave it out of an empty move and write `epsilon` instead. |
 | `epsilon` | boolean | no | `true` makes this an empty move, taken without reading a symbol, labelled ε. Not with `on`, and never in a `deterministic` automaton. |
 | `output` | string | no | A Mealy machine's output on this move, drawn after its symbol as `a / 1`. Give it on every transition or none, and never with a state's `output`. |
+
+### `wave` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | no | Unique among the waves; what a `sum`'s `of` names. |
+| `text` | string | no | Its name, written to its left. |
+| `shape` | string — one of `sine`, `square`, `triangle`, `sawtooth`, `wavelet`, `sum` | no | `sine` (the default), `square`, `triangle`, `sawtooth`; `wavelet`, a ripple that dies away on both sides; `sum`, the others added up. |
+| `cycles` | number, greater than 0 | no | How many times it repeats across the drawing, 0.25 to 40. Default 1. |
+| `amplitude` | number, greater than 0 | no | How tall it is beside the others: a square wave's third harmonic is `0.33`. Default 1. |
+| `phase` | number | no | How far along its cycle it starts, in degrees. Default 0. |
+| `stretch` | number, greater than 0 | no | A `wavelet`'s scale: 1 (the default) is the widest, 0.5 half as wide and twice as fast. |
+| `at` | number, greater than 0 | no | Where a `wavelet` stands, as a share of the width. Default 0.5, the middle. |
+| `of` | array of string, at least 1 | no | The waves a `sum` adds, by id. Left out: every other wave. |
+
+### `density-axis` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `label` | string | no | What is measured, with its unit. |
+| `min` | number | no | Where the axis starts. Left out: wide enough for every curve. |
+| `max` | number | no | Where it ends. |
+
+### `density` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | no | Unique among the curves; what a region's `of` names. |
+| `text` | string | no | Its name, written by the curve. |
+| `shape` | string — one of `normal`, `exponential`, `uniform`, `beta` | no | `normal` (the default; say `mean` and `sd`), `exponential` (`mean`), `uniform` (`from`, `to`) or `beta` (`a`, `b`: a belief about a share, 0 to 1). |
+| `mean` | number | no | The mean. |
+| `sd` | number, greater than 0 | no | The standard deviation of a `normal`. |
+| `from` | number | no | Where a `uniform` starts. |
+| `to` | number | no | Where a `uniform` ends. |
+| `a` | number | no | A `beta`'s first count, successes plus one. |
+| `b` | number | no | A `beta`'s second count, failures plus one. |
+
+### `density-region` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | no | Its name, for a figure that is animated or styled piece by piece: unique here. |
+| `text` | string | no | What the area is: `5 %`, `reject`. |
+| `of` | string | no | The curve it is under, by id; not needed when there is one curve. |
+| `from` | number | no | Where it starts. Left out: from the curve's left end, a left tail. |
+| `to` | number | no | Where it ends. Left out: to the curve's right end, a right tail. |
+
+### `density-mark` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | no | Its name, for a figure that is animated or styled piece by piece: unique here. |
+| `text` | string | no | Its name, over the line. |
+| `at` | number | **yes** | The value it stands at. |
+
+### `vertex` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | **yes** | Unique among the vertices; what an edge names. |
+| `text` | string | no | What the circle says, a few characters. Left out: the `id`. |
+| `group` | string | no | Vertices of one group share a fill, and a key names it: the two sides of a bipartite graph, the colours of a colouring. |
+
+### `vertex-edge` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | no | Its name, for a figure animated piece by piece. Left out: `<from>-><to>`. |
+| `from` | string | **yes** | A vertex's id. |
+| `to` | string | **yes** | A vertex's id; the same one draws a loop. |
+| `weight` | number | no | A distance, a cost, a probability: written on the line. Never a length on the page. |
+| `role` | string — one of `strong` | no | `strong` draws it heavy: a spanning tree, a matching. |
+
+### `vertex-route` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `from` | string | **yes** | Where the route starts. |
+| `to` | string | **yes** | Where it ends. |
+
+### `contour-path` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | no | Its name, for a figure animated step by step: its steps are `<id>-1`, `<id>-2`, … |
+| `text` | string | no | Its name, written at its start. |
+| `from` | string — one of `left`, `upper left`, `top`, `upper right`, `right`, `lower right`, `bottom`, `lower left` | **yes** | The side of the surface it starts on. |
+| `rate` | number, greater than 0 | no | The learning rate, as a share of the one at which the steps stop settling: 0.1 creeps, 0.5 goes straight down the steepest side, 0.9 zigzags. Default 0.3. |
+| `momentum` | number | no | The share of each step carried into the next, 0 (the default) to 0.9. |
+| `steps` | integer, greater than 0 | no | The most steps drawn; it stops sooner once it arrives. Default 12. |
+
+### `array-mark` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | no | Its name, for a figure that is animated or styled piece by piece: unique here. |
+| `at` | integer | **yes** | The cell it points at, counted from 0. |
+| `to` | integer | no | The last cell of a stretch that starts at `at`: a window, a sorted part. |
+| `text` | string | no | Its name, over the cell: `i`, `Error`, `pivot`. |
+| `role` | string — one of `point`, `wrong`, `right`, `emphasis`, `done` | no | `point` (the default) only points; `wrong`, `right`, `emphasis` and `done` fill the cells too, each its own way. |
+
+### `array-row` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | no | Unique among the rows and marks. |
+| `text` | string | no | The row's name: beside it, or under it when the rows run `right`. |
+| `cells` | array of string, at least 1 | **yes** | What each cell holds, a few characters each; `""` is an empty cell. |
+| `marks` | array of [array-mark](#array-mark-object) | no | What is pointed out in the row. |
+| `then` | string | no | What happens between this row and the next, written on the arrow. |
+
+### `walk-path` object
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | no | Unique among the paths. |
+| `text` | string | no | Its name, written at its end. |
 
 ### `floorplan-room` object
 

@@ -3529,6 +3529,486 @@
    }
   },
   {
+   "kind": "waves",
+   "purpose": "waves over the same time, one lane each: a signal and its Fourier parts, wavelets",
+   "document": {
+    "version": 1,
+    "kind": "waves",
+    "waves": [
+     {
+      "text": "Signal",
+      "shape": "sum"
+     },
+     {
+      "text": "Slow",
+      "cycles": 2
+     },
+     {
+      "text": "Fast",
+      "cycles": 9,
+      "amplitude": 0.4
+     }
+    ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "waves",
+    "waves": [
+     {
+      "text": "Signal",
+      "shape": "sum"
+     },
+     {
+      "text": "Slow",
+      "cycles": 2
+     },
+     {
+      "text": "Fast",
+      "cycles": 9,
+      "amplitude": 0.4
+     }
+    ],
+    "waves[].text": "Signal",
+    "waves[].shape": "sum",
+    "waves[].cycles": 2,
+    "waves[].amplitude": 0.4,
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "A signal taken apart",
+    "description": "The Fourier figure: a wavy signal on top, and under it the three sine waves that add up to it, each slower wave taller.",
+    "caption": "Added together, the three lower waves are exactly the upper one.",
+    "relation": "Fourier transform",
+    "waves[].id": "signal",
+    "waves[].stretch": 1
+   }
+  },
+  {
+   "kind": "distribution",
+   "purpose": "named probability densities on one axis: prior and posterior, a test's tails",
+   "document": {
+    "version": 1,
+    "kind": "distribution",
+    "axis": {
+     "label": "Rate (%)"
+    },
+    "curves": [
+     {
+      "text": "Prior",
+      "mean": 4,
+      "sd": 1.6
+     },
+     {
+      "text": "Posterior",
+      "mean": 6.5,
+      "sd": 0.7
+     }
+    ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "distribution",
+    "axis": {
+     "label": "Rate (%)"
+    },
+    "axis.label": "Rate (%)",
+    "curves": [
+     {
+      "text": "Prior",
+      "mean": 4,
+      "sd": 1.6
+     },
+     {
+      "text": "Posterior",
+      "mean": 6.5,
+      "sd": 0.7
+     }
+    ],
+    "curves[].text": "Prior",
+    "curves[].mean": 4,
+    "curves[].sd": 1.6,
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Evidence sharpens a belief",
+    "description": "Bayesian inference: a wide prior belief on the left and the posterior after the evidence, further right, narrower and taller.",
+    "curves[].id": "prior",
+    "curves[].shape": "uniform",
+    "curves[].from": 0,
+    "curves[].to": 1,
+    "curves[].a": 4,
+    "curves[].b": 2,
+    "regions": [
+     {
+      "id": "low",
+      "to": -1.96,
+      "text": "2.5 %"
+     },
+     {
+      "id": "high",
+      "from": 1.96,
+      "text": "2.5 %"
+     }
+    ],
+    "regions[].id": "low",
+    "regions[].to": -1.96,
+    "regions[].text": "2.5 %",
+    "regions[].from": 1.96,
+    "marks": [
+     {
+      "id": "seen",
+      "at": 2.4,
+      "text": "observed"
+     }
+    ],
+    "marks[].id": "seen",
+    "marks[].at": 2.4,
+    "marks[].text": "observed"
+   }
+  },
+  {
+   "kind": "vertices",
+   "purpose": "a graph's vertices and edges, weights and shortest route, or a Markov chain",
+   "document": {
+    "version": 1,
+    "kind": "vertices",
+    "vertices": [
+     {
+      "id": "a"
+     },
+     {
+      "id": "b"
+     },
+     {
+      "id": "c"
+     }
+    ],
+    "edges": [
+     {
+      "from": "a",
+      "to": "b",
+      "weight": 2
+     },
+     {
+      "from": "b",
+      "to": "c",
+      "weight": 3
+     },
+     {
+      "from": "a",
+      "to": "c",
+      "weight": 7
+     }
+    ],
+    "shortest": {
+     "from": "a",
+     "to": "c"
+    }
+   },
+   "samples": {
+    "version": 1,
+    "kind": "vertices",
+    "vertices": [
+     {
+      "id": "a"
+     },
+     {
+      "id": "b"
+     },
+     {
+      "id": "c"
+     }
+    ],
+    "vertices[].id": "a",
+    "edges": [
+     {
+      "from": "a",
+      "to": "b",
+      "weight": 2
+     },
+     {
+      "from": "b",
+      "to": "c",
+      "weight": 3
+     },
+     {
+      "from": "a",
+      "to": "c",
+      "weight": 7
+     }
+    ],
+    "edges[].from": "a",
+    "edges[].to": "b",
+    "edges[].weight": 2,
+    "shortest": {
+     "from": "a",
+     "to": "c"
+    },
+    "shortest.from": "a",
+    "shortest.to": "c",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "A graph, G = (V, E)",
+    "description": "Seven vertices in two groups and the edges between them, in no order and with no direction.",
+    "vertices[].group": "Hubs",
+    "chain": true,
+    "vertices[].text": "Sun",
+    "caption": "Home, B, D, E, work: 11 minutes. The straight road through C takes 14.",
+    "edges[].role": "strong"
+   }
+  },
+  {
+   "kind": "contour",
+   "purpose": "level curves of a surface with computed gradient descent paths over them",
+   "document": {
+    "version": 1,
+    "kind": "contour",
+    "paths": [
+     {
+      "text": "Start",
+      "from": "lower left",
+      "rate": 0.8
+     }
+    ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "contour",
+    "paths": [
+     {
+      "text": "Start",
+      "from": "lower left",
+      "rate": 0.8
+     }
+    ],
+    "paths[].text": "Start",
+    "paths[].from": "lower left",
+    "paths[].rate": 0.8,
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Gradient descent on a long valley",
+    "description": "Level curves of a stretched bowl seen from above and the zigzag of gradient descent from the lower left to the lowest point.",
+    "stretch": 2.6,
+    "tilt": 25,
+    "minimum": "Lowest point",
+    "paths[].id": "gd",
+    "paths[].steps": 16,
+    "horizontal": "w1",
+    "vertical": "w2",
+    "surface": "saddle",
+    "levels": 10
+   }
+  },
+  {
+   "kind": "array",
+   "purpose": "rows of cells with pointers and marks: an algorithm traced, a bit corrected",
+   "document": {
+    "version": 1,
+    "kind": "array",
+    "rows": [
+     {
+      "text": "Received",
+      "cells": [
+       "1",
+       "0",
+       "1"
+      ],
+      "marks": [
+       {
+        "at": 1,
+        "text": "error",
+        "role": "wrong"
+       }
+      ]
+     },
+     {
+      "text": "Corrected",
+      "cells": [
+       "1",
+       "1",
+       "1"
+      ]
+     }
+    ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "array",
+    "rows": [
+     {
+      "text": "Received",
+      "cells": [
+       "1",
+       "0",
+       "1"
+      ],
+      "marks": [
+       {
+        "at": 1,
+        "text": "error",
+        "role": "wrong"
+       }
+      ]
+     },
+     {
+      "text": "Corrected",
+      "cells": [
+       "1",
+       "1",
+       "1"
+      ]
+     }
+    ],
+    "rows[].text": "Received",
+    "rows[].cells": [
+     "1",
+     "0",
+     "1"
+    ],
+    "rows[].marks": [
+     {
+      "at": 1,
+      "text": "error",
+      "role": "wrong"
+     }
+    ],
+    "rows[].marks[].at": 1,
+    "rows[].marks[].text": "error",
+    "rows[].marks[].role": "wrong",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Binary search for 23",
+    "description": "A sorted array of ten numbers searched for 23: at each step the half that cannot hold it is left out.",
+    "indices": true,
+    "rows[].id": "s1",
+    "rows[].then": "16 < 23: go right",
+    "rows[].marks[].to": 4,
+    "direction": "right",
+    "rows[].marks[].id": "error",
+    "arrows": false
+   }
+  },
+  {
+   "kind": "transform",
+   "purpose": "what a 2 x 2 matrix does to a circle, a square or a grid; its SVD in steps",
+   "document": {
+    "version": 1,
+    "kind": "transform",
+    "matrix": [
+     [
+      1.6,
+      0.7
+     ],
+     [
+      0.3,
+      1
+     ]
+    ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "transform",
+    "matrix": [
+     [
+      1.6,
+      0.7
+     ],
+     [
+      0.3,
+      1
+     ]
+    ],
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "A matrix turns a circle into an ellipse",
+    "description": "The unit circle and the ellipse the matrix makes of it; the two directions that stay at right angles become the ellipse's axes.",
+    "shape": "grid",
+    "name": "M",
+    "style": "svd"
+   }
+  },
+  {
+   "kind": "mesh",
+   "purpose": "a beam or a plate with a hole cut into finite elements, shaded by an amount",
+   "document": {
+    "version": 1,
+    "kind": "mesh",
+    "fixed": "left",
+    "along": [
+     1,
+     0.5,
+     0
+    ],
+    "low": "Low",
+    "high": "High stress"
+   },
+   "samples": {
+    "version": 1,
+    "kind": "mesh",
+    "fixed": "left",
+    "along": [
+     1,
+     0.5,
+     0
+    ],
+    "low": "Low",
+    "high": "High stress",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "A deck cut into quads",
+    "description": "A beam held at both ends under an even load, cut into quads before anything is computed.",
+    "columns": 14,
+    "rows": 3,
+    "elements": "quads",
+    "load": "top",
+    "load_text": "even load",
+    "taper": 0.45,
+    "across": [
+     1,
+     0.55,
+     1
+    ],
+    "outline": "plate-hole"
+   }
+  },
+  {
+   "kind": "walk",
+   "purpose": "made-up paths of a random process: Brownian motion, a price, a coin",
+   "document": {
+    "version": 1,
+    "kind": "walk",
+    "drift": 2,
+    "mean": "average",
+    "horizontal": "Time",
+    "paths": [
+     {
+      "text": "One"
+     },
+     {
+      "text": "Two"
+     }
+    ]
+   },
+   "samples": {
+    "version": 1,
+    "kind": "walk",
+    "drift": 2,
+    "mean": "average",
+    "horizontal": "Time",
+    "paths": [
+     {
+      "text": "One"
+     },
+     {
+      "text": "Two"
+     }
+    ],
+    "paths[].text": "One",
+    "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+    "title": "Heads one up, tails one down",
+    "description": "Two walks of fifty coin tosses, and the band most walks stay in.",
+    "model": "coin",
+    "steps": 50,
+    "seed": 8,
+    "spread": true,
+    "vertical": "Heads minus tails",
+    "paths[].id": "ann",
+    "volatility": 1,
+    "start": 100
+   }
+  },
+  {
    "kind": "floorplan",
    "purpose": "a house's rooms with doors, windows and furniture, by area and arrangement",
    "document": {

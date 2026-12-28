@@ -1,0 +1,10 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "transform",
+  "title": "A shear keeps the area",
+  "description": "The unit square pushed over by a shear: the sides lean, the base and the height stay as they were.",
+  "shape": "square",
+  "matrix": [[1, 0.8], [0, 1]],
+  "name": "shear"
+}

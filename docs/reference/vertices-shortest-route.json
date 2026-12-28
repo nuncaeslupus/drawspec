@@ -1,0 +1,31 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "vertices",
+  "title": "The quickest way across town",
+  "description": "A road network with minutes on each road and the quickest route from home to work drawn heavy.",
+  "caption": "Home, B, D, E, work: 11 minutes. The straight road through C takes 14.",
+  "shortest": {"from": "home", "to": "work"},
+  "vertices": [
+    {"id": "home", "text": "Home"},
+    {"id": "A"},
+    {"id": "B"},
+    {"id": "C"},
+    {"id": "D"},
+    {"id": "E"},
+    {"id": "work", "text": "Work"}
+  ],
+  "edges": [
+    {"from": "home", "to": "A", "weight": 6},
+    {"from": "home", "to": "B", "weight": 2},
+    {"from": "home", "to": "C", "weight": 5},
+    {"from": "A", "to": "D", "weight": 4},
+    {"from": "B", "to": "D", "weight": 3},
+    {"from": "B", "to": "C", "weight": 4},
+    {"from": "C", "to": "E", "weight": 7},
+    {"from": "D", "to": "E", "weight": 2},
+    {"from": "D", "to": "work", "weight": 8},
+    {"from": "E", "to": "work", "weight": 4},
+    {"from": "C", "to": "work", "weight": 9}
+  ]
+}

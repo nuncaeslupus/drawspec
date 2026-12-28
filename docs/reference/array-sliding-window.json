@@ -1,0 +1,12 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "array",
+  "title": "The best three days in a row",
+  "description": "A week of takings with a window of three days sliding over it; the window with the largest sum is marked.",
+  "arrows": false,
+  "rows": [
+    {"id": "first", "text": "Mon-Wed", "cells": ["210", "340", "180", "420", "390", "510", "160"], "marks": [{"at": 0, "to": 2, "text": "730"}]},
+    {"id": "best", "text": "Thu-Sat", "cells": ["210", "340", "180", "420", "390", "510", "160"], "marks": [{"at": 3, "to": 5, "text": "1,320: the best", "role": "emphasis"}]}
+  ]
+}

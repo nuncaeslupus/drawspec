@@ -1,0 +1,12 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "contour",
+  "title": "Slipping off a saddle",
+  "description": "A saddle: downhill to the top and bottom, uphill to the sides. A descent from the left slows in the middle, then falls away.",
+  "surface": "saddle",
+  "levels": 10,
+  "paths": [
+    {"id": "walk", "text": "Start", "from": "left", "rate": 0.3, "steps": 30}
+  ]
+}

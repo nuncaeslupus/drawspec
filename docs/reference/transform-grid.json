@@ -1,0 +1,10 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "transform",
+  "title": "Where a matrix sends the plane",
+  "description": "A square grid and the slanted grid a matrix makes of it, with where the two unit arrows go.",
+  "shape": "grid",
+  "matrix": [[1, 0.5], [-0.4, 1.1]],
+  "name": "M"
+}

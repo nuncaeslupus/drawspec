@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "array",
+  "title": "Binary search for 23",
+  "description": "A sorted array of ten numbers searched for 23: at each step the half that cannot hold it is left out.",
+  "indices": true,
+  "rows": [
+    {"id": "s1", "text": "Step 1", "cells": ["2", "5", "8", "12", "16", "23", "38", "56", "72", "91"], "marks": [{"at": 0, "text": "low"}, {"at": 4, "text": "mid", "role": "emphasis"}, {"at": 9, "text": "high"}], "then": "16 < 23: go right"},
+    {"id": "s2", "text": "Step 2", "cells": ["2", "5", "8", "12", "16", "23", "38", "56", "72", "91"], "marks": [{"at": 0, "to": 4, "role": "done"}, {"at": 5, "text": "low"}, {"at": 7, "text": "mid", "role": "emphasis"}, {"at": 9, "text": "high"}], "then": "56 > 23: go left"},
+    {"id": "s3", "text": "Step 3", "cells": ["2", "5", "8", "12", "16", "23", "38", "56", "72", "91"], "marks": [{"at": 5, "text": "found", "role": "right"}]}
+  ]
+}

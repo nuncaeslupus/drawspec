@@ -1,0 +1,17 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "walk",
+  "title": "Heads one up, tails one down",
+  "description": "Two walks of fifty coin tosses, and the band most walks stay in.",
+  "model": "coin",
+  "steps": 50,
+  "seed": 8,
+  "spread": true,
+  "horizontal": "Tosses",
+  "vertical": "Heads minus tails",
+  "paths": [
+    {"id": "ann", "text": "Ann"},
+    {"id": "ben", "text": "Ben"}
+  ]
+}

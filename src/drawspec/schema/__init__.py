@@ -45,6 +45,12 @@ from drawspec.schema._constants import (
     ARGUMENT_POINT_MAX,
     ARGUMENT_ROLES,
     ARGUMENT_STANCES,
+    ARRAY_CELL_MAX,
+    ARRAY_DIRECTIONS,
+    ARRAY_KINDS,
+    ARRAY_MARK_MAX,
+    ARRAY_ROLES,
+    ARRAY_ROW_MAX,
     AUTOMATON_EMPTY_SPELLINGS,
     AUTOMATON_KINDS,
     AUTOMATON_NAME_MAX,
@@ -99,10 +105,21 @@ from drawspec.schema._constants import (
     CLOCK_READOUTS,
     CLOCK_SINCE_MAX,
     CONTAINER_KINDS,
+    CONTOUR_KINDS,
+    CONTOUR_LEVEL_MAX,
+    CONTOUR_PATH_MAX,
+    CONTOUR_SIDES,
+    CONTOUR_STEP_MAX,
+    CONTOUR_SURFACES,
     COVERAGE_CELL_MAX,
     COVERAGE_KINDS,
     COVERAGE_LAYOUTS,
     COVERAGE_ROLES,
+    DENSITY_MARK_MAX,
+    DENSITY_MAX,
+    DENSITY_REGION_MAX,
+    DENSITY_SHAPES,
+    DISTRIBUTION_KINDS,
     DOCUMENT_VERSION,
     ENTITIES_KINDS,
     ENTITY_EDGE_ROLES,
@@ -153,6 +170,14 @@ from drawspec.schema._constants import (
     LANES_MAX,
     LOOP_MAX,
     LOOP_TYPES,
+    MESH_COLUMN_MAX,
+    MESH_ELEMENTS,
+    MESH_FIXED,
+    MESH_KINDS,
+    MESH_LOADS,
+    MESH_OUTLINES,
+    MESH_ROW_MAX,
+    MESH_VALUE_MAX,
     MESSAGE_ROLES,
     METER_BAND_MAX,
     METER_BAND_MIN,
@@ -248,6 +273,9 @@ from drawspec.schema._constants import (
     TIMING_SIGNAL_MAX,
     TIMING_STATE_MAX,
     TIMING_STEP_MAX,
+    TRANSFORM_KINDS,
+    TRANSFORM_SHAPES,
+    TRANSFORM_STYLES,
     TRANSITION_ROLES,
     TREEMAP_KINDS,
     TREEMAP_PART_ROLES,
@@ -263,6 +291,15 @@ from drawspec.schema._constants import (
     VENN_KINDS,
     VENN_SET_MAX,
     VENN_SET_ROLES,
+    VERTEX_EDGE_MAX,
+    VERTEX_MAX,
+    VERTICES_GROUP_MAX,
+    VERTICES_KINDS,
+    VERTICES_LAYOUTS,
+    WALK_KINDS,
+    WALK_MODELS,
+    WALK_PATH_MAX,
+    WALK_STEP_MAX,
     WARDLEY_ANCHOR_MAX,
     WARDLEY_COMPONENT_MAX,
     WARDLEY_DEPTH_MAX,
@@ -273,6 +310,9 @@ from drawspec.schema._constants import (
     WATERFALL_BAR_MAX,
     WATERFALL_KINDS,
     WATERFALL_ROLES,
+    WAVE_MAX,
+    WAVE_SHAPES,
+    WAVES_KINDS,
 )
 from drawspec.schema._constants import BOARD_COLUMN_ROLES as BOARD_COLUMN_ROLES
 from drawspec.schema._constants import BRACKET_EDGE_ROLES as BRACKET_EDGE_ROLES
@@ -403,6 +443,7 @@ from drawspec.schema._validate import BRACKET_REFUSED as BRACKET_REFUSED
 from drawspec.schema._validate import BUDGET_ADVICE as BUDGET_ADVICE
 from drawspec.schema._validate import load_document, parse_document, validate_document
 from drawspec.schema.kind_argument import ARGUMENT_REFUSED as ARGUMENT_REFUSED
+from drawspec.schema.kind_array import ARRAY_REFUSED as ARRAY_REFUSED
 from drawspec.schema.kind_automaton import AUTOMATON_REFUSED as AUTOMATON_REFUSED
 from drawspec.schema.kind_balloons import BALLOON_ENTRY_REFUSED as BALLOON_ENTRY_REFUSED
 from drawspec.schema.kind_balloons import BALLOONS_REFUSED as BALLOONS_REFUSED
@@ -412,7 +453,9 @@ from drawspec.schema.kind_chat import CHAT_REFUSED as CHAT_REFUSED
 from drawspec.schema.kind_chat import CHAT_ROW_REFUSED as CHAT_ROW_REFUSED
 from drawspec.schema.kind_clock import CLOCK_REFUSED as CLOCK_REFUSED
 from drawspec.schema.kind_clock import clock_minutes
+from drawspec.schema.kind_contour import CONTOUR_REFUSED as CONTOUR_REFUSED
 from drawspec.schema.kind_coverage import COVERAGE_REFUSED as COVERAGE_REFUSED
+from drawspec.schema.kind_distribution import DISTRIBUTION_REFUSED as DISTRIBUTION_REFUSED
 from drawspec.schema.kind_familytree import FAMILYTREE_REFUSED as FAMILYTREE_REFUSED
 from drawspec.schema.kind_fishbone import FISHBONE_REFUSED as FISHBONE_REFUSED
 from drawspec.schema.kind_floorplan import FLOORPLAN_REFUSED as FLOORPLAN_REFUSED
@@ -421,6 +464,7 @@ from drawspec.schema.kind_gitgraph import GITGRAPH_REFUSED as GITGRAPH_REFUSED
 from drawspec.schema.kind_journey import JOURNEY_REFUSED as JOURNEY_REFUSED
 from drawspec.schema.kind_lanes import LANES_REFUSED as LANES_REFUSED
 from drawspec.schema.kind_lanes import lane_order
+from drawspec.schema.kind_mesh import MESH_REFUSED as MESH_REFUSED
 from drawspec.schema.kind_meter import METER_REFUSED as METER_REFUSED
 from drawspec.schema.kind_mindmap import MINDMAP_REFUSED as MINDMAP_REFUSED
 from drawspec.schema.kind_network import NETWORK_REFUSED as NETWORK_REFUSED
@@ -441,14 +485,18 @@ from drawspec.schema.kind_states import region_id as region_id
 from drawspec.schema.kind_states import transition_label
 from drawspec.schema.kind_sunburst import SUNBURST_REFUSED as SUNBURST_REFUSED
 from drawspec.schema.kind_timing import TIMING_REFUSED as TIMING_REFUSED
+from drawspec.schema.kind_transform import TRANSFORM_REFUSED as TRANSFORM_REFUSED
 from drawspec.schema.kind_treemap import TREEMAP_REFUSED as TREEMAP_REFUSED
 from drawspec.schema.kind_usecase import USECASE_REFUSED as USECASE_REFUSED
 from drawspec.schema.kind_usecase import usecase_columns as usecase_columns
 from drawspec.schema.kind_usecase import usecase_sides as usecase_sides
 from drawspec.schema.kind_venn import VENN_REFUSED as VENN_REFUSED
+from drawspec.schema.kind_vertices import VERTICES_REFUSED as VERTICES_REFUSED
+from drawspec.schema.kind_walk import WALK_REFUSED as WALK_REFUSED
 from drawspec.schema.kind_wardley import WARDLEY_REFUSED as WARDLEY_REFUSED
 from drawspec.schema.kind_wardley import wardley_depths as wardley_depths
 from drawspec.schema.kind_waterfall import WATERFALL_REFUSED as WATERFALL_REFUSED
+from drawspec.schema.kind_waves import WAVES_REFUSED as WAVES_REFUSED
 
 __all__ = [
     "ARGUMENT_DEPTH_MAX",
@@ -457,6 +505,13 @@ __all__ = [
     "ARGUMENT_POINT_MAX",
     "ARGUMENT_ROLES",
     "ARGUMENT_STANCES",
+    "ARRAY_CELL_MAX",
+    "ARRAY_DIRECTIONS",
+    "ARRAY_KINDS",
+    "ARRAY_MARK_MAX",
+    "ARRAY_REFUSED",
+    "ARRAY_ROLES",
+    "ARRAY_ROW_MAX",
     "AUTOMATON_EMPTY_SPELLINGS",
     "AUTOMATON_KINDS",
     "AUTOMATON_NAME_MAX",
@@ -516,11 +571,24 @@ __all__ = [
     "CLOCK_SINCE_MAX",
     "COMMON_FIELDS",
     "CONTAINER_KINDS",
+    "CONTOUR_KINDS",
+    "CONTOUR_LEVEL_MAX",
+    "CONTOUR_PATH_MAX",
+    "CONTOUR_REFUSED",
+    "CONTOUR_SIDES",
+    "CONTOUR_STEP_MAX",
+    "CONTOUR_SURFACES",
     "COVERAGE_CELL_MAX",
     "COVERAGE_KINDS",
     "COVERAGE_LAYOUTS",
     "COVERAGE_REFUSED",
     "COVERAGE_ROLES",
+    "DENSITY_MARK_MAX",
+    "DENSITY_MAX",
+    "DENSITY_REGION_MAX",
+    "DENSITY_SHAPES",
+    "DISTRIBUTION_KINDS",
+    "DISTRIBUTION_REFUSED",
     "DOCUMENT_VERSION",
     "ENTITIES_KINDS",
     "ENTITY_EDGE_ROLES",
@@ -571,6 +639,15 @@ __all__ = [
     "LANES_MAX",
     "LOOP_MAX",
     "LOOP_TYPES",
+    "MESH_COLUMN_MAX",
+    "MESH_ELEMENTS",
+    "MESH_FIXED",
+    "MESH_KINDS",
+    "MESH_LOADS",
+    "MESH_OUTLINES",
+    "MESH_REFUSED",
+    "MESH_ROW_MAX",
+    "MESH_VALUE_MAX",
     "MESSAGE_ROLES",
     "METER_BAND_MAX",
     "METER_BAND_MIN",
@@ -667,6 +744,10 @@ __all__ = [
     "TIMING_SIGNAL_MAX",
     "TIMING_STATE_MAX",
     "TIMING_STEP_MAX",
+    "TRANSFORM_KINDS",
+    "TRANSFORM_REFUSED",
+    "TRANSFORM_SHAPES",
+    "TRANSFORM_STYLES",
     "TRANSITION_ROLES",
     "TREEMAP_KINDS",
     "TREEMAP_PART_ROLES",
@@ -682,6 +763,17 @@ __all__ = [
     "VENN_KINDS",
     "VENN_SET_MAX",
     "VENN_SET_ROLES",
+    "VERTEX_EDGE_MAX",
+    "VERTEX_MAX",
+    "VERTICES_GROUP_MAX",
+    "VERTICES_KINDS",
+    "VERTICES_LAYOUTS",
+    "VERTICES_REFUSED",
+    "WALK_KINDS",
+    "WALK_MODELS",
+    "WALK_PATH_MAX",
+    "WALK_REFUSED",
+    "WALK_STEP_MAX",
     "WARDLEY_ANCHOR_MAX",
     "WARDLEY_COMPONENT_MAX",
     "WARDLEY_DEPTH_MAX",
@@ -692,6 +784,10 @@ __all__ = [
     "WATERFALL_BAR_MAX",
     "WATERFALL_KINDS",
     "WATERFALL_ROLES",
+    "WAVES_KINDS",
+    "WAVES_REFUSED",
+    "WAVE_MAX",
+    "WAVE_SHAPES",
     "ArgumentPoint",
     "AutomatonState",
     "AutomatonTransition",

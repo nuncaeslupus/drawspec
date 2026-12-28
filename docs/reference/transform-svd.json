@@ -1,0 +1,9 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "transform",
+  "title": "The singular value decomposition, step by step",
+  "description": "A matrix in three steps: a turn, a stretch along the axes, and another turn.",
+  "style": "svd",
+  "matrix": [[1.5, 0.9], [0.2, 1.1]]
+}

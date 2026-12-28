@@ -506,6 +506,30 @@ BUDGET_ADVICE: Final[Mapping[tuple[str, str], str]] = {
         "Past six names the base line is a crowd, and no tail reaches the right one: draw "
         "the speakers of one exchange together, and the others in another drawing."
     ),
+    ("waves", "waves"): (
+        "Past eight lanes the waves are too low to read. Keep the parts that carry the shape, "
+        "and say in the caption that the rest are left out."
+    ),
+    ("distribution", "curves"): (
+        "Past four curves their fills run together. Compare two or three in one drawing."
+    ),
+    ("distribution", "regions"): "Shade the ones the text is about, one drawing per question.",
+    ("distribution", "marks"): "Mark the values the text is about, and name the rest there.",
+    ("vertices", "vertices"): (
+        "Past fourteen vertices a graph is a cloud. Draw the part the argument is about, or "
+        "one component to a drawing."
+    ),
+    ("vertices", "edges"): (
+        "Past thirty edges the lines are a weave. Draw a smaller graph with the same property."
+    ),
+    ("contour", "paths"): "Past three paths they hide each other: compare two at a time.",
+    ("array", "rows"): (
+        "Past ten rows a trace is a log. Show the first steps, and the last, in one drawing."
+    ),
+    ("transform", "matrix"): "Only a map of the plane, two rows of two, can be drawn flat.",
+    ("mesh", "along"): "A few numbers are enough: the drawing runs smoothly between them.",
+    ("mesh", "across"): "A few numbers are enough: the drawing runs smoothly between them.",
+    ("walk", "paths"): "Past six paths they are a cloud: `spread` draws the cloud's edge.",
     ("floorplan", "rooms"): (
         "Past sixteen rooms the small ones are narrower than their names. Draw a wing or a "
         "floor to a drawing, or merge the cupboards into the rooms they open from."

@@ -73,6 +73,7 @@ the real originals each is checked against; a built one says so in its row.
 | 45 | [`balloons.md`](balloons.md) | `balloons`: comic balloons in reading order with tails to named speakers (stick figures optional) — speech, thought, whisper, shout, radio, weak, caption; `roundness` (oval to the `tintin` look), balloons butted flat against the frame, `aspect`, straight or curved tails, off-panel voices, joined beats, padding; text wrapped to the shape, no typography; the script as text — **built**, with a text form | S | owner request; Piekos, *Comic Book Grammar & Tradition* (Blambot) |
 | 46 | [`chat.md`](chat.md) | `chat`: a messaging-app conversation — bubbles mine right / theirs left, groups, tails (first, last, none), names, initials avatars, times, ✓/✓✓ status, date pills, system notes, replies, reactions, quick-reply buttons, typing; a `flat` team-chat look; the transcript as text — **built**, with a text form | M | owner request; survey of phone, team and bot chat UIs |
 | 48 | [`floorplan.md`](floorplan.md) | `floorplan`: a house's rooms from which are beside which and roughly how big each is — walls, doors on shared walls, windows, furniture placed by itself; L-shaped rooms, terraces, m² or ft² or percentages; no coordinates — **built** | L | owner request; published plans in the proposal |
+| 49–56 | [`maths.md`](maths.md) | `waves`, `distribution`, `vertices`, `contour`, `array`, `transform`, `mesh`, `walk`: the pictures of a mathematics course, each worked out from what the document says (a sum, a density, a shortest route, a descent, a matrix) — **built** | L | owner request; published figures in the proposal |
 
 ## Proposed: output formats
 
@@ -123,7 +124,7 @@ self-loop geometry that `flow` then either adopts or refuses.
   `AGENTS.md`'s kind table (a test enforces it); every refusal in the proposal as a test
   with its JSON pointer; `collisions.py` and `clipping.py` clean on the references.
 * **The README's count** ("more than 30 kinds") and the `kind` enum description (now
-  "fifty-one diagrams") change with every new kind.
+  "fifty-nine diagrams") change with every new kind.
 
 ## Decisions for the owner
 

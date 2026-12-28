@@ -1,0 +1,15 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "waves",
+  "title": "A square wave from its first harmonics",
+  "description": "Three odd harmonics of a square wave and their sum, which already has its flat top and steep sides.",
+  "caption": "Each harmonic is as tall as one over its number.",
+  "waves": [
+    {"id": "h1", "text": "1st", "cycles": 2},
+    {"id": "h3", "text": "3rd", "cycles": 6, "amplitude": 0.3333},
+    {"id": "h5", "text": "5th", "cycles": 10, "amplitude": 0.2},
+    {"id": "sum", "text": "Their sum", "shape": "sum"}
+  ],
+  "relation": "added up"
+}

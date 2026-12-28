@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "waves",
+  "title": "The four waves of a synthesiser",
+  "description": "A sine, a triangle, a sawtooth and a square wave, three cycles of each.",
+  "waves": [
+    {"text": "Sine", "cycles": 3},
+    {"text": "Triangle", "shape": "triangle", "cycles": 3},
+    {"text": "Sawtooth", "shape": "sawtooth", "cycles": 3},
+    {"text": "Square", "shape": "square", "cycles": 3}
+  ]
+}

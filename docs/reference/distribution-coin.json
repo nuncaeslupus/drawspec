@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json",
+  "version": 1,
+  "kind": "distribution",
+  "title": "How fair is this coin?",
+  "description": "Beliefs about a coin's chance of heads as beta densities: flat before any toss, then after 3 heads in 4, then after 30 in 40.",
+  "axis": {"label": "Chance of heads"},
+  "curves": [
+    {"id": "before", "text": "Before", "shape": "uniform", "from": 0, "to": 1},
+    {"id": "four", "text": "3 of 4 heads", "shape": "beta", "a": 4, "b": 2},
+    {"id": "forty", "text": "30 of 40 heads", "shape": "beta", "a": 31, "b": 11}
+  ]
+}
