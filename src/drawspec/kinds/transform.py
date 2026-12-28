@@ -93,14 +93,17 @@ def transform_scene(document: Document, theme: Theme, measurer: TextMeasurer) ->
         AXIS_OVER * unit
         + (
             GAP * unit
-            + max(page.block(_image_name(content, name, w), page.width).width for _, w in first)
+            + max(
+                page.block(_image_name(content, name, w), page.width, "body").width
+                for _, w in first
+            )
             if content.labels
             else 0.0
         )
         for name, _, _ in panels
     ]
     gaps = [
-        max(ARROW * unit, page.block(words, page.width).width) + 2 * GAP * unit
+        max(ARROW * unit, page.block(words, page.width, "body").width) + 2 * GAP * unit
         for _, _, words in panels[1:]
     ]
     shapes = [_outlines(content.shape, matrix) for _, matrix, _ in panels]
@@ -190,8 +193,8 @@ def _panel(
             said = _image_name(content, name, words)
             away = (tip[0] * scale / length, -tip[1] * scale / length)
             x, y = at(tip)
-            block = page.block(said, page.width)
-            page.write(block, *_past(page, block, (x, y), away), item=item)
+            block = page.block(said, page.width, "body")
+            page.write(block, *_past(page, block, (x, y), away), level="body", item=item)
 
 
 def _past(page: Page, block: TextBlock, tip: Point, away: Point) -> Point:
