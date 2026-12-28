@@ -10,6 +10,8 @@ against it would stop working. Everything below is about the *package*.
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-28
+
 ### Added
 
 - **Simple maths in any label of any kind**, between dollars: `$x_1$`, `$\sigma^2$`,
@@ -1559,7 +1561,8 @@ renderer, and a CLI.
      against. `main...HEAD` compares the default branch with itself, and a
      link to an unpushed tag is a 404: both show a reader nothing. -->
 
-[Unreleased]: https://github.com/nuncaeslupus/drawspec/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/nuncaeslupus/drawspec/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/nuncaeslupus/drawspec/compare/v0.7.0...v0.8.0
