@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fontTools.ttLib import TTFont
 
 from drawspec import render
 from drawspec.charts import _format_value
@@ -309,3 +310,11 @@ def test_the_key_of_the_groups_stands_clear_of_a_loop_under_the_graph() -> None:
     }
     for directed in (False, True):
         assert collisions(render(doc("vertices", **graph, directed=directed))) == []
+
+
+@pytest.mark.parametrize("name", ["sans", "sans-bold", "serif", "mono"])
+def test_the_bundled_fonts_have_the_marks_a_formula_needs(name: str) -> None:
+    """Without them a name like v\u2081 is measured by whatever font the machine has."""
+    fonts = Path(__file__).parents[1] / "src/drawspec/fonts"
+    known = TTFont(fonts / f"{name}.ttf").getBestCmap()
+    assert {ord(mark) for mark in "\u2081\u2082\u1d40\u00b2\u03a3"} <= set(known)

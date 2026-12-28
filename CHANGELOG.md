@@ -30,6 +30,8 @@ against it would stop working. Everything below is about the *package*.
 
 - A chart's axis with steps of 2.5 or 0.25 wrote its labels one decimal short, so 2.5
   read as "2".
+- Superscripts and subscripts (`x₁`, `Aᵀ`, `10⁶`) are in the bundled fonts, so a label
+  with them is measured the same with or without DejaVu installed, and in the browser.
 
 ## [0.9.0] — 2026-12-27
 
