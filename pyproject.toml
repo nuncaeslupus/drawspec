@@ -158,6 +158,9 @@ select = [
 [tool.ruff.lint.per-file-ignores]
 # Tests assert by design, run fixed argv lists against temp files, and parse
 # only drawspec's own generated SVG (S314/S318).
+# Its whole subject is letters that look like others: the maths alphabets.
+"src/drawspec/text/maths.py" = ["RUF001"]
+"tests/test_maths_labels.py" = ["RUF001"]
 "tests/**" = ["S101", "S603", "S607", "S108", "S311", "S314", "S318"]
 
 [tool.mypy]

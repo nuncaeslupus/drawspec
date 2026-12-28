@@ -143,6 +143,40 @@ its place in an editor: point any JSON-Schema-aware editor at it and you get
 completion over the field names and an inline error on `font_size` *while you
 are typing it*, rather than after a render.
 
+### Maths in a label
+
+Any label of any kind takes simple maths between dollars. It is set in a maths face
+(STIX Two Math, bundled), with its variables slanted and its scripts small:
+
+```json
+{"version": 1, "kind": "flow",
+ "nodes": [{"id": "a", "text": "Model\n$\\hat{y}_i = \\beta_0 + \\beta_1 x_i$"},
+           {"id": "b", "text": "Residuals $\\sim N(0, \\sigma^2)$"}],
+ "edges": [{"from": "a", "to": "b", "label": "$n > 30$"}]}
+```
+
+- **What it takes**, in TeX's spelling: scripts (`x_1`, `x_{max}`, `e^{-x^2}`), Greek
+  letters (`\theta` or `θ`), operators and relations (`\leq`, `\times`, `\in`, `\to`,
+  `\sum`), functions (`\log n`), accents (`\bar{x}`, `\hat{y}`, `\vec{v}`), and
+  `\text{...}`, `\mathbb{R}`, `\mathbf{x}`. In JSON a backslash is written twice.
+- **What it does not**: anything taller than a line. `\frac`, a matrix or a sum with its
+  limits above and below is refused with the name of the command. Write `a/b`, and put a
+  full formula in the text around the diagram.
+- **Money stays money.** `$5 to $10` and `$HOME/$PATH` are drawn as written: maths has no
+  space just inside its dollars and no letter or digit just after them. Where a dollar
+  is still taken for maths, `` `code` `` never is.
+- **Without dollars**, `x₁`, `σ²`, `θ` and `ℝ` are ordinary characters in the text's own
+  face, and need nothing.
+- **Fonts.** A PNG has the face, and a `--profile standalone` SVG embeds the letters it
+  uses. An inline SVG names it and the page provides it: serve
+  [`math.ttf`](fonts/hand/math.ttf) with [`faces.css`](fonts/hand/faces.css), or the
+  reader's own maths font (Cambria Math on Windows, STIX on macOS) is used. A theme names
+  another with `[font] math`.
+- **In plain text** (`--format text`, and the SVG's title and description) maths is
+  written in Unicode: `x₁`, `e^(a+b)`; with `--charset ascii`, by name: `sigma^2 <= 5`.
+
+See [`reference/flow-maths.json`](reference/flow-maths.json).
+
 ## Choosing a kind
 
 The `kind` is the first thing to get right, because it decides which other

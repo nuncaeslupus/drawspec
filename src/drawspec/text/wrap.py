@@ -27,6 +27,8 @@ from typing import Final
 
 from drawspec.deadline import check
 from drawspec.errors import FitError
+from drawspec.text.maths import has_maths, plain_maths, splits_maths
+from drawspec.text.maths import words as maths_words
 from drawspec.text.measure import TextMeasurer
 from drawspec.theme import Theme
 
@@ -373,7 +375,9 @@ def _words(
     open_end = False  # the previous span ended mid-word
     for original in parse_spans(paragraph, font=default_font, italic=italic):
         span = replace(original, weight="bold") if bold else original
-        for index, piece in enumerate(span.text.split()):
+        # Maths is kept whole, its spaces being drawspec's own; `code` has no maths.
+        parts = span.text.split() if span.font == "mono" else maths_words(span.text)
+        for index, piece in enumerate(parts):
             width = measurer.measure(piece, span.font, size, span.weight).width
             glued = index == 0 and open_end and not span.text[:1].isspace()
             word = _Word(span=span, text=piece, width=width, glued=glued)
@@ -394,13 +398,16 @@ def _joint(before: _Word, word: _Word, measurer: TextMeasurer, size: float) -> f
     """
     space = "" if word.glued else " "
     first = word.text[0]
+    last = before.text[-1]
+    if (first == "$" and has_maths(word.text)) or (last == "$" and has_maths(before.text)):
+        # Maths starts or ends here, and that is a font change too.
+        return measurer.measure(space, word.span.font, size, word.span.weight).width
 
     def width(text: str) -> float:
         return measurer.measure(text, word.span.font, size, word.span.weight).width
 
     if before.span != word.span:
         return width(space + first) - width(first)
-    last = before.text[-1]
     return width(last + space + first) - width(last) - width(first)
 
 
@@ -444,6 +451,8 @@ def _split(
     for position in range(len(word.text) - 1, 0, -1):
         if word.text[position - 1] not in BREAK_AFTER:
             continue
+        if word.span.font != "mono" and splits_maths(word.text, position):
+            continue
         head = word.text[:position]
         width = measurer.measure(head, word.span.font, size, word.span.weight).width
         if width <= max_width:
@@ -464,7 +473,7 @@ def _fit_error(word: _Word, max_width: float, measurer: TextMeasurer, size: floa
     width = measurer.measure(word.text, word.span.font, size, word.span.weight).width
     overflow = width - max_width
     return FitError(
-        f"{word.text!r} measures {width:.1f} at {size:.1f}pt and has no break "
+        f"{plain_maths(word.text)!r} measures {width:.1f} at {size:.1f}pt and has no break "
         f"opportunity that fits {max_width:.1f} — it overflows by {overflow:.1f}. "
         f"There is no way to draw this without text escaping its box, so: shorten "
         f"the text, give the diagram a shape with wider boxes (usually vertical), "

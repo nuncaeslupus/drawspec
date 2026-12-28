@@ -16,6 +16,7 @@ from drawspec.schema._constants import (
     NEURALNET_TOWER_MAX,
 )
 from drawspec.schema._model import Document, NeuralLayer, NeuralSpan, Violation
+from drawspec.text.maths import plain_maths
 
 #: Why a neural network has no place for a field an author may reach for.
 NEURALNET_REFUSED: Final = {
@@ -258,7 +259,7 @@ def _neuralnet_violations(document: Mapping[str, Any]) -> list[Violation]:
                     )
                 for position, label in enumerate(labels):
                     if isinstance(label, str) and (
-                        "\n" in label or len(label) > NEURALNET_LABEL_MAX
+                        "\n" in label or len(plain_maths(label)) > NEURALNET_LABEL_MAX
                     ):
                         found.append(
                             Violation(

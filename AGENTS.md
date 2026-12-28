@@ -34,7 +34,7 @@ The smallest document that renders:
 
 `version` (always `1`) and `kind` are required, and so is the payload the kind selects — a `flow` with no `nodes` is refused rather than drawn empty. `title`, `description` and `caption` are optional and always allowed. Add `"$schema": "https://nuncaeslupus.github.io/drawspec/schema/drawspec-v1.schema.json"` for editor completion. `"sketch": true` draws any kind by hand, for drafts and proposals (a seed, `{"seed": 7}`, only if asked).
 
-`text` anywhere carries `**bold**` and `` `code` `` spans, and nothing else. A newline in `text` means *this is a lead and a detail*, not one sentence.
+`text` anywhere carries `**bold**` and `` `code` `` spans, and simple maths between dollars, and nothing else. Maths is one line of symbols in a TeX-like form, in any label of any kind: `$x_1$`, `$\\sigma^2$` (a backslash is doubled in JSON), `$\\bar{x}$`, `$x_{max} \\leq 5$`; `\\frac`, matrices and stacked limits are refused, so write `a/b`. Plain `x₁`, `σ²`, `θ` work too. A newline in `text` means *this is a lead and a detail*, not one sentence.
 
 ## Should this be a diagram at all?
 

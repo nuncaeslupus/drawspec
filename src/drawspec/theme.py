@@ -114,6 +114,9 @@ TYPE_LEVELS: Final = ("title", "heading", "body", "label")
 #: Font roles a theme declares stacks for.
 FONT_ROLES: Final = ("sans", "serif", "mono")
 
+#: The role of `$...$` maths, which a theme may name families for as well.
+MATH_ROLE: Final = "math"
+
 #: Colour keywords that are legal anywhere a colour is, and carry no luminance.
 COLOUR_KEYWORDS: Final = ("currentColor", "none")
 
@@ -535,18 +538,23 @@ class FontStacks:
     mono: tuple[str, ...] = ("monospace",)
     """The families for `code` spans, in preference order."""
 
+    math: tuple[str, ...] = ("STIX Two Math", "Cambria Math", "serif")
+    """The families for `$x_1$` maths, in preference order. The first is bundled."""
+
     default: str = "sans"
     """Which of the three roles text takes when it asks for none."""
 
     def stacks(self) -> Mapping[str, tuple[str, ...]]:
         """The mapping `TextMeasurer` takes — one source of truth for both."""
-        return MappingProxyType({"sans": self.sans, "serif": self.serif, "mono": self.mono})
+        return MappingProxyType(
+            {"sans": self.sans, "serif": self.serif, "mono": self.mono, "math": self.math}
+        )
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, Any]) -> FontStacks:
-        _reject_unknown(mapping, (*FONT_ROLES, "default"), "[font]")
+        _reject_unknown(mapping, (*FONT_ROLES, MATH_ROLE, "default"), "[font]")
         stacks: dict[str, tuple[str, ...]] = {}
-        for role in FONT_ROLES:
+        for role in (*FONT_ROLES, MATH_ROLE):
             value = mapping.get(role)
             if value is None:
                 continue
@@ -562,6 +570,7 @@ class FontStacks:
             sans=stacks.get("sans", cls.sans),
             serif=stacks.get("serif", cls.serif),
             mono=stacks.get("mono", cls.mono),
+            math=stacks.get("math", cls.math),
             default=default,
         )
 

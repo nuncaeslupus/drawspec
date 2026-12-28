@@ -67,5 +67,5 @@ def test_page_copies_of_the_hand_faces_match_the_package() -> None:
     from drawspec.text.fontlib import HAND_FONTS_DIR
 
     page = Path(__file__).resolve().parents[1] / "docs" / "fonts" / "hand"
-    for font in HAND_FONTS_DIR.glob("*.ttf"):
+    for font in [*HAND_FONTS_DIR.glob("*.ttf"), HAND_FONTS_DIR.parent / "math.ttf"]:
         assert (page / font.name).read_bytes() == font.read_bytes(), font.name

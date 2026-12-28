@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from drawspec.errors import DrawspecError, FitError
+from drawspec.text.maths import SYMBOLS, plain_maths
 
 #: The character sets a text form is drawn in. `ascii` is bytes below 128 only.
 CHARSETS: Final = ("unicode", "ascii")
@@ -79,6 +80,20 @@ ASCII_SPELLINGS: Final = {
     "\N{NO-BREAK SPACE}": " ",
     "\N{INVERTED EXCLAMATION MARK}": "!",
     "\N{INVERTED QUESTION MARK}": "?",
+    "\N{LESS-THAN OR EQUAL TO}": "<=",
+    "\N{GREATER-THAN OR EQUAL TO}": ">=",
+    "\N{NOT EQUAL TO}": "!=",
+    "\N{ALMOST EQUAL TO}": "~=",
+    "\N{TILDE OPERATOR}": "~",
+    "\N{PLUS-MINUS SIGN}": "+/-",
+    "\N{DOT OPERATOR}": "*",
+    "\N{PRIME}": "'",
+    "\N{RIGHTWARDS DOUBLE ARROW}": "=>",
+}
+
+#: A Greek letter or a sign with no closer spelling, by its name: `sigma`, `nabla`.
+_NAMES: Final = {
+    character: name.removeprefix("var") for name, character in reversed(SYMBOLS.items())
 }
 
 
@@ -105,7 +120,7 @@ def centred(text: str, width: int) -> str:
 
 def plain(text: str) -> str:
     """A label without its inline markup: `**bold**` and `code` spans are drawn, not spelt."""
-    return text.replace("**", "").replace("`", "")
+    return plain_maths(text).replace("**", "").replace("`", "")
 
 
 def spelt(text: str, charset: str, pointer: str = "") -> str:
@@ -114,10 +129,16 @@ def spelt(text: str, charset: str, pointer: str = "") -> str:
     Raises:
         DrawspecError: an `ascii` drawing meets a character with no ASCII spelling.
     """
+    text = plain_maths(text)
     if charset != "ascii" or text.isascii():
         return text
     out: list[str] = []
+    raised = False
     for character in text:
+        # A superscript keeps its mark: ten to the sixth is `10^6`, never `106`.
+        above, raised = raised, unicodedata.decomposition(character).startswith("<super>")
+        if raised and not above and out:
+            out.append("^")
         if character.isascii():
             out.append(character)
         elif character in ASCII_SPELLINGS:
@@ -128,6 +149,7 @@ def spelt(text: str, charset: str, pointer: str = "") -> str:
                 for part in unicodedata.normalize("NFKD", character)
                 if not unicodedata.combining(part)
             )
+            decomposed = _NAMES.get(decomposed, decomposed)
             if not decomposed or not decomposed.isascii():
                 raise DrawspecError(
                     f"{pointer or '/'}: {text!r} has {character!r}, which has no spelling in "

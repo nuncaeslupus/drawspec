@@ -427,11 +427,11 @@ WIDTHS: Final = (80, 100, 120)
 #: from this whether the graph kinds (and sequences) default to 100.
 FIT_TABLE: Final = {
     "flow": {
-        "documents": 28,
+        "documents": 29,
         "refused": 2,
-        "any": (26, 26, 26),
-        "down": (23, 23, 23),
-        "right": (12, 18, 19),
+        "any": (27, 27, 27),
+        "down": (24, 24, 24),
+        "right": (12, 19, 20),
     },
     "states": {
         "documents": 13,

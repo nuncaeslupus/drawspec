@@ -23,6 +23,7 @@ from drawspec.schema._constants import (
 )
 from drawspec.schema._fields import OBJECTS, FieldSpec
 from drawspec.schema._model import Axis, Item, Node, NodeClass, Violation
+from drawspec.text.maths import unsupported
 from drawspec.theme import RAMP_STEPS
 
 
@@ -128,6 +129,16 @@ def _check_string(value: str, pointer: str, found: list[Violation]) -> None:
             )
         )
         return
+    formula = unsupported(value)
+    if formula is not None:
+        found.append(
+            Violation(
+                pointer,
+                f"has {formula.command} between dollars, and {formula}. A label takes a line "
+                f"of symbols: `$x_1$`, `$\\sigma^2$`, `$\\bar{{x}}$`. Write a fraction as "
+                f"`a/b`, and put a full formula in the prose around the diagram.",
+            )
+        )
     bad = _NOT_XML_CHAR.search(value)
     if bad:
         found.append(

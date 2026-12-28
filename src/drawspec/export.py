@@ -37,18 +37,21 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 import warnings
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, Final
 
+from drawspec.emit import _font_family
 from drawspec.errors import ExportError
 from drawspec.render import render_document, sketched
 from drawspec.schema import Document, parse_document
 from drawspec.text.fontlib import (
     FONT_ROLES,
     FONT_WEIGHTS,
+    MATH_ROLE,
     bundled_emoji_path,
     bundled_font_family,
     bundled_font_path,
@@ -141,6 +144,7 @@ def render_png(
 
     _refuse_uncovered_text(svg, font_files(resolved))
 
+    svg = _placed(svg, resolved)
     rasterise = _renderer()
     page = {"light": LIGHT_PAGE, "dark": DARK_PAGE, "transparent": None}[background]
     return rasterise(
@@ -154,6 +158,99 @@ def render_png(
         serif_family=bundled_font_family("serif"),
         monospace_family=bundled_font_family("mono"),
     )
+
+
+_TEXT_ELEMENT: Final = re.compile(r"<text\b([^>]*)>(.*?)</text>", re.DOTALL)
+_RUN: Final = re.compile(r"<tspan\b([^>]*)>([^<]*)</tspan>|([^<]+)", re.DOTALL)
+_ATTRIBUTE: Final = re.compile(r'([\w-]+)="([^"]*)"')
+
+
+def _placed(svg: str, theme: Theme) -> str:
+    """`svg` with every line that needs two faces set piece by piece, each at its own x.
+
+    The rasteriser shapes a line as a whole: when the line's face lacks one character
+    and another face has them all, it sets the *whole* line in that other face. The
+    maths face has the Latin letters too, so one `$x$` would turn its sentence into
+    serifs. A piece with an `x` is a line of its own to it, and drawspec knows where
+    each piece goes, having measured them. Lines in one face are left as they are.
+    """
+    measurer = TextMeasurer(theme.font.stacks())
+    roles = {_font_family(stack): role for role, stack in theme.font.stacks().items()}
+    emoji = load_font(bundled_emoji_path())
+
+    def fonts(family: str, weight: str) -> tuple[Path, ...]:
+        role = roles[family]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            return (measurer.resolve(role, weight).path, *measurer.fallback(role, weight))
+
+    def face(cluster: str, paths: tuple[Path, ...]) -> Path:
+        if all(emoji.glyph_name(c) for c in cluster if not c.isascii()) and not cluster.isascii():
+            return paths[0]
+        covering = (p for p in paths if all(load_font(p).glyph_name(c) for c in cluster))
+        return next(covering, paths[0])
+
+    def place(match: re.Match[str]) -> str:
+        outer: dict[str, str] = dict(_ATTRIBUTE.findall(match.group(1)))
+        size = float(outer["font-size"])
+        runs: list[tuple[dict[str, str], str, float]] = []
+        mixed = False
+        for attributes, spanned, bare in _RUN.findall(match.group(2)):
+            own: dict[str, str] = dict(_ATTRIBUTE.findall(attributes))
+            family = html.unescape(own.get("font-family") or outer["font-family"])
+            weight = own.get("font-weight") or outer.get("font-weight") or "normal"
+            if family not in roles:
+                return match.group(0)
+            paths = fonts(family, weight)
+            mixed = mixed or roles[family] == MATH_ROLE
+            pieces: list[tuple[Path, str]] = []
+            for cluster in _clusters(html.unescape(spanned or bare)):
+                path = face(cluster, paths)
+                if pieces and (pieces[-1][0] == path or cluster == " "):
+                    pieces[-1] = (pieces[-1][0], pieces[-1][1] + cluster)
+                else:
+                    pieces.append((path, cluster))
+            for path, text in pieces:
+                font = load_font(path)
+                named = dict(own)
+                if path != paths[0]:
+                    named["font-family"] = f"'{font.family}'"
+                    mixed = True
+                scale = float(own.get("font-size", size)) / font.units_per_em
+                runs.append((named, text, font.text_advance(text) * scale))
+                own.pop("dy", None)  # moves the first piece, and all after it
+        if not mixed:
+            return match.group(0)
+        total = sum(width for _, _, width in runs)
+        x = float(outer["x"]) - total * {"middle": 0.5, "end": 1.0}.get(
+            outer.pop("text-anchor", "start"), 0.0
+        )
+        y = float(outer["y"])
+        written = []
+        for own, text, width in runs:
+            y += float(own.pop("dy", 0))
+            own = {"x": f"{x:.3f}", "y": f"{y:.3f}", **own}
+            written.append(f"<tspan{_markup(own)}>{html.escape(text)}</tspan>")
+            x += width
+        return f"<text{_markup(outer)}>{''.join(written)}</text>"
+
+    return _TEXT_ELEMENT.sub(place, svg)
+
+
+def _markup(attributes: Mapping[str, str]) -> str:
+    """Attributes as they were read, so already escaped."""
+    return "".join(f' {name}="{value}"' for name, value in attributes.items())
+
+
+def _clusters(text: str) -> list[str]:
+    """`text` in characters, a combining mark kept with the letter it sits on."""
+    found: list[str] = []
+    for character in text:
+        if found and unicodedata.combining(character):
+            found[-1] += character
+        else:
+            found.append(character)
+    return found
 
 
 def _refuse_uncovered_text(svg: str, files: tuple[Path, ...]) -> None:
@@ -204,6 +301,9 @@ def font_files(theme: Theme) -> tuple[Path, ...]:
                 for path in (bundled_font_path(role, weight), measurer.resolve(role, weight).path):
                     if path not in found:
                         found.append(path)
+        for path in (measurer.resolve(MATH_ROLE).path, bundled_font_path(MATH_ROLE)):
+            if path not in found:
+                found.append(path)
     found.append(bundled_emoji_path())
     return tuple(found)
 

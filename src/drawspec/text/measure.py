@@ -25,11 +25,14 @@ from drawspec.errors import FontSubstitutionWarning
 from drawspec.text.fontlib import (
     FONT_ROLES,
     FONT_WEIGHTS,
+    MATH_ROLE,
     ResolvedFont,
     default_search_paths,
+    fallback_paths,
     load_font,
     resolve_stack,
 )
+from drawspec.text.maths import pieces
 
 #: The stacks a `TextMeasurer` uses when a theme does not supply its own: the
 #: bundled generics and nothing else, so the default is host-independent.
@@ -37,6 +40,7 @@ DEFAULT_STACKS: Mapping[str, tuple[str, ...]] = {
     "sans": ("sans-serif",),
     "serif": ("serif",),
     "mono": ("monospace",),
+    MATH_ROLE: ("STIX Two Math",),
 }
 
 
@@ -99,7 +103,7 @@ class TextMeasurer:
         """
         declared = dict(DEFAULT_STACKS)
         for role, stack in (stacks or {}).items():
-            if role not in FONT_ROLES:
+            if role not in (*FONT_ROLES, MATH_ROLE):
                 raise KeyError(
                     f"unknown font role {role!r}; expected one of {', '.join(FONT_ROLES)}"
                 )
@@ -107,6 +111,7 @@ class TextMeasurer:
         self._stacks: Mapping[str, tuple[str, ...]] = declared
         self._search_paths = default_search_paths() if search_paths is None else tuple(search_paths)
         self._resolved: dict[tuple[str, str], ResolvedFont] = {}
+        self._fallbacks: dict[tuple[str, str], tuple[Path, ...]] = {}
         self._warned: set[str] = set()
         # Widths are cached in font units, so one entry serves every type size.
         self._widths: dict[tuple[str, str, str], float] = {}
@@ -172,6 +177,10 @@ class TextMeasurer:
     ) -> Extents:
         """The space `text` occupies in `font_role` at `size` and `weight`.
 
+        Maths between dollars (`$x_1$`, see `drawspec.text.maths`) is measured as it is
+        drawn, in the maths face; in the mono role a dollar is a dollar. The line's
+        height stays the text's own: a script is set to stay within it.
+
         `weight` is not decoration. A run drawn bold and measured regular comes
         out narrow — 3.8 units in one eleven-point word — and whatever follows it
         on the line starts early and lands on top of it.
@@ -204,9 +213,27 @@ class TextMeasurer:
             self._hits += 1
             return cached
         self._misses += 1
-        width = load_font(self.resolve(font_role, weight).path).text_advance(text)
+        base = load_font(self.resolve(font_role, weight).path)
+        width = 0.0
+        for piece in pieces(text, bold=weight == "bold") if font_role != "mono" else ():
+            if piece.maths:
+                face = load_font(self.resolve(MATH_ROLE).path)
+                scale = piece.scale * base.units_per_em / face.units_per_em
+                width += scale * face.text_advance(piece.text, self.fallback(MATH_ROLE, "normal"))
+            else:
+                width += base.text_advance(piece.text, self.fallback(font_role, weight))
+        if font_role == "mono":
+            width = base.text_advance(text, self.fallback(font_role, weight))
         self._widths[key] = width
         return width
+
+    def fallback(self, font_role: str, weight: str) -> tuple[Path, ...]:
+        """Where a character the role's font lacks is measured, in order."""
+        found = self._fallbacks.get((font_role, weight))
+        if found is None:
+            found = fallback_paths(font_role, self.stack(font_role), self._search_paths, weight)
+            self._fallbacks[(font_role, weight)] = found
+        return found
 
     def cache_info(self) -> CacheInfo:
         """Cache statistics — measurement is pure, so this is only diagnostics."""
