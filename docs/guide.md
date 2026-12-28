@@ -459,8 +459,8 @@ id: `stack`, `columns` and `timeline` an `item`, `pyramid` a `level`, `rings` a 
 furniture; the walls and windows carry nothing) and a `door:<index>` that names its two
 rooms in `data-ds-with`, `waves` a `wave`, `distribution` a `curve`, a `region` and a
 `mark`, `contour` its `levels`, a `path` and each `step` of it, `array` a `row` and a
-`mark` (`mark:<row>-mark-<n>` without an id, counted from 1; a mark with no text is part
-of its row), `mesh` a `column:column-<n>` of elements, `walk` a `path`, `coverage` a `cell` and `numberline` a
+`mark` (`mark:<row>-mark-<n>` without an id, counted from 1; a mark with neither
+text nor `point` is part of its row), `mesh` a `column:column-<n>` of elements, `walk` a `path`, `coverage` a `cell` and `numberline` a
 `point` and a `range`. A timeline `span:<n>` names, in `data-ds-with`, the entries it
 runs between, so hovering it lights them and hovering one of them lights its spans.
 The kinds with structure name their relations in `data-ds-with`: a `board` `column:<id>`
@@ -4275,7 +4275,7 @@ of all paths are at each moment, from its formula:
   "version": 1,
   "kind": "walk",
   "title": "What a share price might do",
-  "description": "A price of 100 under geometric Brownian motion: four made-up years, with one standard deviation either side of the average shaded.",
+  "description": "A price of 100 under geometric Brownian motion: four made-up years, with the range that holds about two thirds of such paths shaded.",
   "model": "geometric",
   "start": 100,
   "drift": 0.08,

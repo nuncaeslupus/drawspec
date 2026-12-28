@@ -3,7 +3,7 @@
   "version": 1,
   "kind": "walk",
   "title": "What a share price might do",
-  "description": "A price of 100 under geometric Brownian motion: four made-up years, with one standard deviation either side of the average shaded.",
+  "description": "A price of 100 under geometric Brownian motion: four made-up years, with the range that holds about two thirds of such paths shaded.",
   "model": "geometric",
   "start": 100,
   "drift": 0.08,

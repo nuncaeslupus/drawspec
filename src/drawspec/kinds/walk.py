@@ -5,8 +5,8 @@ Brownian motion with drift, a price that multiplies, a coin walked one up or one
 and never numbers: there is nothing true to read off them. The chance is seeded, so one
 document always draws one picture; another `seed` is another set of paths.
 
-`mean` draws the average path, dashed; `spread` shades one standard deviation either
-side of it. Both are the model's own, not the average of the paths shown.
+`mean` draws the average path, dashed; `spread` shades where about two thirds of all
+paths are at each moment. Both are the model's own, not taken from the paths shown.
 
 The shading comes first, then the average, then each path with its name at its end.
 """
