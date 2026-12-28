@@ -279,6 +279,7 @@ def _drawn(page: Page, content: Vertices, circles: Mapping[str, Circle], placer:
             page.arrow(arc.points, role, item)
         else:
             page.add(Path(role, points=rounded(arc.points)), item=item)
+            page.keep_off(arc.points)
         if label.text:
             page.add(*label_primitives(label), item=item)
             page.words.append(label.box)

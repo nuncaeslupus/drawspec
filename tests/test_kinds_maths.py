@@ -299,3 +299,13 @@ def test_a_geometric_walk_never_reaches_zero() -> None:
 def test_a_tick_shows_every_decimal_of_its_step(value: float, step: float, text: str) -> None:
     """A step of 2.5 used to print 2.5 as "2"."""
     assert _format_value(value, step) == text
+
+
+def test_the_key_of_the_groups_stands_clear_of_a_loop_under_the_graph() -> None:
+    graph = {
+        "vertices": [{"id": "a", "group": "One"}, {"id": "b", "group": "Two"}],
+        "edges": [{"from": "a", "to": "b"}, {"from": "a", "to": "a"}, {"from": "b", "to": "b"}],
+        "shortest": None,
+    }
+    for directed in (False, True):
+        assert collisions(render(doc("vertices", **graph, directed=directed))) == []
